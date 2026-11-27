@@ -1,6 +1,6 @@
 # Custom connectors
 
-Status: current. Last reviewed: 2026-11-18.
+Status: current. Last reviewed: 2026-11-27.
 
 Custom connectors let people define a connector in the developer portal's form, or in one file, `connector.yaml`, instead of a connector package: how its accounts sign in, which provider operations it may call, and the tools assistants get, each with the conditions an owner's permission fills in. The server compiles the file into the same connector definition a package makes (`@embassys/connector-sdk`), so permissions, the vault and the apps treat it like a built-in one. Everything below is built; how to write one is in [Write a custom connector](write-a-custom-connector.md).
 
@@ -43,7 +43,7 @@ The design these follow, and what is not built yet:
 | M3        | `find_actions`, `get_action`, `run_action`; private for its developer   |
 | M4        | Developer portal and CLI                                                |
 | M5        | Review, official tools, versions, suspension (taken out again, D221)    |
-| M6        | Launch: docs, security review, turned on for embassys.ai                |
+| M6        | Launch: docs, turned on for embassys.ai                                 |
 | M7        | Invited testers (taken out again, D221)                                 |
 
 ## Known limits and open questions

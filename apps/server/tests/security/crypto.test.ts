@@ -1,6 +1,5 @@
 /**
- * Google CASA AL1, cryptography (4.1.3, 4.1.4): what the product passed with,
- * pinned so a change that weakens it fails here naming the test case. The
+ * Cryptography, pinned so a change that weakens it fails here. The
  * vault seals with AES-256-GCM under a fresh 96-bit IV, bound to its record
  * by additional data, with a key derived by HKDF-SHA-256; the key that signs
  * tokens is replaced every 90 days and published 30 more (D229); a value that
@@ -63,7 +62,7 @@ beforeAll(async () => {
     platform: { fetch: outbound, fetchClientMetadata: outbound, log: { error() {}, warn() {} } },
     hooks: {
       routes: (outer) =>
-        outer.get('/casa/fails', () => {
+        outer.get('/probe/fails', () => {
           throw new Error(DETAIL);
         }),
     },
@@ -92,7 +91,7 @@ function memorySettings(): SettingsStore {
 }
 
 const randomSecret = () => crypto.randomUUID() + crypto.randomUUID();
-const owner = { ownerId: 'u-casa', connector: 'google', subject: 'g-casa' };
+const owner = { ownerId: 'u-probe', connector: 'google', subject: 'g-probe' };
 
 /** The admin signs in (a session made now, by the clock) and an assistant signs in as them. */
 async function accessToken(): Promise<string> {
@@ -152,18 +151,18 @@ async function published(): Promise<string[]> {
   return jwks.keys.map((key) => key.kid).sort();
 }
 
-describe('CASA 4.1.3 no weak cryptography', () => {
+describe('no weak cryptography', () => {
   test('the vault seals with AES-256-GCM: a 256-bit key, a 128-bit tag', async () => {
     const raw = crypto.getRandomValues(new Uint8Array(32));
     await expect(
       Vault.fromBytes(new Uint8Array(16)),
-      'CASA 4.1.3: the vault takes only a 32-byte (AES-256) key',
+      'the vault takes only a 32-byte (AES-256) key',
     ).rejects.toThrow('a vault key must be 32 bytes');
     const vault = await Vault.fromBytes(raw);
-    const plaintext = 'ya29.casa-plain-token';
+    const plaintext = 'ya29.probe-plain-token';
     const sealed = await vault.seal(plaintext, 'ctx');
     const [version, iv, data] = sealed.split('.');
-    expect(version, 'CASA 4.1.3: sealed value format').toBe('v1');
+    expect(version, 'sealed value format').toBe('v1');
     // Opened by Web Crypto's AES-GCM with the raw key: it is that cipher, nothing of our own.
     const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
     const opened = await crypto.subtle.decrypt(
@@ -172,10 +171,7 @@ describe('CASA 4.1.3 no weak cryptography', () => {
       fromB64url(data!),
     );
     expect(new TextDecoder().decode(opened)).toBe(plaintext);
-    expect(
-      fromB64url(data!).length - plaintext.length,
-      'CASA 4.1.3: a 16-byte (128-bit) GCM tag',
-    ).toBe(16);
+    expect(fromB64url(data!).length - plaintext.length, 'a 16-byte (128-bit) GCM tag').toBe(16);
   });
 
   test('every value gets a fresh random 96-bit IV', async () => {
@@ -183,21 +179,21 @@ describe('CASA 4.1.3 no weak cryptography', () => {
     const ivs = new Set<string>();
     for (let i = 0; i < 50; i++) {
       const iv = (await vault.seal('same value', 'ctx')).split('.')[1]!;
-      expect(fromB64url(iv).length, 'CASA 4.1.3: the IV is 96 bits').toBe(12);
+      expect(fromB64url(iv).length, 'the IV is 96 bits').toBe(12);
       ivs.add(iv);
     }
-    expect(ivs.size, 'CASA 4.1.3: no IV is used twice').toBe(50);
+    expect(ivs.size, 'no IV is used twice').toBe(50);
   });
 
   test('a sealed value is bound to its record by additional data', async () => {
     const vault = await Vault.fromKey(Vault.generateKey());
     const box = vault.box(SEALED.accessToken, z.string());
-    const sealed = await box.seal('ya29.casa', owner);
-    expect(await box.open(sealed, owner)).toBe('ya29.casa');
+    const sealed = await box.seal('ya29.probe', owner);
+    expect(await box.open(sealed, owner)).toBe('ya29.probe');
     // Copied to another person's connection, it does not open.
     await expect(
       box.open(sealed, { ...owner, ownerId: 'u-other' }),
-      'CASA 4.1.3: AAD binds the value to its row',
+      'AAD binds the value to its row',
     ).rejects.toBeInstanceOf(SealedValueError);
   });
 
@@ -217,7 +213,7 @@ describe('CASA 4.1.3 no weak cryptography', () => {
       settings: memorySettings(),
       rootKey: capturing,
     });
-    expect(dataKey!.length, 'CASA 4.1.3: the data key is 256 bits').toBe(32);
+    expect(dataKey!.length, 'the data key is 256 bits').toBe(32);
     const material = await crypto.subtle.importKey('raw', new Uint8Array(dataKey!), 'HKDF', false, [
       'deriveBits',
     ]);
@@ -234,52 +230,46 @@ describe('CASA 4.1.3 no weak cryptography', () => {
     const derived = await Vault.fromBytes(new Uint8Array(bits));
     expect(
       await derived.open(await keyring.vault.seal('sealed by the keyring', 'ctx'), 'ctx'),
-      'CASA 4.1.3: vault key = HKDF-SHA-256(data key, "embassy/seal/v1")',
+      'vault key = HKDF-SHA-256(data key, "embassy/seal/v1")',
     ).toBe('sealed by the keyring');
   });
 
   test('the signing key lasts 90 days and stays published 30 more (D229)', async () => {
-    expect(SIGNING_KEY_SECONDS, 'CASA 4.1.3: signing key rotation interval').toBe(
-      90 * 24 * 60 * 60,
-    );
-    expect(SIGNING_KEY_GRACE_SECONDS, 'CASA 4.1.3: signing key grace period').toBe(
-      30 * 24 * 60 * 60,
-    );
+    expect(SIGNING_KEY_SECONDS, 'signing key rotation interval').toBe(90 * 24 * 60 * 60);
+    expect(SIGNING_KEY_GRACE_SECONDS, 'signing key grace period').toBe(30 * 24 * 60 * 60);
     const token = await accessToken();
-    expect(headerOf(token).alg, 'CASA 4.1.3: access tokens are signed with EdDSA').toBe('EdDSA');
+    expect(headerOf(token).alg, 'access tokens are signed with EdDSA').toBe('EdDSA');
     const [key] = await harness.db.select().from(schema.jwks);
     // Better Auth reads the clock once for createdAt and again for expiresAt,
     // so the two can be a few milliseconds apart.
     const lifetime = key!.expiresAt!.getTime() - key!.createdAt.getTime();
     expect(
       Math.abs(lifetime - 90 * DAY),
-      'CASA 4.1.3: a new signing key ends 90 days after it is made',
+      'a new signing key ends 90 days after it is made',
     ).toBeLessThan(1000);
   });
 });
 
-describe('CASA 4.1.4 cryptographic modules fail securely', () => {
+describe('cryptographic modules fail securely', () => {
   test('a tampered sealed value fails as SealedValueError with none of it in the error', async () => {
     const vault = await Vault.fromKey(Vault.generateKey());
     const box = vault.box(SEALED.accessToken, z.string());
-    const plaintext = 'ya29.casa-secret-plain';
+    const plaintext = 'ya29.probe-secret-plain';
     const sealed = await box.seal(plaintext, owner);
     const [version, iv, data] = sealed.split('.');
     const bytes = fromB64url(data!);
     bytes[0]! ^= 1;
     const tampered = `${version}.${iv}.${b64url(bytes)}`;
     const failure = await box.open(tampered, owner).catch((error: unknown) => error);
-    expect(failure, 'CASA 4.1.4: one error type for a value that does not open').toBeInstanceOf(
+    expect(failure, 'one error type for a value that does not open').toBeInstanceOf(
       SealedValueError,
     );
     const error = failure as SealedValueError;
-    expect(error.problem, 'CASA 4.1.4: a failed tag is reported as forged').toBe('forged');
+    expect(error.problem, 'a failed tag is reported as forged').toBe('forged');
     expect(error.message).toBe('a sealed access token that does not open (forged)');
     const everything = `${error.message} ${JSON.stringify(error)} ${String(error.stack)}`;
     for (const part of [plaintext, data!, tampered.split('.')[2]!, iv!])
-      expect(everything, 'CASA 4.1.4: no ciphertext, IV or plaintext in the error').not.toContain(
-        part,
-      );
+      expect(everything, 'no ciphertext, IV or plaintext in the error').not.toContain(part);
     // Not a sealed value at all: the same error, another category.
     expect(await box.open('garbage', owner).catch((e: SealedValueError) => e.problem)).toBe(
       'unreadable',
@@ -287,20 +277,20 @@ describe('CASA 4.1.4 cryptographic modules fail securely', () => {
   });
 
   test('anything unexpected is answered with one generic 500 body', async () => {
-    const response = await app.request(`${BASE}/casa/fails`);
-    expect(response.status, 'CASA 4.1.4: an unexpected failure is a 500').toBe(500);
+    const response = await app.request(`${BASE}/probe/fails`);
+    expect(response.status, 'an unexpected failure is a 500').toBe(500);
     const text = await response.text();
-    expect(JSON.parse(text), 'CASA 4.1.4: the generic body').toEqual({
+    expect(JSON.parse(text), 'the generic body').toEqual({
       error: 'internal_error',
       reason: 'internal_error',
       message: 'something went wrong handling this request',
       trace_id: expect.any(String),
     });
-    expect(text, 'CASA 4.1.4: nothing of the failure reaches the caller').not.toContain('hunter2');
+    expect(text, 'nothing of the failure reaches the caller').not.toContain('hunter2');
   });
 });
 
-describe('CASA 4.1.3 signing key rotation on a faked clock', () => {
+describe('signing key rotation on a faked clock', () => {
   const start = Date.now() + 1000 * DAY;
   const at = (ms: number) => vi.setSystemTime(start + ms);
   beforeAll(() => {
@@ -317,13 +307,13 @@ describe('CASA 4.1.3 signing key rotation on a faked clock', () => {
     const oldKey = headerOf(await accessToken()).kid;
     at(90 * DAY + MINUTE);
     const newKey = headerOf(await accessToken()).kid;
-    expect(newKey, 'CASA 4.1.3: a new key signs after 90 days').not.toBe(oldKey);
+    expect(newKey, 'a new key signs after 90 days').not.toBe(oldKey);
     // The old key ended at 90 days; it stays published until 30 days after that.
     at(120 * DAY - MINUTE);
-    expect(await published(), 'CASA 4.1.3: still published within the 30 days').toEqual(
+    expect(await published(), 'still published within the 30 days').toEqual(
       [newKey, oldKey].sort(),
     );
     at(120 * DAY + MINUTE);
-    expect(await published(), 'CASA 4.1.3: gone once the 30 days are over').toEqual([newKey]);
+    expect(await published(), 'gone once the 30 days are over').toEqual([newKey]);
   });
 });

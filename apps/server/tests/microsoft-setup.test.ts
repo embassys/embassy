@@ -113,7 +113,7 @@ describe('the Microsoft guide', () => {
     expect(JSON.stringify(data)).not.toContain('microsoft-secret');
   });
 
-  test("keeps the day the secret expires, for the admin page's warning (R18)", async () => {
+  test("keeps the day the secret expires, for the admin page's warning", async () => {
     const refused = await admin.json('/v1/admin/connectors/microsoft', {
       clientId: CLIENT_ID,
       clientSecretExpires: '18 May 2028',
@@ -155,7 +155,7 @@ describe('the Microsoft guide', () => {
     expect(code.get('code_verifier')).toBeTruthy();
   });
 
-  test("disconnecting names Microsoft's pages for removing the app, which it cannot revoke (S40)", async () => {
+  test("disconnecting names Microsoft's pages for removing the app, which it cannot revoke", async () => {
     const listed = await admin.request('/v1/connections');
     const services = ((await listed.json()) as { id: string; connector_slug: string }[]).filter(
       (item) => item.connector_slug.startsWith('microsoft_'),

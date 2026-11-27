@@ -1,5 +1,5 @@
 /**
- * An assistant's tokens die with the account that let it in (risk S7): once
+ * An assistant's tokens die with the account that let it in: once
  * a person deletes their account, or an admin deletes it, the access token the
  * assistant holds is refused and its refresh token gets no new one.
  */

@@ -121,7 +121,6 @@ Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main
 
 - Custom connectors are part of the app (D232): Add a connector ends with Custom connector, which opens the developer portal, and the portal keeps the app's navigation. Saving a connector from the form checks it and keeps it at once, with no sign-in on the way; its maker then connects an account as any connector is connected, which is what tries its sign-in. `/v1/dev/form/save` no longer takes a key to try and no longer redirects to the provider.
 - The phone apps connect a custom connector by its ID through `/auth/mobile/connections`, for its maker only. Its tokens are kept and locked (Advanced protection) exactly as a built-in connector's are.
-- Regression tests for every CASA AL1 test case (#3).
 - No migration.
 
 ## 0.35.1 (2026-11-13)
@@ -150,7 +149,7 @@ Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main
 
 ## 0.32.2 (2026-11-10)
 
-- First sign-in links and admin invite links work for 24 hours, not 7 days (D225), as Google's CASA assessment asks of activation codes. No migration.
+- First sign-in links and admin invite links work for 24 hours, not 7 days (D225). No migration.
 
 ## 0.32.1 (2026-11-09)
 
@@ -350,8 +349,8 @@ Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main
 
 ## 0.5.1 (2026-10-26)
 
-- `/mcp` refuses an access token whose account was deleted, at once, rather than until it expires; `McpAuthOptions` takes `exists` (risk S7).
-- An optional token for the scheduled job's route: with `jobsToken` (`EMBASSY_JOBS_TOKEN`), `/jobs/run` answers 401 `jobs_token_required` unless the caller sends it as a bearer token; the Node server's timer and `run-jobs` send it (risk S19).
+- `/mcp` refuses an access token whose account was deleted, at once, rather than until it expires; `McpAuthOptions` takes `exists`.
+- An optional token for the scheduled job's route: with `jobsToken` (`EMBASSY_JOBS_TOKEN`), `/jobs/run` answers 401 `jobs_token_required` unless the caller sends it as a bearer token; the Node server's timer and `run-jobs` send it.
 - Docs: where the deploy secret is kept on each host, and what joining central lets it see.
 
 ## 0.5.0 (2026-10-25)
@@ -366,7 +365,7 @@ Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main
 
 ## 0.4.0 (2026-10-24)
 
-Security fixes from the review of 2026-10-23.
+Security fixes.
 
 - Every request body is capped before anything reads it: 64 KiB, 2 MiB on `/mcp`, `/v1` and federation; over it answers 413 `body_too_large` (D130).
 - A call from another server asks the limiter first (`LimitedCall` kind `federation`), and the `email` call names the asker's server (D131).

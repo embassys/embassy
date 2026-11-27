@@ -88,7 +88,7 @@ test('requests run it in the background, at most once in five minutes across ins
   expect(await counted()).toBe(5);
 });
 
-test('with a token, only its scheduler runs it through its route (risk S19)', async () => {
+test('with a token, only its scheduler runs it through its route', async () => {
   const own = await testStorage();
   const token = 'a-token-only-the-scheduler-holds-0123456789';
   const guarded = await createEmbassy({

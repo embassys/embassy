@@ -1251,7 +1251,7 @@ _Superseded in part by D221 (2026-11-09): review, asking for it and the review r
 
 ## D214. Custom connectors are hardened against their own developers (2026-11-08)
 
-A security review of custom connectors (D208 to D213) treated each developer as an attacker on the people who connect their accounts. What it changed:
+Custom connectors (D208 to D213) treat each developer as a possible attacker on the people who connect their accounts:
 
 - **Review shows what it approves:** the reviewer reads the waiting version's own file, tools and every place it sends a credential (each operation's server, the OAuth endpoints, scopes and authorize parameters, or the key's header or query parameter), each marked new against the version served. A version older than the one served cannot be approved, so an approved connector never moves back to a version nobody reviewed against it.
 - **OAuth's own parameters stay the server's:** `extraParams` may not name `redirect_uri`, `client_id`, `response_type`, `scope`, `state`, the PKCE fields or a request object, and `oauth2Auth` puts a connector's parameters before OAuth's, so none can replace them.
@@ -1434,7 +1434,7 @@ D238 left open whether a read should cover every calendar of an account; the own
 
 ## D243. A custom connector's calls are checked at every address they reach (2026-11-18)
 
-A security review found that custom connectors' calls refused private address literals and `localhost` but did not resolve names: a developer's https name could resolve to a private service the Node host reaches. Custom connectors are on for staging only. Now ([Custom connectors](custom-connectors.md)):
+Custom connectors' calls refused private address literals and `localhost` but did not resolve names: a developer's https name could resolve to a private service the Node host reaches. Custom connectors are on for staging only. Now ([Custom connectors](custom-connectors.md)):
 
 - **Names, on Node.** `platform.publicFetch` (`publicFetch` from `@embassys/runtime-node`, the default of `startPostgresEmbassy`) is the `fetch` custom connectors' calls and the portal's documents go through. Its connections take `checkedLookup`: the name is resolved once, refused with `BlockedAddress` unless every A and AAAA answer is public (`isPublicAddress`, as webhooks', D60), and the socket gets only the addresses checked, so the connection goes to one of them, with the name kept for TLS and `Host`. A second lookup cannot lead it elsewhere; a new connection resolves and checks again. An address literal, which a socket does not look up, is checked before the call.
 - **Redirects.** `publicOnly` follows them itself (`redirect: 'manual'` underneath), checking each address as the first: at most five, credentials dropped on a move to another origin, a 303, or a 301 or 302 after a POST, as a GET without a body, as `fetch` does. A call that asks for `redirect: 'manual'` gets the redirect.
@@ -1443,7 +1443,7 @@ A security review found that custom connectors' calls refused private address li
 
 ## D244. A write whose outcome is not known is `unknown`, never sent again (2026-11-18)
 
-A review found that a held write is marked `running` before the provider call and finished after it, and that nothing ended a `running` one: a process that died, or a provider whose answer never came, left a write running for ever, or reported `failed` after the provider had acted, and a retry could add a second email or event. Now ([Permissions](permissions.md)):
+A held write was marked `running` before the provider call and finished after it, and nothing ended a `running` one: a process that died, or a provider whose answer never came, left a write running for ever, or reported `failed` after the provider had acted, and a retry could add a second email or event. Now ([Permissions](permissions.md)):
 
 - **An operation ID.** A write's ID is its operation ID: `Access.run` takes it (`operationId`) and the connector gets it as `RunContext.operationId`, the same on every attempt of that write. Connectors pass it as the provider's idempotency key where there is one: Google Calendar adds the event under an ID made from it (and a 409 for it reads the event it already added), Graph gets it as the event's `transactionId`, Todoist as `X-Request-Id`. Gmail has none.
 - **`unknown`.** A new write status (the client API's, which Envoy already has). A write ends `unknown`, not `failed`, after a failure that leaves open whether the provider acted: `temporarily_unavailable` (no answer in time, a 5xx), `invalid_response`, `response_too_large` or a crash. A refusal (no scope, a 4xx, rate limited, the account to reconnect) is still `failed`. An `unknown` write is never sent again: it holds its content's idempotency key as a live write does (`template_executions_one_live` covers `unknown`, migration 0042), so the same write asked again is that write, and the assistant is told to check the provider before writing anything anew. Its sealed input is kept a week, then dropped by the sweep.
@@ -1452,7 +1452,7 @@ A review found that a held write is marked `running` before the provider call an
 
 ## D245. What the storage does not record waits in an outbox (2026-11-18)
 
-A review found that the event writer logs an access-log or audit failure and goes on unless `failClosed` is on, so a provider operation could succeed with no access record during an audit-store failure, and that turning `failClosed` on cannot undo a provider write that already happened. Now ([Hosting hooks](hosting-hooks.md), [Storage](storage.md)):
+The event writer logged an access-log or audit failure and went on unless `failClosed` was on, so a provider operation could succeed with no access record during an audit-store failure, and turning `failClosed` on cannot undo a provider write that already happened. Now ([Hosting hooks](hosting-hooks.md), [Storage](storage.md)):
 
 - **An outbox.** `EventOutboxStore` (`event_outbox`, migration 0043 on Postgres and D1) keeps an access-log row or audit event the storage did not take, as it would have been written and with when it happened. `AccessEvents` (`outbox`) puts it there; the server's job writes what waits (`AccessEvents.drain`), oldest first, and a row it cannot write again waits a minute, doubling to an hour. A row written whose removal then fails is written twice; nothing is lost.
 - **The intent before the side effect.** A held write is marked `running` with `dispatched_at`, then its `write.dispatched` event is recorded, then it goes to the provider (D244), so what was about to happen is in the database before it happens. A failure after that leaves the write `running` or `unknown`, which the job resolves; its outcome event is written when it is.
@@ -1461,7 +1461,7 @@ A review found that the event writer logs an access-log or audit failure and goe
 
 ## D246. A connection's refresh is one instance's at a time (2026-11-18)
 
-A review found that `Connections` shared a refresh only within one process (an in-memory map) and then wrote the new tokens unconditionally: two instances, which a rolling deployment makes even at one task, could refresh the same old refresh token at once, and with a provider that rotates refresh tokens one would be refused (and mark the account `reconnect_required`) or write over the other's newer tokens. Now ([Connectors](connectors.md), [Storage](storage.md)):
+`Connections` shared a refresh only within one process (an in-memory map) and then wrote the new tokens unconditionally: two instances, which a rolling deployment makes even at one task, could refresh the same old refresh token at once, and with a provider that rotates refresh tokens one would be refused (and mark the account `reconnect_required`) or write over the other's newer tokens. Now ([Connectors](connectors.md), [Storage](storage.md)):
 
 - **A lease per connection.** Before calling the provider, an instance takes the connection's refresh lease in the database (`leaseRefresh`, `refresh_holder` and `refresh_until`, migration 0041), for `REFRESH_LEASE_MS` (30 s, longer than a provider call's limits); it ends it when done (`releaseRefresh`), and a holder that dies lets the next one in when its lease runs out. An instance that finds the lease held polls every 100 ms for the holder's tokens, and gives up as `temporarily_unavailable` after twice the lease.
 - **Read again before refreshing.** Once it holds the lease, an instance reads the tokens again: if the access token changed since it read them, or the stored expiry shows they are not about to expire (its row was older), it uses them without calling the provider.
@@ -1472,7 +1472,7 @@ Brokered connections' handles (D104) are refreshed as before; a broker keeps its
 
 ## D247. `/started` and `/ready` say whether an instance can serve (2026-11-18)
 
-A review found that `/health` answers 200 without waiting for the start, the database or migrations, and that platforms route on it, so an instance whose start failed stayed in rotation while every real request answered 500. `/health` stays the process's liveness, as it was. Beside it, `serveEmbassy` answers ([Architecture](architecture.md), [Client API](client-api.md)):
+`/health` answers 200 without waiting for the start, the database or migrations, and platforms route on it, so an instance whose start failed stayed in rotation while every real request answered 500. `/health` stays the process's liveness, as it was. Beside it, `serveEmbassy` answers ([Architecture](architecture.md), [Client API](client-api.md)):
 
 - **`/started`.** 200 once this instance's start finished; 503 `starting` while one is still under way after waiting at most 5 seconds, or `cannot_start` when it failed. Once started it stays 200 whatever the database does.
 - **`/ready`.** `/started`, then one indexed read of the settings store within 2 seconds (`Embassy.ready()`); 503 `database_unreachable` when it cannot. It calls no provider, central or other dependency, so a check stays cheap and an outside service's trouble never makes an instance unready.
@@ -1515,7 +1515,7 @@ A server listed in ChatGPT's plugin directory must follow OpenAI's plugin guidel
 
 ## D252. Muse's agents carry the Muse mark (2026-11-27)
 
-An agent from Muse, Meta's personal agent, is drawn as Claude's and ChatGPT's are (D180, D219): the pink arch with Muse's mark small on its corner. It is picked the same way, from who the agent is and never from its chosen name: a host on `muse.ai` or under it, from a request's `agent_maker` or your own agent's client ID. The server names `muse.ai` as Meta (D142), beside `meta.ai`. Meta's name alone picks no mark, since Meta AI is Meta's too. The mark is the squiggle from muse.ai's own icon (`https://muse.ai/images/favicon/app-squiggle.svg`): the same path and gradient, its colours in sRGB. It is drawn as React elements, not inserted markup, so each face gives its gradient an id of its own (ids are shared across a page) and the web app still inserts no markup but built-in constants (CASA 5.1.7). Meta publishes no usage terms for it that we found; its brand pages ask for approval to use Meta's own logo.
+An agent from Muse, Meta's personal agent, is drawn as Claude's and ChatGPT's are (D180, D219): the pink arch with Muse's mark small on its corner. It is picked the same way, from who the agent is and never from its chosen name: a host on `muse.ai` or under it, from a request's `agent_maker` or your own agent's client ID. The server names `muse.ai` as Meta (D142), beside `meta.ai`. Meta's name alone picks no mark, since Meta AI is Meta's too. The mark is the squiggle from muse.ai's own icon (`https://muse.ai/images/favicon/app-squiggle.svg`): the same path and gradient, its colours in sRGB. It is drawn as React elements, not inserted markup, so each face gives its gradient an id of its own (ids are shared across a page) and the web app still inserts no markup but built-in constants. Meta publishes no usage terms for it that we found; its brand pages ask for approval to use Meta's own logo.
 
 ## D253. Embassy is developed in a private repository and published by an export (2026-11-27)
 

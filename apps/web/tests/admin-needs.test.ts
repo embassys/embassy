@@ -1,4 +1,4 @@
-// The admin page's Needs you: a secret the admin pasted warns a month before it expires (R18).
+// The admin page's Needs you: a secret the admin pasted warns a month before it expires.
 import type { AdminData } from '@embassys/contracts';
 import { describe, expect, test } from 'vite-plus/test';
 import { needs } from '../start/admin/overview.tsx';

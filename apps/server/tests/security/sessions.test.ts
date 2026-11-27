@@ -1,11 +1,9 @@
 /**
- * Google CASA AL1, session management (test cases 2.1.1 to 2.4.1), as the
- * product passed them on 2026-11-15: no secrets in URLs, sign-out and expiry
+ * Session management: no secrets in URLs, sign-out and expiry
  * ending sessions on the server, a changed or reset password ending the other
  * sessions and the assistants' tokens (D227), access tokens of one hour,
  * Secure and HttpOnly cookies, a new session per sign-in, tampered tokens
- * refused, and a full sign-in or a recent one before sensitive changes. See
- * docs/casa.md. Each failure names the test case it breaks.
+ * refused, and a full sign-in or a recent one before sensitive changes.
  */
 import { createAuth } from '@embassys/auth';
 import { codeChallenge, randomToken } from '@embassys/connector-sdk';
@@ -212,7 +210,7 @@ async function withClock(body: (at: (ms: number) => void) => Promise<void>): Pro
   }
 }
 
-describe('CASA 2.1.1 no passwords or session tokens in URLs', () => {
+describe('no passwords or session tokens in URLs', () => {
   test('a password in the query string signs nobody in', async () => {
     await member('quinn@example.com', 'quinn-password-1');
     const query = new URLSearchParams({ email: 'quinn@example.com', password: 'quinn-password-1' });
@@ -223,8 +221,8 @@ describe('CASA 2.1.1 no passwords or session tokens in URLs', () => {
         headers: { 'content-type': 'application/json' },
         ...(method === 'POST' ? { body: '{}' } : {}),
       });
-      expect(response.status, `CASA 2.1.1: ${method} with the password in the URL`).not.toBe(200);
-      expect(await me(browser), 'CASA 2.1.1: signed in by a password in a URL').toBeNull();
+      expect(response.status, `${method} with the password in the URL`).not.toBe(200);
+      expect(await me(browser), 'signed in by a password in a URL').toBeNull();
     }
   });
 
@@ -232,15 +230,15 @@ describe('CASA 2.1.1 no passwords or session tokens in URLs', () => {
     const browser = new Browser(() => app);
     const response = await browser.signIn('quinn@example.com', 'quinn-password-1');
     expect(response.status).toBe(200);
-    expect(response.headers.get('location'), 'CASA 2.1.1: sign-in answers with a URL').toBeNull();
+    expect(response.headers.get('location'), 'sign-in answers with a URL').toBeNull();
     const cookies = response.headers.getSetCookie().join('\n');
-    expect(cookies, 'CASA 2.1.1: the session is a cookie').toMatch(/session_token=/);
+    expect(cookies, 'the session is a cookie').toMatch(/session_token=/);
     const token = sessionCookie(browser).split('.')[0]!;
     expect(token.length).toBeGreaterThan(0);
     const logout = await browser.json('/auth/logout', {});
     expect(logout.status).toBe(200);
     const { logout_url } = (await logout.json()) as { logout_url: string };
-    expect(logout_url, 'CASA 2.1.1: the sign-out URL carries the session').not.toContain(token);
+    expect(logout_url, 'the sign-out URL carries the session').not.toContain(token);
     expect(logout.headers.get('location')).toBeNull();
   });
 
@@ -253,17 +251,17 @@ describe('CASA 2.1.1 no passwords or session tokens in URLs', () => {
       token,
     });
     const inUrl = await app.request(`${BASE}/v1/me?${query}`);
-    expect(inUrl.status, 'CASA 2.1.1: a session token in the URL was accepted').toBe(401);
+    expect(inUrl.status, 'a session token in the URL was accepted').toBe(401);
   });
 });
 
-describe('CASA 2.2.1 logout and expiry invalidate sessions', () => {
+describe('logout and expiry invalidate sessions', () => {
   test('signing out deletes the session on the server: its old cookie gets 401', async () => {
     const browser = await member('rae@example.com', 'rae-password-1');
     const kept = browser.cookieList();
     expect((await withCookies(kept)).status).toBe(200);
     expect((await browser.json('/auth/logout', {})).status).toBe(200);
-    expect((await withCookies(kept)).status, 'CASA 2.2.1: the session outlived sign-out').toBe(401);
+    expect((await withCookies(kept)).status, 'the session outlived sign-out').toBe(401);
   });
 
   test('a phone signing out ends its session on the server', async () => {
@@ -274,9 +272,7 @@ describe('CASA 2.2.1 logout and expiry invalidate sessions', () => {
       headers: { 'x-envoy-mobile-session': token },
     });
     expect(out.status).toBe(200);
-    expect((await asPhone(token)).status, 'CASA 2.2.1: the phone session outlived sign-out').toBe(
-      401,
-    );
+    expect((await asPhone(token)).status, 'the phone session outlived sign-out').toBe(401);
   });
 
   test('a browser session ends 7 days after it was made', async () => {
@@ -285,9 +281,9 @@ describe('CASA 2.2.1 logout and expiry invalidate sessions', () => {
       const kept = browser.cookieList();
       // Used within its first day, so it is not renewed (Better Auth renews a day-old session).
       at(60 * MINUTE);
-      expect((await withCookies(kept)).status, 'CASA 2.2.1: ended before 7 days').toBe(200);
+      expect((await withCookies(kept)).status, 'ended before 7 days').toBe(200);
       at(7 * DAY + MINUTE);
-      expect((await withCookies(kept)).status, 'CASA 2.2.1: alive after 7 days').toBe(401);
+      expect((await withCookies(kept)).status, 'alive after 7 days').toBe(401);
     });
   });
 
@@ -295,12 +291,12 @@ describe('CASA 2.2.1 logout and expiry invalidate sessions', () => {
     await withClock(async (at) => {
       const token = await phoneSession(() => app, 'rae@example.com', 'rae-password-1');
       at(30 * DAY + MINUTE);
-      expect((await asPhone(token)).status, 'CASA 2.2.1: phone alive after 30 days').toBe(401);
+      expect((await asPhone(token)).status, 'phone alive after 30 days').toBe(401);
     });
   });
 });
 
-describe('CASA 2.2.2 other sessions end on a password change or reset', () => {
+describe('other sessions end on a password change or reset', () => {
   test('changing the password ends every other session, a phone’s too', async () => {
     const here = await member('sky@example.com', 'sky-password-1');
     const elsewhere = await signedIn('sky@example.com', 'sky-password-1');
@@ -311,8 +307,8 @@ describe('CASA 2.2.2 other sessions end on a password change or reset', () => {
       revokeOtherSessions: true,
     });
     expect(changed.status, await changed.clone().text()).toBe(200);
-    expect(await me(elsewhere), 'CASA 2.2.2: another browser stayed signed in').toBeNull();
-    expect((await asPhone(phone)).status, 'CASA 2.2.2: a phone stayed signed in').toBe(401);
+    expect(await me(elsewhere), 'another browser stayed signed in').toBeNull();
+    expect((await asPhone(phone)).status, 'a phone stayed signed in').toBe(401);
     expect(await me(here)).toBe('sky@example.com');
   });
 
@@ -333,8 +329,8 @@ describe('CASA 2.2.2 other sessions end on a password change or reset', () => {
       password: 'sky-password-3',
     });
     expect(reset.status, await reset.clone().text()).toBe(200);
-    expect(await me(one), 'CASA 2.2.2: a session outlived the reset').toBeNull();
-    expect(await me(two), 'CASA 2.2.2: a session outlived the reset').toBeNull();
+    expect(await me(one), 'a session outlived the reset').toBeNull();
+    expect(await me(two), 'a session outlived the reset').toBeNull();
   });
 
   test('changing the password cuts off the assistants’ tokens (D227)', async () => {
@@ -349,34 +345,34 @@ describe('CASA 2.2.2 other sessions end on a password change or reset', () => {
     expect(changed.status).toBe(200);
     expect(
       (await listTools(held.access_token)).status,
-      'CASA 2.2.2: an access token outlived the password change',
+      'an access token outlived the password change',
     ).toBe(401);
     expect(
       (await refresh(held.refresh_token)).status,
-      'CASA 2.2.2: a refresh token outlived the password change',
+      'a refresh token outlived the password change',
     ).toBe(400);
   });
 });
 
-describe('CASA 2.2.3 stateless tokens expire within 24 hours', () => {
+describe('stateless tokens expire within 24 hours', () => {
   test('an assistant’s access token lasts exactly one hour (exp - iat = 3600)', async () => {
     const held = await assistant(await signedIn(ADMIN.email, ADMIN.password));
     const claims = fromB64(held.access_token.split('.')[1]!) as { exp: number; iat: number };
-    expect(claims.exp - claims.iat, 'CASA 2.2.3: access token lifetime').toBe(3600);
-    expect(held.expires_in, 'CASA 2.2.3: expires_in').toBe(3600);
+    expect(claims.exp - claims.iat, 'access token lifetime').toBe(3600);
+    expect(held.expires_in, 'expires_in').toBe(3600);
   });
 });
 
-describe('CASA 2.3.3 a new random session token per sign-in', () => {
+describe('a new random session token per sign-in', () => {
   test('signing in twice gives two different, long session tokens', async () => {
     const first = sessionCookie(await signedIn(ADMIN.email, ADMIN.password)).split('.')[0]!;
     const second = sessionCookie(await signedIn(ADMIN.email, ADMIN.password)).split('.')[0]!;
-    expect(first, 'CASA 2.3.3: the same session token twice').not.toBe(second);
-    expect(first.length, 'CASA 2.3.3: session token length').toBeGreaterThanOrEqual(32);
+    expect(first, 'the same session token twice').not.toBe(second);
+    expect(first.length, 'session token length').toBeGreaterThanOrEqual(32);
   });
 });
 
-describe('CASA 2.3.4 tampered JWTs are refused', () => {
+describe('tampered JWTs are refused', () => {
   let held: Awaited<ReturnType<typeof assistant>>;
   let header: Record<string, unknown>;
   let claims: Record<string, unknown>;
@@ -391,27 +387,25 @@ describe('CASA 2.3.4 tampered JWTs are refused', () => {
 
   test('an unsigned token (alg: none) gets 401', async () => {
     const unsigned = `${toB64({ ...header, alg: 'none' })}.${toB64(claims)}.`;
-    expect((await listTools(unsigned)).status, 'CASA 2.3.4: alg none accepted').toBe(401);
+    expect((await listTools(unsigned)).status, 'alg none accepted').toBe(401);
   });
 
   test('a token with a changed signature gets 401', async () => {
     const [h, p, sig] = held.access_token.split('.');
     const flipped = `${sig!.slice(0, -4)}${sig!.endsWith('AAAA') ? 'BBBB' : 'AAAA'}`;
-    expect((await listTools(`${h}.${p}.${flipped}`)).status, 'CASA 2.3.4: bad signature').toBe(401);
+    expect((await listTools(`${h}.${p}.${flipped}`)).status, 'bad signature').toBe(401);
   });
 
   test('a token whose claims were changed under the old signature gets 401', async () => {
     const [h, , sig] = held.access_token.split('.');
     const longer = toB64({ ...claims, exp: (claims.exp as number) + 86_400 });
-    expect((await listTools(`${h}.${longer}.${sig}`)).status, 'CASA 2.3.4: edited claims').toBe(
-      401,
-    );
+    expect((await listTools(`${h}.${longer}.${sig}`)).status, 'edited claims').toBe(401);
   });
 
   test('a token the server signed for another audience (the ID token) gets 401', async () => {
     const idClaims = fromB64(held.id_token.split('.')[1]!);
     expect(idClaims.aud).not.toEqual(expect.arrayContaining([MCP]));
-    expect((await listTools(held.id_token)).status, 'CASA 2.3.4: wrong audience').toBe(401);
+    expect((await listTools(held.id_token)).status, 'wrong audience').toBe(401);
   });
 
   test('a token the server signed for another audience (a session JWT) gets 401', async () => {
@@ -419,7 +413,7 @@ describe('CASA 2.3.4 tampered JWTs are refused', () => {
     expect(response.status).toBe(200);
     const { token } = (await response.json()) as { token: string };
     expect([fromB64(token.split('.')[1]!).aud].flat()).not.toContain(MCP);
-    expect((await listTools(token)).status, 'CASA 2.3.4: wrong audience').toBe(401);
+    expect((await listTools(token)).status, 'wrong audience').toBe(401);
   });
 
   test('a token signed with the same key, checked for another issuer, is refused', async () => {
@@ -445,7 +439,7 @@ describe('CASA 2.3.4 tampered JWTs are refused', () => {
         headers: { authorization: `Bearer ${held.access_token}` },
       }),
     );
-    expect(answer.status, 'CASA 2.3.4: wrong issuer').toBe(401);
+    expect(answer.status, 'wrong issuer').toBe(401);
     // The same token and keys at its own issuer are let in.
     const home = createAuth({
       publicUrl: BASE,
@@ -463,7 +457,7 @@ describe('CASA 2.3.4 tampered JWTs are refused', () => {
   });
 });
 
-describe('CASA 2.4.1 a full or recent sign-in before sensitive changes', () => {
+describe('a full or recent sign-in before sensitive changes', () => {
   const MAX = { email: 'max@example.com', password: 'max-password-1' };
   let uri = '';
   let backupCodes: string[] = [];
@@ -497,7 +491,7 @@ describe('CASA 2.4.1 a full or recent sign-in before sensitive changes', () => {
     const first = await browser.signIn(MAX.email, MAX.password);
     expect(await first.json()).toMatchObject({ twoFactorRedirect: true });
     expect(first.headers.getSetCookie().join('\n')).not.toMatch(/session_token=[^;]/);
-    expect(await me(browser), 'CASA 2.4.1: a session before the second step').toBeNull();
+    expect(await me(browser), 'a session before the second step').toBeNull();
     const second = await browser.json('/api/auth/two-factor/verify-totp', {
       code: await totp(uri, 1),
     });
@@ -512,7 +506,7 @@ describe('CASA 2.4.1 a full or recent sign-in before sensitive changes', () => {
       const recent = await browser.json('/api/auth/two-factor/generate-backup-codes', {
         password: MAX.password,
       });
-      expect(recent.status, 'CASA 2.4.1: refused within 15 minutes').toBe(200);
+      expect(recent.status, 'refused within 15 minutes').toBe(200);
       backupCodes = ((await recent.json()) as { backupCodes: string[] }).backupCodes;
       at(15 * MINUTE + 30 * 1000);
       for (const path of [
@@ -521,7 +515,7 @@ describe('CASA 2.4.1 a full or recent sign-in before sensitive changes', () => {
         '/two-factor/generate-backup-codes',
       ]) {
         const stale = await browser.json(`/api/auth${path}`, { password: MAX.password });
-        expect(stale.status, `CASA 2.4.1: ${path} after 15 minutes`).toBe(403);
+        expect(stale.status, `${path} after 15 minutes`).toBe(403);
         expect(await stale.json()).toMatchObject({ code: 'SESSION_NOT_FRESH' });
       }
     });
@@ -532,7 +526,7 @@ describe('CASA 2.4.1 a full or recent sign-in before sensitive changes', () => {
       const browser = await signedIn(ADMIN.email, ADMIN.password);
       at(15 * MINUTE + 30 * 1000);
       const stale = await browser.json('/api/auth/passkey/delete-passkey', { id: 'none' });
-      expect(stale.status, 'CASA 2.4.1: passkey removed with a stale sign-in').toBe(403);
+      expect(stale.status, 'passkey removed with a stale sign-in').toBe(403);
     });
   });
 
@@ -544,9 +538,9 @@ describe('CASA 2.4.1 a full or recent sign-in before sensitive changes', () => {
       ['/email-otp/request-email-change', { newEmail: 'someone-else@example.com' }],
     ] as const) {
       const response = await browser.json(`/api/auth${path}`, body);
-      expect(response.status, `CASA 2.4.1: ${path}`).toBeGreaterThanOrEqual(400);
+      expect(response.status, `${path}`).toBeGreaterThanOrEqual(400);
     }
-    expect(await me(browser), 'CASA 2.4.1: the address changed').toBe(ADMIN.email);
+    expect(await me(browser), 'the address changed').toBe(ADMIN.email);
   });
 
   test('an account awaiting approval gets no session', async () => {
@@ -556,9 +550,9 @@ describe('CASA 2.4.1 a full or recent sign-in before sensitive changes', () => {
     try {
       const browser = new Browser(() => app);
       const refused = await browser.signIn('wren@example.com', 'wren-password-1');
-      expect(refused.status, 'CASA 2.4.1: a pending account signed in').toBe(403);
+      expect(refused.status, 'a pending account signed in').toBe(403);
       expect(await refused.json()).toMatchObject({ code: 'account_pending_approval' });
-      expect(await me(browser), 'CASA 2.4.1: a pending account has a session').toBeNull();
+      expect(await me(browser), 'a pending account has a session').toBeNull();
     } finally {
       await harness.storage.accounts.setApproval(wren, null);
     }
@@ -635,13 +629,13 @@ describe('cookies on an https server', () => {
 
   const named = (fragment: string) => seen.filter(({ line }) => line.includes(fragment));
 
-  describe('CASA 2.3.1 session cookies are Secure', () => {
+  describe('session cookies are Secure', () => {
     test('the session cookie is Secure with the __Secure- prefix', () => {
       const session = named('session_token=').filter(({ step }) => step === 'sign-in');
-      expect(session.length, 'CASA 2.3.1: no session cookie on sign-in').toBeGreaterThan(0);
+      expect(session.length, 'no session cookie on sign-in').toBeGreaterThan(0);
       for (const { line } of session) {
-        expect(line, 'CASA 2.3.1: session cookie name').toMatch(/^__Secure-/);
-        expect(line, 'CASA 2.3.1: session cookie Secure').toMatch(/;\s*Secure/i);
+        expect(line, 'session cookie name').toMatch(/^__Secure-/);
+        expect(line, 'session cookie Secure').toMatch(/;\s*Secure/i);
       }
     });
 
@@ -652,27 +646,26 @@ describe('cookies on an https server', () => {
         'embassy_mobile_login=',
         'embassy_return=',
       ])
-        expect(
-          named(fragment).length,
-          `CASA 2.3.1: no ${fragment} cookie was seen to check`,
-        ).toBeGreaterThan(0);
+        expect(named(fragment).length, `no ${fragment} cookie was seen to check`).toBeGreaterThan(
+          0,
+        );
       for (const { step, line } of seen)
-        expect(line, `CASA 2.3.1: not Secure (${step}): ${line}`).toMatch(/;\s*Secure/i);
+        expect(line, `not Secure (${step}): ${line}`).toMatch(/;\s*Secure/i);
     });
   });
 
-  describe('CASA 2.3.2 session cookies are HttpOnly', () => {
+  describe('session cookies are HttpOnly', () => {
     test('the session cookie is HttpOnly and SameSite=Lax', () => {
       for (const { line } of named('session_token=').filter(({ step }) => step === 'sign-in')) {
-        expect(line, 'CASA 2.3.2: session cookie HttpOnly').toMatch(/;\s*HttpOnly/i);
-        expect(line, 'CASA 2.3.2: session cookie SameSite').toMatch(/;\s*SameSite=Lax/i);
+        expect(line, 'session cookie HttpOnly').toMatch(/;\s*HttpOnly/i);
+        expect(line, 'session cookie SameSite').toMatch(/;\s*SameSite=Lax/i);
       }
     });
 
     test('every cookie the server sets is HttpOnly, its own included', () => {
       expect(seen.length).toBeGreaterThan(0);
       for (const { step, line } of seen)
-        expect(line, `CASA 2.3.2: not HttpOnly (${step}): ${line}`).toMatch(/;\s*HttpOnly/i);
+        expect(line, `not HttpOnly (${step}): ${line}`).toMatch(/;\s*HttpOnly/i);
     });
   });
 });

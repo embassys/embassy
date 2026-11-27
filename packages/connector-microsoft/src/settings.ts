@@ -14,7 +14,7 @@ export const microsoftSettings = z.object({
   clientId: z.string().trim().regex(GUID, 'must be the Application (client) ID, a GUID'),
   /** The client secret's Value, not its Secret ID. */
   clientSecret: secret(z.string().min(1)),
-  /** The day the client secret expires, as Entra shows it, for the admin page's warning (R18). */
+  /** The day the client secret expires, as Entra shows it, for the admin page's warning. */
   clientSecretExpires: z
     .string()
     .trim()

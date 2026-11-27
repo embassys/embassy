@@ -1,5 +1,5 @@
 /**
- * The checks a security review of custom connectors asked for (D214, D221):
+ * What keeps custom connectors safe from their own developers (D214, D221):
  * a connector is named after its developer's username, names that read the
  * same as tool names cannot both be held, publishing is limited per person,
  * the apps' connect API never starts a custom connector, a custom action

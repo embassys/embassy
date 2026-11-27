@@ -1,11 +1,10 @@
 /**
- * Google CASA AL1, section 1 (authentication), as the product passed it on
- * 2026-11-15: wrong passwords, codes and authenticator codes are limited per
+ * Authentication: wrong passwords, codes and authenticator codes are limited per
  * account or address, passwords are 10 to 128 characters and checked against
  * breaches, emailed codes are eight letters and digits that last 10 minutes
  * and work once (D226), first sign-in links, invites and reset links last a
  * day (D225), every one-time value is long and random, and each works once.
- * See docs/casa.md. The clock is faked (the date only) where a lifetime is
+ * The clock is faked (the date only) where a lifetime is
  * checked, and given back after each test.
  */
 import {
@@ -266,9 +265,9 @@ afterEach(() => {
 });
 afterAll(() => harness.close());
 
-describe('CASA 1.1.1 brute force', () => {
+describe('brute force', () => {
   test('ten wrong passwords for one account pause it for 15 minutes with 429', async () => {
-    expect(LIMITS.password, 'CASA 1.1.1: password limit').toEqual({
+    expect(LIMITS.password, 'password limit').toEqual({
       max: 10,
       windowSeconds: 15 * 60,
     });
@@ -277,21 +276,21 @@ describe('CASA 1.1.1 brute force', () => {
     for (let i = 1; i <= 10; i++)
       expect(
         (await new Browser(() => app).signIn(person.email, 'not-the-password')).status,
-        `CASA 1.1.1: wrong password ${i}`,
+        `wrong password ${i}`,
       ).toBe(401);
     expect(
       (await new Browser(() => app).signIn(person.email, person.password)).status,
-      'CASA 1.1.1: the right password after 10 wrong',
+      'the right password after 10 wrong',
     ).toBe(429);
     at(15 * MINUTE + SECOND);
     expect(
       (await new Browser(() => app).signIn(person.email, person.password)).status,
-      'CASA 1.1.1: the right password once the 15 minutes are over',
+      'the right password once the 15 minutes are over',
     ).toBe(200);
   });
 
   test('five wrong current passwords pause changing it with 429', async () => {
-    expect(LIMITS['change-password'], 'CASA 1.1.1: change-password limit').toEqual({
+    expect(LIMITS['change-password'], 'change-password limit').toEqual({
       max: 5,
       windowSeconds: 15 * 60,
     });
@@ -305,8 +304,8 @@ describe('CASA 1.1.1 brute force', () => {
         revokeOtherSessions: true,
       });
     for (let i = 1; i <= 5; i++)
-      expect((await change('not-the-password')).status, `CASA 1.1.1: wrong current ${i}`).toBe(400);
-    expect((await change(person.password)).status, 'CASA 1.1.1: after 5 wrong').toBe(429);
+      expect((await change('not-the-password')).status, `wrong current ${i}`).toBe(400);
+    expect((await change(person.password)).status, 'after 5 wrong').toBe(429);
   });
 
   test('an emailed code takes three tries', async () => {
@@ -317,17 +316,17 @@ describe('CASA 1.1.1 brute force', () => {
       expect(
         (await post(browser, '/sign-in/email-otp', { email: person.email, otp: wrongFor(code) }))
           .status,
-        `CASA 1.1.1: wrong code ${i}`,
+        `wrong code ${i}`,
       ).toBe(400);
     expect(
       (await post(browser, '/sign-in/email-otp', { email: person.email, otp: code })).status,
-      'CASA 1.1.1: the right code after 3 wrong',
+      'the right code after 3 wrong',
     ).toBe(403);
     expect(await signedInAs(browser)).toBeNull();
   });
 
   test('ten wrong codes for one address in an hour answer 429', async () => {
-    expect(LIMITS['email-code'], 'CASA 1.1.1: wrong-code limit').toEqual({
+    expect(LIMITS['email-code'], 'wrong-code limit').toEqual({
       max: 10,
       windowSeconds: 60 * 60,
     });
@@ -336,36 +335,36 @@ describe('CASA 1.1.1 brute force', () => {
     const wrong = wrongFor(codeTo(person.email));
     // The code itself is spent after three (403, then 400 once it is gone); the address is not yet.
     for (let i = 1; i <= 10; i++)
-      expect([400, 403], `CASA 1.1.1: wrong code ${i}`).toContain(
+      expect([400, 403], `wrong code ${i}`).toContain(
         (await post(browser, '/sign-in/email-otp', { email: person.email, otp: wrong })).status,
       );
     expect(
       (await post(browser, '/sign-in/email-otp', { email: person.email, otp: wrong })).status,
-      'CASA 1.1.1: the 11th wrong code',
+      'the 11th wrong code',
     ).toBe(429);
   });
 
   test('at most five codes are emailed to one address in 15 minutes', async () => {
-    expect(LIMITS['sign-in-code'], 'CASA 1.1.1: codes-sent limit').toEqual({
+    expect(LIMITS['sign-in-code'], 'codes-sent limit').toEqual({
       max: 5,
       windowSeconds: 15 * 60,
     });
     const person = await member('emery');
     const before = sentTo(person.email);
     for (let i = 0; i < 7; i++) await askCode(person.email);
-    expect(sentTo(person.email) - before, 'CASA 1.1.1: codes sent of 7 asked').toBe(5);
+    expect(sentTo(person.email) - before, 'codes sent of 7 asked').toBe(5);
   });
 
   test('a password is 10 to 128 characters', async () => {
-    expect(MIN_PASSWORD_LENGTH, 'CASA 1.1.1: shortest password').toBe(10);
+    expect(MIN_PASSWORD_LENGTH, 'shortest password').toBe(10);
     const accept = (token: string, password: string) =>
       new Browser(() => app).json('/v1/invites/accept', { token, name: 'Finley', password });
     const token = await inviteToken('finley@example.com');
-    expect((await accept(token, 'a'.repeat(9))).status, 'CASA 1.1.1: 9').toBe(400);
-    expect((await accept(token, 'b'.repeat(129))).status, 'CASA 1.1.1: 129').toBe(400);
-    expect((await accept(token, 'c'.repeat(128))).status, 'CASA 1.1.1: 128').toBe(200);
+    expect((await accept(token, 'a'.repeat(9))).status, '9').toBe(400);
+    expect((await accept(token, 'b'.repeat(129))).status, '129').toBe(400);
+    expect((await accept(token, 'c'.repeat(128))).status, '128').toBe(200);
     const other = await inviteToken('gray@example.com');
-    expect((await accept(other, 'gray-pass1')).status, 'CASA 1.1.1: 10').toBe(200);
+    expect((await accept(other, 'gray-pass1')).status, '10').toBe(200);
 
     // Changing it holds to the same lengths.
     const browser = new Browser(() => app);
@@ -382,7 +381,7 @@ describe('CASA 1.1.1 brute force', () => {
             newPassword,
           })
         ).status,
-        `CASA 1.1.1: changing to ${newPassword.length} characters`,
+        `changing to ${newPassword.length} characters`,
       ).toBe(status);
   });
 
@@ -393,7 +392,7 @@ describe('CASA 1.1.1 brute force', () => {
       name: 'Harper',
       password: BREACHED,
     });
-    expect(refused.status, 'CASA 1.1.1: breached password at an invite').toBe(400);
+    expect(refused.status, 'breached password at an invite').toBe(400);
     expect(JSON.stringify(await refused.json())).toContain('known data breaches');
     const person = await member('indigo');
     const signedIn = new Browser(() => app);
@@ -402,12 +401,11 @@ describe('CASA 1.1.1 brute force', () => {
       currentPassword: person.password,
       newPassword: BREACHED,
     });
-    expect(changed.status, 'CASA 1.1.1: breached password on a change').toBe(400);
+    expect(changed.status, 'breached password on a change').toBe(400);
     expect(((await changed.json()) as { code: string }).code).toBe('PASSWORD_COMPROMISED');
     const hash = await sha1Hex(BREACHED);
     expect(pwnedAsked.length).toBeGreaterThan(0);
-    for (const path of pwnedAsked)
-      expect(path, 'CASA 1.1.1: k-anonymity').toMatch(/\/[0-9A-F]{5}$/);
+    for (const path of pwnedAsked) expect(path, 'k-anonymity').toMatch(/\/[0-9A-F]{5}$/);
     expect(pwnedAsked.join()).not.toContain(hash.slice(5));
   });
 
@@ -418,10 +416,10 @@ describe('CASA 1.1.1 brute force', () => {
     for (let i = 1; i <= 5; i++)
       expect(
         (await post(browser, '/two-factor/verify-totp', { code: await wrongTotp(uri) })).status,
-        `CASA 1.1.1: wrong authenticator code ${i}`,
+        `wrong authenticator code ${i}`,
       ).toBe(401);
     const sixth = await post(browser, '/two-factor/verify-totp', { code: await totp(uri) });
-    expect(sixth.status, 'CASA 1.1.1: the right code after 5 wrong').toBe(400);
+    expect(sixth.status, 'the right code after 5 wrong').toBe(400);
     expect(await signedInAs(browser)).toBeNull();
   });
 
@@ -437,39 +435,39 @@ describe('CASA 1.1.1 brute force', () => {
     const locked = await challenge(person);
     expect(
       (await post(locked, '/two-factor/verify-totp', { code: await totp(uri) })).status,
-      'CASA 1.1.1: the right code after 10 failures',
+      'the right code after 10 failures',
     ).toBe(429);
     at(14 * MINUTE);
     const still = await challenge(person);
     expect(
       (await post(still, '/two-factor/verify-totp', { code: await totp(uri) })).status,
-      'CASA 1.1.1: still locked at 14 minutes',
+      'still locked at 14 minutes',
     ).toBe(429);
     at(15 * MINUTE + SECOND);
     const after = await challenge(person);
     expect(
       (await post(after, '/two-factor/verify-totp', { code: await totp(uri) })).status,
-      'CASA 1.1.1: unlocked after 15 minutes',
+      'unlocked after 15 minutes',
     ).toBe(200);
   });
 });
 
-describe('CASA 1.1.2 initial codes random and short-lived', () => {
+describe('initial codes random and short-lived', () => {
   test('an emailed code is eight of 23456789ABCDEFGHJKMNPQRSTUVWXYZ, with a letter and a digit (D226)', async () => {
-    expect(EMAIL_CODE_ALPHABET, 'CASA 1.1.2: alphabet').toBe('23456789ABCDEFGHJKMNPQRSTUVWXYZ');
-    expect(EMAIL_CODE_LENGTH, 'CASA 1.1.2: length').toBe(8);
+    expect(EMAIL_CODE_ALPHABET, 'alphabet').toBe('23456789ABCDEFGHJKMNPQRSTUVWXYZ');
+    expect(EMAIL_CODE_LENGTH, 'length').toBe(8);
     const person = await member('lane');
     await askCode(person.email);
     const sent = [codeTo(person.email), ...Array.from({ length: 500 }, () => emailCode())];
     for (const code of sent) {
-      expect(code, 'CASA 1.1.2: code shape').toMatch(/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/);
-      expect(code, 'CASA 1.1.2: a letter').toMatch(/[A-Z]/);
-      expect(code, 'CASA 1.1.2: a digit').toMatch(/[0-9]/);
+      expect(code, 'code shape').toMatch(/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/);
+      expect(code, 'a letter').toMatch(/[A-Z]/);
+      expect(code, 'a digit').toMatch(/[0-9]/);
     }
   });
 
   test('an emailed code works for 10 minutes', async () => {
-    expect(EMAIL_CODE_SECONDS, 'CASA 1.1.2: code lifetime').toBe(600);
+    expect(EMAIL_CODE_SECONDS, 'code lifetime').toBe(600);
     const person = await member('morgan');
     const at = fakeClock();
     const late = await askCode(person.email);
@@ -477,7 +475,7 @@ describe('CASA 1.1.2 initial codes random and short-lived', () => {
     expect(
       (await post(late, '/sign-in/email-otp', { email: person.email, otp: codeTo(person.email) }))
         .status,
-      'CASA 1.1.2: a code after 10 minutes',
+      'a code after 10 minutes',
     ).toBe(400);
     const inTime = await askCode(person.email);
     at(10 * MINUTE + SECOND + 9 * MINUTE + 50 * SECOND);
@@ -488,7 +486,7 @@ describe('CASA 1.1.2 initial codes random and short-lived', () => {
           otp: codeTo(person.email),
         })
       ).status,
-      'CASA 1.1.2: a code within 10 minutes',
+      'a code within 10 minutes',
     ).toBe(200);
   });
 
@@ -502,7 +500,7 @@ describe('CASA 1.1.2 initial codes random and short-lived', () => {
     expect(
       (await post(new Browser(() => app), '/sign-in/email-otp', { email: person.email, otp: code }))
         .status,
-      'CASA 1.1.2: a used code',
+      'a used code',
     ).toBe(400);
   });
 
@@ -511,9 +509,9 @@ describe('CASA 1.1.2 initial codes random and short-lived', () => {
     await askCode(person.email);
     const code = codeTo(person.email);
     const rows = await verificationsNaming(person.email);
-    expect(rows.length, 'CASA 1.1.2: a stored code').toBeGreaterThan(0);
+    expect(rows.length, 'a stored code').toBeGreaterThan(0);
     for (const row of rows) {
-      expect(row.value, 'CASA 1.1.2: stored code').not.toContain(code);
+      expect(row.value, 'stored code').not.toContain(code);
       expect(row.identifier).not.toContain(code);
     }
   });
@@ -521,26 +519,24 @@ describe('CASA 1.1.2 initial codes random and short-lived', () => {
   test('a first sign-in link is 256 random bits, kept as its SHA-256, and works once', async () => {
     const link = await firstSignInLinkFor('parker.guest@example.com');
     const token = new URL(link).searchParams.get('token')!;
-    expect(token, 'CASA 1.1.2: 32 random bytes, base64url').toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(token, '32 random bytes, base64url').toMatch(/^[A-Za-z0-9_-]{43}$/);
     const rows = (await harness.db.select().from(schema.verification)).filter((row) =>
       row.identifier.startsWith('first-sign-in:'),
     );
     expect(
       rows.map((row) => row.identifier),
-      'CASA 1.1.2: stored as SHA-256',
+      'stored as SHA-256',
     ).toContain(`first-sign-in:${await sha256Hex(token)}`);
     expect(JSON.stringify(rows)).not.toContain(token);
     const guest = new Browser(() => app);
     expect((await guest.request(link)).status).toBe(302);
     expect(await signedInAs(guest)).toBe('parker.guest@example.com');
     const again = await new Browser(() => app).request(link);
-    expect(again.headers.get('location'), 'CASA 1.1.2: a used link').toBe(
-      '/app/login?error=INVALID_TOKEN',
-    );
+    expect(again.headers.get('location'), 'a used link').toBe('/app/login?error=INVALID_TOKEN');
   });
 
   test('a first sign-in link lasts 24 hours (D225)', async () => {
-    expect(FIRST_SIGN_IN_SECONDS, 'CASA 1.1.2: first sign-in link lifetime').toBe(24 * 60 * 60);
+    expect(FIRST_SIGN_IN_SECONDS, 'first sign-in link lifetime').toBe(24 * 60 * 60);
     const at = fakeClock();
     const link = await firstSignInLinkFor('quinn.guest@example.com');
     const token = new URL(link).searchParams.get('token')!;
@@ -548,11 +544,11 @@ describe('CASA 1.1.2 initial codes random and short-lived', () => {
     const row = (await harness.db.select().from(schema.verification)).find(
       (one) => one.identifier === identifier,
     )!;
-    expect(row.expiresAt.getTime() - Date.now(), 'CASA 1.1.2: stored lifetime').toBe(24 * HOUR);
+    expect(row.expiresAt.getTime() - Date.now(), 'stored lifetime').toBe(24 * HOUR);
     at(24 * HOUR + MINUTE);
     const guest = new Browser(() => app);
     const late = await guest.request(`/api/auth/first-sign-in?token=${token}`);
-    expect(late.headers.get('location'), 'CASA 1.1.2: a link after 24 hours').toBe(
+    expect(late.headers.get('location'), 'a link after 24 hours').toBe(
       '/app/login?error=INVALID_TOKEN',
     );
     expect(await signedInAs(guest)).toBeNull();
@@ -569,13 +565,13 @@ describe('CASA 1.1.2 initial codes random and short-lived', () => {
         password: `${name}-password-1`,
       });
     at(23 * HOUR + 59 * MINUTE);
-    expect((await accept(inTime, 'reese')).status, 'CASA 1.1.2: invite before 24 hours').toBe(200);
+    expect((await accept(inTime, 'reese')).status, 'invite before 24 hours').toBe(200);
     at(24 * HOUR + MINUTE);
-    expect((await accept(late, 'sage')).status, 'CASA 1.1.2: invite after 24 hours').toBe(410);
+    expect((await accept(late, 'sage')).status, 'invite after 24 hours').toBe(410);
   });
 
   test('an admin’s reset link lasts 24 hours', async () => {
-    expect(RESET_LINK_SECONDS, 'CASA 1.1.2: reset link lifetime').toBe(24 * 60 * 60);
+    expect(RESET_LINK_SECONDS, 'reset link lifetime').toBe(24 * 60 * 60);
     const people = [await member('tatum'), await member('tobin')];
     const at = fakeClock();
     const [inTime, late] = await Promise.all(
@@ -593,13 +589,13 @@ describe('CASA 1.1.2 initial codes random and short-lived', () => {
         })
       ).status;
     at(23 * HOUR + 59 * MINUTE);
-    expect(await reset(inTime!), 'CASA 1.1.2: a reset link before 24 hours').toBe(200);
+    expect(await reset(inTime!), 'a reset link before 24 hours').toBe(200);
     at(24 * HOUR + MINUTE);
-    expect(await reset(late!), 'CASA 1.1.2: a reset link after 24 hours').toBe(400);
+    expect(await reset(late!), 'a reset link after 24 hours').toBe(400);
   });
 });
 
-describe('CASA 1.1.3 password storage', () => {
+describe('password storage', () => {
   test('a password is kept as scrypt with a salt of its own, never as itself', async () => {
     const one = await member('umber');
     const two = await member('vale');
@@ -624,9 +620,7 @@ describe('CASA 1.1.3 password storage', () => {
       }),
     );
     for (const hash of stored) {
-      expect(hash, 'CASA 1.1.3: a 16-byte salt and a 64-byte key').toMatch(
-        /^[0-9a-f]{32}:[0-9a-f]{128}$/,
-      );
+      expect(hash, 'a 16-byte salt and a 64-byte key').toMatch(/^[0-9a-f]{32}:[0-9a-f]{128}$/);
       expect(hash).not.toContain('shared-password-1');
       const [salt, key] = hash.split(':') as [string, string];
       // scrypt, N = 16384, r = 16, p = 1, as Better Auth hashes it.
@@ -636,16 +630,16 @@ describe('CASA 1.1.3 password storage', () => {
         p: 1,
         maxmem: 128 * 16384 * 16 * 2,
       });
-      expect(hex(derived), 'CASA 1.1.3: scrypt').toBe(key);
+      expect(hex(derived), 'scrypt').toBe(key);
     }
-    expect(stored[0], 'CASA 1.1.3: per-password salt').not.toBe(stored[1]);
+    expect(stored[0], 'per-password salt').not.toBe(stored[1]);
   });
 });
 
-describe('CASA 1.3.1 out-of-band verifier expiry', () => {
+describe('out-of-band verifier expiry', () => {
   test('codes last 10 minutes and first sign-in links 24 hours', () => {
-    expect(EMAIL_CODE_SECONDS, 'CASA 1.3.1: code lifetime').toBe(10 * 60);
-    expect(FIRST_SIGN_IN_SECONDS, 'CASA 1.3.1: first sign-in link lifetime').toBe(24 * 60 * 60);
+    expect(EMAIL_CODE_SECONDS, 'code lifetime').toBe(10 * 60);
+    expect(FIRST_SIGN_IN_SECONDS, 'first sign-in link lifetime').toBe(24 * 60 * 60);
   });
 
   test('a password reset code lasts 10 minutes', async () => {
@@ -661,20 +655,20 @@ describe('CASA 1.3.1 out-of-band verifier expiry', () => {
           password: 'wren-password-2',
         })
       ).status,
-      'CASA 1.3.1: a reset code after 10 minutes',
+      'a reset code after 10 minutes',
     ).toBe(400);
   });
 
   test('a phone’s hand-off code lasts 60 seconds', async () => {
-    expect(EXCHANGE_SECONDS, 'CASA 1.3.1: hand-off lifetime').toBe(60);
+    expect(EXCHANGE_SECONDS, 'hand-off lifetime').toBe(60);
     const person = await member('xander');
     const at = fakeClock();
     const late = await phoneHandOff(person);
     const inTime = await phoneHandOff(person);
     at(50 * SECOND);
-    expect((await exchange(inTime)).status, 'CASA 1.3.1: hand-off within 60 s').toBe(200);
+    expect((await exchange(inTime)).status, 'hand-off within 60 s').toBe(200);
     at(61 * SECOND);
-    expect((await exchange(late)).status, 'CASA 1.3.1: hand-off after 60 s').toBe(401);
+    expect((await exchange(late)).status, 'hand-off after 60 s').toBe(401);
   });
 
   test('a pending second step lasts 10 minutes', async () => {
@@ -684,18 +678,18 @@ describe('CASA 1.3.1 out-of-band verifier expiry', () => {
     const browser = await challenge(person);
     at(10 * MINUTE + SECOND);
     const late = await post(browser, '/two-factor/verify-totp', { code: await totp(uri) });
-    expect(late.status, 'CASA 1.3.1: second step after 10 minutes').toBeGreaterThanOrEqual(400);
+    expect(late.status, 'second step after 10 minutes').toBeGreaterThanOrEqual(400);
     expect(await signedInAs(browser)).toBeNull();
     const fresh = await challenge(person);
     at(10 * MINUTE + SECOND + 9 * MINUTE);
     expect(
       (await post(fresh, '/two-factor/verify-totp', { code: await totp(uri) })).status,
-      'CASA 1.3.1: second step within 10 minutes',
+      'second step within 10 minutes',
     ).toBe(200);
   });
 });
 
-describe('CASA 1.3.2 out-of-band verifier single use', () => {
+describe('out-of-band verifier single use', () => {
   test('a code is deleted once used, and after three wrong tries', async () => {
     const used = await member('zion');
     const browser = await askCode(used.email);
@@ -703,7 +697,7 @@ describe('CASA 1.3.2 out-of-band verifier single use', () => {
       (await post(browser, '/sign-in/email-otp', { email: used.email, otp: codeTo(used.email) }))
         .status,
     ).toBe(200);
-    expect(await verificationsNaming(used.email), 'CASA 1.3.2: used code').toEqual([]);
+    expect(await verificationsNaming(used.email), 'used code').toEqual([]);
 
     const tried = await member('ari');
     const guessing = await askCode(tried.email);
@@ -713,7 +707,7 @@ describe('CASA 1.3.2 out-of-band verifier single use', () => {
     expect(
       (await post(guessing, '/sign-in/email-otp', { email: tried.email, otp: code })).status,
     ).toBe(403);
-    expect(await verificationsNaming(tried.email), 'CASA 1.3.2: code after 3 tries').toEqual([]);
+    expect(await verificationsNaming(tried.email), 'code after 3 tries').toEqual([]);
   });
 
   test('a first sign-in link works once', async () => {
@@ -723,14 +717,14 @@ describe('CASA 1.3.2 out-of-band verifier single use', () => {
     );
     expect(
       (await new Browser(() => app).request(link)).headers.get('location'),
-      'CASA 1.3.2: a first sign-in link opened again',
+      'a first sign-in link opened again',
     ).toBe('/app/login?error=INVALID_TOKEN');
   });
 
   test('a phone’s hand-off code works once', async () => {
     const handOff = await phoneHandOff(await member('cruz'));
     expect((await exchange(handOff)).status).toBe(200);
-    expect((await exchange(handOff)).status, 'CASA 1.3.2: hand-off traded again').toBe(401);
+    expect((await exchange(handOff)).status, 'hand-off traded again').toBe(401);
   });
 
   test('a connection’s OAuth state works once', async () => {
@@ -746,7 +740,7 @@ describe('CASA 1.3.2 out-of-band verifier single use', () => {
     };
     // Cancelled at Google: the attempt is spent all the same.
     expect(await back(`state=${state}&error=access_denied`)).not.toContain('invalid_state');
-    expect(await back(`state=${state}&code=stolen-code`), 'CASA 1.3.2: state used again').toContain(
+    expect(await back(`state=${state}&code=stolen-code`), 'state used again').toContain(
       'invalid_state',
     );
   });
@@ -761,7 +755,7 @@ describe('CASA 1.3.2 out-of-band verifier single use', () => {
     const again = await challenge(person);
     expect(
       (await post(again, '/two-factor/verify-backup-code', { code: backupCodes[0] })).status,
-      'CASA 1.3.2: a backup code used again',
+      'a backup code used again',
     ).toBeGreaterThanOrEqual(400);
     expect(await signedInAs(again)).toBeNull();
   });
@@ -777,11 +771,11 @@ describe('CASA 1.3.2 out-of-band verifier single use', () => {
       password: 'flynn-password-2',
     });
     expect(reset.status).toBe(200);
-    expect(await signedInAs(before), 'CASA 1.3.2: a session from before the reset').toBeNull();
+    expect(await signedInAs(before), 'a session from before the reset').toBeNull();
   });
 });
 
-describe('CASA 1.3.3 out-of-band verifier randomness', () => {
+describe('out-of-band verifier randomness', () => {
   test('an emailed code draws every character evenly, redrawing bytes over 247', () => {
     // 248 = 8 × 31: bytes from there up would favour the first characters, so are drawn again.
     const bytes = [248, 255, 0, 30, 31, 247, 1, 2, 3, 40];
@@ -789,9 +783,9 @@ describe('CASA 1.3.3 out-of-band verifier randomness', () => {
       into.set(bytes.splice(0, into.length));
       return into;
     });
-    expect(code, 'CASA 1.3.3: rejection sampling').toBe('2Z2Z345B');
+    expect(code, 'rejection sampling').toBe('2Z2Z345B');
     const seen = new Set(Array.from({ length: 200 }, () => emailCode()));
-    expect(seen.size, 'CASA 1.3.3: 200 codes, no repeat').toBe(200);
+    expect(seen.size, '200 codes, no repeat').toBe(200);
   });
 
   test('links, invites, states and hand-off codes are long random tokens', async () => {
@@ -819,11 +813,11 @@ describe('CASA 1.3.3 out-of-band verifier randomness', () => {
       ['OAuth state (32 bytes)', state, 43],
       ['phone hand-off (32 bytes)', handOff, 43],
     ] as const)
-      expect(token, `CASA 1.3.3: ${what}`).toMatch(new RegExp(`^[A-Za-z0-9_-]{${chars}}$`));
+      expect(token, `${what}`).toMatch(new RegExp(`^[A-Za-z0-9_-]{${chars}}$`));
   });
 });
 
-describe('CASA 1.3.4 out-of-band verifier brute force', () => {
+describe('out-of-band verifier brute force', () => {
   test('once an address has had ten wrong codes, even the right one is refused', async () => {
     const person = await member('jules');
     const browser = await askCode(person.email);
@@ -835,7 +829,7 @@ describe('CASA 1.3.4 out-of-band verifier brute force', () => {
     expect(
       (await post(fresh, '/sign-in/email-otp', { email: person.email, otp: codeTo(person.email) }))
         .status,
-      'CASA 1.3.4: the right code while paused',
+      'the right code while paused',
     ).toBe(429);
   });
 
@@ -850,8 +844,8 @@ describe('CASA 1.3.4 out-of-band verifier brute force', () => {
       /\/reset-password\/([^?]+)/,
     )![1]!;
     const invite = await inviteToken('marlo@example.com');
-    expect(bits(firstSignIn), 'CASA 1.3.4: first sign-in link').toBe(256);
-    expect(bits(invite), 'CASA 1.3.4: invite').toBe(256);
-    expect(bits(reset), 'CASA 1.3.4: reset link').toBe(192);
+    expect(bits(firstSignIn), 'first sign-in link').toBe(256);
+    expect(bits(invite), 'invite').toBe(256);
+    expect(bits(reset), 'reset link').toBe(192);
   });
 });

@@ -1,7 +1,6 @@
 /**
- * Google CASA AL1, configuration and operations (6.2.1 to 6.7.1): what the
- * product passed with, pinned so a change that undoes it fails here naming
- * the test case. Errors reach the client without a stack, CORS trusts no
+ * Configuration and operations, pinned so a change that undoes it fails
+ * here. Errors reach the client without a stack, CORS trusts no
  * origin with credentials, the log holds no credential, signing out expires
  * the session cookies, and provider tokens are sealed under a key the
  * database alone cannot give.
@@ -31,8 +30,8 @@ import { ADMIN, assistantToken, BASE, Browser, SECRET, setUp } from '../helpers.
 const CLIENT = 'https://client.example/oauth/metadata.json';
 const CALLBACK = 'https://client.example/callback';
 const WEB_APP = 'https://web.example.com';
-const GOOGLE_ACCESS = 'ya29.casa-plain-access';
-const GOOGLE_REFRESH = '1//casa-plain-refresh';
+const GOOGLE_ACCESS = 'ya29.probe-plain-access';
+const GOOGLE_REFRESH = '1//probe-plain-refresh';
 
 let harness: Awaited<ReturnType<typeof testStorage>>;
 let embassy: Embassy;
@@ -68,7 +67,7 @@ async function outbound(input: Request | string | URL, init?: RequestInit): Prom
       scope: granted,
     });
   if (url.hostname === 'openidconnect.googleapis.com')
-    return Response.json({ sub: 'g-casa', email: 'casa@example.com' });
+    return Response.json({ sub: 'g-probe', email: 'probe@example.com' });
   return new Response('unexpected', { status: 599 });
 }
 
@@ -96,8 +95,8 @@ beforeAll(async () => {
     },
     hooks: {
       routes: (outer) =>
-        outer.get('/casa/fails', () => {
-          throw new TypeError('Cannot read properties of undefined (reading "casa")');
+        outer.get('/probe/fails', () => {
+          throw new TypeError('Cannot read properties of undefined (reading "probe")');
         }),
     },
   });
@@ -149,10 +148,10 @@ const preflight = (path: string, origin: string) =>
     },
   });
 
-describe('CASA 6.2.1 debug mode off', () => {
+describe('debug mode off', () => {
   test('an unexpected error reaches the client without its stack', async () => {
-    const response = await app.request(`${BASE}/casa/fails`);
-    expect(response.status, 'CASA 6.2.1: a 500').toBe(500);
+    const response = await app.request(`${BASE}/probe/fails`);
+    expect(response.status, 'a 500').toBe(500);
     const text = await response.text();
     expect(Object.keys(JSON.parse(text) as object).sort()).toEqual([
       'error',
@@ -160,8 +159,8 @@ describe('CASA 6.2.1 debug mode off', () => {
       'reason',
       'trace_id',
     ]);
-    for (const leak of ['TypeError', 'casa', ' at ', '.ts:', 'stack'])
-      expect(text, `CASA 6.2.1: no "${leak}" in the body`).not.toContain(leak);
+    for (const leak of ['TypeError', 'probe', ' at ', '.ts:', 'stack'])
+      expect(text, `no "${leak}" in the body`).not.toContain(leak);
   });
 
   test('the server’s own routes answer a failure the same way', async () => {
@@ -174,12 +173,12 @@ describe('CASA 6.2.1 debug mode off', () => {
     const response = await inner.request('/v1/boom');
     expect(response.status).toBe(500);
     const text = await response.text();
-    expect(text, 'CASA 6.2.1').not.toContain('db-internal');
+    expect(text).not.toContain('db-internal');
     expect(text).not.toContain(' at ');
   });
 });
 
-describe('CASA 6.3.1 origin not used for access control', () => {
+describe('origin not used for access control', () => {
   test('/mcp and /.well-known allow any origin, without credentials', async () => {
     for (const response of [
       await preflight('/mcp', 'https://evil.example'),
@@ -187,17 +186,14 @@ describe('CASA 6.3.1 origin not used for access control', () => {
         headers: { origin: 'https://evil.example' },
       }),
     ]) {
-      expect(response.headers.get('access-control-allow-origin'), 'CASA 6.3.1').toBe('*');
-      expect(
-        response.headers.get('access-control-allow-credentials'),
-        'CASA 6.3.1: no credentials',
-      ).toBeNull();
+      expect(response.headers.get('access-control-allow-origin')).toBe('*');
+      expect(response.headers.get('access-control-allow-credentials'), 'no credentials').toBeNull();
     }
   });
 
   test('/v1 answers CORS only to an exact allowlisted origin, without credentials', async () => {
     const allowed = await preflight('/v1/me', WEB_APP);
-    expect(allowed.headers.get('access-control-allow-origin'), 'CASA 6.3.1').toBe(WEB_APP);
+    expect(allowed.headers.get('access-control-allow-origin')).toBe(WEB_APP);
     expect(allowed.headers.get('access-control-allow-credentials')).toBeNull();
     for (const origin of [
       'https://evil.example',
@@ -208,7 +204,7 @@ describe('CASA 6.3.1 origin not used for access control', () => {
     ])
       expect(
         (await preflight('/v1/me', origin)).headers.get('access-control-allow-origin'),
-        `CASA 6.3.1: ${origin}`,
+        `${origin}`,
       ).toBeNull();
   });
 
@@ -218,18 +214,18 @@ describe('CASA 6.3.1 origin not used for access control', () => {
         const response = await preflight(path, origin);
         expect(
           response.headers.get('access-control-allow-origin'),
-          `CASA 6.3.1: ${path} from ${origin}`,
+          `${path} from ${origin}`,
         ).toBeNull();
         expect(response.headers.get('access-control-allow-credentials')).toBeNull();
       }
   });
 });
 
-describe('CASA 6.5.1 no credentials in logs', () => {
+describe('no credentials in logs', () => {
   test('signing in, letting an assistant in and calling /mcp log no token or password', async () => {
     lines.length = 0;
     const browser = new Browser(() => app);
-    expect((await browser.signIn(ADMIN.email, 'wrong-password-casa')).status).toBe(401);
+    expect((await browser.signIn(ADMIN.email, 'wrong-password-probe')).status).toBe(401);
     expect((await browser.signIn(ADMIN.email, ADMIN.password)).status).toBe(200);
     const token = await assistantToken(() => app, browser, CLIENT, CALLBACK);
     assistantAccess = token;
@@ -239,17 +235,17 @@ describe('CASA 6.5.1 no credentials in logs', () => {
         headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
         body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}',
       });
-    await app.request(`${BASE}/casa/fails`, { headers: { authorization: `Bearer ${token}` } });
+    await app.request(`${BASE}/probe/fails`, { headers: { authorization: `Bearer ${token}` } });
     const logged = JSON.stringify(lines);
     const session = browser.cookieList().map(([, value]) => value);
     for (const secret of [
       ADMIN.password,
-      'wrong-password-casa',
+      'wrong-password-probe',
       token,
       token.split('.')[2]!,
       ...session,
     ])
-      expect(logged, 'CASA 6.5.1: a credential in the log').not.toContain(secret);
+      expect(logged, 'a credential in the log').not.toContain(secret);
     // The failure is logged, so the check above read real lines.
     expect(lines.map((line) => line.event)).toContain('request.unhandled');
   });
@@ -263,7 +259,7 @@ describe('CASA 6.5.1 no credentials in logs', () => {
       body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}',
     });
     const told = JSON.stringify(limited);
-    expect(told, 'CASA 6.5.1: the bearer token reached the limiter').not.toContain(token);
+    expect(told, 'the bearer token reached the limiter').not.toContain(token);
     expect(limited.map((call) => (call as { credential?: unknown }).credential)).toContain(
       await tokenHash(token),
     );
@@ -280,12 +276,12 @@ describe('CASA 6.5.1 no credentials in logs', () => {
       ).status,
     ).toBe(200);
     await asking.json('/api/auth/sign-in/email-otp', { email: ADMIN.email, otp: '2222AAAA' });
-    await asking.signIn(ADMIN.email, 'wrong-password-casa');
+    await asking.signIn(ADMIN.email, 'wrong-password-probe');
     const keys = (await harness.db.select().from(schema.rateLimits)).map((row) => row.key);
     expect(keys.some((key) => key.startsWith('email-code:'))).toBe(true);
     expect(keys.some((key) => key.startsWith('sign-in-code:'))).toBe(true);
     for (const key of keys)
-      expect(key, 'CASA 6.5.1: an address in a limiter key').not.toMatch(/@|example\.com/);
+      expect(key, 'an address in a limiter key').not.toMatch(/@|example\.com/);
   });
 
   test('stored data that fails its schema is logged without its values', async () => {
@@ -296,17 +292,15 @@ describe('CASA 6.5.1 no credentials in logs', () => {
       onError({ error: (event, fields) => logged.push({ event, fields }), warn() {} }, () => {}),
     );
     inner.get('/v1/row', (c) =>
-      c.json(z.object({ token: z.number() }).parse({ token: 'ya29.casa-stored-secret' })),
+      c.json(z.object({ token: z.number() }).parse({ token: 'ya29.probe-stored-secret' })),
     );
     expect((await inner.request('/v1/row')).status).toBe(500);
     expect(logged.map((line) => line.event)).toEqual(['internal.invalid_data']);
-    expect(JSON.stringify(logged), 'CASA 6.5.1: a value in the log').not.toContain(
-      'ya29.casa-stored-secret',
-    );
+    expect(JSON.stringify(logged), 'a value in the log').not.toContain('ya29.probe-stored-secret');
   });
 });
 
-describe('CASA 6.6.1 browser storage cleared at logout', () => {
+describe('browser storage cleared at logout', () => {
   test('signing out expires the session cookies and ends the session', async () => {
     const browser = new Browser(() => app);
     expect((await browser.signIn(ADMIN.email, ADMIN.password)).status).toBe(200);
@@ -318,18 +312,18 @@ describe('CASA 6.6.1 browser storage cleared at logout', () => {
     const cleared = out.headers.getSetCookie();
     for (const [name] of session) {
       const line = cleared.find((one) => one.startsWith(`${name}=`));
-      expect(line, `CASA 6.6.1: ${name} is not cleared`).toBeDefined();
-      expect(line, `CASA 6.6.1: ${name} expires`).toMatch(/Max-Age=0/i);
+      expect(line, `${name} is not cleared`).toBeDefined();
+      expect(line, `${name} expires`).toMatch(/Max-Age=0/i);
     }
     // The old cookie is refused afterwards.
     const old = await app.request(`${BASE}/v1/me`, {
       headers: { cookie: held.map(([k, v]) => `${k}=${v}`).join('; ') },
     });
-    expect(old.status, 'CASA 6.6.1: the old session still works').toBe(401);
+    expect(old.status, 'the old session still works').toBe(401);
   });
 });
 
-describe('CASA 6.7.1 server-side secrets', () => {
+describe('server-side secrets', () => {
   test('a connected account’s tokens are stored sealed', async () => {
     const started = await owner.request('/v1/connections/google/start', { method: 'POST' });
     expect(started.status).toBe(303);
@@ -339,12 +333,12 @@ describe('CASA 6.7.1 server-side secrets', () => {
     const back = await owner.request(`/v1/connections/google/callback?state=${state}&code=c`);
     expect(back.status, await back.clone().text()).toBeLessThan(400);
     const rows = await harness.db.select().from(schema.connections);
-    const row = rows.find((one) => one.subject === 'g-casa');
+    const row = rows.find((one) => one.subject === 'g-probe');
     expect(row, 'the connection was saved').toBeDefined();
     const stored = JSON.stringify(row);
     for (const plain of [GOOGLE_ACCESS, GOOGLE_REFRESH])
-      expect(stored, 'CASA 6.7.1: a plaintext token in the database').not.toContain(plain);
-    expect(row!.accessToken, 'CASA 6.7.1: sealed by the vault').toMatch(/^v1\./);
+      expect(stored, 'a plaintext token in the database').not.toContain(plain);
+    expect(row!.accessToken, 'sealed by the vault').toMatch(/^v1\./);
     expect(row!.refreshToken).toMatch(/^v1\./);
   });
 
@@ -358,16 +352,15 @@ describe('CASA 6.7.1 server-side secrets', () => {
       open: (sealed) => service.open(sealed),
     };
     const keyring = await Keyring.open({ secret, settings, rootKey });
-    const sealed = await keyring.vault.seal('ya29.casa', 'ctx');
+    const sealed = await keyring.vault.seal('ya29.probe', 'ctx');
     // The database and the deploy secret alone open nothing.
-    await expect(
-      Keyring.open({ secret, settings }),
-      'CASA 6.7.1: opened without the root key',
-    ).rejects.toThrow(KeyringError);
+    await expect(Keyring.open({ secret, settings }), 'opened without the root key').rejects.toThrow(
+      KeyringError,
+    );
     await expect(Keyring.open({ secret, settings })).rejects.toThrow(
       'sealed by a root key this server was not given',
     );
     const again = await Keyring.open({ secret, settings, rootKey });
-    expect(await again.vault.open(sealed, 'ctx')).toBe('ya29.casa');
+    expect(await again.vault.open(sealed, 'ctx')).toBe('ya29.probe');
   });
 });

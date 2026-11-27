@@ -639,7 +639,7 @@ export async function buildServices(
   });
   const mcpAuth = auth.mcpVerifier(publicUrl, {
     cutoff: (userId, clientId) => storage.system.assistantCredentials.get(userId, clientId),
-    // A deleted account's assistants are refused at once (risk S7), as are
+    // A deleted account's assistants are refused at once, as are
     // those of one waiting for the owner's approval or declined (D146).
     exists: async (userId) => {
       const account = await auth.accounts.find(userId);

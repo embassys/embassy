@@ -15,7 +15,7 @@ import { covers, type Perm } from "./model";
 
 export type AccountAction = "disconnect" | "cleanup" | "reconnect" | "remove";
 
-/** A page at a provider that cannot revoke the app's access, where the owner removes it (S40). */
+/** A page at a provider that cannot revoke the app's access, where the owner removes it. */
 type AccessPage = { label: string; url: string };
 
 /** Where the owner still has to remove the app's access, or nothing. */

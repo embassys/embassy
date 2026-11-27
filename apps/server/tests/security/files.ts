@@ -1,5 +1,5 @@
 /**
- * The repository's files, for the CASA tests that read source and docs. The
+ * The repository's files, for the security tests that read source. The
  * server package has no Node types (it runs on Workers too), so `node:fs` is
  * loaded by a name the compiler does not resolve and given the few types used.
  */

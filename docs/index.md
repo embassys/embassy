@@ -1,6 +1,6 @@
 # Embassy wiki
 
-Status: current. Last reviewed: 2026-11-16.
+Status: current. Last reviewed: 2026-11-27.
 
 Embassy is Envoy's product as a server anyone can deploy: many people sign in to one server, connect their own accounts (Google first), and let AI assistants such as Claude and ChatGPT use them through MCP, and an assistant can ask another person on the server for their data, which that person approves, with every access logged. The mobile apps, push and the directory of servers stay with Envoy's apps and Embassys central. Start with [Product](product.md): what Embassy must do and what is built.
 
@@ -26,7 +26,6 @@ Setting up, checking a change and opening a pull request are in [CONTRIBUTING.md
 - [Compatibility with Envoy's apps and Embassys central](compatibility.md): why Embassy speaks Envoy's `/v1` API, the federation's names that stay "tenant", the `X-Envoy-Mobile-Session` header, `envoy_link_` tokens, IDs in the `https://envoy.embassys.ai/…` namespace and `central.embassys.ai` as the default central, how a deployment names its own phone apps, header, central and link prefix (`clients`), and what Envoy's server passes.
 - [Tooling](tooling.md): Vite+, pnpm and workspace conventions, and the public packages in the `@embassys` scope: how they are built, packed, checked outside the workspace, published to GitHub Packages and installed.
 - [Testing](testing.md): test layers, the check script, the GitHub Actions check and the pull request check on a maintainer's machine, deploy button tests and the local smoke test.
-- [CASA AL1 regression tests](casa.md): the 48 test cases of Google's CASA AL1 assessment, the Embassy tests that pin down each claim, and what Envoy or checks outside code cover.
 - [End-to-end test matrix](test-matrix.md): every feature on every provider through every client, run on demand.
 - [Agent evals](evals.md): scored runs of Claude and OpenAI using the tools.
 

@@ -23,7 +23,7 @@ function wait(minutes: number): string {
   return count(minutes, 'minute', 'minutes');
 }
 
-/** A pasted secret's warning starts this many days before the day it stops working (R18). */
+/** A pasted secret's warning starts this many days before the day it stops working. */
 const EXPIRY_WARNING_DAYS = 30;
 
 /**

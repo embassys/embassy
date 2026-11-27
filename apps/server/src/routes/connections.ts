@@ -109,7 +109,7 @@ export const connectionRoutes: RouteModule = (app, s) => {
 
   /**
    * Where the owner removes the app's access at a provider that cannot revoke
-   * it (S40), for a disconnect's or a removal's answer; nothing for any other.
+   * it, for a disconnect's or a removal's answer; nothing for any other.
    */
   function accessPagesOf(connector: string) {
     const auth = registry.definitions().find((d) => d.id === connector)?.auth;

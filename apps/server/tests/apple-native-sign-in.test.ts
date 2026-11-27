@@ -276,7 +276,7 @@ describe('the apps’ own Sign in with Apple', () => {
   });
 });
 
-describe('CASA 3.2.1 the apps’ Sign in with Apple checks its token, nonce and code', () => {
+describe('the apps’ Sign in with Apple checks its token, nonce and code', () => {
   test('a token, nonce or code that is not right signs nobody in and makes nobody', async () => {
     const noor = { sub: '001234.noor', email: people.noor.email };
     const forged = await generateKeyPair('RS256', { extractable: true });

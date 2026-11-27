@@ -1,6 +1,6 @@
 /**
- * Google CASA AL1 6.6.1: signing out empties the browser's storage (D228),
- * pinned so a change that leaves something behind fails naming the test case.
+ * Signing out empties the browser's storage (D228), pinned so a change that
+ * leaves something behind fails.
  */
 import { describe, expect, test } from 'vite-plus/test';
 import { clearBrowserStorage, JOIN_KEY } from '../app/browser-storage';
@@ -28,9 +28,9 @@ class MemoryStorage implements Storage {
   }
 }
 
-describe('CASA 6.6.1 browser storage cleared at logout', () => {
+describe('browser storage cleared at logout', () => {
   test('sign-out empties sessionStorage and localStorage, but for embassy.join', () => {
-    expect(JOIN_KEY, 'CASA 6.6.1: the one key kept').toBe('embassy.join');
+    expect(JOIN_KEY, 'the one key kept').toBe('embassy.join');
     const session = new MemoryStorage();
     const local = new MemoryStorage();
     session.setItem('embassy.sign-in.email', 'ada@example.com');
@@ -40,8 +40,8 @@ describe('CASA 6.6.1 browser storage cleared at logout', () => {
     local.setItem('aws_waf_token_challenge_attempts', '1');
     local.setItem(JOIN_KEY, 'credential-id');
     clearBrowserStorage({ stores: [session, local], leaving: false });
-    expect(session.length, 'CASA 6.6.1: sessionStorage left').toBe(0);
-    expect(local.length, 'CASA 6.6.1: localStorage keeps only embassy.join').toBe(1);
+    expect(session.length, 'sessionStorage left').toBe(0);
+    expect(local.length, 'localStorage keeps only embassy.join').toBe(1);
     expect(local.getItem(JOIN_KEY)).toBe('credential-id');
   });
 });

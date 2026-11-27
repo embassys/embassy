@@ -1,6 +1,6 @@
 # Permissions
 
-Status: plan, partly built. Last reviewed: 2026-11-20.
+Status: plan, partly built. Last reviewed: 2026-11-27.
 
 How one person's assistant uses another person's data on the same server, with that person's approval: Envoy's permission layer ([Product](product.md)), ported to Embassy's packages. PRs 2 to 4 below are built, and most of 5: tool calls, scope rules, requests, approving on the request page or the API, revocation, usernames, `list_grants` and `revoke_grant`, writes confirmed one by one (`packages/core/src/permissions.ts`), the request email, and the owner's pages, which are now Envoy's app ([Web app and design](web-app.md)); the rest is the plan. Envoy is the behavior reference: its permission and MCP behaviour. Where this page and Envoy disagree, Envoy wins unless [Decisions](decisions.md) says otherwise.
 
@@ -162,7 +162,7 @@ A connector stays unaware of people. Per capability it declares its `effect`, it
 
 - Envoy's request-spam controls beyond a cap on pending requests per person are not carried over (D22 keeps business rate limits out); Envoy's own backlog lists the same gap.
 - Holding a call open for a minute has not been measured on each hosting provider.
-- Prompt injection through one's own assistant is an accepted risk (security review, 2026-10-24): its calls on its own user's data run at once, and an email or document it reads may tell it to send something. Results carry the untrusted label, which the assistant may ignore; **Ask me first** on an account on the agent's page makes each use of it wait for the user ([SECURITY.md](../SECURITY.md#known-risks)).
+- Prompt injection through one's own assistant is an accepted risk: its calls on its own user's data run at once, and an email or document it reads may tell it to send something. Results carry the untrusted label, which the assistant may ignore; **Ask me first** on an account on the agent's page makes each use of it wait for the user ([SECURITY.md](../SECURITY.md#known-risks)).
 - A read is kept for ten minutes as Envoy keeps it (D37) only for capabilities that declare `keep`; for the others a follow still runs the read again while the permission covers it, and reports `permission_inactive` once a one-time permission is used. Owner review of a read before release (Envoy's `pending_review` for reads) is built only for a phone's calendar, on the phone (D54).
 - A one-time permission is spent when the read starts, even if the provider then fails. A write spends a use when the owner confirms it.
 - An ID that is not a UUID names nothing on Postgres; the store answers not found instead of passing it to the database.

@@ -71,7 +71,7 @@ export const microsoftAuth = oauth2Auth<MicrosoftSettings>({
   // The same authority: an app for one organization must use its own token endpoint.
   tokenUrl: (settings) => `${authority(settings)}/token`,
   // Microsoft has no endpoint that revokes one app's token: Disconnect forgets
-  // it here, and the owner removes the app in their Microsoft account (S40).
+  // it here, and the owner removes the app in their Microsoft account.
   accessPages: [
     { label: 'a personal account', url: 'https://account.live.com/consent/Manage' },
     { label: 'a work or school account', url: 'https://myapps.microsoft.com' },
