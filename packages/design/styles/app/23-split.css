@@ -1,0 +1,25 @@
+/* Home and Activity beside the chosen item (D254): on a wide screen the list
+   and what you chose from it side by side, as People beside a person (D186);
+   narrower, one or the other. With nothing to show beside it, the list takes
+   the whole width as before. */
+.split > .split-pane { display: none; }
+.split.has-item > .split-col { display: none; }
+.split.has-item > .split-pane { display: block; }
+@media (min-width: 1100px) {
+  .split:not(.alone) { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .split > .split-col, .split.has-item > .split-col, .split > .split-pane { display: block; min-width: 0; }
+  .split:not(.alone) .narrow, .split:not(.alone) .narrow.wide { width: 100%; margin: 0; }
+  .split:not(.alone) .home2 { width: 100%; }
+  /* In the narrow column, Home and Activity's lists lay out as on a phone. */
+  .split:not(.alone) .hduo { grid-template-columns: 1fr; }
+  .split:not(.alone) .home-hero { flex-wrap: wrap; }
+  .split:not(.alone) .home-hero .wbars.labelled { width: 100%; justify-content: space-between; margin-left: 0; }
+  .split:not(.alone) .home-hero .hn { font-size: 38px; }
+  .split:not(.alone) .act-chips > :not(.ychips) { flex: 1 1 100%; }
+  .split .split-pane .back-lnk { display: none; }
+  /* The item's title starts level with the list's. */
+  .split .split-pane > .detail { padding-top: 30px; }
+  .split .split-pane > .empty { margin-top: 96px; }
+  /* The chosen row in lime, as in People. */
+  .split .split-col .hrow.on { background: var(--here); }
+}

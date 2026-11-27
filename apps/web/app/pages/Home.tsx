@@ -4,7 +4,7 @@
 // It replaces the header inbox and the Waiting tab.
 import { AgentFace, brandOfClient, brandOfMaker } from "../ui/agentMark";
 import type { AdminData } from "@embassys/contracts";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { needsReconnect, useInbox, waitingItems } from "../App";
 import { ago, capital, DAY, num, plural, possessive, reviewConnector, when } from "../format";
 import { assistantName, askText, decideBy, joinAnd, longWeekday, plainName, reviewText } from "../plain";
@@ -19,6 +19,9 @@ import { Agent, Icon } from "../ui/icons";
 import { AccountTile } from "../ui/entities";
 import { SkRows, SkWeek } from "../ui/Skeleton";
 import { PageTitle } from "../ui/title";
+import { Split, useWide } from "../ui/split";
+import { RequestPage } from "./Request";
+import { ReviewPage } from "./ResultCard";
 import { liveAssistants, reviewAssistant, thingOf } from "./assistants";
 import { directionLoad, manyAccountKinds, throughLinks, weekBars, weekLoad, weekTotals, type DirectionData, type Week } from "./model";
 import { NameLine, Status } from "./rows";
@@ -204,7 +207,24 @@ function NewDeviceNotice() {
   );
 }
 
-export function HomePage() {
+/**
+ * Home beside what waits (D254): on a wide screen, Home and the request or
+ * result you chose side by side, the soonest to expire until you choose, and
+ * the next one once you decide. Narrower, or with nothing waiting, Home alone
+ * and each item at its own address.
+ */
+export function HomeSplit({ selected, children }: { selected?: string; children?: ReactNode }) {
+  const wide = useWide();
+  const inbox = useInbox();
+  const items = useMemo(() => waitingItems(inbox), [inbox.requests, inbox.reviews]); // eslint-disable-line react-hooks/exhaustive-deps
+  const first = wide && !selected ? items[0] : undefined;
+  const item = children ?? (first && (first.kind === "review" ? <ReviewPage id={first.id} /> : <RequestPage id={first.id} />));
+  // A new item starts afresh, as on its own page.
+  const shown = item ? <Fragment key={selected ?? first?.id}>{item}</Fragment> : undefined;
+  return <Split className="home-split" chosen={!!selected} list={<HomePage chosen={selected ?? first?.id} />} item={shown} />;
+}
+
+export function HomePage({ chosen }: { chosen?: string } = {}) {
   const { me } = useReady();
   const guest = useGuest();
   const inbox = useInbox();
@@ -270,6 +290,7 @@ export function HomePage() {
                   return (
                     <YoursRow
                       key={i.id}
+                      on={i.id === chosen}
                       r={i.review}
                       who={reviewAssistant(i.review)}
                       owner={i.review.owner ?? undefined}
@@ -289,7 +310,7 @@ export function HomePage() {
                 const line = [i.who.handle && "@" + i.who.handle, from, purpose && `“${purpose}”`].filter(Boolean).join(" · ");
                 return (
                   <li key={i.id} className="hrow-li" data-waiting={i.id} data-kind={i.kind}>
-                    <Link className="hrow" to={to} title={purpose ? `“${purpose}”` : undefined}>
+                    <Link className={"hrow" + (i.id === chosen ? " on" : "")} to={to} title={purpose ? `“${purpose}”` : undefined} aria-current={i.id === chosen ? "true" : undefined}>
                       {/* The person's initial; the badge says it is their agent asking, or a result to check. */}
                       <span className="face">
                         <Avatar id={i.who.id} name={name} />
@@ -390,13 +411,13 @@ function Due({ at }: { at: string }) {
  * hold (Ask me): its mark with a tick, "ChatGPT asks you first", and whose
  * data it is. The page opens the same result check as anyone else's.
  */
-function YoursRow({ r, who, owner, me }: { r: ReviewItem; who: { id?: string; name: string }; owner?: { id: string; display_name: string }; me: string }) {
+function YoursRow({ r, who, owner, me, on }: { r: ReviewItem; who: { id?: string; name: string }; owner?: { id: string; display_name: string }; me: string; on: boolean }) {
   const mutation = r.effect === "mutation";
   const whose = !owner ? "" : owner.id === me ? "your " : possessive(owner.display_name) + " ";
   const line = whose ? "In " + whose + thingOf(reviewConnector(r)) : capital(plainName(r.template, "") || "One use to confirm");
   return (
     <li className="hrow-li" data-waiting={r.review_id} data-kind="review" data-yours>
-      <Link className="hrow" to={paths.review(r.review_id)} title={r.purpose ? `“${r.purpose}”` : undefined}>
+      <Link className={"hrow" + (on ? " on" : "")} to={paths.review(r.review_id)} title={r.purpose ? `“${r.purpose}”` : undefined} aria-current={on ? "true" : undefined}>
         <span className="face">
           <Agent color={colorFor(who.id ?? me)} />
           <span className={"face-b" + (mutation ? " act" : "")} aria-hidden="true">

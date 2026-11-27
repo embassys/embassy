@@ -1,6 +1,6 @@
 # Decisions
 
-Status: decision history. Last reviewed: 2026-11-25.
+Status: decision history. Last reviewed: 2026-11-27.
 
 Each entry records a choice and the technical reason for it. Mark superseded entries instead of rewriting them.
 
@@ -219,6 +219,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D251](#d251-a-deployment-can-keep-tools-from-one-companys-assistants-2026-11-25): A deployment can keep tools from one company's assistants. _current._
 - [D252](#d252-muses-agents-carry-the-muse-mark-2026-11-27): Muse's agents carry the Muse mark. _current._
 - [D253](#d253-embassy-is-developed-in-a-private-repository-and-published-by-an-export-2026-11-27): Embassy is developed in a private repository and published by an export. _current._
+- [D254](#d254-home-and-activity-beside-the-chosen-item-on-a-wide-screen-2026-11-24): Home and Activity beside the chosen item on a wide screen. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1520,3 +1521,12 @@ An agent from Muse, Meta's personal agent, is drawn as Claude's and ChatGPT's ar
 ## D253. Embassy is developed in a private repository and published by an export (2026-11-27)
 
 Work happens in a private repository; the public `embassys/embassy` gets one commit for each commit on its main that changes what is published, made by a workflow (`.github/workflows/export-public.yml`, `scripts/export-public.ts`) that publishes only the docs a list names, leaves out the maintainers' working notes, checks each tree for personal details, internal discussion and links to what it leaves out, and pushes nothing when a check fails. Releases' tags and the `release` branch follow. The public repository takes issues and no pull requests.
+
+## D254. Home and Activity beside the chosen item on a wide screen (2026-11-24)
+
+On a screen 1100 pixels wide or more, Home and Activity sit beside what you chose from them, as People sits beside a person (D186):
+
+- **Home** (`HomeSplit` in `app/pages/Home.tsx`, on `/app/home`, `/app/requests/{id}` and `/app/reviews/{id}`): Home in a column with the chosen request or result marked in lime, and its page beside it. With nothing chosen, the one that expires soonest is open beside Home without changing the address. Deciding returns to Home, so the next one opens: Refuse and a result's Send already did, and Approve does there instead of opening the new permission, which stays under People. With nothing waiting, Home takes the whole width as before.
+- **Activity** (`ActivitySplit` in `app/pages/Activity.tsx`, the layout route `activity.tsx` over `/app/activity` and `/app/activity/{trace}`): the list in a column with the chosen use marked, and the use beside it, the newest until you choose. The list stays put while uses open beside it, with its side, filter, chips, search and older pages; a use's own address (its permission and time) does not filter it. A change to an account on a permission opens the permission, as before.
+
+Narrower, nothing changes: Home, Activity, a request, a result and a use each at their own address. Home's week, connectors and agents, and Activity's chips, lay out in the column as on a phone.

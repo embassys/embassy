@@ -11,6 +11,7 @@ import type { RequestAsker } from "@embassys/contracts";
 import { useLoad, useReady, useSession } from "../../session";
 import { canApproveWith, isBuiltIn, isDeviceCalendar, isLocationDevice, serves, type Expiry, type Grant, type PermissionRequest, type RequestPreview, type Template } from "../../types";
 import { useSubmit, useToast } from "../../ui/bits";
+import { useBeside } from "../../ui/split";
 import { searchQuery } from "../../ui/Search";
 import { docQuery } from "../../ui/Docs";
 import { capabilityOf, connectorOf, type CatalogOption } from "../../catalog";
@@ -39,6 +40,8 @@ export function useSheet(r: PermissionRequest) {
   const { changed } = useSession();
   const inbox = useInbox();
   const toast = useToast();
+  // Beside Home on a wide screen, the next request opens once you decide (D254).
+  const beside = useBeside();
   const submit = useSubmit();
   const [template, setTemplate] = useState<Template | null>(null);
   // With advanced protection, another person's approval is signed with a passkey (D202).
@@ -268,8 +271,10 @@ export function useSheet(r: PermissionRequest) {
       inbox.settle(r.id);
       changed();
       // The new permission, in place of the request: it has the request's id.
-      // Your own assistant's is one you use, with its Assistants tab.
-      navigate(paths.permission(r.requester.id === r.owner.id ? "in" : "out", grant.id ?? r.id), { replace: true });
+      // Your own assistant's is one you use, with its Assistants tab. Beside
+      // Home, the next request instead; the permission is under People.
+      if (beside) navigate(paths.home());
+      else navigate(paths.permission(r.requester.id === r.owner.id ? "in" : "out", grant.id ?? r.id), { replace: true });
     });
   };
   const decline = () =>

@@ -484,6 +484,24 @@ async function open(path: string, theme: 'light' | 'dark', signedOut = false, wi
   return { page, errors, asked, close: () => context.close() };
 }
 
+/** With EMBASSY_SCREENSHOTS set, a place in both themes, wide and on a phone, for review. */
+async function shots(name: string, path: string) {
+  const dir = process.env.EMBASSY_SCREENSHOTS;
+  if (!dir) return;
+  await mkdir(dir, { recursive: true });
+  for (const theme of ['light', 'dark'] as const)
+    for (const width of [1440, 390]) {
+      const app = await open(path, theme, false, width);
+      try {
+        await app.page.waitForLoadState('networkidle');
+        await app.page.waitForTimeout(400);
+        await app.page.screenshot({ path: `${dir}/${name}-${theme}-${width}.png`, fullPage: true });
+      } finally {
+        await app.close();
+      }
+    }
+}
+
 describe('the build', () => {
   test('is built from start/ and app/', async () => {
     // Built in its own process, as `pnpm build` builds it.
@@ -636,6 +654,161 @@ describe('the app at /app', () => {
       } finally {
         await app.close();
       }
+    }
+  });
+
+  test('puts Home beside what waits, and the next one after deciding, on a wide screen (D254)', async () => {
+    const asker = (id: string, who: { handle: string; name: string }) => ({
+      id,
+      handle: who.handle,
+      display_name: who.name,
+      avatar_url: null,
+      target: `user:${id}`,
+    });
+    const request = (id: string, who: ReturnType<typeof asker>, expires: string) => ({
+      id,
+      status: 'pending',
+      purpose: 'Plan the week',
+      params: {},
+      template_ref: 'calendar.read@1',
+      template_name: 'Read calendar',
+      connector_slug: 'google_calendar',
+      connector_display_name: 'Google Calendar',
+      requested_validity_days: 30,
+      requested_data_window: null,
+      requester: who,
+      owner: { ...ME, target: 'user:u1' },
+      expires_at: expires,
+      decided_at: null,
+      decision_note: null,
+      grant_id: null,
+      created_at: '2026-11-15T00:00:00Z',
+    });
+    const soon = new Date(Date.now() + 2 * 86_400_000).toISOString();
+    const later = new Date(Date.now() + 5 * 86_400_000).toISOString();
+    API['/v1/requests?role=owner'] = [
+      request('r2', asker('p2', people.riley), later),
+      request('r1', asker('p1', people.noor), soon),
+    ];
+    try {
+      // Wide: Home and the soonest request side by side, its row marked.
+      let app = await open('/app/home', 'light', false, 1440);
+      try {
+        const pane = app.page.locator('.home-split .split-pane');
+        await pane
+          .getByRole('button', { name: 'Refuse', exact: true })
+          .waitFor({ timeout: 10_000 });
+        expect(await app.page.locator('.home-split .split-col .home2').isVisible()).toBe(true);
+        expect(
+          await app.page.locator('[data-waiting="r1"] .hrow').getAttribute('aria-current'),
+        ).toBe('true');
+        expect(
+          await app.page.locator('[data-waiting="r2"] .hrow').getAttribute('aria-current'),
+        ).toBeNull();
+        // Another row opens beside Home, at its own address.
+        await app.page.locator('[data-waiting="r2"] .hrow').click();
+        await app.page.waitForURL(`${ORIGIN}/app/requests/r2`);
+        expect(await app.page.locator('.home-split .split-col .home2').isVisible()).toBe(true);
+        await expect
+          .poll(() => app.page.locator('[data-waiting="r2"] .hrow').getAttribute('aria-current'))
+          .toBe('true');
+        // Deciding goes back to Home, with the next one beside it.
+        await pane.getByRole('button', { name: 'Refuse', exact: true }).click();
+        await app.page.waitForURL(`${ORIGIN}/app/home`);
+        await expect.poll(() => app.page.locator('[data-waiting="r2"]').count()).toBe(0);
+        await expect
+          .poll(() => app.page.locator('[data-waiting="r1"] .hrow').getAttribute('aria-current'))
+          .toBe('true');
+        expect(posted.at(-1)?.path).toBe('/v1/requests/r2/deny');
+        expect(app.errors).toEqual([]);
+      } finally {
+        await app.close();
+      }
+      // On a phone: Home alone, and a request alone at its address.
+      app = await open('/app/home', 'light', false, 390);
+      try {
+        await app.page.locator('[data-waiting="r1"]').waitFor({ timeout: 10_000 });
+        expect(await app.page.locator('.home-split .split-pane').count()).toBe(0);
+        expect(app.errors).toEqual([]);
+      } finally {
+        await app.close();
+      }
+      app = await open('/app/requests/r2', 'light', false, 390);
+      try {
+        await app.page
+          .locator('.home-split .split-pane')
+          .getByRole('button', { name: 'Refuse', exact: true })
+          .waitFor({ timeout: 10_000 });
+        expect(await app.page.locator('.home-split .split-col').isVisible()).toBe(false);
+        expect(app.errors).toEqual([]);
+      } finally {
+        await app.close();
+      }
+      await shots('home-beside', '/app/home');
+    } finally {
+      delete API['/v1/requests?role=owner'];
+    }
+    // With nothing waiting, Home alone on a wide screen too.
+    const app = await open('/app/home', 'light', false, 1440);
+    try {
+      await app.page.getByRole('heading', { name: 'Home' }).first().waitFor();
+      expect(await app.page.locator('.home-split.alone').count()).toBe(1);
+      expect(app.errors).toEqual([]);
+    } finally {
+      await app.close();
+    }
+  });
+
+  test('puts Activity beside a use on a wide screen, keeping the list as uses open (D254)', async () => {
+    const entry = (trace: string, minutesAgo: number) => ({
+      occurred_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+      grant_id: 'g1',
+      subject_kind: 'user',
+      action: 'query',
+      outcome: 'ok',
+      denial_reason: null,
+      records_returned: 2,
+      fields_returned: [],
+      trace_id: trace,
+      requester: { id: 'u2', display_name: people.noor.name },
+      connector_slug: 'google_calendar',
+    });
+    API['/v1/access-log'] = [entry('t-new', 5), entry('t-old', 50)];
+    try {
+      const app = await open('/app/activity', 'light', false, 1440);
+      try {
+        const rows = app.page.locator('.activity-split .split-col .uses2 .hrow');
+        await rows.first().waitFor({ timeout: 10_000 });
+        // The newest use beside the list, its row marked.
+        await expect.poll(() => rows.first().getAttribute('aria-current')).toBe('true');
+        await app.page.locator('.activity-split .split-pane .entry-page').waitFor();
+        // Another use opens beside the list, which stays.
+        await rows.first().evaluate((e) => e.setAttribute('data-kept', ''));
+        await rows.nth(1).click();
+        await app.page.waitForURL(/\/app\/activity\/t-old/);
+        await expect.poll(() => rows.count()).toBe(2);
+        // The same rows, unfiltered: the use's address does not filter the list.
+        expect(await app.page.locator('.activity-split .split-col .hrow[data-kept]').count()).toBe(
+          1,
+        );
+        expect(await app.page.locator('.activity-split [data-filter]').count()).toBe(0);
+        await expect.poll(() => rows.nth(1).getAttribute('aria-current')).toBe('true');
+        expect(await rows.first().getAttribute('aria-current')).toBeNull();
+        expect(app.errors).toEqual([]);
+      } finally {
+        await app.close();
+      }
+      const phone = await open('/app/activity', 'light', false, 390);
+      try {
+        await phone.page.locator('.uses2 .hrow').first().waitFor({ timeout: 10_000 });
+        expect(await phone.page.locator('.activity-split .split-pane').isVisible()).toBe(false);
+        expect(phone.errors).toEqual([]);
+      } finally {
+        await phone.close();
+      }
+      await shots('activity-beside', '/app/activity');
+    } finally {
+      delete API['/v1/access-log'];
     }
   });
 
@@ -1113,7 +1286,11 @@ describe('the app at /app', () => {
     ];
     const app = await open('/app/activity?view=every', 'light');
     try {
-      await app.page.getByText('Someone with your link “For the plumber”').waitFor();
+      // The row in the list; on a wide screen the use beside it says it too (D254).
+      await app.page
+        .locator('.uses2')
+        .getByText('Someone with your link “For the plumber”')
+        .waitFor();
       expect(app.errors).toEqual([]);
     } finally {
       delete API['/v1/share-links'];
@@ -2364,7 +2541,10 @@ describe('approving an email request (D237)', () => {
       await downloads.waitFor({ timeout: 10_000 });
       expect(await downloads.isChecked()).toBe(true);
       posted.length = 0;
-      await app.page.getByRole('button', { name: 'Approve', exact: true }).click();
+      await app.page
+        .getByRole('form', { name: 'Approve this request' })
+        .getByRole('button', { name: 'Approve', exact: true })
+        .click();
       await expect
         .poll(() => posted.find((p) => p.path === `/v1/requests/${request.id}/approve`)?.body)
         .toMatchObject({ attachment_downloads: true, connection_ids: [mailbox.id] });

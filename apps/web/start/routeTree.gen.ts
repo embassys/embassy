@@ -20,6 +20,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as ShareRouteImport } from './routes/share'
 import { Route as WorkspaceAccountRouteImport } from './routes/_workspace/account'
+import { Route as WorkspaceActivityRouteImport } from './routes/_workspace/activity'
 import { Route as WorkspaceAdminRouteImport } from './routes/_workspace/admin'
 import { Route as WorkspaceAgentsRouteImport } from './routes/_workspace/agents'
 import { Route as WorkspaceHomeRouteImport } from './routes/_workspace/home'
@@ -117,6 +118,11 @@ const WorkspaceAccountRoute = WorkspaceAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const WorkspaceActivityRoute = WorkspaceActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 const WorkspaceAdminRoute = WorkspaceAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -173,14 +179,14 @@ const ServersReturnRoute = ServersReturnRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkspaceActivityIndexRoute = WorkspaceActivityIndexRouteImport.update({
-  id: '/activity/',
-  path: '/activity/',
-  getParentRoute: () => WorkspaceRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => WorkspaceActivityRoute,
 } as any)
 const WorkspaceActivityIdRoute = WorkspaceActivityIdRouteImport.update({
-  id: '/activity/$id',
-  path: '/activity/$id',
-  getParentRoute: () => WorkspaceRoute,
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => WorkspaceActivityRoute,
 } as any)
 const WorkspaceAdminIndexRoute = WorkspaceAdminIndexRouteImport.update({
   id: '/',
@@ -353,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/share': typeof ShareRoute
   '/account': typeof WorkspaceAccountRoute
+  '/activity': typeof WorkspaceActivityRouteWithChildren
   '/admin': typeof WorkspaceAdminRouteWithChildren
   '/agents': typeof WorkspaceAgentsRoute
   '/home': typeof WorkspaceHomeRoute
@@ -462,6 +469,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/share': typeof ShareRoute
   '/_workspace/account': typeof WorkspaceAccountRoute
+  '/_workspace/activity': typeof WorkspaceActivityRouteWithChildren
   '/_workspace/admin': typeof WorkspaceAdminRouteWithChildren
   '/_workspace/agents': typeof WorkspaceAgentsRoute
   '/_workspace/home': typeof WorkspaceHomeRoute
@@ -518,6 +526,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/share'
     | '/account'
+    | '/activity'
     | '/admin'
     | '/agents'
     | '/home'
@@ -626,6 +635,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/share'
     | '/_workspace/account'
+    | '/_workspace/activity'
     | '/_workspace/admin'
     | '/_workspace/agents'
     | '/_workspace/home'
@@ -767,6 +777,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceAccountRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/_workspace/activity': {
+      id: '/_workspace/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof WorkspaceActivityRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/_workspace/admin': {
       id: '/_workspace/admin'
       path: '/admin'
@@ -846,17 +863,17 @@ declare module '@tanstack/react-router' {
     }
     '/_workspace/activity/': {
       id: '/_workspace/activity/'
-      path: '/activity'
+      path: '/'
       fullPath: '/activity/'
       preLoaderRoute: typeof WorkspaceActivityIndexRouteImport
-      parentRoute: typeof WorkspaceRoute
+      parentRoute: typeof WorkspaceActivityRoute
     }
     '/_workspace/activity/$id': {
       id: '/_workspace/activity/$id'
-      path: '/activity/$id'
+      path: '/$id'
       fullPath: '/activity/$id'
       preLoaderRoute: typeof WorkspaceActivityIdRouteImport
-      parentRoute: typeof WorkspaceRoute
+      parentRoute: typeof WorkspaceActivityRoute
     }
     '/_workspace/admin/': {
       id: '/_workspace/admin/'
@@ -1064,6 +1081,19 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface WorkspaceActivityRouteChildren {
+  WorkspaceActivityIdRoute: typeof WorkspaceActivityIdRoute
+  WorkspaceActivityIndexRoute: typeof WorkspaceActivityIndexRoute
+}
+
+const WorkspaceActivityRouteChildren: WorkspaceActivityRouteChildren = {
+  WorkspaceActivityIdRoute: WorkspaceActivityIdRoute,
+  WorkspaceActivityIndexRoute: WorkspaceActivityIndexRoute,
+}
+
+const WorkspaceActivityRouteWithChildren =
+  WorkspaceActivityRoute._addFileChildren(WorkspaceActivityRouteChildren)
+
 interface WorkspaceAdminRouteChildren {
   WorkspaceAdminConnectorRoute: typeof WorkspaceAdminConnectorRoute
   WorkspaceAdminAccessRoute: typeof WorkspaceAdminAccessRoute
@@ -1092,19 +1122,18 @@ const WorkspaceAdminRouteWithChildren = WorkspaceAdminRoute._addFileChildren(
 
 interface WorkspaceRouteChildren {
   WorkspaceAccountRoute: typeof WorkspaceAccountRoute
+  WorkspaceActivityRoute: typeof WorkspaceActivityRouteWithChildren
   WorkspaceAdminRoute: typeof WorkspaceAdminRouteWithChildren
   WorkspaceAgentsRoute: typeof WorkspaceAgentsRoute
   WorkspaceHomeRoute: typeof WorkspaceHomeRoute
   WorkspacePeopleRoute: typeof WorkspacePeopleRoute
   WorkspacePrivacyRoute: typeof WorkspacePrivacyRoute
   WorkspaceTermsRoute: typeof WorkspaceTermsRoute
-  WorkspaceActivityIdRoute: typeof WorkspaceActivityIdRoute
   WorkspaceDevelopersNewRoute: typeof WorkspaceDevelopersNewRoute
   WorkspaceRequestsIdRoute: typeof WorkspaceRequestsIdRoute
   WorkspaceReviewsIdRoute: typeof WorkspaceReviewsIdRoute
   WorkspaceSharedLinksRoute: typeof WorkspaceSharedLinksRoute
   WorkspaceYouShareLinksRoute: typeof WorkspaceYouShareLinksRoute
-  WorkspaceActivityIndexRoute: typeof WorkspaceActivityIndexRoute
   WorkspaceConnectionsIndexRoute: typeof WorkspaceConnectionsIndexRoute
   WorkspaceDevelopersIndexRoute: typeof WorkspaceDevelopersIndexRoute
   WorkspaceSharedIndexRoute: typeof WorkspaceSharedIndexRoute
@@ -1125,19 +1154,18 @@ interface WorkspaceRouteChildren {
 
 const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceAccountRoute: WorkspaceAccountRoute,
+  WorkspaceActivityRoute: WorkspaceActivityRouteWithChildren,
   WorkspaceAdminRoute: WorkspaceAdminRouteWithChildren,
   WorkspaceAgentsRoute: WorkspaceAgentsRoute,
   WorkspaceHomeRoute: WorkspaceHomeRoute,
   WorkspacePeopleRoute: WorkspacePeopleRoute,
   WorkspacePrivacyRoute: WorkspacePrivacyRoute,
   WorkspaceTermsRoute: WorkspaceTermsRoute,
-  WorkspaceActivityIdRoute: WorkspaceActivityIdRoute,
   WorkspaceDevelopersNewRoute: WorkspaceDevelopersNewRoute,
   WorkspaceRequestsIdRoute: WorkspaceRequestsIdRoute,
   WorkspaceReviewsIdRoute: WorkspaceReviewsIdRoute,
   WorkspaceSharedLinksRoute: WorkspaceSharedLinksRoute,
   WorkspaceYouShareLinksRoute: WorkspaceYouShareLinksRoute,
-  WorkspaceActivityIndexRoute: WorkspaceActivityIndexRoute,
   WorkspaceConnectionsIndexRoute: WorkspaceConnectionsIndexRoute,
   WorkspaceDevelopersIndexRoute: WorkspaceDevelopersIndexRoute,
   WorkspaceSharedIndexRoute: WorkspaceSharedIndexRoute,

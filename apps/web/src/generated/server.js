@@ -3836,7 +3836,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/servers/return"
 			],
 			preloads: [
-				"/assets/app/js/index-DGZ0Otvf.js",
+				"/assets/app/js/index-CzUSeiHJ.js",
 				"/assets/app/js/jsx-runtime-DyZJNswf.js",
 				"/assets/app/js/useSelector-LDjDhh_w.js",
 				"/assets/app/js/router--GhLEccw.js",
@@ -3859,16 +3859,15 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/assets/app/js/queries-Bkf4ZCqX.js",
 				"/assets/app/js/entities-OCYUjZyW.js",
 				"/assets/app/js/title-CcwLwIGD.js",
-				"/assets/app/js/RequestCard-jX4gKVOh.js",
+				"/assets/app/js/searchWindow-B3plrgIN.js",
 				"/assets/app/js/model-Dd_RCgYi.js",
 				"/assets/app/js/preview-C74-yBJ4.js",
-				"/assets/app/js/searchWindow-CW6mys-m.js",
 				"/assets/app/js/lists-DyfrlHG1.js"
 			],
 			scripts: [{ attrs: {
 				type: "module",
 				async: !0,
-				src: "/assets/app/js/index-DGZ0Otvf.js"
+				src: "/assets/app/js/index-CzUSeiHJ.js"
 			} }]
 		},
 		"/$": {
@@ -3880,19 +3879,18 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace.tsx",
 			children: [
 				"/_workspace/account",
+				"/_workspace/activity",
 				"/_workspace/admin",
 				"/_workspace/agents",
 				"/_workspace/home",
 				"/_workspace/people",
 				"/_workspace/privacy",
 				"/_workspace/terms",
-				"/_workspace/activity/$id",
 				"/_workspace/developers/new",
 				"/_workspace/requests/$id",
 				"/_workspace/reviews/$id",
 				"/_workspace/shared/links",
 				"/_workspace/you-share/links",
-				"/_workspace/activity/",
 				"/_workspace/connections/",
 				"/_workspace/developers/",
 				"/_workspace/shared/",
@@ -3910,22 +3908,22 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/connections/assistants/$id/",
 				"/_workspace/developers/connectors/$id/"
 			],
-			preloads: ["/assets/app/js/_workspace-BTwyioz0.js"]
+			preloads: ["/assets/app/js/_workspace-ZpUZYUU6.js"]
 		},
 		"/consent": {
 			filePath: "/start/routes/consent.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/consent-BKUslGDX.js"]
+			preloads: ["/assets/app/js/consent-CFPW-Tpp.js"]
 		},
 		"/guest": {
 			filePath: "/start/routes/guest.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/guest-lnsTL9gb.js"]
+			preloads: ["/assets/app/js/guest-CaOgQKkV.js"]
 		},
 		"/login": {
 			filePath: "/start/routes/login.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/login-D6fm5Xmm.js"]
+			preloads: ["/assets/app/js/login-BThrgK_r.js"]
 		},
 		"/recover": {
 			filePath: "/start/routes/recover.tsx",
@@ -3935,12 +3933,12 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/reset-password": {
 			filePath: "/start/routes/reset-password.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/reset-password-rM7OVb5Z.js"]
+			preloads: ["/assets/app/js/reset-password-BhshLiio.js"]
 		},
 		"/setup": {
 			filePath: "/start/routes/setup.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/setup-Bf13WtYp.js"]
+			preloads: ["/assets/app/js/setup-BpEweF3X.js"]
 		},
 		"/share": {
 			filePath: "/start/routes/share.tsx",
@@ -3951,6 +3949,11 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/account.tsx",
 			children: void 0,
 			preloads: ["/assets/app/js/account-CT1GuG4y.js"]
+		},
+		"/_workspace/activity": {
+			filePath: "/start/routes/_workspace/activity.tsx",
+			children: ["/_workspace/activity/$id", "/_workspace/activity/"],
+			preloads: ["/assets/app/js/activity-BAhUILcL.js"]
 		},
 		"/_workspace/admin": {
 			filePath: "/start/routes/_workspace/admin.tsx",
@@ -3964,42 +3967,52 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/admin/sign-in",
 				"/_workspace/admin/"
 			],
-			preloads: ["/assets/app/js/admin-DbSd2p4y.js"]
+			preloads: ["/assets/app/js/admin-BVQDfRCQ.js"]
 		},
 		"/_workspace/agents": {
 			filePath: "/start/routes/_workspace/agents.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/agents-CyW7rX2_.js"]
+			preloads: ["/assets/app/js/agents-DXnoy9mD.js"]
 		},
 		"/_workspace/home": {
 			filePath: "/start/routes/_workspace/home.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/home-DrTT4q5p.js", "/assets/app/js/Bars-DPSlFU1_.js"]
+			preloads: [
+				"/assets/app/js/home-Bd8xL85m.js",
+				"/assets/app/js/Home-BzXtqadT.js",
+				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/dialogs-xc-m8bHL.js",
+				"/assets/app/js/SentRequest-BowZfkgQ.js",
+				"/assets/app/js/PermLayout-DjbyTyZX.js",
+				"/assets/app/js/Records-DZObPwft.js",
+				"/assets/app/js/rows-YqWpJa_l.js",
+				"/assets/app/js/accounts-AwT3Ohy3.js"
+			]
 		},
 		"/_workspace/people": {
 			filePath: "/start/routes/_workspace/people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/people-BvU1NJUw.js"]
+			preloads: ["/assets/app/js/people-B2OFU5Ua.js"]
 		},
 		"/_workspace/privacy": {
 			filePath: "/start/routes/_workspace/privacy.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/privacy-k1d-WSAw.js"]
+			preloads: ["/assets/app/js/privacy-Dr0J4oQO.js"]
 		},
 		"/_workspace/terms": {
 			filePath: "/start/routes/_workspace/terms.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/terms-BHEWM0x_.js"]
+			preloads: ["/assets/app/js/terms-DW4CzKRN.js"]
 		},
 		"/connections/callback": {
 			filePath: "/start/routes/connections.callback.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.callback-OTIvJOTB.js", "/assets/app/js/accounts-AwT3Ohy3.js"]
+			preloads: ["/assets/app/js/connections.callback-BpzduxYE.js", "/assets/app/js/accounts-AwT3Ohy3.js"]
 		},
 		"/invite/$token": {
 			filePath: "/start/routes/invite.$token.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/invite._token-Dh_bPX6A.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
+			preloads: ["/assets/app/js/invite._token-D3xDFs8F.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
 		},
 		"/servers/add": {
 			filePath: "/start/routes/servers.add.tsx",
@@ -4019,42 +4032,42 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity/$id": {
 			filePath: "/start/routes/_workspace/activity.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity._id-Db70XiKU.js", "/assets/app/js/SupportDetails-INEx8cfY.js"]
+			preloads: ["/assets/app/js/activity._id-BjfTN5-K.js"]
 		},
 		"/_workspace/admin/$connector": {
 			filePath: "/start/routes/_workspace/admin.$connector.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._connector-DsFgGjdW.js"]
+			preloads: ["/assets/app/js/admin._connector-BL9UQT0a.js"]
 		},
 		"/_workspace/admin/access": {
 			filePath: "/start/routes/_workspace/admin.access.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.access-b2_NuhHV.js"]
+			preloads: ["/assets/app/js/admin.access-BTI65KNU.js"]
 		},
 		"/_workspace/admin/email": {
 			filePath: "/start/routes/_workspace/admin.email.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.email-CZm-qeD4.js"]
+			preloads: ["/assets/app/js/admin.email-KKKbZvJu.js"]
 		},
 		"/_workspace/admin/people": {
 			filePath: "/start/routes/_workspace/admin.people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.people-duIee1ey.js"]
+			preloads: ["/assets/app/js/admin.people-C_b9huKp.js"]
 		},
 		"/_workspace/admin/server": {
 			filePath: "/start/routes/_workspace/admin.[server].tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._server_-C240-Doe.js"]
+			preloads: ["/assets/app/js/admin._server_-ZnZiQtWh.js"]
 		},
 		"/_workspace/admin/services": {
 			filePath: "/start/routes/_workspace/admin.services.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.services-Bp1K4P_3.js"]
+			preloads: ["/assets/app/js/admin.services-BXKL5LW5.js"]
 		},
 		"/_workspace/admin/sign-in": {
 			filePath: "/start/routes/_workspace/admin.sign-in.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.sign-in-DTt8G2eu.js"]
+			preloads: ["/assets/app/js/admin.sign-in-BWKLONeC.js"]
 		},
 		"/_workspace/developers/new": {
 			filePath: "/start/routes/_workspace/developers.new.tsx",
@@ -4065,35 +4078,38 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/requests._id-Bz6MMJwW.js",
-				"/assets/app/js/SentRequest-BBMgeLHd.js",
+				"/assets/app/js/requests._id-DkH5_g6C.js",
+				"/assets/app/js/Home-BzXtqadT.js",
+				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/dialogs-xc-m8bHL.js",
+				"/assets/app/js/SentRequest-BowZfkgQ.js",
 				"/assets/app/js/PermLayout-DjbyTyZX.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/Person-uOHOHfK7.js",
-				"/assets/app/js/Bars-DPSlFU1_.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/Head-COARbSR0.js",
-				"/assets/app/js/Decision-U4IZU1dL.js",
-				"/assets/app/js/accounts-AwT3Ohy3.js",
-				"/assets/app/js/rows-BbumQUCN.js"
+				"/assets/app/js/rows-YqWpJa_l.js",
+				"/assets/app/js/accounts-AwT3Ohy3.js"
 			]
 		},
 		"/_workspace/reviews/$id": {
 			filePath: "/start/routes/_workspace/reviews.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/reviews._id-BuXHiBqo.js",
+				"/assets/app/js/reviews._id-DSroAd4M.js",
+				"/assets/app/js/Home-BzXtqadT.js",
+				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/dialogs-xc-m8bHL.js",
+				"/assets/app/js/SentRequest-BowZfkgQ.js",
+				"/assets/app/js/PermLayout-DjbyTyZX.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/Head-COARbSR0.js",
-				"/assets/app/js/Decision-U4IZU1dL.js"
+				"/assets/app/js/rows-YqWpJa_l.js",
+				"/assets/app/js/accounts-AwT3Ohy3.js"
 			]
 		},
 		"/_workspace/shared/links": {
 			filePath: "/start/routes/_workspace/shared.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.links-qy99aKBL.js",
-				"/assets/app/js/Links-DXs1HNSo.js",
+				"/assets/app/js/shared.links-Djq89P13.js",
+				"/assets/app/js/Links-CPT71o_U.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js"
 			]
 		},
@@ -4101,25 +4117,25 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.links-DQfepZ0X.js",
-				"/assets/app/js/Links-DXs1HNSo.js",
+				"/assets/app/js/you-share.links-wDRnBfKA.js",
+				"/assets/app/js/Links-CPT71o_U.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js"
 			]
 		},
 		"/_workspace/activity/": {
 			filePath: "/start/routes/_workspace/activity.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity.index-CKUL__e2.js"]
+			preloads: ["/assets/app/js/activity.index-BBvzJnx8.js"]
 		},
 		"/_workspace/admin/": {
 			filePath: "/start/routes/_workspace/admin.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.index-B9EJ7Nqo.js"]
+			preloads: ["/assets/app/js/admin.index-CIamJSjM.js"]
 		},
 		"/_workspace/connections/": {
 			filePath: "/start/routes/_workspace/connections.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.index-DaoReIec.js"]
+			preloads: ["/assets/app/js/connections.index-C2plKK9A.js"]
 		},
 		"/_workspace/developers/": {
 			filePath: "/start/routes/_workspace/developers.index.tsx",
@@ -4129,15 +4145,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/connections/accounts/$id": {
 			filePath: "/start/routes/_workspace/connections.accounts.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.accounts._id-DDc1rqan.js"]
+			preloads: ["/assets/app/js/connections.accounts._id-DLkiOzSw.js"]
 		},
 		"/_workspace/shared/people/$id": {
 			filePath: "/start/routes/_workspace/shared.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.people._id-Xb2ho9Hh.js",
-				"/assets/app/js/Person-uOHOHfK7.js",
-				"/assets/app/js/Bars-DPSlFU1_.js",
+				"/assets/app/js/shared.people._id-CcXsce5c.js",
+				"/assets/app/js/Person-CHZKYaA-.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js"
 			]
 		},
@@ -4145,43 +4160,39 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.permissions._id-Dy9udAWl.js",
-				"/assets/app/js/Permission-Baw9fpkc.js",
+				"/assets/app/js/shared.permissions._id-DDxVn-i5.js",
+				"/assets/app/js/Permission-D4WjLJPQ.js",
+				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/dialogs-xc-m8bHL.js",
 				"/assets/app/js/PermLayout-DjbyTyZX.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/Person-uOHOHfK7.js",
-				"/assets/app/js/Bars-DPSlFU1_.js",
-				"/assets/app/js/Head-COARbSR0.js",
-				"/assets/app/js/accounts-AwT3Ohy3.js",
-				"/assets/app/js/rows-BbumQUCN.js"
+				"/assets/app/js/rows-YqWpJa_l.js",
+				"/assets/app/js/accounts-AwT3Ohy3.js"
 			]
 		},
 		"/_workspace/shared/requests/$id": {
 			filePath: "/start/routes/_workspace/shared.requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.requests._id-_olrR3Me.js",
-				"/assets/app/js/SentRequest-BBMgeLHd.js",
+				"/assets/app/js/shared.requests._id-Eq99m03f.js",
+				"/assets/app/js/SentRequest-BowZfkgQ.js",
+				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/dialogs-xc-m8bHL.js",
 				"/assets/app/js/PermLayout-DjbyTyZX.js",
-				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/Person-uOHOHfK7.js",
-				"/assets/app/js/Bars-DPSlFU1_.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js"
+				"/assets/app/js/Records-DZObPwft.js"
 			]
 		},
 		"/_workspace/shared/templates/$id": {
 			filePath: "/start/routes/_workspace/shared.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/shared.templates._id-Dz4_AveL.js"]
+			preloads: ["/assets/app/js/shared.templates._id-hCWQzdCh.js"]
 		},
 		"/_workspace/you-share/people/$id": {
 			filePath: "/start/routes/_workspace/you-share.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.people._id-D5d8BWZG.js",
-				"/assets/app/js/Person-uOHOHfK7.js",
-				"/assets/app/js/Bars-DPSlFU1_.js",
+				"/assets/app/js/you-share.people._id-BZP-NRlU.js",
+				"/assets/app/js/Person-CHZKYaA-.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js"
 			]
 		},
@@ -4189,50 +4200,40 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.permissions._id-D_j_egHl.js",
-				"/assets/app/js/Permission-Baw9fpkc.js",
+				"/assets/app/js/you-share.permissions._id-Dg_eJiJc.js",
+				"/assets/app/js/Permission-D4WjLJPQ.js",
+				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/dialogs-xc-m8bHL.js",
 				"/assets/app/js/PermLayout-DjbyTyZX.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/Person-uOHOHfK7.js",
-				"/assets/app/js/Bars-DPSlFU1_.js",
-				"/assets/app/js/Head-COARbSR0.js",
-				"/assets/app/js/accounts-AwT3Ohy3.js",
-				"/assets/app/js/rows-BbumQUCN.js"
+				"/assets/app/js/rows-YqWpJa_l.js",
+				"/assets/app/js/accounts-AwT3Ohy3.js"
 			]
 		},
 		"/_workspace/you-share/templates/$id": {
 			filePath: "/start/routes/_workspace/you-share.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/you-share.templates._id-BpA-sCr3.js"]
+			preloads: ["/assets/app/js/you-share.templates._id-nlysaRdM.js"]
 		},
 		"/_workspace/connections/assistants/$id/allow": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.allow.tsx",
 			children: void 0,
-			preloads: [
-				"/assets/app/js/connections.assistants._id.allow-1g9dqNuz.js",
-				"/assets/app/js/Assistant-C3qDzL2W.js",
-				"/assets/app/js/SupportDetails-INEx8cfY.js"
-			]
+			preloads: ["/assets/app/js/connections.assistants._id.allow-eOsB2Y3M.js", "/assets/app/js/Assistant-DJFa_QJY.js"]
 		},
 		"/_workspace/developers/connectors/$id/edit": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.edit.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.edit-BbDAvcSx.js", "/assets/app/js/developers-DjG6U7SD.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.edit-CPaljKRi.js", "/assets/app/js/developers-DjG6U7SD.js"]
 		},
 		"/_workspace/connections/assistants/$id/": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.index.tsx",
 			children: void 0,
-			preloads: [
-				"/assets/app/js/connections.assistants._id.index-2Ly_BEG3.js",
-				"/assets/app/js/Assistant-C3qDzL2W.js",
-				"/assets/app/js/SupportDetails-INEx8cfY.js"
-			]
+			preloads: ["/assets/app/js/connections.assistants._id.index-DBhBW-Pn.js", "/assets/app/js/Assistant-DJFa_QJY.js"]
 		},
 		"/_workspace/developers/connectors/$id/": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.index-CY-htBRt.js", "/assets/app/js/developers-DjG6U7SD.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.index-I56GX-NE.js", "/assets/app/js/developers-DjG6U7SD.js"]
 		}
 	} });
 }));
@@ -7362,7 +7363,7 @@ var init_wordmark = __esmMin((() => {}));
 //#region ../../packages/design/src/assets.ts
 var STYLESHEET;
 var init_assets = __esmMin((() => {
-	STYLESHEET = "/assets/app/app.7AC9A553.css";
+	STYLESHEET = "/assets/app/app.191AF12A.css";
 })), FONT_PRELOADS, FAVICON;
 var init_src$1 = __esmMin((() => {
 	init_brand$1();
@@ -9887,7 +9888,7 @@ function Document({ children }) {
 		] })]
 	});
 }
-var Route$53;
+var Route$54;
 var init___root = __esmMin((() => {
 	init_src$1();
 	init_brand$2();
@@ -9901,7 +9902,7 @@ var init___root = __esmMin((() => {
 	init_signin();
 	init_session();
 	init_servers();
-	Route$53 = createRootRouteWithContext()({
+	Route$54 = createRootRouteWithContext()({
 		head: () => ({
 			meta: [
 				{ charSet: "utf-8" },
@@ -9957,9 +9958,9 @@ var init___root = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/index.tsx
-var Route$52;
+var Route$53;
 var init_routes = __esmMin((() => {
-	Route$52 = createFileRoute("/")({ beforeLoad: () => {
+	Route$53 = createFileRoute("/")({ beforeLoad: () => {
 		throw redirect({
 			to: "/home",
 			replace: true
@@ -9975,11 +9976,11 @@ var init_$$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/$.tsx
-var $$splitComponentImporter$49, Route$51;
+var $$splitComponentImporter$50, Route$52;
 var init_$ = __esmMin((() => {
 	init_router$1();
-	$$splitComponentImporter$49 = () => Promise.resolve().then(() => (init_$$1(), $_exports));
-	Route$51 = createFileRoute("/$")({
+	$$splitComponentImporter$50 = () => Promise.resolve().then(() => (init_$$1(), $_exports));
+	Route$52 = createFileRoute("/$")({
 		beforeLoad: ({ location }) => {
 			const path = "/app" + location.pathname;
 			const target = modernPath(path, location.searchStr) ?? returnPath(path);
@@ -9989,7 +9990,7 @@ var init_$ = __esmMin((() => {
 				replace: true
 			});
 		},
-		component: lazyRouteComponent($$splitComponentImporter$49, "component")
+		component: lazyRouteComponent($$splitComponentImporter$50, "component")
 	});
 }));
 //#endregion
@@ -13426,19 +13427,19 @@ var init__workspace$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace.tsx
-var $$splitComponentImporter$48, Route$50;
+var $$splitComponentImporter$49, Route$51;
 var init__workspace = __esmMin((() => {
 	init_router$1();
 	init_servers();
 	init_session();
-	$$splitComponentImporter$48 = () => Promise.resolve().then(() => (init__workspace$1(), _workspace_exports));
-	Route$50 = createFileRoute("/_workspace")({
+	$$splitComponentImporter$49 = () => Promise.resolve().then(() => (init__workspace$1(), _workspace_exports));
+	Route$51 = createFileRoute("/_workspace")({
 		loader: async ({ context, location }) => {
 			const session = await context.queryClient.ensureQueryData(sessionQuery);
 			if (parse(`/app${location.pathname}`).page === "legal") return;
 			if (session.status === "signed-out" && !session.message && !activeServer()) throw redirect({ href: `/auth/login?return_to=${encodeURIComponent(returnPath(`/app${location.pathname}`))}` });
 		},
-		component: lazyRouteComponent($$splitComponentImporter$48, "component")
+		component: lazyRouteComponent($$splitComponentImporter$49, "component")
 	});
 }));
 //#endregion
@@ -13539,7 +13540,7 @@ var init_agentMark = __esmMin((() => {
 //#region start/routes/consent.tsx?tsr-split=component
 var consent_exports = /* @__PURE__ */ __exportAll({ component: () => Consent });
 function Consent() {
-	const data = Route$49.useLoaderData();
+	const data = Route$50.useLoaderData();
 	const brand = useBrand();
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -13862,12 +13863,12 @@ var init_consent$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/consent.tsx
-var $$splitComponentImporter$47, Route$49;
+var $$splitComponentImporter$48, Route$50;
 var init_consent = __esmMin((() => {
 	init_api();
 	init_signin();
-	$$splitComponentImporter$47 = () => Promise.resolve().then(() => (init_consent$1(), consent_exports));
-	Route$49 = createFileRoute("/consent")({
+	$$splitComponentImporter$48 = () => Promise.resolve().then(() => (init_consent$1(), consent_exports));
+	Route$50 = createFileRoute("/consent")({
 		loader: async ({ context, location }) => {
 			try {
 				const [asking, info] = await Promise.all([read(`/app/api/consent${location.searchStr}`, {
@@ -13891,7 +13892,7 @@ var init_consent = __esmMin((() => {
 				} };
 			}
 		},
-		component: lazyRouteComponent($$splitComponentImporter$47, "component")
+		component: lazyRouteComponent($$splitComponentImporter$48, "component")
 	});
 }));
 /** What an agent can do once connected (D177): the same for every agent, within what you allow. */
@@ -13947,12 +13948,12 @@ var init_guest$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/guest.tsx
-var $$splitComponentImporter$46, Route$48;
+var $$splitComponentImporter$47, Route$49;
 var init_guest = __esmMin((() => {
-	$$splitComponentImporter$46 = () => Promise.resolve().then(() => (init_guest$1(), guest_exports));
-	Route$48 = createFileRoute("/guest")({
+	$$splitComponentImporter$47 = () => Promise.resolve().then(() => (init_guest$1(), guest_exports));
+	Route$49 = createFileRoute("/guest")({
 		ssr: false,
-		component: lazyRouteComponent($$splitComponentImporter$46, "component")
+		component: lazyRouteComponent($$splitComponentImporter$47, "component")
 	});
 }));
 //#endregion
@@ -14239,8 +14240,8 @@ function stepHref(step) {
 	return `/app/login${text ? `?${text}` : ""}`;
 }
 function Login() {
-	const { info, signedIn } = Route$47.useLoaderData();
-	const search = Route$47.useSearch();
+	const { info, signedIn } = Route$48.useLoaderData();
+	const search = Route$48.useSearch();
 	const next = nextOf(search);
 	const password = info.password !== false;
 	const oidc = info.oidc ?? null;
@@ -14758,13 +14759,13 @@ var init_login$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/login.tsx
-var $$splitComponentImporter$45, Route$47;
+var $$splitComponentImporter$46, Route$48;
 var init_login = __esmMin((() => {
 	init_login$2();
 	init_session();
 	init_signin();
-	$$splitComponentImporter$45 = () => Promise.resolve().then(() => (init_login$1(), login_exports));
-	Route$47 = createFileRoute("/login")({
+	$$splitComponentImporter$46 = () => Promise.resolve().then(() => (init_login$1(), login_exports));
+	Route$48 = createFileRoute("/login")({
 		loader: async ({ context, location }) => {
 			const search = location.search;
 			const [info, session] = await Promise.all([context.queryClient.fetchQuery(signInQuery), context.queryClient.ensureQueryData(sessionQuery)]);
@@ -14775,7 +14776,7 @@ var init_login = __esmMin((() => {
 				signedIn: session.status === "ready" ? session.me.email : null
 			};
 		},
-		component: lazyRouteComponent($$splitComponentImporter$45, "component")
+		component: lazyRouteComponent($$splitComponentImporter$46, "component")
 	});
 }));
 //#endregion
@@ -14817,17 +14818,17 @@ var init_recover$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/recover.tsx
-var $$splitComponentImporter$44, Route$46;
+var $$splitComponentImporter$45, Route$47;
 var init_recover = __esmMin((() => {
-	$$splitComponentImporter$44 = () => Promise.resolve().then(() => (init_recover$1(), recover_exports));
-	Route$46 = createFileRoute("/recover")({ component: lazyRouteComponent($$splitComponentImporter$44, "component") });
+	$$splitComponentImporter$45 = () => Promise.resolve().then(() => (init_recover$1(), recover_exports));
+	Route$47 = createFileRoute("/recover")({ component: lazyRouteComponent($$splitComponentImporter$45, "component") });
 }));
 //#endregion
 //#region start/routes/reset-password.tsx?tsr-split=component
 var reset_password_exports = /* @__PURE__ */ __exportAll({ component: () => Reset });
 function Reset() {
-	const info = Route$45.useLoaderData();
-	const search = Route$45.useSearch();
+	const info = Route$46.useLoaderData();
+	const search = Route$46.useSearch();
 	const token = search.error ? "" : search.token ?? "";
 	if (!token) return /* @__PURE__ */ jsxs(Message, {
 		title: "This link has expired",
@@ -14869,13 +14870,13 @@ var init_reset_password$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/reset-password.tsx
-var $$splitComponentImporter$43, Route$45;
+var $$splitComponentImporter$44, Route$46;
 var init_reset_password = __esmMin((() => {
 	init_signin();
-	$$splitComponentImporter$43 = () => Promise.resolve().then(() => (init_reset_password$1(), reset_password_exports));
-	Route$45 = createFileRoute("/reset-password")({
+	$$splitComponentImporter$44 = () => Promise.resolve().then(() => (init_reset_password$1(), reset_password_exports));
+	Route$46 = createFileRoute("/reset-password")({
 		loader: ({ context }) => context.queryClient.fetchQuery(signInQuery),
-		component: lazyRouteComponent($$splitComponentImporter$43, "component")
+		component: lazyRouteComponent($$splitComponentImporter$44, "component")
 	});
 }));
 //#endregion
@@ -14889,7 +14890,7 @@ function hostOf(url) {
 	}
 }
 function Setup$1() {
-	const info = Route$44.useLoaderData();
+	const info = Route$45.useLoaderData();
 	return /* @__PURE__ */ jsx(SignInPage, {
 		card: true,
 		title: "Set up your embassy",
@@ -14983,17 +14984,17 @@ var init_setup$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/setup.tsx
-var $$splitComponentImporter$42, Route$44;
+var $$splitComponentImporter$43, Route$45;
 var init_setup = __esmMin((() => {
 	init_signin();
-	$$splitComponentImporter$42 = () => Promise.resolve().then(() => (init_setup$1(), setup_exports));
-	Route$44 = createFileRoute("/setup")({
+	$$splitComponentImporter$43 = () => Promise.resolve().then(() => (init_setup$1(), setup_exports));
+	Route$45 = createFileRoute("/setup")({
 		loader: async ({ context }) => {
 			const info = await context.queryClient.fetchQuery(signInQuery);
 			if (!info.setup) throw redirect({ href: "/app/login" });
 			return info;
 		},
-		component: lazyRouteComponent($$splitComponentImporter$42, "component")
+		component: lazyRouteComponent($$splitComponentImporter$43, "component")
 	});
 }));
 //#endregion
@@ -16996,12 +16997,12 @@ var init_share$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/share.tsx
-var $$splitComponentImporter$41, Route$43;
+var $$splitComponentImporter$42, Route$44;
 var init_share = __esmMin((() => {
-	$$splitComponentImporter$41 = () => Promise.resolve().then(() => (init_share$1(), share_exports));
-	Route$43 = createFileRoute("/share")({
+	$$splitComponentImporter$42 = () => Promise.resolve().then(() => (init_share$1(), share_exports));
+	Route$44 = createFileRoute("/share")({
 		ssr: false,
-		component: lazyRouteComponent($$splitComponentImporter$41, "component")
+		component: lazyRouteComponent($$splitComponentImporter$42, "component")
 	});
 }));
 //#endregion
@@ -17014,31 +17015,10 @@ var init_account$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/account.tsx
-var $$splitComponentImporter$40, Route$42;
+var $$splitComponentImporter$41, Route$43;
 var init_account = __esmMin((() => {
-	$$splitComponentImporter$40 = () => Promise.resolve().then(() => (init_account$1(), account_exports));
-	Route$42 = createFileRoute("/_workspace/account")({ component: lazyRouteComponent($$splitComponentImporter$40, "component") });
-}));
-//#endregion
-//#region start/routes/_workspace/admin.tsx?tsr-split=component
-var admin_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$17 });
-var SplitComponent$17;
-var init_admin$1 = __esmMin((() => {
-	SplitComponent$17 = Outlet;
-}));
-//#endregion
-//#region start/routes/_workspace/admin.tsx
-var $$splitComponentImporter$39, Route$41;
-var init_admin = __esmMin((() => {
-	init_session();
-	$$splitComponentImporter$39 = () => Promise.resolve().then(() => (init_admin$1(), admin_exports));
-	Route$41 = createFileRoute("/_workspace/admin")({
-		beforeLoad: async ({ context }) => {
-			const session = await context.queryClient.ensureQueryData(sessionQuery);
-			if (session.status === "ready" && !session.setup.admin) throw redirect({ href: "/app/home" });
-		},
-		component: lazyRouteComponent($$splitComponentImporter$39, "component")
-	});
+	$$splitComponentImporter$41 = () => Promise.resolve().then(() => (init_account$1(), account_exports));
+	Route$43 = createFileRoute("/_workspace/account")({ component: lazyRouteComponent($$splitComponentImporter$41, "component") });
 }));
 //#endregion
 //#region app/plain.ts
@@ -17393,105 +17373,6 @@ var init_plain = __esmMin((() => {
 	decidedWords = (status, otherwise) => status === "unknown" ? WRITE_UNKNOWN : otherwise;
 }));
 //#endregion
-//#region app/pages/assistants.tsx
-/** Where one agent is Blocked or asks you first (D187), each by the row's label on its page. */
-function accessLimits(access) {
-	const rows = [...access.own, ...access.shared];
-	return {
-		blocked: rows.filter((r) => r.state === "blocked").map((r) => r.label),
-		ask: rows.filter((r) => r.state === "ask").map((r) => r.label)
-	};
-}
-async function loadLimits() {
-	const credentials = await api("/v1/credentials", "GET", void 0, { quiet: true });
-	const assistants = liveAssistants(credentials).filter(hasAccountAccess);
-	const [lists, settings] = await Promise.all([Promise.all(assistants.map((c) => api(`/v1/credentials/${encodeURIComponent(c.id)}/limits`, "GET", void 0, {
-		quiet: true,
-		expected: [404, 405]
-	}).catch(() => []))), Promise.all(assistants.map((c) => api(`/v1/credentials/${encodeURIComponent(c.id)}/data-access`, "GET", void 0, {
-		quiet: true,
-		expected: [404, 405]
-	}).then(dataAccess).catch(() => null)))]);
-	const access = /* @__PURE__ */ new Map();
-	assistants.forEach((c, i) => {
-		const found = settings[i];
-		if (found) access.set(c.id, found);
-	});
-	const byGrant = /* @__PURE__ */ new Map();
-	assistants.forEach((c, i) => {
-		for (const l of lists[i] ?? []) {
-			if (l.state === "allowed") continue;
-			const list = byGrant.get(l.grant_id) ?? [];
-			list.push({
-				id: c.id,
-				name: assistantName(c),
-				state: l.state
-			});
-			byGrant.set(l.grant_id, list);
-		}
-	});
-	for (const list of byGrant.values()) list.sort((a, b) => Number(b.state === "blocked") - Number(a.state === "blocked") || a.name.localeCompare(b.name));
-	return {
-		assistants,
-		byGrant,
-		access
-	};
-}
-/**
-* The assistant a review names: its credential (for its colour) and its name
-* as the app shows it, from the stored name and client id ("claude.ai" for
-* an assistant stored as "Connected agent").
-*/
-function reviewAssistant(r) {
-	return {
-		id: r.assistant_credential_id ?? void 0,
-		name: r.assistant || r.assistant_client_id ? assistantName({
-			name: r.assistant ?? "",
-			client_id: r.assistant_client_id
-		}) : "Your agent"
-	};
-}
-var liveAssistants, CHOICES, dataAccess, limitsLoad, thingOf, requestThing;
-var init_assistants = __esmMin((() => {
-	init_api();
-	init_format();
-	init_plain();
-	init_types();
-	init_bits();
-	init_icons();
-	liveAssistants = (credentials) => {
-		const seen = /* @__PURE__ */ new Set();
-		return credentials.filter((c) => {
-			if (c.revoked_at || c.expires_at && new Date(c.expires_at) < /* @__PURE__ */ new Date()) return false;
-			if (!c.agent_id) return true;
-			if (seen.has(c.agent_id)) return false;
-			seen.add(c.agent_id);
-			return true;
-		});
-	};
-	CHOICES = [
-		{
-			state: "allowed",
-			title: "Allowed"
-		},
-		{
-			state: "ask",
-			title: "Ask me"
-		},
-		{
-			state: "blocked",
-			title: "Blocked"
-		}
-	];
-	dataAccess = (value) => value && typeof value === "object" && Array.isArray(value.own) && Array.isArray(value.shared) ? value : null;
-	limitsLoad = () => ({
-		queryKey: ["limits"],
-		queryFn: () => loadLimits()
-	});
-	thingOf = (connector) => kindName$1[kindOf$3(connector)].toLowerCase();
-	requestThing = (r) => r.connector_slug.startsWith("@") && r.connector_display_name ? `${r.connector_display_name} data` : thingOf(r.connector_slug);
-}));
-//#endregion
 //#region start/queries.ts
 /**
 * Starts loading a page's queries for a signed-in visitor, made from whether
@@ -17521,970 +17402,71 @@ var init_queries = __esmMin((() => {
 	});
 }));
 //#endregion
-//#region app/ui/entities.tsx
-/**
-* The service's mark for an account: the catalog's letter and colour for its
-* connector (`brand`), else a letter in a colour set by class for the
-* providers drawn before the catalog, else the name's first letter.
-*/
-function markOf(slug, name) {
-	const brand = connectorOf(slug)?.brand;
-	if (brand) return {
-		letter: brand.mark,
-		tone: "p-brand",
-		color: brand.color
-	};
-	const s = slug.toLowerCase();
-	if (s.startsWith("google") || s.includes("gmail")) return {
-		letter: "G",
-		tone: "p-google"
-	};
-	if (s.startsWith("microsoft") || s.includes("outlook")) return {
-		letter: "O",
-		tone: "p-microsoft"
-	};
-	if (s.includes("icloud") || s.startsWith("apple")) return {
-		letter: "i",
-		tone: "p-apple"
-	};
-	if (s.includes("notion")) return {
-		letter: "N",
-		tone: "p-notion"
-	};
+//#region app/ui/lists.tsx
+/** `value`, once it has stopped changing for `ms`: typing in a search box doesn't regroup on every key. */
+function useDebounced(value, ms = 150) {
+	const [settled, setSettled] = useState(value);
+	useEffect(() => {
+		const timer = window.setTimeout(() => setSettled(value), ms);
+		return () => window.clearTimeout(timer);
+	}, [value, ms]);
+	return settled;
+}
+/** How many rows of a list to show: `first`, then `STEP` more each time. */
+function useShown(first) {
+	const [shown, setShown] = useState(first);
 	return {
-		letter: (name.trim()[0] || "?").toUpperCase(),
-		tone: "p-other"
+		shown,
+		more: () => setShown((n) => n + 50),
+		fewer: () => setShown(first)
 	};
 }
 /**
-* One of your accounts: a white tile with the service's mark and a plug,
-* which turns amber when the account needs signing in again.
+* The control under a capped list: "Show N more" while rows are hidden, then
+* "Show fewer" once more than the first rows are shown.
 */
-function AccountTile({ slug, name, warn = false, size = "" }) {
-	const device = deviceIcon(slug) || (slug === "envoy_location" ? "pin" : slug === "envoy_calendar" ? "calendar" : "");
-	const { letter, tone, color } = device ? {
-		letter: "",
-		tone: "p-device",
-		color: void 0
-	} : markOf(slug, name);
-	return /* @__PURE__ */ jsx("span", {
-		className: "acct-tile " + tone + (size ? " " + size : "") + (warn ? " warn" : ""),
-		"aria-hidden": "true",
-		children: /* @__PURE__ */ jsx("span", {
-			className: "acct-l",
-			ref: (e) => {
-				if (color) e?.style.setProperty("color", color);
-				else e?.style.removeProperty("color");
-			},
-			children: device ? /* @__PURE__ */ jsx(Icon, { name: device }) : letter
-		})
+function ShowMore({ total, shown, first, onMore, onFewer }) {
+	const hidden = total - Math.min(shown, total);
+	if (hidden > 0) return /* @__PURE__ */ jsx("button", {
+		type: "button",
+		className: "grp-more",
+		onClick: onMore,
+		children: moreLabel(hidden)
 	});
+	if (total > first) return /* @__PURE__ */ jsx("button", {
+		type: "button",
+		className: "grp-more",
+		onClick: onFewer,
+		children: "Show fewer"
+	});
+	return null;
 }
-/** The accounts a permission reads: one by its address, several as a stack and a count. */
-function AccountsLine({ accounts }) {
-	if (!accounts.length) return null;
-	const all = accounts.map((a) => a.label).filter(Boolean).join(", ");
-	const a = accounts.length === 1 ? accounts[0] : void 0;
-	if (a) return /* @__PURE__ */ jsxs("span", {
-		className: "atok",
-		"data-accounts": true,
-		title: all,
-		children: [/* @__PURE__ */ jsx(AccountTile, {
-			slug: a.slug,
-			name: a.name,
-			warn: a.warn
-		}), /* @__PURE__ */ jsx("span", {
-			className: "aname",
-			children: a.label
-		})]
-	});
-	return /* @__PURE__ */ jsxs("span", {
-		className: "atok",
-		"data-accounts": true,
-		title: all,
-		children: [/* @__PURE__ */ jsx("span", {
-			className: "astack",
-			children: accounts.slice(0, 3).map((a) => /* @__PURE__ */ jsx(AccountTile, {
-				slug: a.slug,
-				name: a.name,
-				warn: a.warn
-			}, a.id))
-		}), /* @__PURE__ */ jsx("span", {
-			className: "aname",
-			children: plural(accounts.length, "account")
-		})]
-	});
-}
-/** An address or a domain a permission is limited to: @ for one address, a globe for a domain. */
-function AddressGlyph({ value }) {
-	return /* @__PURE__ */ jsx(Icon, {
-		name: value.includes("@") ? "at" : "globe",
-		className: "glyph"
-	});
-}
-/**
-* A week of use as seven small bars, Monday to Sunday: lagoon where something
-* was used, a faint stub where nothing was, fainter still for days to come.
-*/
-function MiniWeek({ days, today }) {
-	const max = Math.max(1, ...days);
-	return /* @__PURE__ */ jsx("span", {
-		className: "spark",
-		"aria-hidden": "true",
-		children: days.map((n, i) => /* @__PURE__ */ jsx("i", {
-			className: n ? "on" : i > today ? "off fut" : "off",
-			ref: n ? height$1(Math.max(.45, n / max)) : void 0
-		}, i))
-	});
-}
-/**
-* What a permission shares, drawn small (approved 2026-10-10): a frame with
-* an email's three lines (sender, subject, message; the shared ones in
-* lagoon), an event as one lagoon block, busy times as one grey block, a
-* document as its title and lines. The words ("Sender, date and subject")
-* are its label and tooltip. Several permissions behind one row show a
-* second frame behind it.
-*/
-function SharedThumb({ kind, on, label, stack = 1 }) {
-	const has = (p) => on.includes(p) || on.includes("all");
-	let inner;
-	if (kind === "email") inner = /* @__PURE__ */ jsxs(Fragment$1, { children: [
-		/* @__PURE__ */ jsx(R, {
-			x: 5,
-			y: 5,
-			w: 9,
-			on: has("head")
-		}),
-		/* @__PURE__ */ jsx(R, {
-			x: 5,
-			y: 9,
-			w: 14,
-			on: has("subject")
-		}),
-		/* @__PURE__ */ jsx(R, {
-			x: 5,
-			y: 13,
-			w: 11,
-			on: has("body")
-		})
-	] });
-	else if (kind === "availability") inner = /* @__PURE__ */ jsx("rect", {
-		x: 5,
-		y: 6,
-		width: 14,
-		height: 8,
-		rx: 2.5,
-		className: "busy"
-	});
-	else if (kind === "event") inner = /* @__PURE__ */ jsx("rect", {
-		x: 5,
-		y: 5,
-		width: 14,
-		height: 10,
-		rx: 2.5,
-		className: "on"
-	});
-	else if (kind === "location") inner = /* @__PURE__ */ jsx("path", {
-		className: "on",
-		d: "M12 3.5a4.5 4.5 0 0 0-4.5 4.5c0 3.4 4.5 8.5 4.5 8.5s4.5-5.1 4.5-8.5A4.5 4.5 0 0 0 12 3.5zm0 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z",
-		fillRule: "evenodd"
-	});
-	else if (kind === "document") inner = /* @__PURE__ */ jsxs(Fragment$1, { children: [
-		/* @__PURE__ */ jsx(R, {
-			x: 5,
-			y: 4.5,
-			w: 8,
-			on: has("title")
-		}),
-		/* @__PURE__ */ jsx(R, {
-			x: 5,
-			y: 9,
-			w: 14,
-			h: 2,
-			on: has("body")
-		}),
-		/* @__PURE__ */ jsx(R, {
-			x: 5,
-			y: 12.5,
-			w: 12,
-			h: 2,
-			on: has("body")
-		})
-	] });
-	else inner = /* @__PURE__ */ jsxs(Fragment$1, { children: [
-		/* @__PURE__ */ jsx(R, {
-			x: 5,
-			y: 5,
-			w: 11,
-			on: has("all")
-		}),
-		/* @__PURE__ */ jsx(R, {
-			x: 5,
-			y: 9,
-			w: 14,
-			on: has("all")
-		}),
-		/* @__PURE__ */ jsx(R, {
-			x: 5,
-			y: 13,
-			w: 9,
-			on: has("all")
-		})
-	] });
-	const svg = /* @__PURE__ */ jsxs("svg", {
-		className: "pt",
-		width: "24",
-		height: "20",
-		viewBox: "0 0 24 20",
-		role: "img",
-		"aria-label": label,
+/** A filter field for a long list. */
+function ListFilter({ label, value, onChange }) {
+	return /* @__PURE__ */ jsxs("label", {
+		className: "search ysearch",
 		children: [
-			/* @__PURE__ */ jsx("title", { children: label }),
-			/* @__PURE__ */ jsx("rect", {
-				className: "frame",
-				x: "0.5",
-				y: "0.5",
-				width: "23",
-				height: "19",
-				rx: "5"
+			/* @__PURE__ */ jsx(Icon, { name: "search" }),
+			/* @__PURE__ */ jsx("span", {
+				className: "sr-only",
+				children: label
 			}),
-			inner
+			/* @__PURE__ */ jsx("input", {
+				type: "search",
+				placeholder: label,
+				autoComplete: "off",
+				value,
+				onChange: (e) => onChange(e.target.value)
+			})
 		]
 	});
-	if (stack < 2) return /* @__PURE__ */ jsx("span", {
-		className: "ptw",
-		children: svg
-	});
-	return /* @__PURE__ */ jsxs("span", {
-		className: "ptw ptstack",
-		title: `${label} · ${num(stack)} permissions`,
-		children: [/* @__PURE__ */ jsx("span", {
-			className: "ptback",
-			"aria-hidden": "true"
-		}), svg]
-	});
 }
-var deviceIcon, height$1, R;
-var init_entities = __esmMin((() => {
-	init_catalog();
+var moreLabel, matchesAny;
+var init_lists = __esmMin((() => {
 	init_format();
 	init_icons();
-	deviceIcon = (slug) => connectorOf(slug)?.connect === "device" ? kindIcon(slug) : "";
-	height$1 = (h) => (el) => {
-		if (el) el.style.height = Math.round(h * 100) + "%";
-	};
-	R = ({ x, y, w, on, h = 2.5 }) => /* @__PURE__ */ jsx("rect", {
-		x,
-		y,
-		width: w,
-		height: h,
-		rx: h / 2,
-		className: on ? "on" : "off"
-	});
-}));
-//#endregion
-//#region app/ui/title.tsx
-/** The title and the line under it. */
-function PageTitle({ kind, title, children }) {
-	return /* @__PURE__ */ jsx("header", {
-		className: "vh vh-" + kind,
-		children: /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h1", { children: /* @__PURE__ */ jsx("span", {
-			className: "tt",
-			children: title
-		}) }), children] })
-	});
-}
-var init_title = __esmMin((() => {}));
-//#endregion
-//#region app/pages/RequestCard.tsx
-function useLeaving() {
-	const { changed } = useSession();
-	const [leaving, setLeaving] = useState(null);
-	const leave = (ok, until) => {
-		setLeaving({
-			ok,
-			until
-		});
-		window.setTimeout(changed, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 1400);
-	};
-	return {
-		leaving,
-		leave
-	};
-}
-function connectorAccount(slug, setup) {
-	return setup.connectors.find((c) => c.slug === slug);
-}
-/**
-* Sends the browser to the provider to connect `slug`, remembering where to
-* return and which services to connect after it.
-*/
-async function startConnect(setup, slug, returnTo, next = []) {
-	const option = setup.connectors.find((c) => c.slug === slug);
-	if (!option) throw Error("This service is not available to connect.");
-	const result = await api("/v1/connections/start", "POST", {
-		connector_slug: slug,
-		backend: option.backend,
-		redirect_uri: setup.callback_url
-	});
-	const url = new URL(result.authorization_url);
-	const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
-	if (url.protocol !== "https:" && !local) throw Error("The service returned an invalid connection link.");
-	try {
-		if (returnTo) sessionStorage.setItem(CONNECT_RETURN, returnTo);
-		else sessionStorage.removeItem(CONNECT_RETURN);
-		if (next.length) sessionStorage.setItem(CONNECT_NEXT, JSON.stringify(next));
-		else sessionStorage.removeItem(CONNECT_NEXT);
-	} catch {}
-	location.assign(url.href);
-}
-/** Connects `slug`, then each of `then` in turn (an account's Reconnect). */
-function ConnectButton({ slug, then = [], label = "Connect account", className = "b sm primary", returnTo }) {
-	const { setup } = useReady();
-	const submit = useSubmit();
-	const go = () => void submit.run(() => startConnect(setup, slug, returnTo, then));
-	return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("button", {
-		type: "button",
-		className,
-		onClick: go,
-		disabled: submit.busy,
-		children: label
-	}), submit.error && /* @__PURE__ */ jsx(FormError, { error: submit.error })] });
-}
-var CONNECT_RETURN, CONNECT_NEXT;
-var init_RequestCard = __esmMin((() => {
-	init_api();
-	init_session$1();
-	init_bits();
-	CONNECT_RETURN = "envoy.connect.return";
-	CONNECT_NEXT = "envoy.connect.next";
-}));
-//#endregion
-//#region app/pages/model.ts
-/**
-* The kinds of account (connector slugs) the owner has more than one of:
-* only then does Activity say which account a use read from.
-*/
-function manyAccountKinds(connections) {
-	const seen = /* @__PURE__ */ new Set();
-	const many = /* @__PURE__ */ new Set();
-	for (const c of connections) {
-		if (c.status === "revoked") continue;
-		if (seen.has(c.connector_slug)) many.add(c.connector_slug);
-		seen.add(c.connector_slug);
-	}
-	return many;
-}
-/** Ended by status or by its end date; a null `valid_until` never ends. */
-function stateOf$1(g) {
-	return g.status === "revoked" || g.status === "expired" || g.valid_until && new Date(g.valid_until).getTime() <= Date.now() ? "ended" : "active";
-}
-/**
-* When an ended permission ended, in a few words. A revoked one ended the day
-* it was revoked, which the service sends as `revoked_at`; without it the app
-* says only "Ended". Only a permission that ran out says its end date: until
-* 2026-10-08 every ended one showed `valid_until`, so access revoked early
-* read "Ended 9 Oct", a date still to come.
-*/
-function endedText(g) {
-	if (g.status === "revoked" && g.revoke_reason === "extended") return "Replaced by a longer one";
-	if (g.status === "revoked") return g.revoked_at ? "Ended " + day$1(g.revoked_at) : "Ended";
-	return g.valid_until && new Date(g.valid_until).getTime() <= Date.now() ? "Ended " + day$1(g.valid_until) : "Ended";
-}
-/** Why live access can't be answered right now: the owner's account needs signing in again, was disconnected or reached its end date. */
-function pausedOf(g) {
-	if (stateOf$1(g) === "ended") return null;
-	return g.paused_reason || (g.status === "suspended" ? "reauth_required" : null);
-}
-function cachedDirection(dir, _version) {
-	return cached(directionLoad(dir));
-}
-/** A permission with the state it is in right now. */
-function toPerm(g, dir, accounts) {
-	const state = stateOf$1(g);
-	const ends = g.valid_until ? new Date(g.valid_until) : null;
-	const labels = new Map((g.accounts ?? []).map((a) => [a.connection_id, a.label]));
-	const covered = coveredIds(g).map((id) => {
-		const connection = accounts.get(id);
-		return {
-			id,
-			label: labels.get(id) || connection?.external_account_label || "",
-			connection
-		};
-	});
-	let sameType = 0;
-	for (const c of accounts.values()) if (serves(c, g.connector, g.template) && c.status !== "revoked") sameType++;
-	return {
-		g,
-		state,
-		ends,
-		soon: state === "active" && !!ends && ends.getTime() - Date.now() < 6048e5,
-		paused: pausedOf(g),
-		person: dir === "out" ? g.requester : g.owner,
-		account: covered.map((a) => a.connection).find(Boolean),
-		accounts: covered,
-		namesAccounts: covered.length > 1 || covered.length > 0 && sameType > 1,
-		self: g.owner.id === g.requester.id
-	};
-}
-/**
-* One permission read directly (`/v1/grants/{id}`), for a page whose
-* permission is beyond the loaded lists. That response carries no private
-* nickname and no review requirements, so those are left empty.
-*/
-async function loadPerm(id, dir, connections, me) {
-	let g;
-	try {
-		g = await api("/v1/grants/" + encodeURIComponent(id), "GET", void 0, { expected: [
-			403,
-			404,
-			422
-		] });
-	} catch (e) {
-		if (e instanceof APIError && [
-			403,
-			404,
-			422
-		].includes(e.status)) return null;
-		throw e;
-	}
-	if ((dir === "out" ? g.owner.id : g.requester.id) !== me) return null;
-	return toPerm({
-		grant_id: g.id,
-		status: g.status,
-		template: g.template_ref,
-		template_name: g.template_name,
-		connector: g.connector_slug,
-		connection_id: g.connection_id ?? null,
-		connection_ids: g.connection_ids,
-		accounts: g.accounts,
-		purpose: g.purpose,
-		owner: personOf(g.owner),
-		requester: personOf(g.requester),
-		nickname: null,
-		params: g.params,
-		attachment_downloads: !!g.attachment_downloads,
-		returned_fields: g.returned_fields,
-		data_window: g.data_window,
-		valid_from: g.valid_from,
-		valid_until: g.valid_until,
-		revoked_at: g.revoked_at,
-		revoke_reason: g.revoke_reason,
-		review_requirements: {},
-		last_used_at: g.last_used_at,
-		uses_7d: g.uses_7d,
-		refused_7d: g.refused_7d,
-		paused_reason: g.paused_reason,
-		scope: g.scope,
-		once: g.once,
-		search: g.search,
-		assistants: g.assistants
-	}, dir, new Map(connections.map((c) => [c.id, c])));
-}
-async function loadDirection(dir, guest) {
-	const role = dir === "out" ? "owner" : "requester";
-	const [access, waiting, connections, links] = await Promise.all([
-		allAccess(role),
-		allPages("/v1/requests" + query({
-			role,
-			status: "pending",
-			limit: 100
-		})),
-		dir === "out" ? api("/v1/connections?include_revoked=true") : Promise.resolve([]),
-		dir === "out" && !guest ? apiPage("/v1/share-links?limit=100") : Promise.resolve({
-			items: [],
-			next: null
-		})
-	]);
-	const accounts = new Map(connections.map((c) => [c.id, c]));
-	await withActionScopes(access.grants, role);
-	const perms = access.grants.map((g) => toPerm(g, dir, accounts));
-	const byPerson = /* @__PURE__ */ new Map();
-	const group = (person, nickname) => {
-		let p = byPerson.get(person.id);
-		if (!p) {
-			p = {
-				person,
-				name: nickname || person.display_name,
-				perms: [],
-				live: [],
-				waiting: [],
-				lastUsed: 0,
-				lastUse: 0,
-				uses7: 0,
-				refused7: 0,
-				nextEnd: Infinity
-			};
-			byPerson.set(person.id, p);
-		}
-		return p;
-	};
-	for (const perm of perms) {
-		if (dir === "in" && perm.self) continue;
-		const p = group(perm.person, perm.g.nickname);
-		p.perms.push(perm);
-		if (perm.state !== "ended") p.live.push(perm);
-		p.lastUsed = Math.max(p.lastUsed, time(perm.g.last_used_at), time(perm.g.valid_from));
-		p.lastUse = Math.max(p.lastUse, time(perm.g.last_used_at));
-		p.uses7 += perm.g.uses_7d ?? 0;
-		p.refused7 += stoppedOf(perm);
-		if (perm.state === "active" && perm.ends) p.nextEnd = Math.min(p.nextEnd, perm.ends.getTime());
-	}
-	const pending = dir === "in" ? waiting.items.filter((r) => r.owner.id !== r.requester.id) : waiting.items;
-	for (const r of pending) {
-		const other = dir === "out" ? r.requester : r.owner;
-		const p = group({
-			...other,
-			target: "user:" + other.id
-		}, null);
-		p.waiting.push(r);
-		p.lastUsed = Math.max(p.lastUsed, time(r.created_at));
-	}
-	const byTemplate = /* @__PURE__ */ new Map();
-	for (const perm of perms) {
-		if (dir === "in" && perm.self) continue;
-		const slug = templateSlug(perm.g.template);
-		let t = byTemplate.get(slug);
-		if (!t) {
-			t = {
-				slug,
-				name: perm.g.template_name,
-				connector: perm.g.connector,
-				kind: kindOf$3(perm.g.connector),
-				perms: [],
-				live: [],
-				people: 0,
-				uses7: 0,
-				refused7: 0,
-				nextEnd: Infinity,
-				lastUsed: 0
-			};
-			byTemplate.set(slug, t);
-		}
-		t.perms.push(perm);
-		if (perm.state !== "ended") t.live.push(perm);
-		t.uses7 += perm.g.uses_7d ?? 0;
-		t.refused7 += stoppedOf(perm);
-		t.lastUsed = Math.max(t.lastUsed, time(perm.g.last_used_at));
-		if (perm.state === "active" && perm.ends) t.nextEnd = Math.min(t.nextEnd, perm.ends.getTime());
-	}
-	for (const t of byTemplate.values()) t.people = new Set(t.live.map((p) => p.person.id)).size;
-	return {
-		dir,
-		perms,
-		people: [...byPerson.values()],
-		templates: [...byTemplate.values()],
-		links: links.items,
-		moreLinks: !!links.next,
-		saved: access.saved,
-		waiting: pending,
-		connections,
-		complete: access.complete
-	};
-}
-/**
-* `/v1/access` does not say what a per-action permission covers (its search,
-* recipient or range), whether it is for one use, or a search in plain words;
-* `/v1/grants` does. Asked
-* only when such permissions are listed, for the latest hundred, the most the
-* route returns; an older one keeps its plain name in lists and its page reads
-* it on its own.
-*/
-async function withActionScopes(grants, role) {
-	if (!grants.some((g) => ownerChoosesEnd(g.template))) return;
-	let latest;
-	try {
-		latest = await api("/v1/grants" + query({
-			role,
-			limit: 100
-		}), "GET", void 0, { quiet: true });
-	} catch {
-		return;
-	}
-	const byId = new Map(latest.map((g) => [g.id, g]));
-	for (const g of grants) {
-		const found = byId.get(g.grant_id);
-		if (found) Object.assign(g, {
-			scope: found.scope ?? null,
-			once: !!found.once,
-			search: found.search ?? null
-		});
-	}
-}
-/** Most recent first, then by name. */
-function byRecent(items, name) {
-	return [...items].sort((a, b) => b.lastUsed - a.lastUsed || name(a).localeCompare(name(b)));
-}
-/** Midnight `n - 1` days ago, so `n` days end with today. */
-function daysSince(n) {
-	const since = /* @__PURE__ */ new Date(Date.now() - (n - 1) * DAY);
-	since.setHours(0, 0, 0, 0);
-	return since;
-}
-/**
-* Uses and refusals per day from the server (`/v1/access-log/days`), counted
-* in the browser's time zone, oldest first; null from an older server without
-* it, or when it fails, so the caller counts entries itself.
-*/
-async function loadDays(role, n, grant) {
-	if (!daysEndpoint) return null;
-	const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-	let r;
-	try {
-		r = await api("/v1/access-log/days" + query({
-			role,
-			days: n,
-			tz,
-			grant_id: grant
-		}), "GET", void 0, { expected: [404, 405] });
-	} catch (e) {
-		if (e instanceof APIError && [404, 405].includes(e.status)) daysEndpoint = false;
-		return null;
-	}
-	if (!Array.isArray(r?.days)) return null;
-	const counts = new Map(r.days.map((x) => [x.date, x]));
-	const since = daysSince(n);
-	const days = Array.from({ length: n }, (_, i) => {
-		const d = new Date(since.getFullYear(), since.getMonth(), since.getDate() + i);
-		const c = counts.get(dateKey(d));
-		return {
-			d,
-			ok: c?.allowed ?? 0,
-			refused: c?.refused ?? 0
-		};
-	});
-	return {
-		days,
-		refused: r.refused ?? days.reduce((s, x) => s + x.refused, 0),
-		links: r.through_links ?? 0
-	};
-}
-/**
-* One day's heading count, as the week's headline counts: allowed uses as
-* uses, stopped attempts named apart ("2 uses · 1 stopped", "1 stopped"), and
-* "" when the day holds only account changes. A stopped attempt shared
-* nothing, so it is never called a use.
-*/
-function dayCount(list) {
-	let ok = 0;
-	let stopped = 0;
-	for (const e of list) {
-		if (!isUse(e)) continue;
-		if (e.outcome === "ok") ok++;
-		else stopped++;
-	}
-	return [ok ? plural(ok, "use") : "", stopped ? `${num(stopped)} stopped` : ""].filter(Boolean).join(" · ");
-}
-/** Entries counted per day over `n` days from `since`, in one pass. */
-function countDays(entries, since, n) {
-	const days = Array.from({ length: n }, (_, i) => ({
-		d: new Date(since.getFullYear(), since.getMonth(), since.getDate() + i),
-		ok: 0,
-		refused: 0
-	}));
-	const index = new Map(days.map((x, i) => [dateKey(x.d), i]));
-	for (const e of entries) {
-		if (!isUse(e)) continue;
-		const i = index.get(dateKey(new Date(e.occurred_at)));
-		if (i === void 0) continue;
-		const day = days[i];
-		if (e.outcome === "ok") day.ok++;
-		else day.refused++;
-	}
-	return days;
-}
-async function loadWeek(role) {
-	const since = daysSince(7);
-	const counted = await loadDays(role, 7);
-	if (counted) return {
-		since,
-		days: counted.days,
-		refused: counted.refused,
-		links: counted.links,
-		entries: null
-	};
-	const entries = [];
-	let until;
-	let cursor = null;
-	for (let page = 0; page < 5; page++) {
-		const r = await apiPage("/v1/access-log" + query({
-			role,
-			since: since.toISOString(),
-			until,
-			cursor,
-			limit: 200
-		}));
-		entries.push(...r.items);
-		if (r.items.length < 200) {
-			const links = entries.filter((e) => isUse(e) && e.outcome === "ok" && viaLink(e) && new Date(e.occurred_at) >= since).length;
-			return {
-				since,
-				days: countDays(entries, since, 7),
-				refused: entries.filter((e) => e.outcome !== "ok").length,
-				links,
-				entries
-			};
-		}
-		cursor = r.next;
-		until = cursor ? void 0 : r.items.at(-1).occurred_at;
-	}
-	return {
-		since,
-		days: null,
-		refused: null,
-		links: 0,
-		entries: null
-	};
-}
-/** Uses per day for the last seven days, oldest first, or null when unknown. */
-function weekBars(week) {
-	return week.days ? week.days.map((x) => ({
-		d: x.d,
-		n: x.ok
-	})) : null;
-}
-/**
-* This week at a glance, for Home and Activity: the uses, how many people's
-* assistants made them, how many came through share links and how many were
-* stopped. Refusals of access paused by the owner's account are not "stopped";
-* the account to sign in to covers them.
-*
-* With the week's daily counts the total is their sum, so it equals the bars:
-* those count every use on each local day, share-link reads included. Without
-* them it falls back to the permissions' rolling seven-day counts, which hold
-* only uses by people.
-*/
-function weekTotals(d, week) {
-	const days = week?.days;
-	return {
-		total: days ? days.reduce((n, x) => n + x.ok, 0) : d.perms.reduce((n, p) => n + (p.g.uses_7d ?? 0), 0),
-		people: d.people.filter((p) => p.uses7 > 0).length,
-		links: days ? week?.links ?? 0 : 0,
-		stopped: d.perms.reduce((n, p) => n + stoppedOf(p), 0)
-	};
-}
-/**
-* "6 through share links" for your data, "6 through saved links" for what
-* others share with you, or "" when none were: the week's uses made by holding
-* a link rather than by a person's assistant.
-*/
-function throughLinks(links, role) {
-	return links > 0 ? `${num(links)} through ${role === "owner" ? "share" : "saved"} ${links === 1 ? "link" : "links"}` : "";
-}
-var covers, stoppedOf, time, directionLoad, personOf, endsWithin, dateKey, daysEndpoint, weekLoad;
-var init_model = __esmMin((() => {
-	init_api();
-	init_context();
-	init_format();
-	init_plain();
-	init_types();
-	covers = (p, connectionId) => p.accounts.some((a) => a.id === connectionId);
-	stoppedOf = (p) => p.paused ? 0 : p.g.refused_7d ?? 0;
-	time = (s) => s ? new Date(s).getTime() : 0;
-	directionLoad = (dir, guest = isGuest()) => ({
-		queryKey: ["direction", dir],
-		queryFn: () => loadDirection(dir, guest)
-	});
-	personOf = (u) => ({
-		id: u.id,
-		handle: u.handle,
-		display_name: u.display_name,
-		target: "user:" + u.id
-	});
-	endsWithin = (p, ms) => p.state === "active" && !!p.ends && p.ends.getTime() - Date.now() < ms;
-	dateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-	daysEndpoint = true;
-	weekLoad = (role) => ({
-		queryKey: ["week", role],
-		queryFn: () => loadWeek(role)
-	});
-}));
-//#endregion
-//#region app/pages/accountActions.tsx
-/**
-* `ask(kind, account)` opens that confirmation, `ask("disconnect", account,
-* services)` disconnects every service of a sign-in, `ask("reconnect",
-* account, services)` reconnects each of them in turn, and `rename(device)` the
-* rename dialog; render `dialogs` once on the page. `perms` says what removing
-* an account ends; `onRemoved` runs after a removal succeeds.
-*/
-function useAccountActions({ perms, onRemoved }) {
-	const { changed } = useSession();
-	const toast = useToast();
-	const act = useSubmit();
-	const [confirm, setConfirm] = useState(null);
-	const [renaming, setRenaming] = useState(null);
-	const [newName, setNewName] = useState("");
-	const ask = (kind, target, all) => {
-		act.setError("");
-		setConfirm({
-			kind,
-			target,
-			all: all && all.length > 1 ? all : void 0
-		});
-	};
-	const rename = (device) => {
-		act.setError("");
-		setNewName(device.external_account_label);
-		setRenaming(device);
-	};
-	const run = () => void act.run(async () => {
-		const c = confirm;
-		if (c.kind === "remove") {
-			const r = await api("/v1/connections/" + c.target.id + "/remove", "POST", {});
-			const kept = r?.grants_narrowed ?? 0;
-			toast("Account removed." + (kept > 0 ? " " + keepsOthers(kept) : "") + removeThere(r?.provider_access_pages));
-			setConfirm(null);
-			onRemoved?.();
-		} else {
-			let r = {
-				cleanup_pending: false,
-				provider_revoked: false
-			};
-			for (const one of c.all ?? [c.target]) r = await api("/v1/connections/" + one.id, "DELETE");
-			toast(r.cleanup_pending ? "Access stopped. Provider cleanup is pending. Use Retry cleanup to finish." : r.provider_revoked ? "Disconnected and provider access revoked." : r.provider_access_pages?.length ? "Disconnected." + removeThere(r.provider_access_pages) : "Disconnected. Check the provider’s connected-app settings to remove any remaining consent.");
-			setConfirm(null);
-		}
-		changed();
-	});
-	const save = (e) => {
-		e.preventDefault();
-		act.run(async () => {
-			const name = newName.trim().replace(/\s+/g, " ");
-			if (!name || name.length > 60) throw Error("Give the device a name of up to 60 characters.");
-			await api("/v1/connections/" + renaming.id, "PATCH", { label: name });
-			toast("Device renamed.");
-			setRenaming(null);
-			changed();
-		});
-	};
-	const target = confirm?.target;
-	return {
-		ask,
-		rename,
-		dialogs: /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(Dialog, {
-			title: !confirm || !target ? "" : confirm.kind === "cleanup" ? "Retry provider cleanup?" : confirm.kind === "reconnect" ? "Reconnect this account?" : confirm.kind === "remove" ? `Remove ${target.external_account_label}?` : confirm.all ? `Disconnect ${target.external_account_label}?` : `Disconnect ${target.connector_display_name}?`,
-			open: !!confirm,
-			onClose: () => setConfirm(null),
-			children: confirm && target && /* @__PURE__ */ jsxs("div", {
-				className: "form",
-				children: [
-					/* @__PURE__ */ jsx("p", { children: confirm.kind === "cleanup" ? "Access has already stopped. This retries removing the connection at the provider." : confirm.kind === "reconnect" ? confirm.all ? `Sign in to the same account to resume its permissions. ${joinAnd(confirm.all.map((c) => c.connector_display_name))} reconnect one after another, so the provider asks for each. A different account needs its own approvals.` : "Sign in to the same account to resume its permissions. A different account needs its own approvals." : confirm.kind === "remove" && isLocationDevice(target.connector_slug) ? "This device stops answering location requests, and the permissions that use it end. You can connect it again from the Embassys app on it. Activity keeps its history." : confirm.kind === "remove" ? `${brand().name}’s access is removed at the provider and the account is deleted from ${brand().name}. Requests and share links that use it end. Activity keeps its history.` : confirm.all ? `${joinAnd(confirm.all.map((c) => c.connector_display_name))} stop straight away and your permissions are kept. They resume when you connect this account again. To end a permission for good, end it in You share. To stop just one service, open it.` : "Access stops straight away and your permissions are kept. They resume if the same account reconnects. To end a permission for good, end it in You share." }),
-					confirm.kind === "remove" && perms && /* @__PURE__ */ jsx(RemoveImpact, {
-						id: target.id,
-						perms
-					}),
-					/* @__PURE__ */ jsx(FormError, { error: act.error }),
-					/* @__PURE__ */ jsxs("div", {
-						className: "acts-row",
-						children: [
-							/* @__PURE__ */ jsx("span", { className: "sp" }),
-							/* @__PURE__ */ jsx("button", {
-								type: "button",
-								className: "b sm quiet",
-								onClick: () => setConfirm(null),
-								children: "Cancel"
-							}),
-							confirm.kind === "reconnect" ? /* @__PURE__ */ jsx(ConnectButton, {
-								slug: target.connector_slug,
-								then: (confirm.all ?? []).filter((x) => x.id !== target.id).map((x) => x.connector_slug),
-								label: "Reconnect"
-							}) : /* @__PURE__ */ jsx("button", {
-								type: "button",
-								className: "b sm danger",
-								onClick: run,
-								disabled: act.busy,
-								children: confirm.kind === "cleanup" ? "Retry cleanup" : confirm.kind === "remove" ? "Remove" : "Disconnect"
-							})
-						]
-					})
-				]
-			})
-		}), /* @__PURE__ */ jsx(Dialog, {
-			title: "Rename this device",
-			open: !!renaming,
-			onClose: () => setRenaming(null),
-			children: renaming && /* @__PURE__ */ jsxs("form", {
-				className: "form",
-				onSubmit: save,
-				children: [
-					/* @__PURE__ */ jsxs("label", {
-						className: "fld",
-						children: [/* @__PURE__ */ jsx("span", { children: "Name" }), /* @__PURE__ */ jsx("input", {
-							name: "device_name",
-							value: newName,
-							maxLength: 60,
-							autoFocus: true,
-							onChange: (e) => setNewName(e.target.value)
-						})]
-					}),
-					/* @__PURE__ */ jsx("p", {
-						className: "note",
-						children: "Only you see this name, to tell your devices apart."
-					}),
-					/* @__PURE__ */ jsx(FormError, { error: act.error }),
-					/* @__PURE__ */ jsxs("div", {
-						className: "acts-row",
-						children: [
-							/* @__PURE__ */ jsx("span", { className: "sp" }),
-							/* @__PURE__ */ jsx("button", {
-								type: "button",
-								className: "b sm quiet",
-								onClick: () => setRenaming(null),
-								children: "Cancel"
-							}),
-							/* @__PURE__ */ jsx("button", {
-								type: "submit",
-								className: "b sm primary",
-								disabled: act.busy || !newName.trim(),
-								children: "Save"
-							})
-						]
-					})
-				]
-			})
-		})] })
-	};
-}
-/**
-* What removing an account does to the permissions using it (D83): one that
-* reads only this account ends; one that also reads others just drops it.
-* From the loaded permissions, live ones only.
-*/
-function RemoveImpact({ id, perms }) {
-	const ending = /* @__PURE__ */ new Set();
-	let narrowed = 0;
-	for (const p of perms) {
-		if (p.state === "ended" || !covers(p, id)) continue;
-		if (p.accounts.length > 1) narrowed++;
-		else ending.add(p.person.id);
-	}
-	return /* @__PURE__ */ jsxs("p", {
-		"data-remove-impact": true,
-		children: [
-			ending.size > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [
-				"Access ends for ",
-				plural(ending.size, "person", "people"),
-				". "
-			] }),
-			narrowed > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [keepsOthers(narrowed), " "] }),
-			ending.size > 0 ? "You can connect it again later, but people will need to ask again for what ended." : "You can connect it again later."
-		]
-	});
-}
-var removeThere, keepsOthers;
-var init_accountActions = __esmMin((() => {
-	init_brand$2();
-	init_api();
-	init_format();
-	init_plain();
-	init_session$1();
-	init_types();
-	init_bits();
-	init_RequestCard();
-	init_model();
-	removeThere = (pages) => pages?.length ? " The provider keeps its consent until you remove it there: " + joinAnd(pages.map((p) => `${p.url.replace(/^https:\/\//, "")} for ${p.label}`)) + "." : "";
-	keepsOthers = (n) => n === 1 ? "1 permission keeps its other accounts." : `${num(n)} permissions keep their other accounts.`;
+	moreLabel = (hidden, step = 50) => hidden <= step ? `Show ${num(hidden)} more` : `Show ${num(step)} more of ${num(hidden)}`;
+	matchesAny = (needle, ...texts) => !needle || texts.some((s) => s?.toLowerCase().includes(needle));
 }));
 //#endregion
 //#region app/ui/Scope.tsx
@@ -18988,6 +17970,803 @@ var init_Scope = __esmMin((() => {
 	};
 }));
 //#endregion
+//#region app/ui/title.tsx
+/** The title and the line under it. */
+function PageTitle({ kind, title, children }) {
+	return /* @__PURE__ */ jsx("header", {
+		className: "vh vh-" + kind,
+		children: /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h1", { children: /* @__PURE__ */ jsx("span", {
+			className: "tt",
+			children: title
+		}) }), children] })
+	});
+}
+var init_title = __esmMin((() => {}));
+//#endregion
+//#region app/ui/split.tsx
+/** Whether the screen shows two panes, kept current as the window changes. One pane while the server renders. */
+function useWide() {
+	return useSyncExternalStore(subscribe, isWide, () => false);
+}
+/** Whether this page is the item beside its list on a wide screen, so deciding stays beside the list. */
+function useBeside() {
+	const wide = useWide();
+	return useContext(Beside) && wide;
+}
+/**
+* The list in one column and the item in the other. `chosen` says the item
+* has its own address, so a narrow screen shows it alone; with no item, the
+* list takes the whole width.
+*/
+function Split({ list, item, chosen, className }) {
+	return /* @__PURE__ */ jsxs("div", {
+		className: "split " + className + (chosen ? " has-item" : "") + (item ? "" : " alone"),
+		children: [/* @__PURE__ */ jsx("div", {
+			className: "split-col",
+			children: list
+		}), item && /* @__PURE__ */ jsx("div", {
+			className: "split-pane",
+			children: /* @__PURE__ */ jsx(Beside.Provider, {
+				value: true,
+				children: item
+			})
+		})]
+	});
+}
+var WIDE, subscribe, isWide, Beside;
+var init_split = __esmMin((() => {
+	WIDE = "(min-width: 1100px)";
+	subscribe = (changed) => {
+		const media = window.matchMedia(WIDE);
+		media.addEventListener("change", changed);
+		return () => media.removeEventListener("change", changed);
+	};
+	isWide = () => typeof window !== "undefined" && window.matchMedia(WIDE).matches;
+	Beside = createContext(false);
+}));
+//#endregion
+//#region app/ui/SupportDetails.tsx
+function SupportDetails({ items, children }) {
+	const shown = items.filter(([, value]) => value);
+	if (!shown.length && !children) return null;
+	return /* @__PURE__ */ jsxs("details", {
+		className: "support",
+		"data-support": true,
+		children: [
+			/* @__PURE__ */ jsx("summary", { children: "Details for support" }),
+			/* @__PURE__ */ jsx("dl", {
+				className: "box facts",
+				children: shown.map(([label, value]) => /* @__PURE__ */ jsx(CopyRow, {
+					label,
+					value
+				}, label))
+			}),
+			children
+		]
+	});
+}
+function CopyRow({ label, value }) {
+	const [copied, setCopied] = useState(false);
+	const code = useRef(null);
+	return /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: label }), /* @__PURE__ */ jsxs("dd", {
+		className: "trace",
+		children: [/* @__PURE__ */ jsx("code", {
+			ref: code,
+			children: value
+		}), /* @__PURE__ */ jsx("button", {
+			type: "button",
+			className: "b sm quiet",
+			onClick: async () => setCopied(await copyText(value, code.current)),
+			children: copied ? "Copied" : "Copy"
+		})]
+	})] });
+}
+var init_SupportDetails = __esmMin((() => {
+	init_bits();
+}));
+//#endregion
+//#region app/pages/model.ts
+/**
+* The kinds of account (connector slugs) the owner has more than one of:
+* only then does Activity say which account a use read from.
+*/
+function manyAccountKinds(connections) {
+	const seen = /* @__PURE__ */ new Set();
+	const many = /* @__PURE__ */ new Set();
+	for (const c of connections) {
+		if (c.status === "revoked") continue;
+		if (seen.has(c.connector_slug)) many.add(c.connector_slug);
+		seen.add(c.connector_slug);
+	}
+	return many;
+}
+/** Ended by status or by its end date; a null `valid_until` never ends. */
+function stateOf$1(g) {
+	return g.status === "revoked" || g.status === "expired" || g.valid_until && new Date(g.valid_until).getTime() <= Date.now() ? "ended" : "active";
+}
+/**
+* When an ended permission ended, in a few words. A revoked one ended the day
+* it was revoked, which the service sends as `revoked_at`; without it the app
+* says only "Ended". Only a permission that ran out says its end date: until
+* 2026-10-08 every ended one showed `valid_until`, so access revoked early
+* read "Ended 9 Oct", a date still to come.
+*/
+function endedText(g) {
+	if (g.status === "revoked" && g.revoke_reason === "extended") return "Replaced by a longer one";
+	if (g.status === "revoked") return g.revoked_at ? "Ended " + day$1(g.revoked_at) : "Ended";
+	return g.valid_until && new Date(g.valid_until).getTime() <= Date.now() ? "Ended " + day$1(g.valid_until) : "Ended";
+}
+/** Why live access can't be answered right now: the owner's account needs signing in again, was disconnected or reached its end date. */
+function pausedOf(g) {
+	if (stateOf$1(g) === "ended") return null;
+	return g.paused_reason || (g.status === "suspended" ? "reauth_required" : null);
+}
+function cachedDirection(dir, _version) {
+	return cached(directionLoad(dir));
+}
+/** A permission with the state it is in right now. */
+function toPerm(g, dir, accounts) {
+	const state = stateOf$1(g);
+	const ends = g.valid_until ? new Date(g.valid_until) : null;
+	const labels = new Map((g.accounts ?? []).map((a) => [a.connection_id, a.label]));
+	const covered = coveredIds(g).map((id) => {
+		const connection = accounts.get(id);
+		return {
+			id,
+			label: labels.get(id) || connection?.external_account_label || "",
+			connection
+		};
+	});
+	let sameType = 0;
+	for (const c of accounts.values()) if (serves(c, g.connector, g.template) && c.status !== "revoked") sameType++;
+	return {
+		g,
+		state,
+		ends,
+		soon: state === "active" && !!ends && ends.getTime() - Date.now() < 6048e5,
+		paused: pausedOf(g),
+		person: dir === "out" ? g.requester : g.owner,
+		account: covered.map((a) => a.connection).find(Boolean),
+		accounts: covered,
+		namesAccounts: covered.length > 1 || covered.length > 0 && sameType > 1,
+		self: g.owner.id === g.requester.id
+	};
+}
+/**
+* One permission read directly (`/v1/grants/{id}`), for a page whose
+* permission is beyond the loaded lists. That response carries no private
+* nickname and no review requirements, so those are left empty.
+*/
+async function loadPerm(id, dir, connections, me) {
+	let g;
+	try {
+		g = await api("/v1/grants/" + encodeURIComponent(id), "GET", void 0, { expected: [
+			403,
+			404,
+			422
+		] });
+	} catch (e) {
+		if (e instanceof APIError && [
+			403,
+			404,
+			422
+		].includes(e.status)) return null;
+		throw e;
+	}
+	if ((dir === "out" ? g.owner.id : g.requester.id) !== me) return null;
+	return toPerm({
+		grant_id: g.id,
+		status: g.status,
+		template: g.template_ref,
+		template_name: g.template_name,
+		connector: g.connector_slug,
+		connection_id: g.connection_id ?? null,
+		connection_ids: g.connection_ids,
+		accounts: g.accounts,
+		purpose: g.purpose,
+		owner: personOf(g.owner),
+		requester: personOf(g.requester),
+		nickname: null,
+		params: g.params,
+		attachment_downloads: !!g.attachment_downloads,
+		returned_fields: g.returned_fields,
+		data_window: g.data_window,
+		valid_from: g.valid_from,
+		valid_until: g.valid_until,
+		revoked_at: g.revoked_at,
+		revoke_reason: g.revoke_reason,
+		review_requirements: {},
+		last_used_at: g.last_used_at,
+		uses_7d: g.uses_7d,
+		refused_7d: g.refused_7d,
+		paused_reason: g.paused_reason,
+		scope: g.scope,
+		once: g.once,
+		search: g.search,
+		assistants: g.assistants
+	}, dir, new Map(connections.map((c) => [c.id, c])));
+}
+async function loadDirection(dir, guest) {
+	const role = dir === "out" ? "owner" : "requester";
+	const [access, waiting, connections, links] = await Promise.all([
+		allAccess(role),
+		allPages("/v1/requests" + query({
+			role,
+			status: "pending",
+			limit: 100
+		})),
+		dir === "out" ? api("/v1/connections?include_revoked=true") : Promise.resolve([]),
+		dir === "out" && !guest ? apiPage("/v1/share-links?limit=100") : Promise.resolve({
+			items: [],
+			next: null
+		})
+	]);
+	const accounts = new Map(connections.map((c) => [c.id, c]));
+	await withActionScopes(access.grants, role);
+	const perms = access.grants.map((g) => toPerm(g, dir, accounts));
+	const byPerson = /* @__PURE__ */ new Map();
+	const group = (person, nickname) => {
+		let p = byPerson.get(person.id);
+		if (!p) {
+			p = {
+				person,
+				name: nickname || person.display_name,
+				perms: [],
+				live: [],
+				waiting: [],
+				lastUsed: 0,
+				lastUse: 0,
+				uses7: 0,
+				refused7: 0,
+				nextEnd: Infinity
+			};
+			byPerson.set(person.id, p);
+		}
+		return p;
+	};
+	for (const perm of perms) {
+		if (dir === "in" && perm.self) continue;
+		const p = group(perm.person, perm.g.nickname);
+		p.perms.push(perm);
+		if (perm.state !== "ended") p.live.push(perm);
+		p.lastUsed = Math.max(p.lastUsed, time(perm.g.last_used_at), time(perm.g.valid_from));
+		p.lastUse = Math.max(p.lastUse, time(perm.g.last_used_at));
+		p.uses7 += perm.g.uses_7d ?? 0;
+		p.refused7 += stoppedOf(perm);
+		if (perm.state === "active" && perm.ends) p.nextEnd = Math.min(p.nextEnd, perm.ends.getTime());
+	}
+	const pending = dir === "in" ? waiting.items.filter((r) => r.owner.id !== r.requester.id) : waiting.items;
+	for (const r of pending) {
+		const other = dir === "out" ? r.requester : r.owner;
+		const p = group({
+			...other,
+			target: "user:" + other.id
+		}, null);
+		p.waiting.push(r);
+		p.lastUsed = Math.max(p.lastUsed, time(r.created_at));
+	}
+	const byTemplate = /* @__PURE__ */ new Map();
+	for (const perm of perms) {
+		if (dir === "in" && perm.self) continue;
+		const slug = templateSlug(perm.g.template);
+		let t = byTemplate.get(slug);
+		if (!t) {
+			t = {
+				slug,
+				name: perm.g.template_name,
+				connector: perm.g.connector,
+				kind: kindOf$3(perm.g.connector),
+				perms: [],
+				live: [],
+				people: 0,
+				uses7: 0,
+				refused7: 0,
+				nextEnd: Infinity,
+				lastUsed: 0
+			};
+			byTemplate.set(slug, t);
+		}
+		t.perms.push(perm);
+		if (perm.state !== "ended") t.live.push(perm);
+		t.uses7 += perm.g.uses_7d ?? 0;
+		t.refused7 += stoppedOf(perm);
+		t.lastUsed = Math.max(t.lastUsed, time(perm.g.last_used_at));
+		if (perm.state === "active" && perm.ends) t.nextEnd = Math.min(t.nextEnd, perm.ends.getTime());
+	}
+	for (const t of byTemplate.values()) t.people = new Set(t.live.map((p) => p.person.id)).size;
+	return {
+		dir,
+		perms,
+		people: [...byPerson.values()],
+		templates: [...byTemplate.values()],
+		links: links.items,
+		moreLinks: !!links.next,
+		saved: access.saved,
+		waiting: pending,
+		connections,
+		complete: access.complete
+	};
+}
+/**
+* `/v1/access` does not say what a per-action permission covers (its search,
+* recipient or range), whether it is for one use, or a search in plain words;
+* `/v1/grants` does. Asked
+* only when such permissions are listed, for the latest hundred, the most the
+* route returns; an older one keeps its plain name in lists and its page reads
+* it on its own.
+*/
+async function withActionScopes(grants, role) {
+	if (!grants.some((g) => ownerChoosesEnd(g.template))) return;
+	let latest;
+	try {
+		latest = await api("/v1/grants" + query({
+			role,
+			limit: 100
+		}), "GET", void 0, { quiet: true });
+	} catch {
+		return;
+	}
+	const byId = new Map(latest.map((g) => [g.id, g]));
+	for (const g of grants) {
+		const found = byId.get(g.grant_id);
+		if (found) Object.assign(g, {
+			scope: found.scope ?? null,
+			once: !!found.once,
+			search: found.search ?? null
+		});
+	}
+}
+/** Most recent first, then by name. */
+function byRecent(items, name) {
+	return [...items].sort((a, b) => b.lastUsed - a.lastUsed || name(a).localeCompare(name(b)));
+}
+/** Midnight `n - 1` days ago, so `n` days end with today. */
+function daysSince(n) {
+	const since = /* @__PURE__ */ new Date(Date.now() - (n - 1) * DAY);
+	since.setHours(0, 0, 0, 0);
+	return since;
+}
+/**
+* Uses and refusals per day from the server (`/v1/access-log/days`), counted
+* in the browser's time zone, oldest first; null from an older server without
+* it, or when it fails, so the caller counts entries itself.
+*/
+async function loadDays(role, n, grant) {
+	if (!daysEndpoint) return null;
+	const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+	let r;
+	try {
+		r = await api("/v1/access-log/days" + query({
+			role,
+			days: n,
+			tz,
+			grant_id: grant
+		}), "GET", void 0, { expected: [404, 405] });
+	} catch (e) {
+		if (e instanceof APIError && [404, 405].includes(e.status)) daysEndpoint = false;
+		return null;
+	}
+	if (!Array.isArray(r?.days)) return null;
+	const counts = new Map(r.days.map((x) => [x.date, x]));
+	const since = daysSince(n);
+	const days = Array.from({ length: n }, (_, i) => {
+		const d = new Date(since.getFullYear(), since.getMonth(), since.getDate() + i);
+		const c = counts.get(dateKey(d));
+		return {
+			d,
+			ok: c?.allowed ?? 0,
+			refused: c?.refused ?? 0
+		};
+	});
+	return {
+		days,
+		refused: r.refused ?? days.reduce((s, x) => s + x.refused, 0),
+		links: r.through_links ?? 0
+	};
+}
+/**
+* One day's heading count, as the week's headline counts: allowed uses as
+* uses, stopped attempts named apart ("2 uses · 1 stopped", "1 stopped"), and
+* "" when the day holds only account changes. A stopped attempt shared
+* nothing, so it is never called a use.
+*/
+function dayCount(list) {
+	let ok = 0;
+	let stopped = 0;
+	for (const e of list) {
+		if (!isUse(e)) continue;
+		if (e.outcome === "ok") ok++;
+		else stopped++;
+	}
+	return [ok ? plural(ok, "use") : "", stopped ? `${num(stopped)} stopped` : ""].filter(Boolean).join(" · ");
+}
+/** Entries counted per day over `n` days from `since`, in one pass. */
+function countDays(entries, since, n) {
+	const days = Array.from({ length: n }, (_, i) => ({
+		d: new Date(since.getFullYear(), since.getMonth(), since.getDate() + i),
+		ok: 0,
+		refused: 0
+	}));
+	const index = new Map(days.map((x, i) => [dateKey(x.d), i]));
+	for (const e of entries) {
+		if (!isUse(e)) continue;
+		const i = index.get(dateKey(new Date(e.occurred_at)));
+		if (i === void 0) continue;
+		const day = days[i];
+		if (e.outcome === "ok") day.ok++;
+		else day.refused++;
+	}
+	return days;
+}
+async function loadWeek(role) {
+	const since = daysSince(7);
+	const counted = await loadDays(role, 7);
+	if (counted) return {
+		since,
+		days: counted.days,
+		refused: counted.refused,
+		links: counted.links,
+		entries: null
+	};
+	const entries = [];
+	let until;
+	let cursor = null;
+	for (let page = 0; page < 5; page++) {
+		const r = await apiPage("/v1/access-log" + query({
+			role,
+			since: since.toISOString(),
+			until,
+			cursor,
+			limit: 200
+		}));
+		entries.push(...r.items);
+		if (r.items.length < 200) {
+			const links = entries.filter((e) => isUse(e) && e.outcome === "ok" && viaLink(e) && new Date(e.occurred_at) >= since).length;
+			return {
+				since,
+				days: countDays(entries, since, 7),
+				refused: entries.filter((e) => e.outcome !== "ok").length,
+				links,
+				entries
+			};
+		}
+		cursor = r.next;
+		until = cursor ? void 0 : r.items.at(-1).occurred_at;
+	}
+	return {
+		since,
+		days: null,
+		refused: null,
+		links: 0,
+		entries: null
+	};
+}
+/** Uses per day for the last seven days, oldest first, or null when unknown. */
+function weekBars(week) {
+	return week.days ? week.days.map((x) => ({
+		d: x.d,
+		n: x.ok
+	})) : null;
+}
+/**
+* This week at a glance, for Home and Activity: the uses, how many people's
+* assistants made them, how many came through share links and how many were
+* stopped. Refusals of access paused by the owner's account are not "stopped";
+* the account to sign in to covers them.
+*
+* With the week's daily counts the total is their sum, so it equals the bars:
+* those count every use on each local day, share-link reads included. Without
+* them it falls back to the permissions' rolling seven-day counts, which hold
+* only uses by people.
+*/
+function weekTotals(d, week) {
+	const days = week?.days;
+	return {
+		total: days ? days.reduce((n, x) => n + x.ok, 0) : d.perms.reduce((n, p) => n + (p.g.uses_7d ?? 0), 0),
+		people: d.people.filter((p) => p.uses7 > 0).length,
+		links: days ? week?.links ?? 0 : 0,
+		stopped: d.perms.reduce((n, p) => n + stoppedOf(p), 0)
+	};
+}
+/**
+* "6 through share links" for your data, "6 through saved links" for what
+* others share with you, or "" when none were: the week's uses made by holding
+* a link rather than by a person's assistant.
+*/
+function throughLinks(links, role) {
+	return links > 0 ? `${num(links)} through ${role === "owner" ? "share" : "saved"} ${links === 1 ? "link" : "links"}` : "";
+}
+var covers, stoppedOf, time, directionLoad, personOf, endsWithin, dateKey, daysEndpoint, weekLoad;
+var init_model = __esmMin((() => {
+	init_api();
+	init_context();
+	init_format();
+	init_plain();
+	init_types();
+	covers = (p, connectionId) => p.accounts.some((a) => a.id === connectionId);
+	stoppedOf = (p) => p.paused ? 0 : p.g.refused_7d ?? 0;
+	time = (s) => s ? new Date(s).getTime() : 0;
+	directionLoad = (dir, guest = isGuest()) => ({
+		queryKey: ["direction", dir],
+		queryFn: () => loadDirection(dir, guest)
+	});
+	personOf = (u) => ({
+		id: u.id,
+		handle: u.handle,
+		display_name: u.display_name,
+		target: "user:" + u.id
+	});
+	endsWithin = (p, ms) => p.state === "active" && !!p.ends && p.ends.getTime() - Date.now() < ms;
+	dateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+	daysEndpoint = true;
+	weekLoad = (role) => ({
+		queryKey: ["week", role],
+		queryFn: () => loadWeek(role)
+	});
+}));
+//#endregion
+//#region app/ui/entities.tsx
+/**
+* The service's mark for an account: the catalog's letter and colour for its
+* connector (`brand`), else a letter in a colour set by class for the
+* providers drawn before the catalog, else the name's first letter.
+*/
+function markOf(slug, name) {
+	const brand = connectorOf(slug)?.brand;
+	if (brand) return {
+		letter: brand.mark,
+		tone: "p-brand",
+		color: brand.color
+	};
+	const s = slug.toLowerCase();
+	if (s.startsWith("google") || s.includes("gmail")) return {
+		letter: "G",
+		tone: "p-google"
+	};
+	if (s.startsWith("microsoft") || s.includes("outlook")) return {
+		letter: "O",
+		tone: "p-microsoft"
+	};
+	if (s.includes("icloud") || s.startsWith("apple")) return {
+		letter: "i",
+		tone: "p-apple"
+	};
+	if (s.includes("notion")) return {
+		letter: "N",
+		tone: "p-notion"
+	};
+	return {
+		letter: (name.trim()[0] || "?").toUpperCase(),
+		tone: "p-other"
+	};
+}
+/**
+* One of your accounts: a white tile with the service's mark and a plug,
+* which turns amber when the account needs signing in again.
+*/
+function AccountTile({ slug, name, warn = false, size = "" }) {
+	const device = deviceIcon(slug) || (slug === "envoy_location" ? "pin" : slug === "envoy_calendar" ? "calendar" : "");
+	const { letter, tone, color } = device ? {
+		letter: "",
+		tone: "p-device",
+		color: void 0
+	} : markOf(slug, name);
+	return /* @__PURE__ */ jsx("span", {
+		className: "acct-tile " + tone + (size ? " " + size : "") + (warn ? " warn" : ""),
+		"aria-hidden": "true",
+		children: /* @__PURE__ */ jsx("span", {
+			className: "acct-l",
+			ref: (e) => {
+				if (color) e?.style.setProperty("color", color);
+				else e?.style.removeProperty("color");
+			},
+			children: device ? /* @__PURE__ */ jsx(Icon, { name: device }) : letter
+		})
+	});
+}
+/** The accounts a permission reads: one by its address, several as a stack and a count. */
+function AccountsLine({ accounts }) {
+	if (!accounts.length) return null;
+	const all = accounts.map((a) => a.label).filter(Boolean).join(", ");
+	const a = accounts.length === 1 ? accounts[0] : void 0;
+	if (a) return /* @__PURE__ */ jsxs("span", {
+		className: "atok",
+		"data-accounts": true,
+		title: all,
+		children: [/* @__PURE__ */ jsx(AccountTile, {
+			slug: a.slug,
+			name: a.name,
+			warn: a.warn
+		}), /* @__PURE__ */ jsx("span", {
+			className: "aname",
+			children: a.label
+		})]
+	});
+	return /* @__PURE__ */ jsxs("span", {
+		className: "atok",
+		"data-accounts": true,
+		title: all,
+		children: [/* @__PURE__ */ jsx("span", {
+			className: "astack",
+			children: accounts.slice(0, 3).map((a) => /* @__PURE__ */ jsx(AccountTile, {
+				slug: a.slug,
+				name: a.name,
+				warn: a.warn
+			}, a.id))
+		}), /* @__PURE__ */ jsx("span", {
+			className: "aname",
+			children: plural(accounts.length, "account")
+		})]
+	});
+}
+/** An address or a domain a permission is limited to: @ for one address, a globe for a domain. */
+function AddressGlyph({ value }) {
+	return /* @__PURE__ */ jsx(Icon, {
+		name: value.includes("@") ? "at" : "globe",
+		className: "glyph"
+	});
+}
+/**
+* A week of use as seven small bars, Monday to Sunday: lagoon where something
+* was used, a faint stub where nothing was, fainter still for days to come.
+*/
+function MiniWeek({ days, today }) {
+	const max = Math.max(1, ...days);
+	return /* @__PURE__ */ jsx("span", {
+		className: "spark",
+		"aria-hidden": "true",
+		children: days.map((n, i) => /* @__PURE__ */ jsx("i", {
+			className: n ? "on" : i > today ? "off fut" : "off",
+			ref: n ? height$1(Math.max(.45, n / max)) : void 0
+		}, i))
+	});
+}
+/**
+* What a permission shares, drawn small (approved 2026-10-10): a frame with
+* an email's three lines (sender, subject, message; the shared ones in
+* lagoon), an event as one lagoon block, busy times as one grey block, a
+* document as its title and lines. The words ("Sender, date and subject")
+* are its label and tooltip. Several permissions behind one row show a
+* second frame behind it.
+*/
+function SharedThumb({ kind, on, label, stack = 1 }) {
+	const has = (p) => on.includes(p) || on.includes("all");
+	let inner;
+	if (kind === "email") inner = /* @__PURE__ */ jsxs(Fragment$1, { children: [
+		/* @__PURE__ */ jsx(R, {
+			x: 5,
+			y: 5,
+			w: 9,
+			on: has("head")
+		}),
+		/* @__PURE__ */ jsx(R, {
+			x: 5,
+			y: 9,
+			w: 14,
+			on: has("subject")
+		}),
+		/* @__PURE__ */ jsx(R, {
+			x: 5,
+			y: 13,
+			w: 11,
+			on: has("body")
+		})
+	] });
+	else if (kind === "availability") inner = /* @__PURE__ */ jsx("rect", {
+		x: 5,
+		y: 6,
+		width: 14,
+		height: 8,
+		rx: 2.5,
+		className: "busy"
+	});
+	else if (kind === "event") inner = /* @__PURE__ */ jsx("rect", {
+		x: 5,
+		y: 5,
+		width: 14,
+		height: 10,
+		rx: 2.5,
+		className: "on"
+	});
+	else if (kind === "location") inner = /* @__PURE__ */ jsx("path", {
+		className: "on",
+		d: "M12 3.5a4.5 4.5 0 0 0-4.5 4.5c0 3.4 4.5 8.5 4.5 8.5s4.5-5.1 4.5-8.5A4.5 4.5 0 0 0 12 3.5zm0 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z",
+		fillRule: "evenodd"
+	});
+	else if (kind === "document") inner = /* @__PURE__ */ jsxs(Fragment$1, { children: [
+		/* @__PURE__ */ jsx(R, {
+			x: 5,
+			y: 4.5,
+			w: 8,
+			on: has("title")
+		}),
+		/* @__PURE__ */ jsx(R, {
+			x: 5,
+			y: 9,
+			w: 14,
+			h: 2,
+			on: has("body")
+		}),
+		/* @__PURE__ */ jsx(R, {
+			x: 5,
+			y: 12.5,
+			w: 12,
+			h: 2,
+			on: has("body")
+		})
+	] });
+	else inner = /* @__PURE__ */ jsxs(Fragment$1, { children: [
+		/* @__PURE__ */ jsx(R, {
+			x: 5,
+			y: 5,
+			w: 11,
+			on: has("all")
+		}),
+		/* @__PURE__ */ jsx(R, {
+			x: 5,
+			y: 9,
+			w: 14,
+			on: has("all")
+		}),
+		/* @__PURE__ */ jsx(R, {
+			x: 5,
+			y: 13,
+			w: 9,
+			on: has("all")
+		})
+	] });
+	const svg = /* @__PURE__ */ jsxs("svg", {
+		className: "pt",
+		width: "24",
+		height: "20",
+		viewBox: "0 0 24 20",
+		role: "img",
+		"aria-label": label,
+		children: [
+			/* @__PURE__ */ jsx("title", { children: label }),
+			/* @__PURE__ */ jsx("rect", {
+				className: "frame",
+				x: "0.5",
+				y: "0.5",
+				width: "23",
+				height: "19",
+				rx: "5"
+			}),
+			inner
+		]
+	});
+	if (stack < 2) return /* @__PURE__ */ jsx("span", {
+		className: "ptw",
+		children: svg
+	});
+	return /* @__PURE__ */ jsxs("span", {
+		className: "ptw ptstack",
+		title: `${label} · ${num(stack)} permissions`,
+		children: [/* @__PURE__ */ jsx("span", {
+			className: "ptback",
+			"aria-hidden": "true"
+		}), svg]
+	});
+}
+var deviceIcon, height$1, R;
+var init_entities = __esmMin((() => {
+	init_catalog();
+	init_format();
+	init_icons();
+	deviceIcon = (slug) => connectorOf(slug)?.connect === "device" ? kindIcon(slug) : "";
+	height$1 = (h) => (el) => {
+		if (el) el.style.height = Math.round(h * 100) + "%";
+	};
+	R = ({ x, y, w, on, h = 2.5 }) => /* @__PURE__ */ jsx("rect", {
+		x,
+		y,
+		width: w,
+		height: h,
+		rx: h / 2,
+		className: on ? "on" : "off"
+	});
+}));
+//#endregion
 //#region app/pages/rows.tsx
 /** A permission's limits and shared parts, with who checks it when someone does. */
 function scopeOf(g, dir) {
@@ -19345,6 +19124,1045 @@ var init_rows$1 = __esmMin((() => {
 	init_model();
 	weeks = /* @__PURE__ */ new Map();
 	emptyWeek = () => Array(7).fill(0);
+}));
+//#endregion
+//#region app/pages/ActivityEntry.tsx
+/** One use, found by its address; or (`use`) by what the list beside it already knows. */
+function ActivityEntryPage({ trace, use }) {
+	const { setup } = useReady();
+	const { version } = useSession();
+	const guest = useGuest();
+	const [roleHere] = useSearchParam("role", "owner");
+	const [grantHere] = useSearchParam("grant", "");
+	const [atHere] = useSearchParam("at", "");
+	const [role, grant, at] = use ? [
+		use.role,
+		use.grant,
+		use.at
+	] : [
+		roleHere,
+		grantHere,
+		atHere
+	];
+	const r = role === "requester" ? "requester" : "owner";
+	const dir = r === "owner" ? "out" : "in";
+	const entry = useLoad(async () => {
+		const moment = new Date(at).getTime();
+		const window = Number.isFinite(moment) ? {
+			since: (/* @__PURE__ */ new Date(moment - 1e3)).toISOString(),
+			until: new Date(moment + 1e3).toISOString()
+		} : {};
+		return (await api("/v1/access-log" + query({
+			role: r,
+			grant_id: grant,
+			limit: 200,
+			...window
+		}))).find((x) => x.trace_id === trace) ?? null;
+	}, [
+		trace,
+		r,
+		grant,
+		at
+	]);
+	const perms = useLoad(() => cachedDirection(dir, version), [dir, version]);
+	const credentials = useQueryLoad(credentialsLoad(guest));
+	const ctx = useMemo(() => contextOf(perms.data, credentials.data), [perms.data, credentials.data]);
+	const back = /* @__PURE__ */ jsxs(Link, {
+		className: "back-lnk",
+		to: paths$1.activity() + (r === "requester" ? "?role=requester" : ""),
+		children: [/* @__PURE__ */ jsx(Icon, { name: "back" }), "Activity"]
+	});
+	if (entry.data === void 0) return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail",
+		children: [back, entry.error ? /* @__PURE__ */ jsx(Notice, {
+			tone: "error",
+			children: entry.error
+		}) : /* @__PURE__ */ jsx(Loading, {})]
+	});
+	const e = entry.data;
+	if (!e) return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail",
+		children: [back, /* @__PURE__ */ jsx(Notice, { children: "This use is no longer in Activity." })]
+	});
+	const allowed = e.outcome === "ok";
+	const failed = failedUpstream(e);
+	const perm = ctx.perms.get(e.grant_id);
+	const who = whoOf(e, r, ctx);
+	const change = isAccountChange(e);
+	const headline = change ? accountChangeText(e, r, perm?.person.display_name) : `${who.name} ${allowed ? usedPhrase(e, perm?.g.template, r) : failed ? "did not go through" : "was stopped"}`;
+	const limit = perm ? limitSummary(scopeOf(perm.g, dir), setup) : "";
+	const agent = r === "requester" ? who.name : "";
+	const first = perm ? firstName(perm.person.display_name) : "";
+	return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail",
+		children: [back, /* @__PURE__ */ jsxs("div", {
+			className: "pd entry-page en2",
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "pd-h",
+					children: [allowed || change ? /* @__PURE__ */ jsx(Avatar, {
+						id: who.id,
+						name: r === "requester" ? who.other ?? who.name : who.name
+					}) : /* @__PURE__ */ jsx("span", {
+						className: "entry-mark ref",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ jsx(Icon, { name: "alert" })
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "t",
+						children: [/* @__PURE__ */ jsx("h1", {
+							className: "nm",
+							children: capital$1(headline)
+						}), /* @__PURE__ */ jsx("span", {
+							className: "sub",
+							children: onDay(new Date(e.occurred_at))
+						})]
+					})]
+				}),
+				!allowed && /* @__PURE__ */ jsx("div", {
+					className: "hnote",
+					"data-entry-stopped": true,
+					children: /* @__PURE__ */ jsxs("span", {
+						className: "t",
+						children: [
+							/* @__PURE__ */ jsx("b", { children: "Nothing was shared." }),
+							" ",
+							denialText(e)
+						]
+					})
+				}),
+				/* @__PURE__ */ jsxs("dl", {
+					className: "box facts",
+					children: [
+						limit && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "What" }), /* @__PURE__ */ jsx("dd", { children: limit })] }),
+						e.fields_returned.length > 0 && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Parts" }), /* @__PURE__ */ jsx("dd", { children: e.fields_returned.map((f) => fieldLabel(setup, f, e.connector_slug ?? "")).join(", ") })] }),
+						e.account && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Account" }), /* @__PURE__ */ jsx("dd", {
+							"data-use-account": true,
+							children: e.account
+						})] }),
+						r === "requester" && who.other && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "From" }), /* @__PURE__ */ jsx("dd", { children: who.other })] }),
+						agent && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Agent" }), /* @__PURE__ */ jsx("dd", { children: agent })] }),
+						viaLink(e) ? /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Through" }), /* @__PURE__ */ jsx("dd", { children: /* @__PURE__ */ jsx(Link, {
+							to: paths$1.links("out"),
+							children: "A share link"
+						}) })] }) : perm && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Permission" }), /* @__PURE__ */ jsx("dd", { children: /* @__PURE__ */ jsx(Link, {
+							to: paths$1.permission(dir, perm.g.grant_id),
+							children: plainName(perm.g.template, perm.g.template_name, perm.g.search)
+						}) })] }),
+						e.connector_slug && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: r === "owner" ? "Service" : "Information" }), /* @__PURE__ */ jsx("dd", { children: r === "owner" ? serviceName(e.connector_slug) : capability(e.connector_slug) })] })
+					]
+				}),
+				!allowed && !failed && r === "owner" && perm && !perm.self && /* @__PURE__ */ jsxs(Link, {
+					className: "pp-end en-change",
+					to: paths$1.permission(dir, perm.g.grant_id),
+					"data-entry-change": true,
+					children: [
+						"Change what ",
+						first,
+						" can see"
+					]
+				}),
+				/* @__PURE__ */ jsx(SupportDetails, { items: [
+					["Time", e.occurred_at],
+					["Trace ID", e.trace_id],
+					["Reason code", e.denial_reason ?? ""]
+				] })
+			]
+		})]
+	});
+}
+/** "Today at 12:04", "Yesterday at 09:30", "Monday 3 Nov at 18:20". */
+function onDay(d) {
+	return `${sameDay$1(d, /* @__PURE__ */ new Date()) ? "Today" : sameDay$1(d, /* @__PURE__ */ new Date(Date.now() - 864e5)) ? "Yesterday" : longWeekday(d) + " " + d.toLocaleDateString(void 0, {
+		day: "numeric",
+		month: "short"
+	})} at ${time$1(d)}`;
+}
+var init_ActivityEntry = __esmMin((() => {
+	init_api();
+	init_format();
+	init_plain();
+	init_router$1();
+	init_queries();
+	init_session$1();
+	init_types();
+	init_bits();
+	init_icons();
+	init_Scope();
+	init_SupportDetails();
+	init_Activity();
+	init_model();
+	init_rows$1();
+}));
+//#endregion
+//#region app/pages/Activity.tsx
+/** The first page's address: one account is asked of the service, a sign-in's several and an agent are kept here. */
+function usesPath(role, f = {}) {
+	const accounts = f.account ? f.account.split(",") : [];
+	return "/v1/access-log" + query({
+		role,
+		limit: PAGE,
+		counterpart: f.person,
+		grant_id: f.grant,
+		connection_id: role === "owner" && accounts.length === 1 ? accounts[0] : void 0
+	});
+}
+/**
+* Activity beside a use (D254): on a wide screen, the list and the use you
+* chose side by side, the newest until you choose; narrower, one or the other
+* at the same addresses as before. The list keeps its filters, chips and older
+* pages while uses open beside it.
+*/
+function ActivitySplit({ selected, children }) {
+	const { search } = useLocation();
+	const [first, setFirst] = useState(null);
+	const roleOf = (q) => new URLSearchParams(q).get("role") === "requester" ? "requester" : "owner";
+	if (!selected) listSearch = search;
+	const role = roleOf(search);
+	const list = selected ? roleOf(listSearch) === role ? listSearch : role === "requester" ? "?role=requester" : "" : void 0;
+	const value = useMemo(() => ({
+		first,
+		role
+	}), [first, role]);
+	return /* @__PURE__ */ jsx(Split, {
+		className: "activity-split",
+		chosen: !!selected,
+		list: /* @__PURE__ */ jsx(ActivityPage, {
+			list,
+			chosen: selected,
+			onFirst: setFirst
+		}),
+		item: /* @__PURE__ */ jsx(FirstUse.Provider, {
+			value,
+			children
+		})
+	});
+}
+/** Beside the list with no use chosen: the newest on a wide screen, or a word on what opens here. */
+function FirstUsePane() {
+	const wide = useWide();
+	const { first, role } = useContext(FirstUse);
+	if (!wide || !first) return /* @__PURE__ */ jsx(Empty, {
+		title: "Choose a use",
+		icon: "pulse",
+		children: "Who used what, when and under which permission."
+	});
+	return /* @__PURE__ */ jsx(ActivityEntryPage, {
+		trace: first.trace_id,
+		use: {
+			role,
+			grant: first.grant_id,
+			at: first.occurred_at
+		}
+	}, first.trace_id);
+}
+/** Activity: from its own address, or (`list`) from the address kept while a use is open beside it. */
+function ActivityPage({ list, chosen, onFirst } = {}) {
+	const [roleHere, setRoleHere] = useSearchParam("role", "owner");
+	const [personHere] = useSearchParam("person", "");
+	const [grantHere] = useSearchParam("grant", "");
+	const [accountHere] = useSearchParam("account", "");
+	const [agentHere] = useSearchParam("agent", "");
+	const kept = list === void 0 ? null : new URLSearchParams(list);
+	const [role, person, grant, account, agent] = kept ? [
+		kept.get("role") ?? "owner",
+		kept.get("person") ?? "",
+		kept.get("grant") ?? "",
+		kept.get("account") ?? "",
+		kept.get("agent") ?? ""
+	] : [
+		roleHere,
+		personHere,
+		grantHere,
+		accountHere,
+		agentHere
+	];
+	const setRole = (v) => kept ? navigate(paths$1.activity() + (v === "requester" ? "?role=requester" : "")) : setRoleHere(v);
+	const guest = useGuest();
+	const r = role === "requester" && !guest ? "requester" : "owner";
+	return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide activity act2",
+		children: [
+			/* @__PURE__ */ jsx(PageTitle, {
+				kind: "activity",
+				title: "Activity",
+				children: /* @__PURE__ */ jsx("p", {
+					className: "lede-line",
+					children: r === "owner" ? "Who used what you share, and when. It never shows the emails or events themselves." : "What your agents used of what others share with you. It never shows the emails or events themselves."
+				})
+			}),
+			!guest && /* @__PURE__ */ jsx("div", {
+				className: "act-tools",
+				children: /* @__PURE__ */ jsxs("div", {
+					className: "seg view-seg",
+					role: "group",
+					"aria-label": "Whose activity",
+					children: [/* @__PURE__ */ jsx("button", {
+						type: "button",
+						"aria-pressed": r === "owner",
+						onClick: () => setRole("owner"),
+						children: "Your data"
+					}), /* @__PURE__ */ jsx("button", {
+						type: "button",
+						"aria-pressed": r === "requester",
+						onClick: () => setRole("requester"),
+						children: "Theirs"
+					})]
+				})
+			}),
+			/* @__PURE__ */ jsx(EveryUse, {
+				role: r,
+				person,
+				grant,
+				account,
+				agent,
+				chosen,
+				onFirst
+			}, [
+				r,
+				person,
+				grant,
+				account,
+				agent
+			].join(" "))
+		]
+	});
+}
+/** Every use, grouped by day, with the chips and Find a person; Show older loads the next page. */
+function EveryUse({ role, person, grant, account, agent, chosen, onFirst }) {
+	const guest = useGuest();
+	const perms = useQueryLoad(directionLoad(role === "owner" ? "out" : "in"));
+	const credentials = useQueryLoad(credentialsLoad(guest));
+	const path = usesPath(role, {
+		person,
+		grant,
+		account
+	});
+	const first = useQueryLoad(usesLoad(path));
+	const [older, setOlder] = useState(null);
+	const [error, setError] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [kind, setKind] = useState("");
+	const [q, setQ] = useState("");
+	const needle = useDebounced(q.trim().toLowerCase());
+	const wide = useWide() && !!onFirst;
+	const uses = older && older.from === first.data ? older.uses : first.data;
+	const all = useMemo(() => {
+		const accounts = account ? account.split(",") : [];
+		return (uses?.rows ?? []).filter((e) => (accounts.length < 2 || accounts.includes(e.connection_id ?? "")) && (!agent || e.credential_id === agent));
+	}, [
+		uses,
+		account,
+		agent
+	]);
+	const loadMore = async () => {
+		if (!uses || !first.data || busy) return;
+		setBusy(true);
+		try {
+			const r = await apiPage(uses.cursor ? withCursor(path, uses.cursor) : path + "&" + query({ until: uses.rows.at(-1)?.occurred_at }).slice(1));
+			setOlder({
+				from: first.data,
+				uses: {
+					rows: [...uses.rows, ...r.items],
+					cursor: r.next,
+					more: !!r.next || !uses.cursor && r.items.length === PAGE
+				}
+			});
+			setError("");
+		} catch (e) {
+			setError(e.message);
+		} finally {
+			setBusy(false);
+		}
+	};
+	const ctx = useMemo(() => contextOf(perms.data, credentials.data), [perms.data, credentials.data]);
+	const stopped = all.filter((e) => isUse(e) && e.outcome !== "ok").length;
+	const kinds = useMemo(() => [...new Set(all.map(kindOf$1).filter(Boolean))].sort((a, b) => (ORDER$1.indexOf(a) + 1 || 99) - (ORDER$1.indexOf(b) + 1 || 99)), [all]);
+	const rows = all.filter((e) => (!kind || (kind === "stopped" ? isUse(e) && e.outcome !== "ok" : kindOf$1(e) === kind)) && (!needle || matchesAny(needle, whoOf(e, role, ctx).name)));
+	const newest = rows.find((e) => !isAccountChange(e)) ?? null;
+	useEffect(() => onFirst?.(newest), [newest?.trace_id, newest?.grant_id]);
+	const open = chosen ?? (wide ? newest?.trace_id : void 0);
+	const days = /* @__PURE__ */ new Map();
+	for (const e of rows) {
+		const key = new Date(e.occurred_at).toDateString();
+		const list = days.get(key);
+		if (list) list.push(e);
+		else days.set(key, [e]);
+	}
+	const label = (d) => sameDay$1(d, /* @__PURE__ */ new Date()) ? "Today" : sameDay$1(d, /* @__PURE__ */ new Date(Date.now() - 864e5)) ? "Yesterday" : longWeekday(d) + " " + d.toLocaleDateString(void 0, {
+		day: "numeric",
+		month: "short"
+	});
+	const filtered = person || grant || account || agent;
+	const filterName = filterOf({
+		person,
+		grant,
+		account,
+		agent
+	}, perms.data, credentials.data);
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
+		filtered ? /* @__PURE__ */ jsx("div", {
+			className: "ychips act-filter",
+			children: /* @__PURE__ */ jsxs(Link, {
+				className: "ychip on",
+				to: paths$1.activity() + (role === "requester" ? "?role=requester" : ""),
+				"aria-label": "Showing " + filterName + ". Show everything",
+				"data-filter": true,
+				children: [filterName, /* @__PURE__ */ jsx(Icon, { name: "cross" })]
+			})
+		}) : null,
+		(all.length > 0 || needle) && /* @__PURE__ */ jsxs("div", {
+			className: "act-chips",
+			children: [/* @__PURE__ */ jsxs("div", {
+				className: "ychips",
+				role: "group",
+				"aria-label": "Show",
+				children: [
+					(stopped > 0 || kinds.length > 1) && /* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "ychip",
+						"aria-pressed": !kind,
+						onClick: () => setKind(""),
+						children: "All"
+					}),
+					stopped > 0 && /* @__PURE__ */ jsxs("button", {
+						type: "button",
+						className: "ychip stop",
+						"aria-pressed": kind === "stopped",
+						onClick: () => setKind(kind === "stopped" ? "" : "stopped"),
+						"data-chip-stopped": true,
+						children: ["Stopped ", /* @__PURE__ */ jsx("span", {
+							className: "n",
+							children: num(stopped)
+						})]
+					}),
+					kinds.length > 1 && kinds.map((k) => /* @__PURE__ */ jsxs("button", {
+						type: "button",
+						className: "ychip",
+						"aria-pressed": kind === k,
+						onClick: () => setKind(kind === k ? "" : k),
+						children: [/* @__PURE__ */ jsx(Icon, { name: kindIcon(all.find((e) => kindOf$1(e) === k)?.connector_slug) }), k]
+					}, k))
+				]
+			}), !filtered && /* @__PURE__ */ jsx(ListFilter, {
+				label: "Find a person",
+				value: q,
+				onChange: setQ
+			})]
+		}),
+		!first.data ? first.error ? /* @__PURE__ */ jsx(Notice, {
+			tone: "error",
+			children: first.error
+		}) : /* @__PURE__ */ jsx(Loading, {}) : rows.length ? [...days].map(([key, list]) => /* @__PURE__ */ jsxs("section", {
+			className: "hsec day-sec",
+			"aria-label": label(new Date(key)),
+			children: [/* @__PURE__ */ jsxs("h2", { children: [
+				label(new Date(key)),
+				" ",
+				dayCount(list) && /* @__PURE__ */ jsx("span", {
+					className: "c",
+					"data-day-count": true,
+					children: dayCount(list)
+				})
+			] }), /* @__PURE__ */ jsx("div", {
+				className: "slist hcard uses2",
+				children: list.map((e, i) => /* @__PURE__ */ jsx(UseRow, {
+					e,
+					role,
+					ctx,
+					on: !!open && e.trace_id === open && !isAccountChange(e)
+				}, e.trace_id + i))
+			})]
+		}, key)) : all.length || needle ? /* @__PURE__ */ jsx(Empty, {
+			title: "Nothing matches",
+			children: "Try another person or chip, or show older uses."
+		}) : /* @__PURE__ */ jsx(Empty, {
+			title: "No activity yet",
+			icon: "pulse",
+			children: role === "owner" ? "When someone’s agent uses what you share, you’ll see who, when and how much." : "When one of your agents uses what someone shares with you, it shows here."
+		}),
+		uses?.more && /* @__PURE__ */ jsxs("div", {
+			className: "more-lnk",
+			children: [/* @__PURE__ */ jsx("button", {
+				type: "button",
+				className: "lnk",
+				onClick: loadMore,
+				disabled: busy,
+				children: "Show older"
+			}), error && /* @__PURE__ */ jsx("p", {
+				className: "form-error",
+				children: error
+			})]
+		})
+	] });
+}
+/** What a filtered list shows, by name: a permission, a person, an account or an agent. */
+function filterOf(f, d, credentials) {
+	if (f.grant) {
+		const p = d?.perms.find((x) => x.g.grant_id === f.grant);
+		if (!p) return "One permission";
+		const name = plainName(p.g.template, p.g.template_name, p.g.search);
+		return p.self ? name : `${name} · ${firstName(p.person.display_name)}`;
+	}
+	if (f.person) return d?.perms.find((x) => x.person.id === f.person)?.person.display_name ?? "One person";
+	if (f.account) {
+		const ids = f.account.split(",");
+		return (d?.connections.find((x) => ids.includes(x.id)))?.external_account_label || "One account";
+	}
+	const agent = credentials?.find((c) => c.id === f.agent);
+	return agent ? assistantName(agent) : "One agent";
+}
+function contextOf(d, credentials) {
+	const kinds = /* @__PURE__ */ new Map();
+	for (const c of d?.connections ?? []) kinds.set(c.connector_slug, (kinds.get(c.connector_slug) ?? 0) + 1);
+	return {
+		perms: new Map((d?.perms ?? []).map((p) => [p.g.grant_id, p])),
+		links: d?.links ?? [],
+		agents: new Map((credentials ?? []).map((c) => [c.id, c])),
+		many: new Set([...kinds].filter(([, n]) => n > 1).map(([k]) => k))
+	};
+}
+/**
+* Who a use is about: on your data, the person whose agent used it (or a
+* link's holder, named by the link while it is live, D161); on what you used,
+* the agent of yours that asked, and the person who shares it.
+*/
+function whoOf(e, role, ctx) {
+	const perm = ctx.perms.get(e.grant_id);
+	if (role === "requester") {
+		const agent = e.credential_id ? ctx.agents.get(e.credential_id) : void 0;
+		return {
+			name: agent ? assistantName(agent) : "Your agent",
+			id: perm?.person.id ?? e.grant_id,
+			other: perm && !perm.self ? perm.person.display_name : void 0
+		};
+	}
+	if (perm?.self) return {
+		name: "Your agent",
+		id: perm.person.id
+	};
+	if (e.requester?.display_name) return {
+		name: e.requester.display_name,
+		id: e.requester.id ?? e.grant_id
+	};
+	if (viaLink(e)) {
+		const label = e.share_link_id ? ctx.links.find((l) => l.id === e.share_link_id)?.label : null;
+		return {
+			name: label ? `Someone with your link “${label}”` : "Someone with a share link",
+			id: e.share_link_id ?? e.grant_id
+		};
+	}
+	return {
+		name: "An agent",
+		id: e.grant_id
+	};
+}
+/** The line under a use: why it was stopped, or what it was under and from where. */
+function detailOf(e, role, ctx, setup) {
+	if (isAccountChange(e)) return accountChangeNote(e, role);
+	if (e.outcome !== "ok") return denialText(e) + " Nothing was shared.";
+	const perm = ctx.perms.get(e.grant_id);
+	const limit = perm ? limitSummary(scopeOf(perm.g, role === "owner" ? "out" : "in"), setup) : "";
+	const from = role === "requester" ? whoOf(e, role, ctx).other : void 0;
+	const acct = role === "owner" && e.account && ctx.many.has(e.connector_slug ?? "") ? e.account : "";
+	return [
+		from ? "From " + from : "",
+		limit,
+		acct
+	].filter(Boolean).join(" · ");
+}
+/** One use: when, who, what they did and under what, and the kind of data at the right; a stopped one in amber. */
+function UseRow({ e, role, ctx, on }) {
+	const { setup } = useReady();
+	const at = new Date(e.occurred_at);
+	const change = isAccountChange(e);
+	const stopped = !change && e.outcome !== "ok";
+	const who = whoOf(e, role, ctx);
+	const perm = ctx.perms.get(e.grant_id);
+	const sentence = change ? accountChangeText(e, role, perm?.person.display_name) : usedPhrase(e, perm?.g.template, role);
+	const detail = detailOf(e, role, ctx, setup);
+	return /* @__PURE__ */ jsxs(Link, {
+		className: "hrow use2" + (stopped ? " stopped" : "") + (on ? " on" : ""),
+		"aria-current": on ? "true" : void 0,
+		to: change ? paths$1.permission(role === "owner" ? "out" : "in", e.grant_id) : paths$1.entry(role, e),
+		"data-outcome": change ? e.action : e.outcome === "ok" ? "ok" : "stopped",
+		children: [
+			/* @__PURE__ */ jsx("span", {
+				className: "hwhen",
+				children: time$1(at)
+			}),
+			stopped ? /* @__PURE__ */ jsx("span", {
+				className: "lead soft amb",
+				"aria-hidden": "true",
+				children: /* @__PURE__ */ jsx(Icon, { name: "alert" })
+			}) : /* @__PURE__ */ jsx("span", {
+				className: "face",
+				children: /* @__PURE__ */ jsx(Avatar, {
+					id: who.id,
+					name: role === "requester" ? who.other ?? who.name : who.name
+				})
+			}),
+			/* @__PURE__ */ jsxs("span", {
+				className: "t",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "t1",
+					children: change ? sentence : /* @__PURE__ */ jsxs(Fragment$1, { children: [
+						/* @__PURE__ */ jsx("b", { children: who.name }),
+						" ",
+						stopped && failedUpstream(e) ? "did not go through" : sentence
+					] })
+				}), /* @__PURE__ */ jsxs("span", {
+					className: "t2",
+					children: [/* @__PURE__ */ jsxs("span", {
+						className: "tw",
+						children: [time$1(at), detail ? " · " : ""]
+					}), detail]
+				})]
+			}),
+			!stopped && !change && e.connector_slug && /* @__PURE__ */ jsx("span", {
+				className: "hkind",
+				"aria-hidden": "true",
+				children: /* @__PURE__ */ jsx(Icon, { name: kindIcon(e.connector_slug) })
+			})
+		]
+	});
+}
+var PAGE, usesLoad, kindOf$1, ORDER$1, FirstUse, listSearch;
+var init_Activity = __esmMin((() => {
+	init_api();
+	init_format();
+	init_plain();
+	init_router$1();
+	init_queries();
+	init_session$1();
+	init_types();
+	init_bits();
+	init_icons();
+	init_lists();
+	init_Scope();
+	init_title();
+	init_split();
+	init_ActivityEntry();
+	init_model();
+	init_rows$1();
+	PAGE = 100;
+	usesLoad = (path) => ({
+		queryKey: ["access-log", path],
+		queryFn: async () => {
+			const r = await apiPage(path);
+			return {
+				rows: r.items,
+				cursor: r.next,
+				more: !!r.next || r.items.length === PAGE
+			};
+		}
+	});
+	kindOf$1 = (e) => e.connector_slug ? capability(e.connector_slug) : "";
+	ORDER$1 = [
+		"Calendar",
+		"Email",
+		"Location",
+		"Documents",
+		"Files",
+		"Contact details"
+	];
+	FirstUse = createContext({
+		first: null,
+		role: "owner"
+	});
+	listSearch = "";
+}));
+//#endregion
+//#region start/routes/_workspace/activity.tsx?tsr-split=component
+var activity_exports = /* @__PURE__ */ __exportAll({ component: () => Place });
+function Place() {
+	const { path } = useLocation();
+	const use = /\/activity\/([^/]+)$/.exec(path)?.[1];
+	return /* @__PURE__ */ jsx(ActivitySplit, {
+		selected: use && decodeURIComponent(use),
+		children: /* @__PURE__ */ jsx(Outlet, {})
+	});
+}
+var init_activity$1 = __esmMin((() => {
+	init_Activity();
+	init_router$1();
+}));
+//#endregion
+//#region start/routes/_workspace/activity.tsx
+var $$splitComponentImporter$40, Route$42;
+var init_activity = __esmMin((() => {
+	$$splitComponentImporter$40 = () => Promise.resolve().then(() => (init_activity$1(), activity_exports));
+	Route$42 = createFileRoute("/_workspace/activity")({ component: lazyRouteComponent($$splitComponentImporter$40, "component") });
+}));
+//#endregion
+//#region start/routes/_workspace/admin.tsx?tsr-split=component
+var admin_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$17 });
+var SplitComponent$17;
+var init_admin$1 = __esmMin((() => {
+	SplitComponent$17 = Outlet;
+}));
+//#endregion
+//#region start/routes/_workspace/admin.tsx
+var $$splitComponentImporter$39, Route$41;
+var init_admin = __esmMin((() => {
+	init_session();
+	$$splitComponentImporter$39 = () => Promise.resolve().then(() => (init_admin$1(), admin_exports));
+	Route$41 = createFileRoute("/_workspace/admin")({
+		beforeLoad: async ({ context }) => {
+			const session = await context.queryClient.ensureQueryData(sessionQuery);
+			if (session.status === "ready" && !session.setup.admin) throw redirect({ href: "/app/home" });
+		},
+		component: lazyRouteComponent($$splitComponentImporter$39, "component")
+	});
+}));
+//#endregion
+//#region app/pages/assistants.tsx
+/** Where one agent is Blocked or asks you first (D187), each by the row's label on its page. */
+function accessLimits(access) {
+	const rows = [...access.own, ...access.shared];
+	return {
+		blocked: rows.filter((r) => r.state === "blocked").map((r) => r.label),
+		ask: rows.filter((r) => r.state === "ask").map((r) => r.label)
+	};
+}
+async function loadLimits() {
+	const credentials = await api("/v1/credentials", "GET", void 0, { quiet: true });
+	const assistants = liveAssistants(credentials).filter(hasAccountAccess);
+	const [lists, settings] = await Promise.all([Promise.all(assistants.map((c) => api(`/v1/credentials/${encodeURIComponent(c.id)}/limits`, "GET", void 0, {
+		quiet: true,
+		expected: [404, 405]
+	}).catch(() => []))), Promise.all(assistants.map((c) => api(`/v1/credentials/${encodeURIComponent(c.id)}/data-access`, "GET", void 0, {
+		quiet: true,
+		expected: [404, 405]
+	}).then(dataAccess).catch(() => null)))]);
+	const access = /* @__PURE__ */ new Map();
+	assistants.forEach((c, i) => {
+		const found = settings[i];
+		if (found) access.set(c.id, found);
+	});
+	const byGrant = /* @__PURE__ */ new Map();
+	assistants.forEach((c, i) => {
+		for (const l of lists[i] ?? []) {
+			if (l.state === "allowed") continue;
+			const list = byGrant.get(l.grant_id) ?? [];
+			list.push({
+				id: c.id,
+				name: assistantName(c),
+				state: l.state
+			});
+			byGrant.set(l.grant_id, list);
+		}
+	});
+	for (const list of byGrant.values()) list.sort((a, b) => Number(b.state === "blocked") - Number(a.state === "blocked") || a.name.localeCompare(b.name));
+	return {
+		assistants,
+		byGrant,
+		access
+	};
+}
+/**
+* The assistant a review names: its credential (for its colour) and its name
+* as the app shows it, from the stored name and client id ("claude.ai" for
+* an assistant stored as "Connected agent").
+*/
+function reviewAssistant(r) {
+	return {
+		id: r.assistant_credential_id ?? void 0,
+		name: r.assistant || r.assistant_client_id ? assistantName({
+			name: r.assistant ?? "",
+			client_id: r.assistant_client_id
+		}) : "Your agent"
+	};
+}
+var liveAssistants, CHOICES, dataAccess, limitsLoad, thingOf, requestThing;
+var init_assistants = __esmMin((() => {
+	init_api();
+	init_format();
+	init_plain();
+	init_types();
+	init_bits();
+	init_icons();
+	liveAssistants = (credentials) => {
+		const seen = /* @__PURE__ */ new Set();
+		return credentials.filter((c) => {
+			if (c.revoked_at || c.expires_at && new Date(c.expires_at) < /* @__PURE__ */ new Date()) return false;
+			if (!c.agent_id) return true;
+			if (seen.has(c.agent_id)) return false;
+			seen.add(c.agent_id);
+			return true;
+		});
+	};
+	CHOICES = [
+		{
+			state: "allowed",
+			title: "Allowed"
+		},
+		{
+			state: "ask",
+			title: "Ask me"
+		},
+		{
+			state: "blocked",
+			title: "Blocked"
+		}
+	];
+	dataAccess = (value) => value && typeof value === "object" && Array.isArray(value.own) && Array.isArray(value.shared) ? value : null;
+	limitsLoad = () => ({
+		queryKey: ["limits"],
+		queryFn: () => loadLimits()
+	});
+	thingOf = (connector) => kindName$1[kindOf$3(connector)].toLowerCase();
+	requestThing = (r) => r.connector_slug.startsWith("@") && r.connector_display_name ? `${r.connector_display_name} data` : thingOf(r.connector_slug);
+}));
+//#endregion
+//#region app/pages/RequestCard.tsx
+function useLeaving() {
+	const { changed } = useSession();
+	const [leaving, setLeaving] = useState(null);
+	const leave = (ok, until) => {
+		setLeaving({
+			ok,
+			until
+		});
+		window.setTimeout(changed, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 1400);
+	};
+	return {
+		leaving,
+		leave
+	};
+}
+function connectorAccount(slug, setup) {
+	return setup.connectors.find((c) => c.slug === slug);
+}
+/**
+* Sends the browser to the provider to connect `slug`, remembering where to
+* return and which services to connect after it.
+*/
+async function startConnect(setup, slug, returnTo, next = []) {
+	const option = setup.connectors.find((c) => c.slug === slug);
+	if (!option) throw Error("This service is not available to connect.");
+	const result = await api("/v1/connections/start", "POST", {
+		connector_slug: slug,
+		backend: option.backend,
+		redirect_uri: setup.callback_url
+	});
+	const url = new URL(result.authorization_url);
+	const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+	if (url.protocol !== "https:" && !local) throw Error("The service returned an invalid connection link.");
+	try {
+		if (returnTo) sessionStorage.setItem(CONNECT_RETURN, returnTo);
+		else sessionStorage.removeItem(CONNECT_RETURN);
+		if (next.length) sessionStorage.setItem(CONNECT_NEXT, JSON.stringify(next));
+		else sessionStorage.removeItem(CONNECT_NEXT);
+	} catch {}
+	location.assign(url.href);
+}
+/** Connects `slug`, then each of `then` in turn (an account's Reconnect). */
+function ConnectButton({ slug, then = [], label = "Connect account", className = "b sm primary", returnTo }) {
+	const { setup } = useReady();
+	const submit = useSubmit();
+	const go = () => void submit.run(() => startConnect(setup, slug, returnTo, then));
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("button", {
+		type: "button",
+		className,
+		onClick: go,
+		disabled: submit.busy,
+		children: label
+	}), submit.error && /* @__PURE__ */ jsx(FormError, { error: submit.error })] });
+}
+var CONNECT_RETURN, CONNECT_NEXT;
+var init_RequestCard = __esmMin((() => {
+	init_api();
+	init_session$1();
+	init_bits();
+	CONNECT_RETURN = "envoy.connect.return";
+	CONNECT_NEXT = "envoy.connect.next";
+}));
+//#endregion
+//#region app/pages/accountActions.tsx
+/**
+* `ask(kind, account)` opens that confirmation, `ask("disconnect", account,
+* services)` disconnects every service of a sign-in, `ask("reconnect",
+* account, services)` reconnects each of them in turn, and `rename(device)` the
+* rename dialog; render `dialogs` once on the page. `perms` says what removing
+* an account ends; `onRemoved` runs after a removal succeeds.
+*/
+function useAccountActions({ perms, onRemoved }) {
+	const { changed } = useSession();
+	const toast = useToast();
+	const act = useSubmit();
+	const [confirm, setConfirm] = useState(null);
+	const [renaming, setRenaming] = useState(null);
+	const [newName, setNewName] = useState("");
+	const ask = (kind, target, all) => {
+		act.setError("");
+		setConfirm({
+			kind,
+			target,
+			all: all && all.length > 1 ? all : void 0
+		});
+	};
+	const rename = (device) => {
+		act.setError("");
+		setNewName(device.external_account_label);
+		setRenaming(device);
+	};
+	const run = () => void act.run(async () => {
+		const c = confirm;
+		if (c.kind === "remove") {
+			const r = await api("/v1/connections/" + c.target.id + "/remove", "POST", {});
+			const kept = r?.grants_narrowed ?? 0;
+			toast("Account removed." + (kept > 0 ? " " + keepsOthers(kept) : "") + removeThere(r?.provider_access_pages));
+			setConfirm(null);
+			onRemoved?.();
+		} else {
+			let r = {
+				cleanup_pending: false,
+				provider_revoked: false
+			};
+			for (const one of c.all ?? [c.target]) r = await api("/v1/connections/" + one.id, "DELETE");
+			toast(r.cleanup_pending ? "Access stopped. Provider cleanup is pending. Use Retry cleanup to finish." : r.provider_revoked ? "Disconnected and provider access revoked." : r.provider_access_pages?.length ? "Disconnected." + removeThere(r.provider_access_pages) : "Disconnected. Check the provider’s connected-app settings to remove any remaining consent.");
+			setConfirm(null);
+		}
+		changed();
+	});
+	const save = (e) => {
+		e.preventDefault();
+		act.run(async () => {
+			const name = newName.trim().replace(/\s+/g, " ");
+			if (!name || name.length > 60) throw Error("Give the device a name of up to 60 characters.");
+			await api("/v1/connections/" + renaming.id, "PATCH", { label: name });
+			toast("Device renamed.");
+			setRenaming(null);
+			changed();
+		});
+	};
+	const target = confirm?.target;
+	return {
+		ask,
+		rename,
+		dialogs: /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(Dialog, {
+			title: !confirm || !target ? "" : confirm.kind === "cleanup" ? "Retry provider cleanup?" : confirm.kind === "reconnect" ? "Reconnect this account?" : confirm.kind === "remove" ? `Remove ${target.external_account_label}?` : confirm.all ? `Disconnect ${target.external_account_label}?` : `Disconnect ${target.connector_display_name}?`,
+			open: !!confirm,
+			onClose: () => setConfirm(null),
+			children: confirm && target && /* @__PURE__ */ jsxs("div", {
+				className: "form",
+				children: [
+					/* @__PURE__ */ jsx("p", { children: confirm.kind === "cleanup" ? "Access has already stopped. This retries removing the connection at the provider." : confirm.kind === "reconnect" ? confirm.all ? `Sign in to the same account to resume its permissions. ${joinAnd(confirm.all.map((c) => c.connector_display_name))} reconnect one after another, so the provider asks for each. A different account needs its own approvals.` : "Sign in to the same account to resume its permissions. A different account needs its own approvals." : confirm.kind === "remove" && isLocationDevice(target.connector_slug) ? "This device stops answering location requests, and the permissions that use it end. You can connect it again from the Embassys app on it. Activity keeps its history." : confirm.kind === "remove" ? `${brand().name}’s access is removed at the provider and the account is deleted from ${brand().name}. Requests and share links that use it end. Activity keeps its history.` : confirm.all ? `${joinAnd(confirm.all.map((c) => c.connector_display_name))} stop straight away and your permissions are kept. They resume when you connect this account again. To end a permission for good, end it in You share. To stop just one service, open it.` : "Access stops straight away and your permissions are kept. They resume if the same account reconnects. To end a permission for good, end it in You share." }),
+					confirm.kind === "remove" && perms && /* @__PURE__ */ jsx(RemoveImpact, {
+						id: target.id,
+						perms
+					}),
+					/* @__PURE__ */ jsx(FormError, { error: act.error }),
+					/* @__PURE__ */ jsxs("div", {
+						className: "acts-row",
+						children: [
+							/* @__PURE__ */ jsx("span", { className: "sp" }),
+							/* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "b sm quiet",
+								onClick: () => setConfirm(null),
+								children: "Cancel"
+							}),
+							confirm.kind === "reconnect" ? /* @__PURE__ */ jsx(ConnectButton, {
+								slug: target.connector_slug,
+								then: (confirm.all ?? []).filter((x) => x.id !== target.id).map((x) => x.connector_slug),
+								label: "Reconnect"
+							}) : /* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "b sm danger",
+								onClick: run,
+								disabled: act.busy,
+								children: confirm.kind === "cleanup" ? "Retry cleanup" : confirm.kind === "remove" ? "Remove" : "Disconnect"
+							})
+						]
+					})
+				]
+			})
+		}), /* @__PURE__ */ jsx(Dialog, {
+			title: "Rename this device",
+			open: !!renaming,
+			onClose: () => setRenaming(null),
+			children: renaming && /* @__PURE__ */ jsxs("form", {
+				className: "form",
+				onSubmit: save,
+				children: [
+					/* @__PURE__ */ jsxs("label", {
+						className: "fld",
+						children: [/* @__PURE__ */ jsx("span", { children: "Name" }), /* @__PURE__ */ jsx("input", {
+							name: "device_name",
+							value: newName,
+							maxLength: 60,
+							autoFocus: true,
+							onChange: (e) => setNewName(e.target.value)
+						})]
+					}),
+					/* @__PURE__ */ jsx("p", {
+						className: "note",
+						children: "Only you see this name, to tell your devices apart."
+					}),
+					/* @__PURE__ */ jsx(FormError, { error: act.error }),
+					/* @__PURE__ */ jsxs("div", {
+						className: "acts-row",
+						children: [
+							/* @__PURE__ */ jsx("span", { className: "sp" }),
+							/* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "b sm quiet",
+								onClick: () => setRenaming(null),
+								children: "Cancel"
+							}),
+							/* @__PURE__ */ jsx("button", {
+								type: "submit",
+								className: "b sm primary",
+								disabled: act.busy || !newName.trim(),
+								children: "Save"
+							})
+						]
+					})
+				]
+			})
+		})] })
+	};
+}
+/**
+* What removing an account does to the permissions using it (D83): one that
+* reads only this account ends; one that also reads others just drops it.
+* From the loaded permissions, live ones only.
+*/
+function RemoveImpact({ id, perms }) {
+	const ending = /* @__PURE__ */ new Set();
+	let narrowed = 0;
+	for (const p of perms) {
+		if (p.state === "ended" || !covers(p, id)) continue;
+		if (p.accounts.length > 1) narrowed++;
+		else ending.add(p.person.id);
+	}
+	return /* @__PURE__ */ jsxs("p", {
+		"data-remove-impact": true,
+		children: [
+			ending.size > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [
+				"Access ends for ",
+				plural(ending.size, "person", "people"),
+				". "
+			] }),
+			narrowed > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [keepsOthers(narrowed), " "] }),
+			ending.size > 0 ? "You can connect it again later, but people will need to ask again for what ended." : "You can connect it again later."
+		]
+	});
+}
+var removeThere, keepsOthers;
+var init_accountActions = __esmMin((() => {
+	init_brand$2();
+	init_api();
+	init_format();
+	init_plain();
+	init_session$1();
+	init_types();
+	init_bits();
+	init_RequestCard();
+	init_model();
+	removeThere = (pages) => pages?.length ? " The provider keeps its consent until you remove it there: " + joinAnd(pages.map((p) => `${p.url.replace(/^https:\/\//, "")} for ${p.label}`)) + "." : "";
+	keepsOthers = (n) => n === 1 ? "1 permission keeps its other accounts." : `${num(n)} permissions keep their other accounts.`;
 }));
 //#endregion
 //#region app/pages/searchWindow.tsx
@@ -19710,73 +20528,6 @@ var init_signIns = __esmMin((() => {
 	listedSignIns = (connections) => bySignIn(connections.filter((c) => !isDisconnected(c)));
 	firstOf = (s) => s.services.find(needsReconnect) ?? s.services.find((c) => c.status !== "connected") ?? s.services[0];
 	shortServices = (services, provider) => services.map((x) => (connectorOf(x.connector_slug) ? serviceName(x.connector_slug) : x.connector_display_name).replace(new RegExp(`^${provider.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} `, "i"), "")).filter((name) => name.toLowerCase() !== provider.toLowerCase()).join(", ");
-}));
-//#endregion
-//#region app/ui/lists.tsx
-/** `value`, once it has stopped changing for `ms`: typing in a search box doesn't regroup on every key. */
-function useDebounced(value, ms = 150) {
-	const [settled, setSettled] = useState(value);
-	useEffect(() => {
-		const timer = window.setTimeout(() => setSettled(value), ms);
-		return () => window.clearTimeout(timer);
-	}, [value, ms]);
-	return settled;
-}
-/** How many rows of a list to show: `first`, then `STEP` more each time. */
-function useShown(first) {
-	const [shown, setShown] = useState(first);
-	return {
-		shown,
-		more: () => setShown((n) => n + 50),
-		fewer: () => setShown(first)
-	};
-}
-/**
-* The control under a capped list: "Show N more" while rows are hidden, then
-* "Show fewer" once more than the first rows are shown.
-*/
-function ShowMore({ total, shown, first, onMore, onFewer }) {
-	const hidden = total - Math.min(shown, total);
-	if (hidden > 0) return /* @__PURE__ */ jsx("button", {
-		type: "button",
-		className: "grp-more",
-		onClick: onMore,
-		children: moreLabel(hidden)
-	});
-	if (total > first) return /* @__PURE__ */ jsx("button", {
-		type: "button",
-		className: "grp-more",
-		onClick: onFewer,
-		children: "Show fewer"
-	});
-	return null;
-}
-/** A filter field for a long list. */
-function ListFilter({ label, value, onChange }) {
-	return /* @__PURE__ */ jsxs("label", {
-		className: "search ysearch",
-		children: [
-			/* @__PURE__ */ jsx(Icon, { name: "search" }),
-			/* @__PURE__ */ jsx("span", {
-				className: "sr-only",
-				children: label
-			}),
-			/* @__PURE__ */ jsx("input", {
-				type: "search",
-				placeholder: label,
-				autoComplete: "off",
-				value,
-				onChange: (e) => onChange(e.target.value)
-			})
-		]
-	});
-}
-var moreLabel, matchesAny;
-var init_lists = __esmMin((() => {
-	init_format();
-	init_icons();
-	moreLabel = (hidden, step = 50) => hidden <= step ? `Show ${num(hidden)} more` : `Show ${num(step)} more of ${num(hidden)}`;
-	matchesAny = (needle, ...texts) => !needle || texts.some((s) => s?.toLowerCase().includes(needle));
 }));
 //#endregion
 //#region app/pages/People.tsx
@@ -20179,7 +20930,7 @@ function canLine(perms, setup) {
 	})), "out", setup).toLowerCase().replace(/\b(\w+)s (for you)/g, "$1 $2").replace(/^acts/, "act"));
 	return "can " + joinAnd(parts);
 }
-var resourceOf, kindName, ORDER$1, rank, TILES, shortDay, lastSearch;
+var resourceOf, kindName, ORDER, rank, TILES, shortDay, lastSearch;
 var init_People = __esmMin((() => {
 	init_format();
 	init_plain();
@@ -20193,7 +20944,7 @@ var init_People = __esmMin((() => {
 	init_model();
 	resourceOf = (p) => kindName(p.g.template, p.g.connector);
 	kindName = (template, connector) => template.startsWith("notes.") ? "Documents" : capability(connector);
-	ORDER$1 = [
+	ORDER = [
 		"Calendar",
 		"Email",
 		"Location",
@@ -20202,7 +20953,7 @@ var init_People = __esmMin((() => {
 		"Contact details",
 		"Data"
 	];
-	rank = (k) => ORDER$1.indexOf(k) + 1 || 99;
+	rank = (k) => ORDER.indexOf(k) + 1 || 99;
 	TILES = 6;
 	shortDay = (d) => d.toLocaleDateString(void 0, { weekday: "short" });
 	lastSearch = "";
@@ -21191,1032 +21942,2693 @@ var init_Bars = __esmMin((() => {
 	};
 }));
 //#endregion
-//#region app/pages/YourAccounts.tsx
-/**
-* Your accounts as the poll lists them, with the accounts disconnected for
-* good that only the permissions' load still has; undefined until the poll
-* has answered once.
-*/
-function useAccounts(out) {
-	const inbox = useInbox();
-	return useMemo(() => {
-		if (!inbox.loaded) return void 0;
-		const known = new Set(inbox.connections.map((c) => c.id));
-		return [...inbox.connections, ...(out?.connections ?? []).filter((c) => !known.has(c.id))];
-	}, [
-		inbox.loaded,
-		inbox.connections,
-		out
-	]);
+//#region app/pages/request/who-sees.tsx
+/** A few words after the assistant's name: "by Anthropic", "from example.com". Empty when nothing is known. */
+function makerLabel(maker) {
+	if (!maker) return "";
+	switch (maker.kind) {
+		case "company": return maker.name ? `by ${maker.name}` : `from ${maker.domain}`;
+		case "local": return "running locally";
+		case "other_server": return `on ${maker.server}`;
+		default: return "";
+	}
 }
-var init_YourAccounts = __esmMin((() => {
-	init_App();
+/** Who else sees what the requester gets, in one sentence (D169). */
+function companyLine(maker, agent, first) {
+	const theirs = possessive(first) + " agent";
+	switch (maker?.kind) {
+		case "company": return maker.name ? agent ? `${first} uses ${agent}. ${maker.name}, its maker, also sees what ${first} gets.` : `${maker.name} makes ${theirs} and also sees what ${first} gets.` : `${theirs} signs in from ${maker.domain}. Whoever runs it also sees what ${first} gets.`;
+		case "local": return `${theirs} runs on ${possessive(first)} own computer. What ${first} gets goes there, and to any AI service it uses.`;
+		case "other_server": return `${theirs} is on ${maker.server}. That server and the company behind the agent also see what ${first} gets.`;
+		case "this_server": return `${first} asked from this app, not through an AI agent.`;
+		default: return `This server can’t tell who makes ${theirs}. Whoever it is also sees what ${first} gets.`;
+	}
+}
+/**
+* The line under the request card: who else sees what is shared. Ending
+* access later doesn't delete copies already shared, which the line's
+* description says for screen readers and its title on hover.
+*/
+function CompanyLine({ r, first }) {
+	const copies = `Ending access later stops new uses, but it doesn’t delete copies already shared: they stay with ${first} and with the agent’s maker.`;
+	return /* @__PURE__ */ jsxs("p", {
+		className: "rq-company",
+		"data-who-sees": r.agent_maker?.kind ?? "unknown",
+		title: copies,
+		children: [companyLine(r.agent_maker, r.agent_name ?? null, first), /* @__PURE__ */ jsxs("span", {
+			className: "sr-only",
+			children: [" ", copies]
+		})]
+	});
+}
+var init_who_sees = __esmMin((() => {
+	init_format();
 }));
 //#endregion
-//#region app/pages/Home.tsx
-/**
-* What an admin still has to set up, until it is done: a service people
-* connect their accounts with, and email. Each line opens Server admin.
-*/
-function FinishSetup() {
-	const { setup } = useReady();
-	if (!setup.admin) return null;
-	const services = setup.connectors.length === 0;
-	const email = setup.email_set_up === false;
-	if (!services && !email) return null;
-	return /* @__PURE__ */ jsxs("section", {
-		className: "hsec",
-		"aria-labelledby": "h-setup",
-		"data-finish-setup": true,
-		children: [/* @__PURE__ */ jsx("h2", {
-			id: "h-setup",
-			children: "Finish setting up"
-		}), /* @__PURE__ */ jsxs("div", {
-			className: "slist",
-			children: [services && /* @__PURE__ */ jsxs(Link, {
-				className: "srow add-row",
-				to: "/app/admin/services",
-				"data-setup-left": "services",
-				children: [
-					/* @__PURE__ */ jsx(Tile, {
-						icon: "plug",
-						className: "av tile-av"
-					}),
-					/* @__PURE__ */ jsxs("span", {
-						className: "t",
-						children: [
-							/* @__PURE__ */ jsx(NameLine, { name: "Set up a service, such as Google" }),
-							" ",
-							/* @__PURE__ */ jsx("span", {
-								className: "d",
-								children: "Then people can connect their accounts and share from them."
-							})
-						]
-					}),
-					/* @__PURE__ */ jsx("span", { className: "r" }),
-					/* @__PURE__ */ jsx("span", {
-						className: "go",
-						"aria-hidden": "true"
-					})
-				]
-			}), email && /* @__PURE__ */ jsxs(Link, {
-				className: "srow add-row",
-				to: "/app/admin/email",
-				"data-setup-left": "email",
-				children: [
-					/* @__PURE__ */ jsx(Tile, {
-						icon: "mail",
-						className: "av tile-av"
-					}),
-					/* @__PURE__ */ jsxs("span", {
-						className: "t",
-						children: [
-							/* @__PURE__ */ jsx(NameLine, { name: "Set up email" }),
-							" ",
-							/* @__PURE__ */ jsx("span", {
-								className: "d",
-								children: "Then invites and news of requests reach people by email."
-							})
-						]
-					}),
-					/* @__PURE__ */ jsx("span", { className: "r" }),
-					/* @__PURE__ */ jsx("span", {
-						className: "go",
-						"aria-hidden": "true"
-					})
-				]
-			})]
-		})]
-	});
+//#region app/ui/Docs.tsx
+/** The words a document search covers ("offsite"), or "" for any other template. */
+function docQuery(ref, params) {
+	const q = params?.query;
+	return templateSlug(ref) === "docs.search" && typeof q === "string" ? q.trim() : "";
 }
-/**
-* For admins: each change Embassys central made to the server's settings,
-* until an admin dismisses theirs (D149, D161). Their phones and email are
-* told too; this is for an admin with neither at hand.
-*/
-function SettingsNotices() {
-	const { setup } = useReady();
-	const { changed } = useSession();
-	const dismiss = useSubmit();
-	const notices = useLoad(async () => setup.admin ? (await api("/v1/admin/notices")).notices : [], [setup.admin]);
-	if (!notices.data?.length) return null;
-	return /* @__PURE__ */ jsxs("section", {
-		className: "hsec settings-notices",
-		"aria-label": "Changes to this server",
-		"data-settings-notices": true,
-		children: [notices.data.map((n) => /* @__PURE__ */ jsxs(Notice, { children: [/* @__PURE__ */ jsxs("p", { children: [
-			/* @__PURE__ */ jsx("b", { children: n.text }),
-			" ",
-			/* @__PURE__ */ jsxs("span", {
-				className: "note",
-				children: [capital$1(ago(n.created_at)), "."]
-			})
-		] }), /* @__PURE__ */ jsxs("div", {
-			className: "acts-row",
-			children: [/* @__PURE__ */ jsx(Link, {
-				className: "b sm",
-				to: "/app/admin/server",
-				children: "Server settings"
-			}), /* @__PURE__ */ jsx("button", {
-				type: "button",
-				className: "b sm quiet",
-				disabled: dismiss.busy,
-				onClick: () => void dismiss.run(async () => {
-					await api(`/v1/admin/notices/${encodeURIComponent(n.id)}/dismiss`, "POST", {});
-					changed();
-				}),
-				children: "Dismiss"
-			})]
-		})] }, n.id)), /* @__PURE__ */ jsx(FormError, { error: dismiss.error })]
-	});
-}
-/**
-* For admins: other servers whose key is not the one first seen (D205).
-* Calls to and from one stop until an admin trusts its new key.
-*/
-function ServerKeyNotices() {
-	const { setup } = useReady();
-	const { changed } = useSession();
-	const trust = useSubmit();
-	const servers = useLoad(async () => setup.admin ? (await api("/v1/admin/federation/keys")).changed : [], [setup.admin]);
-	if (!servers.data?.length) return null;
-	return /* @__PURE__ */ jsxs("section", {
-		className: "hsec settings-notices",
-		"aria-label": "Other servers' keys",
-		"data-server-keys": true,
-		children: [servers.data.map((s) => /* @__PURE__ */ jsxs(Notice, { children: [/* @__PURE__ */ jsxs("p", { children: [
-			/* @__PURE__ */ jsxs("b", { children: [s.server, "’s key changed."] }),
-			" Calls to and from it stop until you trust its new key. Trust it only if ",
-			s.server,
-			"’s admin says they changed it. ",
-			/* @__PURE__ */ jsxs("span", {
-				className: "note",
-				children: [capital$1(ago(s.seen_at)), "."]
-			})
-		] }), /* @__PURE__ */ jsx("div", {
-			className: "acts-row",
-			children: /* @__PURE__ */ jsx("button", {
-				type: "button",
-				className: "b sm",
-				disabled: trust.busy,
-				onClick: () => void trust.run(async () => {
-					await api(`/v1/admin/federation/keys/${encodeURIComponent(s.server)}/trust`, "POST", {});
-					servers.reload();
-					changed();
-				}),
-				children: "Trust new key"
-			})
-		})] }, s.server)), /* @__PURE__ */ jsx(FormError, { error: trust.error })]
-	});
-}
-/**
-* A browser or phone asking to unlock the person's accounts (D206), on every
-* other device of theirs: approve it with the code it shows, or decline.
-*/
-function NewDeviceNotice() {
-	const keys = useKeys();
-	const decline = useSubmit();
-	const [open, setOpen] = useState(false);
-	const join = keys.data?.join;
-	if (!join || askedHere(join)) return null;
-	return /* @__PURE__ */ jsxs("section", {
-		className: "hsec settings-notices",
-		"aria-label": "New device",
-		"data-device-join": true,
-		children: [
-			/* @__PURE__ */ jsxs(Notice, { children: [/* @__PURE__ */ jsxs("p", { children: [/* @__PURE__ */ jsxs("b", { children: [join.name, " wants to unlock your accounts."] }), " Approve it only if it’s yours and you can see its code."] }), /* @__PURE__ */ jsxs("div", {
-				className: "acts-row",
-				children: [/* @__PURE__ */ jsx("button", {
-					type: "button",
-					className: "b sm primary",
-					onClick: () => setOpen(true),
-					children: "Approve"
-				}), /* @__PURE__ */ jsx("button", {
-					type: "button",
-					className: "b sm quiet",
-					disabled: decline.busy,
-					onClick: () => void decline.run(async () => {
-						await endJoin();
-						keys.reload();
-					}),
-					children: "Decline"
-				})]
-			})] }),
-			/* @__PURE__ */ jsx(FormError, { error: decline.error }),
-			/* @__PURE__ */ jsx(ApproveJoinDialog, {
-				open,
-				join,
-				onClose: () => setOpen(false),
-				done: keys.reload
-			})
-		]
-	});
-}
-function HomePage() {
-	const { me } = useReady();
-	const guest = useGuest();
-	const inbox = useInbox();
-	const out = useQueryLoad(directionLoad("out"));
-	const week = useQueryLoad(weekLoad("owner"));
-	const credentials = useQueryLoad(credentialsLoad(guest));
-	const [focus, setFocus] = useSearchParam("focus", "");
-	const [all, setAll] = useState(false);
-	const [busy, setBusy] = useState(false);
-	const items = useMemo(() => waitingItems(inbox), [inbox.requests, inbox.reviews]);
-	const reconnects = inbox.connections.filter(needsReconnect);
-	const joining = useJoining();
-	const many = useMemo(() => manyAccountKinds(inbox.connections), [inbox.connections]);
-	useEffect(() => {
-		if (!focus || !(inbox.loaded || inbox.failed)) return;
-		const item = items.find((i) => i.id === focus);
-		if (item) navigate(item.kind === "review" ? paths$1.review(item.id) : paths$1.request(item.id), { replace: true });
-		else setFocus("");
-	}, [
-		focus,
-		inbox.loaded,
-		inbox.failed
-	]);
-	const shown = all ? items : items.slice(0, NEEDS_SHOWN);
-	const showAll = async () => {
-		setAll(true);
-		if (!inbox.more || busy) return;
-		setBusy(true);
-		try {
-			await inbox.loadMore();
-		} catch {} finally {
-			setBusy(false);
-		}
-	};
-	const left = inbox.total - items.length;
+/** The Which documents card: the search's words as one chip, as the Which emails card draws a field. */
+function WhichDocuments({ query }) {
 	return /* @__PURE__ */ jsxs("div", {
-		className: "home2",
-		children: [
-			/* @__PURE__ */ jsx(PageTitle, {
-				kind: "home",
-				title: "Home"
-			}),
-			/* @__PURE__ */ jsx(SettingsNotices, {}),
-			/* @__PURE__ */ jsx(ServerKeyNotices, {}),
-			/* @__PURE__ */ jsx(NewDeviceNotice, {}),
-			/* @__PURE__ */ jsx(FinishSetup, {}),
-			/* @__PURE__ */ jsx(ThisWeek, {
-				out: out.data,
-				error: out.error,
-				week: week.data ?? (week.loading ? void 0 : null)
-			}),
-			reconnects.length > 0 && /* @__PURE__ */ jsx(Reconnects, { reconnects }),
-			!(inbox.loaded && items.length === 0 && !joining.length) && /* @__PURE__ */ jsxs("section", {
-				className: "hsec",
-				"aria-labelledby": "h-needs",
-				children: [/* @__PURE__ */ jsxs("div", {
-					className: "hsh",
-					children: [/* @__PURE__ */ jsx("h2", {
-						id: "h-needs",
-						children: "Needs you"
-					}), inbox.total + joining.length > 0 && /* @__PURE__ */ jsx("span", {
-						className: "n",
-						children: num(inbox.total + (joining.length ? 1 : 0))
-					})]
-				}), items.length > 0 || joining.length > 0 ? /* @__PURE__ */ jsxs("ul", {
-					className: "slist hlist",
-					children: [
-						shown.map((i) => {
-							if (i.review?.yours) return /* @__PURE__ */ jsx(YoursRow, {
-								r: i.review,
-								who: reviewAssistant(i.review),
-								owner: i.review.owner ?? void 0,
-								me: me.id
-							}, i.id);
-							const name = i.who.display_name;
-							const purpose = i.request?.purpose ?? i.review?.purpose ?? "";
-							const what = i.request ? "wants to " + askText(i.request.template_ref, i.request.params, i.request.template_name, i.request.search) : reviewText(i.review.template, i.review.effect === "mutation");
-							const to = i.request ? paths$1.request(i.id) : paths$1.review(i.id);
-							const reviewed = i.review?.account ? inbox.connections.find((c) => c.external_account_label === i.review.account) : void 0;
-							const from = reviewed && many.has(reviewed.connector_slug) ? i.review.account : "";
-							const line = [
-								i.who.handle && "@" + i.who.handle,
-								from,
-								purpose && `“${purpose}”`
-							].filter(Boolean).join(" · ");
-							return /* @__PURE__ */ jsx("li", {
-								className: "hrow-li",
-								"data-waiting": i.id,
-								"data-kind": i.kind,
-								children: /* @__PURE__ */ jsxs(Link, {
-									className: "hrow",
-									to,
-									title: purpose ? `“${purpose}”` : void 0,
-									children: [
-										/* @__PURE__ */ jsxs("span", {
-											className: "face",
-											children: [/* @__PURE__ */ jsx(Avatar, {
-												id: i.who.id,
-												name
-											}), i.review ? /* @__PURE__ */ jsx("span", {
-												className: "face-b" + (i.review.effect === "mutation" ? " act" : ""),
-												"aria-hidden": "true",
-												children: /* @__PURE__ */ jsx(Icon, { name: i.review.effect === "mutation" ? "send" : "status" })
-											}) : /* @__PURE__ */ jsx("span", {
-												className: "face-b agent",
-												"aria-hidden": "true",
-												children: /* @__PURE__ */ jsx(AgentFace, {
-													brand: brandOfMaker(i.request?.agent_maker),
-													color: colorFor(i.who.id)
-												})
-											})]
-										}),
-										/* @__PURE__ */ jsxs("span", {
-											className: "t",
-											children: [/* @__PURE__ */ jsxs("span", {
-												className: "t1",
-												children: [
-													/* @__PURE__ */ jsx("b", { children: name }),
-													" ",
-													what
-												]
-											}), line && /* @__PURE__ */ jsx("span", {
-												className: "t2",
-												children: line
-											})]
-										}),
-										/* @__PURE__ */ jsx(Due, { at: i.expires })
-									]
-								})
-							}, i.id);
-						}),
-						(!all ? items.length > NEEDS_SHOWN || inbox.more : inbox.more) && /* @__PURE__ */ jsx("li", {
-							className: "grp-more-li",
-							children: /* @__PURE__ */ jsx("button", {
-								type: "button",
-								className: "grp-more",
-								"data-show-all": true,
-								onClick: showAll,
-								disabled: busy,
-								children: !all ? `Show all ${num(inbox.total)}` : left > 0 ? `Show more · ${num(left)} not shown yet` : "Show more"
-							})
-						}),
-						all && !inbox.more && items.length > NEEDS_SHOWN && /* @__PURE__ */ jsx("li", {
-							className: "grp-more-li",
-							children: /* @__PURE__ */ jsx("button", {
-								type: "button",
-								className: "grp-more",
-								onClick: () => setAll(false),
-								children: "Show fewer"
-							})
-						}),
-						joining.length > 0 && /* @__PURE__ */ jsx(JoiningRow, { names: joining })
-					]
-				}) : inbox.failed ? /* @__PURE__ */ jsx(Notice, { children: "Couldn’t check what needs you. Trying again." }) : /* @__PURE__ */ jsx(SkRows, { n: 2 })]
-			}),
-			/* @__PURE__ */ jsxs("div", {
-				className: guest ? "hduo one" : "hduo",
-				children: [/* @__PURE__ */ jsx(Connectors, { out: out.data }), !guest && /* @__PURE__ */ jsx(Agents, { credentials })]
-			}),
-			!guest && /* @__PURE__ */ jsx(Developers, {})
-		]
-	});
-}
-/** Embassy's addition (D222): the developer portal, for whoever has saved a connector here. */
-function Developers() {
-	const { setup } = useReady();
-	if (!setup.developers || !setup.developer) return null;
-	return /* @__PURE__ */ jsxs("section", {
-		className: "hsec",
-		"aria-labelledby": "h-developers",
+		className: "slist which",
+		"data-which-documents": true,
 		children: [/* @__PURE__ */ jsx("div", {
-			className: "hsh",
-			children: /* @__PURE__ */ jsx("h2", {
-				id: "h-developers",
-				children: "Custom connectors"
-			})
-		}), /* @__PURE__ */ jsx("div", {
-			className: "slist hcard",
-			children: /* @__PURE__ */ jsxs(Link, {
-				className: "hrow",
-				to: "/app/developers",
-				"data-developers": true,
+			className: "sw-flow",
+			children: /* @__PURE__ */ jsxs("span", {
+				className: "sw-chip words",
+				"data-chip": true,
 				children: [
-					/* @__PURE__ */ jsx(Tile, {
-						icon: "plug",
-						className: "lead soft"
+					/* @__PURE__ */ jsxs("span", {
+						className: "sr-only",
+						children: [
+							"Has the words “",
+							query,
+							"” in its title or text"
+						]
+					}),
+					/* @__PURE__ */ jsx("span", {
+						className: "k",
+						"aria-hidden": "true",
+						children: "Has the words"
 					}),
 					/* @__PURE__ */ jsxs("span", {
-						className: "t",
-						children: [/* @__PURE__ */ jsx("span", {
-							className: "t1",
-							children: /* @__PURE__ */ jsx("b", { children: "Your connectors" })
-						}), /* @__PURE__ */ jsx("span", {
-							className: "t2",
-							children: "Make and edit connectors for services of your own"
-						})]
-					}),
-					/* @__PURE__ */ jsx(Icon, {
-						name: "chevron",
-						className: "hchev"
+						className: "v",
+						"aria-hidden": "true",
+						children: [
+							"“",
+							query,
+							"”"
+						]
 					})
 				]
 			})
+		}), /* @__PURE__ */ jsx("p", {
+			className: "sw-note",
+			children: "Searches titles and text. Opening a document it finds is covered too."
 		})]
 	});
 }
-/**
-* When a decision is due: "Decide by 17:40" in red within a day, else
-* "Decide by tomorrow 17:40" or "Decide by Thu 13:00" in grey.
-*/
-function Due({ at }) {
-	const soon = new Date(at).getTime() - Date.now() < DAY;
-	return /* @__PURE__ */ jsxs("span", {
-		className: "hdue" + (soon ? " soon" : ""),
-		title: decideBy(at),
-		children: ["Decide by ", when(at)]
+/** One document change's own values, in reading order, as label and text. */
+function docChangeRows(ref, params) {
+	const p = params || {};
+	switch (templateSlug(ref)) {
+		case "docs.create": return [{
+			label: "Title",
+			value: text(p.title) || "Untitled",
+			strong: true
+		}, {
+			label: "Content",
+			value: text(p.content) || "Empty",
+			long: true
+		}];
+		case "docs.append": return [{
+			label: "Adds at the end",
+			value: text(p.content ?? p.text),
+			long: true
+		}];
+		case "docs.replace": return [
+			{
+				label: "Find",
+				value: `“${text(p.find)}”`,
+				strong: true
+			},
+			{
+				label: "Replace with",
+				value: text(p.replace_with) ? `“${text(p.replace_with)}”` : "Nothing: every match is removed"
+			},
+			{
+				label: "Matching",
+				value: p.match_case ? "Only with the same capitals" : "Any capitals"
+			}
+		];
+		case "docs.comment": return [...text(p.quote) ? [{
+			label: "About",
+			value: `“${text(p.quote)}”`
+		}] : [], {
+			label: "Comment",
+			value: text(p.content ?? p.text),
+			long: true
+		}];
+		default: return [];
+	}
+}
+/** The change a document write would make, with "Open in …" for the document it changes. */
+function DocChange({ template, params }) {
+	const rows = docChangeRows(template, params);
+	const link = docLink(params?.document ?? params?.document_id, template);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "doc-change",
+		"data-doc-change": templateSlug(template).replace("docs.", ""),
+		children: [rows.map((r) => /* @__PURE__ */ jsxs("div", {
+			className: "dc-row",
+			children: [/* @__PURE__ */ jsx("span", {
+				className: "dc-l",
+				children: r.label
+			}), r.long ? /* @__PURE__ */ jsx("div", {
+				className: "dc-v",
+				children: /* @__PURE__ */ jsx(LongText, {
+					text: r.value,
+					label: "Show all of it"
+				})
+			}) : /* @__PURE__ */ jsx("span", {
+				className: "dc-v" + (r.strong ? " strong" : ""),
+				children: r.value
+			})]
+		}, r.label)), link && /* @__PURE__ */ jsxs("div", {
+			className: "dc-row",
+			children: [/* @__PURE__ */ jsx("span", {
+				className: "dc-l",
+				children: "Document"
+			}), /* @__PURE__ */ jsx("span", {
+				className: "dc-v",
+				children: /* @__PURE__ */ jsx(OpenInDocs, { url: link })
+			})]
+		})]
 	});
 }
-/**
-* One of your agents waiting for you to confirm one use of a permission you
-* hold (Ask me): its mark with a tick, "ChatGPT asks you first", and whose
-* data it is. The page opens the same result check as anyone else's.
-*/
-function YoursRow({ r, who, owner, me }) {
-	const mutation = r.effect === "mutation";
-	const whose = !owner ? "" : owner.id === me ? "your " : possessive(owner.display_name) + " ";
-	const line = whose ? "In " + whose + thingOf(reviewConnector(r)) : capital$1(plainName(r.template, "") || "One use to confirm");
-	return /* @__PURE__ */ jsx("li", {
-		className: "hrow-li",
-		"data-waiting": r.review_id,
-		"data-kind": "review",
-		"data-yours": true,
-		children: /* @__PURE__ */ jsxs(Link, {
-			className: "hrow",
-			to: paths$1.review(r.review_id),
-			title: r.purpose ? `“${r.purpose}”` : void 0,
+var text;
+var init_Docs = __esmMin((() => {
+	init_format();
+	init_plain();
+	init_Records();
+	init_OpenInDocs();
+	text = (v) => typeof v === "string" ? v : "";
+}));
+//#endregion
+//#region app/pages/dialogs.tsx
+/** Ending access is final: the owner and the requester can both end it. */
+function EndAccess({ perms, dir, onClose, onEnded, title: heading }) {
+	const { changed } = useSession();
+	const toast = useToast();
+	const submit = useSubmit();
+	const many = (perms?.length ?? 0) > 1;
+	const who = perms?.[0]?.person ?? "";
+	const people = [...new Set((perms ?? []).map((p) => p.person))];
+	if (people.length > 1 && perms) return /* @__PURE__ */ jsx(Dialog, {
+		title: heading ?? `End access for ${num(people.length)} people?`,
+		open: true,
+		onClose,
+		children: /* @__PURE__ */ jsxs("form", {
+			onSubmit: (e) => {
+				e.preventDefault();
+				submit.run(async () => {
+					for (const p of perms) await api("/v1/grants/" + p.grant_id + "/revoke", "POST", { reason: `Ended from the ${brand().name} app` });
+					toast(`Access ended for ${num(people.length)} people. Future uses will be refused.`);
+					onClose();
+					changed();
+					onEnded?.();
+				});
+			},
 			children: [
-				/* @__PURE__ */ jsxs("span", {
-					className: "face",
-					children: [/* @__PURE__ */ jsx(Agent, { color: colorFor(who.id ?? me) }), /* @__PURE__ */ jsx("span", {
-						className: "face-b" + (mutation ? " act" : ""),
-						"aria-hidden": "true",
-						children: /* @__PURE__ */ jsx(Icon, { name: mutation ? "send" : "status" })
-					})]
+				/* @__PURE__ */ jsx("p", { children: "They lose this straight away. Any of them can ask again later." }),
+				/* @__PURE__ */ jsxs("ul", {
+					className: "end-list",
+					children: [people.slice(0, LISTED$1).map((name) => /* @__PURE__ */ jsx("li", { children: name }, name)), people.length > LISTED$1 && /* @__PURE__ */ jsxs("li", { children: ["and ", plural(people.length - LISTED$1, "other person", "other people")] })]
 				}),
-				/* @__PURE__ */ jsxs("span", {
-					className: "t",
-					children: [/* @__PURE__ */ jsxs("span", {
-						className: "t1",
-						children: [/* @__PURE__ */ jsx("b", { children: who.name }), " asks you first"]
-					}), /* @__PURE__ */ jsx("span", {
-						className: "t2",
-						children: line
-					})]
+				/* @__PURE__ */ jsx(FormError, { error: submit.error }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "acts-row",
+					children: [
+						/* @__PURE__ */ jsx("span", { className: "sp" }),
+						/* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "b sm quiet",
+							onClick: onClose,
+							children: "Keep access"
+						}),
+						/* @__PURE__ */ jsx("button", {
+							type: "submit",
+							className: "b sm danger",
+							disabled: submit.busy,
+							children: "End access"
+						})
+					]
+				})
+			]
+		})
+	});
+	const confirm = (e) => {
+		e.preventDefault();
+		submit.run(async () => {
+			for (const p of perms ?? []) await api("/v1/grants/" + p.grant_id + "/revoke", "POST", { reason: `Ended from the ${brand().name} app` });
+			toast(many ? "Access ended. Future uses will be refused." : "Access ended. Future uses will be refused.");
+			onClose();
+			changed();
+			onEnded?.();
+		});
+	};
+	const one = perms?.length === 1 ? perms[0] : void 0;
+	const canQuiet = dir === "out" && !!one && !one.self;
+	const endQuietly = () => void submit.run(async () => {
+		await api("/v1/grants/" + one.grant_id + "/end-quietly", "POST", {});
+		toast("Access ended quietly.");
+		onClose();
+		changed();
+		onEnded?.();
+	});
+	const title = dir === "out" ? many ? `End all access for ${who}?` : "End access?" : "Stop using this?";
+	return /* @__PURE__ */ jsx(Dialog, {
+		title,
+		open: !!perms,
+		onClose,
+		children: /* @__PURE__ */ jsxs("form", {
+			onSubmit: confirm,
+			children: [
+				/* @__PURE__ */ jsx("p", { children: dir === "out" ? many ? `${who} loses ${num(perms.length)} permissions straight away. They can ask again later.` : `${who} loses this access straight away. They can ask again later.` : "None of your agents can use it after this. To use it again, ask for it again." }),
+				canQuiet && /* @__PURE__ */ jsxs("p", {
+					className: "note",
+					"data-end-quietly-note": true,
+					children: [
+						"To end it quietly instead, ",
+						who,
+						" isn’t told or notified: to them it looks as if it ran out."
+					]
 				}),
-				/* @__PURE__ */ jsx(Due, { at: r.expires_at })
+				/* @__PURE__ */ jsx(FormError, { error: submit.error }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "acts-row",
+					children: [
+						/* @__PURE__ */ jsx("span", { className: "sp" }),
+						/* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "b sm quiet",
+							onClick: onClose,
+							children: "Keep access"
+						}),
+						canQuiet && /* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "b sm",
+							disabled: submit.busy,
+							onClick: endQuietly,
+							"data-end-quietly": true,
+							children: "End quietly"
+						}),
+						/* @__PURE__ */ jsx("button", {
+							type: "submit",
+							className: "b sm danger",
+							disabled: submit.busy,
+							children: dir === "out" ? "End access" : "Stop using it"
+						})
+					]
+				})
 			]
 		})
 	});
 }
-/**
-* One note per sign-in that needs signing in again, above Needs you: the
-* account is yours to fix, so it says what waits on it.
-*/
-function Reconnects({ reconnects }) {
+/** A name only you see, for a person or a saved link. */
+function NicknameDialog({ target, onClose }) {
+	const { changed } = useSession();
+	const submit = useSubmit();
+	const [value, setValue] = useState("");
+	useEffect(() => setValue(target?.current ?? ""), [target]);
+	const save = (e) => {
+		e.preventDefault();
+		submit.run(async () => {
+			const t = target;
+			await api(t.kind === "person" ? "/v1/access/nicknames/" + t.id : "/v1/saved-links/" + t.id, t.kind === "person" ? "PUT" : "PATCH", { nickname: value.trim() || null });
+			onClose();
+			changed();
+		});
+	};
+	return /* @__PURE__ */ jsx(Dialog, {
+		title: "Private nickname",
+		open: !!target,
+		onClose,
+		children: /* @__PURE__ */ jsxs("form", {
+			onSubmit: save,
+			className: "form",
+			children: [
+				/* @__PURE__ */ jsx("p", {
+					className: "note",
+					children: "Only you and your agents use this name. If two share a nickname, your agent asks which one you mean."
+				}),
+				/* @__PURE__ */ jsxs("label", {
+					className: "fld",
+					children: [/* @__PURE__ */ jsx("span", { children: "Nickname" }), /* @__PURE__ */ jsx("input", {
+						name: "nickname",
+						value,
+						maxLength: 120,
+						onChange: (e) => setValue(e.target.value),
+						autoFocus: true
+					})]
+				}),
+				/* @__PURE__ */ jsx(FormError, { error: submit.error }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "acts-row",
+					children: [
+						/* @__PURE__ */ jsx("span", { className: "sp" }),
+						/* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "b sm quiet",
+							onClick: onClose,
+							children: "Cancel"
+						}),
+						/* @__PURE__ */ jsx("button", {
+							type: "submit",
+							className: "b sm primary",
+							disabled: submit.busy,
+							children: "Save"
+						})
+					]
+				})
+			]
+		})
+	});
+}
+var LISTED$1, endTarget;
+var init_dialogs = __esmMin((() => {
+	init_brand$2();
+	init_api();
+	init_format();
+	init_session$1();
+	init_bits();
+	LISTED$1 = 50;
+	endTarget = (p) => ({
+		grant_id: p.g.grant_id,
+		person: p.person.display_name,
+		template: p.g.template_name,
+		self: p.self
+	});
+}));
+//#endregion
+//#region app/pages/Person.tsx
+function Back$1({ dir }) {
+	return /* @__PURE__ */ jsxs(Link, {
+		className: "back-lnk",
+		to: paths$1.list(dir),
+		children: [/* @__PURE__ */ jsx(Icon, { name: "back" }), "People"]
+	});
+}
+function PersonPage({ dir, id }) {
 	const inbox = useInbox();
-	return /* @__PURE__ */ jsx("div", {
-		className: "hnotes",
-		children: bySignIn(reconnects).map((s) => {
-			const c = s.services[0];
-			const slugs = new Set(s.services.map((x) => x.connector_slug));
-			const waiting = inbox.requests.filter((r) => slugs.has(r.connector_slug)).length;
-			return /* @__PURE__ */ jsxs("div", {
-				className: "hnote",
-				"data-reconnect": c.id,
+	const toast = useToast();
+	const { changed, version } = useSession();
+	const guest = useGuest();
+	const out = useLoad(() => cachedDirection("out", version), []);
+	const incoming = useLoad(() => cachedDirection("in", version), []);
+	const [showEnded, setShowEnded] = useState(false);
+	const shownEnded = useShown(50);
+	const [nickname, setNickname] = useState(null);
+	const [ending, setEnding] = useState(false);
+	const [blocking, setBlocking] = useState(null);
+	const [reporting, setReporting] = useState(null);
+	const withdraw = useSubmit();
+	const outP = useMemo(() => out.data?.people.find((x) => x.person.id === id), [out.data, id]);
+	const inP = useMemo(() => incoming.data?.people.find((x) => x.person.id === id), [incoming.data, id]);
+	const ended = useMemo(() => [...(outP?.perms ?? []).map((x) => [x, "out"]), ...(inP?.perms ?? []).map((x) => [x, "in"])].filter(([x]) => x.state === "ended"), [outP, inP]);
+	if (!out.data || !guest && !incoming.data) {
+		const error = out.error || incoming.error;
+		return /* @__PURE__ */ jsx("div", {
+			className: "narrow wide",
+			children: error ? /* @__PURE__ */ jsx(Notice, {
+				tone: "error",
+				children: error
+			}) : /* @__PURE__ */ jsx(Loading, {})
+		});
+	}
+	const p = outP ?? inP;
+	if (!p) return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail",
+		children: [/* @__PURE__ */ jsx(Back$1, { dir }), /* @__PURE__ */ jsx(Notice, { children: "Nothing is shared between you and this person." })]
+	});
+	const first = firstName(p.person.display_name);
+	const reviews = inbox.reviews.filter((r) => r.requester?.id === id && !r.yours);
+	const seesLive = outP?.live ?? [];
+	const sharesLive = inP?.live ?? [];
+	const asks = outP?.waiting ?? [];
+	const mine = inP?.waiting ?? [];
+	const lastUse = Math.max(outP?.lastUse ?? 0, inP?.lastUse ?? 0);
+	const withdrawRequest = (requestId) => void withdraw.run(async () => {
+		await api("/v1/requests/" + requestId + "/withdraw", "POST", {});
+		toast("Request withdrawn.");
+		changed();
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail ps2 ps3",
+		"data-person-page": id,
+		children: [
+			/* @__PURE__ */ jsx(Back$1, { dir }),
+			/* @__PURE__ */ jsxs("div", {
+				className: "pd person",
 				children: [
-					/* @__PURE__ */ jsx(AccountTile, {
-						slug: c.connector_slug,
-						name: c.connector_display_name,
-						size: "lg"
+					/* @__PURE__ */ jsxs("div", {
+						className: "pd-h ps-h",
+						children: [
+							/* @__PURE__ */ jsx(Avatar, {
+								id: p.person.id,
+								name: p.name,
+								size: "xl"
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "t",
+								children: [/* @__PURE__ */ jsx("h1", {
+									className: "nm",
+									children: p.name
+								}), /* @__PURE__ */ jsxs("span", {
+									className: "sub",
+									children: [
+										"@",
+										p.person.handle,
+										p.name !== p.person.display_name && ` · ${p.person.display_name}`
+									]
+								})]
+							}),
+							/* @__PURE__ */ jsx(MoreMenu, {
+								label: "More for " + p.name,
+								items: [...guest ? [] : [{
+									label: "Private nickname",
+									onSelect: () => setNickname({
+										kind: "person",
+										id,
+										current: p.perms[0]?.g.nickname || ""
+									})
+								}], {
+									label: "Report " + first,
+									onSelect: () => setReporting({
+										name: p.name,
+										handle: p.person.handle
+									})
+								}]
+							})
+						]
 					}),
-					/* @__PURE__ */ jsxs("span", {
-						className: "t",
-						children: [/* @__PURE__ */ jsx("span", {
-							className: "t1",
-							children: /* @__PURE__ */ jsxs("b", { children: [
-								"Sign in to ",
-								providerName(c),
-								" again"
-							] })
-						}), /* @__PURE__ */ jsx("span", {
-							className: "t2",
-							children: [waiting > 0 && `${plural(waiting, "request waits", "requests wait")} until you do`, s.label].filter(Boolean).join(" · ")
+					/* @__PURE__ */ jsx(PersonWeek, {
+						id,
+						first,
+						sees: seesLive,
+						shares: sharesLive,
+						lastUse
+					}),
+					(seesLive.length > 0 || asks.length > 0 || reviews.length > 0) && /* @__PURE__ */ jsxs(PermSection$1, {
+						title: "You share",
+						count: seesLive.length,
+						perms: seesLive,
+						dir: "out",
+						data: "sees",
+						children: [asks.map((r) => /* @__PURE__ */ jsx(PendingRow, {
+							id: r.id,
+							connector: r.connector_slug,
+							title: `Asks to ${askText(r.template_ref, r.params, r.template_name, r.search)}`,
+							sub: decideBy(r.expires_at),
+							children: /* @__PURE__ */ jsx(Link, {
+								className: "b sm primary",
+								to: paths$1.request(r.id),
+								children: "Review"
+							})
+						}, r.id)), reviews.map((r) => /* @__PURE__ */ jsx(PendingRow, {
+							id: r.review_id,
+							connector: r.connector_slug ?? "",
+							title: `${possessive(first)} agent ${reviewText(r.template, r.effect === "mutation")}`,
+							sub: decideBy(r.expires_at),
+							children: /* @__PURE__ */ jsx(Link, {
+								className: "b sm primary",
+								to: paths$1.review(r.review_id),
+								children: "Review"
+							})
+						}, r.review_id))]
+					}),
+					(sharesLive.length > 0 || mine.length > 0) && /* @__PURE__ */ jsx(PermSection$1, {
+						title: "They share",
+						count: sharesLive.length,
+						perms: sharesLive,
+						dir: "in",
+						data: "shares",
+						children: mine.map((r) => /* @__PURE__ */ jsx(PendingRow, {
+							id: r.id,
+							connector: r.connector_slug,
+							title: plainName(r.template_ref, r.template_name, r.search),
+							sub: `Waiting for ${first}`,
+							children: /* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "b sm tint",
+								onClick: () => withdrawRequest(r.id),
+								disabled: withdraw.busy,
+								children: "Withdraw"
+							})
+						}, r.id))
+					}),
+					!seesLive.length && !sharesLive.length && !asks.length && !mine.length && !reviews.length && /* @__PURE__ */ jsx("p", {
+						className: "none",
+						children: "Nothing shared now."
+					}),
+					/* @__PURE__ */ jsx(FormError, { error: withdraw.error }),
+					(seesLive.length > 0 || sharesLive.length > 0) && /* @__PURE__ */ jsx("div", {
+						className: "person-end",
+						children: /* @__PURE__ */ jsxs("button", {
+							type: "button",
+							className: "b danger",
+							"data-end-all": true,
+							onClick: () => setEnding(true),
+							children: ["End everything with ", first]
+						})
+					}),
+					/* @__PURE__ */ jsxs("p", {
+						className: "ps-quiet",
+						children: [/* @__PURE__ */ jsxs("button", {
+							type: "button",
+							className: "lnk",
+							onClick: () => setBlocking({
+								name: p.name,
+								handle: p.person.handle
+							}),
+							children: ["Block ", first]
+						}), ended.length > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [" · ", /* @__PURE__ */ jsxs("button", {
+							type: "button",
+							className: "lnk",
+							"aria-expanded": showEnded,
+							onClick: () => setShowEnded(!showEnded),
+							children: [
+								showEnded ? "Hide" : "Show",
+								" ",
+								num(ended.length),
+								" ended"
+							]
+						})] })]
+					}),
+					showEnded && ended.length > 0 && /* @__PURE__ */ jsxs("div", {
+						className: "slist ended-list",
+						children: [ended.slice(0, shownEnded.shown).map(([x, d]) => /* @__PURE__ */ jsx(PermRow, {
+							perm: x,
+							dir: d
+						}, x.g.grant_id)), /* @__PURE__ */ jsx(ShowMore, {
+							total: ended.length,
+							shown: shownEnded.shown,
+							first: 50,
+							onMore: shownEnded.more,
+							onFewer: shownEnded.fewer
 						})]
-					}),
-					/* @__PURE__ */ jsx(Link, {
-						className: "b sm",
-						to: paths$1.connections(),
-						"aria-label": `Reconnect ${c.connector_display_name}, ${c.external_account_label}`,
-						children: "Reconnect"
 					})
 				]
-			}, s.key);
-		})
+			}),
+			/* @__PURE__ */ jsx(NicknameDialog, {
+				target: nickname,
+				onClose: () => setNickname(null)
+			}),
+			/* @__PURE__ */ jsx(BlockDialog, {
+				target: blocking,
+				onClose: () => setBlocking(null),
+				onBlocked: () => navigate(paths$1.list(dir))
+			}),
+			/* @__PURE__ */ jsx(ReportDialog, {
+				target: reporting,
+				onClose: () => setReporting(null),
+				onBlocked: () => navigate(paths$1.list(dir))
+			}),
+			ending && /* @__PURE__ */ jsx(EndEverything, {
+				first,
+				name: p.name,
+				sees: seesLive,
+				shares: sharesLive,
+				onClose: () => setEnding(false)
+			})
+		]
 	});
 }
-/** For admins, the names of the people waiting to join this server (D146); none for anyone else. */
-function useJoining() {
-	const { setup } = useReady();
-	return (useLoad(async () => setup.admin ? await api("/v1/admin") : null, [setup.admin]).data?.people ?? []).filter((p) => p.approval === "pending").map((p) => p.name || p.email);
-}
-/** One row for everyone waiting to join, at the end of Needs you: it opens People. */
-function JoiningRow({ names }) {
-	const who = names.length > 3 ? `${names.slice(0, 2).join(", ")} and ${num(names.length - 2)} others` : joinAnd(names);
-	return /* @__PURE__ */ jsx("li", {
-		className: "hrow-li",
-		"data-joining": true,
-		children: /* @__PURE__ */ jsxs(Link, {
-			className: "hrow",
-			to: "/app/admin/people",
-			children: [/* @__PURE__ */ jsx(Tile, {
-				icon: "users",
-				className: "lead soft"
-			}), /* @__PURE__ */ jsxs("span", {
+/** What waits on one side: the kind's tile, what it is, when, and its one action. */
+function PendingRow({ id, connector, title, sub, children }) {
+	return /* @__PURE__ */ jsxs("div", {
+		className: "hrow ps-row ps-pending",
+		"data-waiting": id,
+		children: [
+			/* @__PURE__ */ jsx("span", {
+				className: "pp-tile",
+				"aria-hidden": "true",
+				children: /* @__PURE__ */ jsx(Icon, { name: kindIcon(connector) })
+			}),
+			/* @__PURE__ */ jsxs("span", {
 				className: "t",
-				children: [/* @__PURE__ */ jsxs("span", {
+				children: [/* @__PURE__ */ jsx("span", {
 					className: "t1",
-					children: [
-						/* @__PURE__ */ jsx("b", { children: who }),
-						" ",
-						names.length === 1 ? "wants" : "want",
-						" to join this server"
-					]
+					children: title
 				}), /* @__PURE__ */ jsx("span", {
 					className: "t2",
-					children: "You’re an admin · approve or decline"
+					children: sub
 				})]
-			})]
-		})
+			}),
+			children
+		]
 	});
 }
 /**
-* This week's uses of your data: the total, how many came through share
-* links, what was stopped, and a bar a day. With daily counts the total is the
-* bars' sum. `week` is undefined while it loads and null if it failed. The
-* whole of it opens Activity. It names nobody: who used what is Activity's
-* (2026-11-03; "by Max and Riley" before).
+* This week between you, as Home's: how many times they used your data (or,
+* when they only share, you used theirs), when last, how many were stopped,
+* and a bar a day. It opens your activity with them.
 */
-function ThisWeek({ out, error, week }) {
-	const t = out && week !== void 0 ? weekTotals(out, week) : null;
-	const bars = week ? weekBars(week) : null;
-	const links = t ? throughLinks(t.links, "owner") : "";
-	if (!t) return error ? /* @__PURE__ */ jsx(Notice, {
-		tone: "error",
-		children: error
-	}) : /* @__PURE__ */ jsx(SkWeek, {});
-	const line = [t.total > 0 ? "" : "Nobody used what you share this week", links].filter(Boolean);
+function PersonWeek({ id, first, sees, shares, lastUse }) {
+	const count = (perms) => perms.reduce((n, x) => n + (x.g.uses_7d ?? 0), 0);
+	const side = count(sees) > 0 || !shares.length ? "out" : "in";
+	const perms = side === "out" ? sees : shares;
+	const week = useWeekOf(perms, side);
+	const total = week ? week.reduce((n, v) => n + v, 0) : count(perms);
+	const stopped = sees.reduce((n, x) => n + stoppedOf(x), 0);
+	const days = lastDays();
+	const what = side === "out" ? total === 1 ? `time ${first} used your data` : `times ${first} used your data` : total === 1 ? `time you used ${possessive(first)} data` : `times you used ${possessive(first)} data`;
 	return /* @__PURE__ */ jsxs(Link, {
-		className: "home-hero" + (t.total ? "" : " zero"),
-		to: paths$1.activity(),
-		"aria-labelledby": "h-week",
+		className: "home-hero ps-hero" + (total ? "" : " zero"),
+		to: paths$1.activity() + "?view=every&person=" + id + (side === "out" ? "" : "&role=requester"),
+		"aria-labelledby": "h-person-week",
 		"data-week": true,
 		children: [/* @__PURE__ */ jsxs("span", {
 			className: "hero-t",
 			children: [
 				/* @__PURE__ */ jsx("h2", {
-					id: "h-week",
+					id: "h-person-week",
 					children: "This week"
 				}),
 				/* @__PURE__ */ jsxs("span", {
 					className: "hn",
-					children: [num(t.total), /* @__PURE__ */ jsx("small", { children: t.total === 1 ? "time your data was used" : "times your data was used" })]
+					children: [num(total), /* @__PURE__ */ jsx("small", { children: what })]
 				}),
-				(line.length > 0 || t.stopped > 0) && /* @__PURE__ */ jsxs("span", {
+				/* @__PURE__ */ jsxs("span", {
 					className: "hu",
-					children: [line.join(" · "), t.stopped > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [line.length > 0 && " · ", /* @__PURE__ */ jsxs("em", {
+					children: [lastUse ? "Last used " + ago(lastUse) : total ? "" : "Not used yet", stopped > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [(lastUse || !total) && " · ", /* @__PURE__ */ jsxs("em", {
 						className: "amb-t",
 						"data-stopped": true,
-						children: [num(t.stopped), " stopped"]
+						children: [num(stopped), " stopped"]
 					})] })]
 				})
 			]
-		}), bars && /* @__PURE__ */ jsx(WeekBars, {
-			values: bars.map((b) => b.n),
-			days: bars.map((b) => longWeekday(b.d).slice(0, 1)),
-			label: "Uses per day this week: " + bars.map((b) => `${longWeekday(b.d)} ${num(b.n)}`).join(", ")
+		}), week && /* @__PURE__ */ jsx(WeekBars, {
+			values: week,
+			days: days.map((d) => longWeekday(d).slice(0, 1)),
+			label: "Uses per day this week: " + days.map((d, i) => `${longWeekday(d)} ${num(week[i] ?? 0)}`).join(", ")
 		})]
 	});
 }
-/**
-* The foot of a Home card: the first step, and See all only when the card is
-* capped, that is when its page lists more than the card shows.
-*/
-function Foot({ add, to, label, shown, total }) {
-	return /* @__PURE__ */ jsxs("div", {
-		className: "hfoot",
-		children: [/* @__PURE__ */ jsxs(Link, {
-			className: "hadd",
-			to: add,
-			children: [/* @__PURE__ */ jsx(Tile, {
-				icon: "plus",
-				className: "lead dash"
-			}), label]
-		}), total > shown && /* @__PURE__ */ jsxs(Link, {
-			className: "hall",
-			to,
-			"data-see-all": true,
-			children: ["See all ", num(total)]
-		})]
-	});
-}
-/**
-* Your connectors, a row per sign-in (D156), those that need signing in again
-* first: the first three, then Add a connector and See all.
-*/
-function Connectors({ out }) {
-	const connections = useAccounts(out);
-	const all = listedSignIns((connections ?? []).filter((c) => !isBuiltIn(c.connector_slug)));
-	const signIns = all.map((s) => ({
-		s,
-		c: firstOf(s)
-	})).filter(({ c }) => c.status === "connected" || needsReconnect(c)).sort((a, b) => Number(needsReconnect(b.c)) - Number(needsReconnect(a.c)));
-	return /* @__PURE__ */ jsxs("section", {
-		className: "hsec",
-		"aria-labelledby": "h-accounts",
-		children: [/* @__PURE__ */ jsx("div", {
-			className: "hsh",
-			children: /* @__PURE__ */ jsx("h2", {
-				id: "h-accounts",
-				children: "Connectors"
-			})
-		}), !connections ? /* @__PURE__ */ jsx(SkRows, {
-			n: 2,
-			tile: true
-		}) : !signIns.length ? /* @__PURE__ */ jsx(Empty, {
-			title: "No connectors yet",
-			icon: "plug",
-			action: /* @__PURE__ */ jsx(Link, {
-				className: "b sm tint",
-				to: paths$1.connections() + "?add=1",
-				"data-add-account": true,
-				children: "Add"
-			}),
-			children: "Share Google or your location."
-		}) : /* @__PURE__ */ jsxs("div", {
-			className: "slist hcard",
-			children: [signIns.slice(0, SHOWN).map(({ s, c }) => {
-				const name = providerName(c);
-				const fix = needsReconnect(c) ? "Sign in again" : c.status === "connected" ? "" : "Disconnected";
-				const device = isLocationDevice(c.connector_slug);
-				return /* @__PURE__ */ jsxs(Link, {
-					className: "hrow",
-					to: paths$1.connection(c.id),
-					"data-account": c.id,
+/** One confirmation for both sides: what they lose of yours, and what you stop using of theirs. */
+function EndEverything({ first, name, sees, shares, onClose }) {
+	const { changed } = useSession();
+	const toast = useToast();
+	const submit = useSubmit();
+	return /* @__PURE__ */ jsx(Dialog, {
+		title: `End everything with ${first}?`,
+		open: true,
+		onClose,
+		children: /* @__PURE__ */ jsxs("form", {
+			onSubmit: (e) => {
+				e.preventDefault();
+				submit.run(async () => {
+					for (const x of [...sees, ...shares]) await api("/v1/grants/" + x.g.grant_id + "/revoke", "POST", { reason: `Ended from the ${brand().name} app` });
+					toast(`Everything with ${first} ended.`);
+					onClose();
+					changed();
+				});
+			},
+			children: [
+				/* @__PURE__ */ jsxs("ul", {
+					className: "end-list",
+					children: [sees.length > 0 && /* @__PURE__ */ jsxs("li", { children: [
+						name,
+						" loses ",
+						plural(sees.length, "permission"),
+						" to your data"
+					] }), shares.length > 0 && /* @__PURE__ */ jsxs("li", { children: [
+						"You stop using ",
+						plural(shares.length, "permission"),
+						" ",
+						first,
+						" gave you"
+					] })]
+				}),
+				/* @__PURE__ */ jsx("p", { children: "This happens straight away. Either of you can ask again later." }),
+				/* @__PURE__ */ jsx(FormError, { error: submit.error }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "acts-row",
 					children: [
-						/* @__PURE__ */ jsx(AccountTile, {
-							slug: c.connector_slug,
-							name: c.connector_display_name,
-							warn: !!fix,
-							size: "lg"
+						/* @__PURE__ */ jsx("span", { className: "sp" }),
+						/* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "b sm quiet",
+							onClick: onClose,
+							children: "Keep it"
 						}),
-						/* @__PURE__ */ jsxs("span", {
-							className: "t",
-							children: [
-								/* @__PURE__ */ jsx("span", {
-									className: "t1",
-									children: /* @__PURE__ */ jsx("b", { children: device ? name : s.label })
-								}),
-								/* @__PURE__ */ jsx("span", {
-									className: "t2",
-									children: device ? "From " + s.label : providerLine(s.services, name)
-								}),
-								limitsLine(s.services) && /* @__PURE__ */ jsx("span", {
-									className: "t2",
-									"data-connector-limits": true,
-									children: limitsLine(s.services)
-								})
-							]
-						}),
-						fix && /* @__PURE__ */ jsx(Status, {
-							tone: "amb",
-							children: fix
+						/* @__PURE__ */ jsx("button", {
+							type: "submit",
+							className: "b sm danger",
+							disabled: submit.busy,
+							children: "End everything"
 						})
 					]
-				}, s.key);
-			}), /* @__PURE__ */ jsx(Foot, {
-				add: paths$1.connections() + "?add=1",
-				to: paths$1.connections(),
-				label: "Add a connector",
-				shown: Math.min(signIns.length, SHOWN),
-				total: all.length
-			})]
+				})
+			]
+		})
+	});
+}
+/** What one side holds, with its count: a row per permission, each opening its own page, then what waits, dashed. */
+function PermSection$1({ title, count, perms, dir, data, children }) {
+	const { shown, more, fewer } = useShown(FIRST);
+	const sorted = useMemo(() => [...perms].sort((a, b) => (a.ends?.getTime() ?? Infinity) - (b.ends?.getTime() ?? Infinity)), [perms]);
+	return /* @__PURE__ */ jsxs("section", {
+		["data-" + data]: "",
+		children: [/* @__PURE__ */ jsx("div", {
+			className: "hsh",
+			children: /* @__PURE__ */ jsxs("h2", { children: [title, count > 0 && /* @__PURE__ */ jsx("span", {
+				className: "ps-n",
+				children: num(count)
+			})] })
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "slist hcard",
+			children: [
+				sorted.slice(0, shown).map((x) => /* @__PURE__ */ jsx(SeeRow, {
+					perm: x,
+					dir
+				}, x.g.grant_id)),
+				children,
+				/* @__PURE__ */ jsx(ShowMore, {
+					total: sorted.length,
+					shown,
+					first: FIRST,
+					onMore: more,
+					onFewer: fewer
+				})
+			]
 		})]
 	});
 }
-/** Your agents, the most recently used first: the first three, then Connect an agent and See all. */
-function Agents({ credentials }) {
-	const live = liveAssistants(credentials.data ?? []).sort((a, b) => (b.last_used_at ?? "").localeCompare(a.last_used_at ?? ""));
-	return /* @__PURE__ */ jsxs("section", {
-		className: "hsec",
-		"aria-labelledby": "h-assistants",
-		children: [/* @__PURE__ */ jsx("div", {
-			className: "hsh",
-			children: /* @__PURE__ */ jsx("h2", {
-				id: "h-assistants",
-				children: "Agents"
-			})
-		}), !credentials.data ? credentials.error ? /* @__PURE__ */ jsx(Notice, {
-			tone: "error",
-			children: credentials.error
-		}) : /* @__PURE__ */ jsx(SkRows, { n: 2 }) : !live.length ? /* @__PURE__ */ jsx(Empty, {
-			title: "No agents yet",
-			icon: "bot",
-			action: /* @__PURE__ */ jsx(Link, {
-				className: "b sm tint",
-				to: paths$1.agents(),
-				children: "Connect"
+/**
+* One permission, to scan at a glance: its kind's tile (with a pen when it
+* acts), what it is in a few words, and its end at the right, amber within
+* two days. What limits it is on its own page.
+*/
+function SeeRow({ perm, dir }) {
+	const { setup } = useReady();
+	const search = isEmailSearch(perm.g.template) && perm.g.search?.rows?.length ? perm.g.search : null;
+	const kind = perm.g.template.startsWith("notes.") ? "Documents" : capability(perm.g.connector);
+	const limit = search ? "" : limitSummary(scopeOf(perm.g, dir), setup).split(" · ")[0] ?? "";
+	const soon = endsWithin(perm, 2 * DAY);
+	const end = perm.paused ? "Paused" : perm.g.once ? "One use" : perm.ends ? "Ends " + when(perm.ends) : "No end";
+	return /* @__PURE__ */ jsxs(Link, {
+		className: "hrow ps-row",
+		to: paths$1.permission(dir, perm.g.grant_id),
+		"data-grant": perm.g.grant_id,
+		children: [
+			/* @__PURE__ */ jsxs("span", {
+				className: "pp-tile " + dir,
+				"aria-hidden": "true",
+				children: [/* @__PURE__ */ jsx(Icon, { name: kindIcon(perm.g.connector) }), isAction(perm.g.template, setup) && /* @__PURE__ */ jsx("span", {
+					className: "pen",
+					children: /* @__PURE__ */ jsx(Icon, { name: "pen" })
+				})]
 			}),
-			children: "Claude, ChatGPT or another agent."
-		}) : /* @__PURE__ */ jsxs("div", {
-			className: "slist hcard",
-			children: [live.slice(0, SHOWN).map((c) => /* @__PURE__ */ jsxs(Link, {
-				className: "hrow",
-				to: hasAccountAccess(c) ? paths$1.assistant(c.id) : paths$1.agents(),
-				"data-assistant": c.id,
-				children: [/* @__PURE__ */ jsx(AgentFace, {
-					brand: brandOfClient(c.client_id),
-					color: colorFor(c.id)
-				}), /* @__PURE__ */ jsxs("span", {
+			/* @__PURE__ */ jsx("span", {
+				className: "t",
+				children: /* @__PURE__ */ jsx("span", {
+					className: "t1",
+					children: search ? /* @__PURE__ */ jsx(SearchTitle, { search }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("b", { children: kind }), limit && /* @__PURE__ */ jsxs("span", {
+						className: "ps-lim",
+						children: [" · ", limit.replace(/^./, (c) => c.toLowerCase())]
+					})] })
+				})
+			}),
+			/* @__PURE__ */ jsx("span", {
+				className: "ps-end" + (soon ? " soon" : perm.paused ? " amb" : ""),
+				"data-ends": true,
+				children: end
+			}),
+			/* @__PURE__ */ jsx(Icon, {
+				name: "chevron",
+				className: "hchev"
+			})
+		]
+	});
+}
+var lastDays, FIRST;
+var init_Person = __esmMin((() => {
+	init_api();
+	init_format();
+	init_plain();
+	init_router$1();
+	init_App();
+	init_brand$2();
+	init_session$1();
+	init_bits();
+	init_icons();
+	init_lists();
+	init_Bars();
+	init_blocking();
+	init_dialogs();
+	init_Scope();
+	init_Search();
+	init_model();
+	init_rows$1();
+	lastDays = () => Array.from({ length: 7 }, (_, i) => /* @__PURE__ */ new Date(Date.now() - (6 - i) * DAY));
+	FIRST = 5;
+}));
+//#endregion
+//#region app/pages/PermLayout.tsx
+/** "today", "yesterday", "Monday", "2 Oct": when something happened, inside a sentence. */
+function dayWords(s) {
+	const d = typeof s === "string" ? new Date(s) : s;
+	const now = /* @__PURE__ */ new Date();
+	if (sameDay$1(d, now)) return "today";
+	if (sameDay$1(d, /* @__PURE__ */ new Date(now.getTime() - 864e5))) return "yesterday";
+	if (d.getTime() < now.getTime() && now.getTime() - d.getTime() < 5184e5) return longWeekday(d);
+	return day$1(d);
+}
+/**
+* The header in every state: a 52px island (the person's, or your lagoon
+* "You" island for your own permission), the eyebrow with their name and
+* username, the one-sentence title, one status line and, when there is a
+* purpose, their assistant's words with who asked under them.
+*/
+function PermHeader({ person, title, status, note, why }) {
+	const { me } = useReady();
+	const island = person ? /* @__PURE__ */ jsx(Avatar, {
+		id: person.id,
+		name: person.name,
+		size: "xl"
+	}) : /* @__PURE__ */ jsx(Avatar, {
+		id: me.id,
+		name: "You",
+		size: "xl",
+		me: true
+	});
+	return /* @__PURE__ */ jsxs("header", {
+		className: "pp-head",
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "pp-who",
+			children: [person?.to ? /* @__PURE__ */ jsx(Link, {
+				className: "pp-isle",
+				to: person.to,
+				tabIndex: -1,
+				"aria-hidden": "true",
+				children: island
+			}) : /* @__PURE__ */ jsx("span", {
+				className: "pp-isle",
+				children: island
+			}), /* @__PURE__ */ jsxs("div", {
+				className: "pp-t",
+				children: [
+					person && (person.to ? /* @__PURE__ */ jsxs(Link, {
+						className: "pp-eyebrow",
+						to: person.to,
+						"aria-label": person.label ?? `${person.name}, @${person.handle}`,
+						"data-person-link": true,
+						children: [/* @__PURE__ */ jsxs("span", {
+							className: "pp-eb-w",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "pp-eb-n",
+								children: person.name
+							}), /* @__PURE__ */ jsxs("span", {
+								className: "pp-eb-h",
+								children: ["· @", person.handle]
+							})]
+						}), /* @__PURE__ */ jsx(Icon, {
+							name: "chevron",
+							className: "pp-eb-c"
+						})]
+					}) : /* @__PURE__ */ jsx("span", {
+						className: "pp-eyebrow",
+						"data-person": true,
+						children: /* @__PURE__ */ jsxs("span", {
+							className: "pp-eb-w",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "pp-eb-n",
+								children: person.name
+							}), /* @__PURE__ */ jsxs("span", {
+								className: "pp-eb-h",
+								children: ["· @", person.handle]
+							})]
+						})
+					})),
+					person?.checked && /* @__PURE__ */ jsxs("p", {
+						className: "pp-checked",
+						"data-asker": person.checked.address,
+						children: [/* @__PURE__ */ jsx("span", { children: person.checked.address }), person.checked.server && /* @__PURE__ */ jsx("span", {
+							className: "tag",
+							children: "From another server"
+						})]
+					}),
+					/* @__PURE__ */ jsx("h1", {
+						className: "pp-title",
+						children: title
+					}),
+					/* @__PURE__ */ jsxs("p", {
+						className: "pp-status",
+						"data-tone": status.tone,
+						...status.data,
+						children: [status.tone === "wait" ? /* @__PURE__ */ jsx(Icon, { name: "clock" }) : /* @__PURE__ */ jsx("i", {
+							className: "pp-dot",
+							"aria-hidden": "true"
+						}), /* @__PURE__ */ jsx("span", { children: status.text })]
+					}),
+					note
+				]
+			})]
+		}), why && /* @__PURE__ */ jsxs("div", {
+			className: "pp-why",
+			children: [/* @__PURE__ */ jsx(Agent, { color: why.color }), /* @__PURE__ */ jsxs("p", { children: [/* @__PURE__ */ jsxs("span", {
+				className: "pp-why-q",
+				children: [
+					"“",
+					why.text,
+					"”"
+				]
+			}), /* @__PURE__ */ jsx("small", { children: why.who })] })]
+		})]
+	});
+}
+/** A section: its heading on the left, an optional hint or link on the right. */
+function PermSection({ id, title, hint, action, children, className = "", data }) {
+	return /* @__PURE__ */ jsxs("section", {
+		className: "pp-sec " + className,
+		"aria-labelledby": id,
+		...data,
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "pp-sh",
+			children: [
+				/* @__PURE__ */ jsx("h2", {
+					id,
+					children: title
+				}),
+				hint && /* @__PURE__ */ jsx("span", {
+					className: "pp-hint",
+					children: hint
+				}),
+				action
+			]
+		}), children]
+	});
+}
+/** The resource card: the sand kind tile and the resource's name, its filter chips, then its parts. */
+function ResourceCard({ icon, name, tag, chips, children, data }) {
+	return /* @__PURE__ */ jsxs("div", {
+		className: "pp-card pp-res",
+		...data,
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "pp-res-h",
+				children: [
+					/* @__PURE__ */ jsx(Tile, {
+						icon,
+						className: "pp-kind"
+					}),
+					/* @__PURE__ */ jsx("b", { children: name }),
+					tag
+				]
+			}),
+			chips && /* @__PURE__ */ jsx("div", {
+				className: "pp-chips",
+				"data-limits": true,
+				children: chips
+			}),
+			children
+		]
+	});
+}
+/** One filter chip: a muted label and the value in ink, or a calendar icon and a range. */
+function Chip({ label, value, icon }) {
+	return /* @__PURE__ */ jsxs("span", {
+		className: "pp-chip",
+		"data-limit-chip": true,
+		children: [
+			icon && /* @__PURE__ */ jsx(Icon, { name: icon }),
+			label && /* @__PURE__ */ jsxs("i", { children: [label, " "] }),
+			/* @__PURE__ */ jsx("b", { children: value })
+		]
+	});
+}
+/** A limit in plain words as a chip: "From billing@example.test" reads From, then the address. */
+function LimitChip({ icon, text }) {
+	if (icon === "calendar" || icon === "clock") return /* @__PURE__ */ jsx(Chip, {
+		icon: "calendar",
+		value: text
+	});
+	const m = text.match(CHIP_LABEL);
+	return m ? /* @__PURE__ */ jsx(Chip, {
+		label: m[1],
+		value: m[2]
+	}) : /* @__PURE__ */ jsx(Chip, { value: text });
+}
+/**
+* The shared parts in every state but a request waiting for you: one
+* wrapping flow of a small lagoon check and the part's name each, in one
+* block without dividers.
+*/
+function PartsFlow({ items, onEdit, editLabel }) {
+	if (!items.length) return null;
+	const flow = /* @__PURE__ */ jsx("ul", {
+		className: "pp-flow",
+		"data-parts": true,
+		children: items.map((x) => /* @__PURE__ */ jsxs("li", {
+			"data-part": x.key ?? x.label,
+			children: [/* @__PURE__ */ jsx(Icon, {
+				name: "check",
+				className: "pp-chk"
+			}), /* @__PURE__ */ jsx("span", { children: x.label })]
+		}, x.key ?? x.label))
+	});
+	if (!onEdit) return flow;
+	return /* @__PURE__ */ jsxs("button", {
+		type: "button",
+		className: "pp-flow-tap",
+		"aria-haspopup": "dialog",
+		"aria-label": editLabel,
+		onClick: onEdit,
+		"data-permission-parts": true,
+		children: [flow, /* @__PURE__ */ jsx(Icon, {
+			name: "chevron",
+			className: "pp-chev"
+		})]
+	});
+}
+/** Everything left out, in one muted line ("Not shared: To, Cc and attachments"). */
+function NotLine({ word, items }) {
+	if (!items.length) return null;
+	return /* @__PURE__ */ jsxs("p", {
+		className: "pp-not",
+		"data-not-shared": true,
+		children: [
+			word,
+			": ",
+			listWords(items)
+		]
+	});
+}
+/** "To, Cc and attachments", "titles, places, guests and notes". */
+function listWords(items) {
+	const words = items.map((x) => /^(To|Cc)$/.test(x) ? x : x.toLowerCase());
+	return words.length < 2 ? words.join("") : words.slice(0, -1).join(", ") + " and " + words[words.length - 1];
+}
+/**
+* The parts a read shares and leaves out, from the template's fields, for the
+* read-only states. Busy times are one part; an action is one line of its own.
+*/
+function readParts(kind, fields, busyWho) {
+	if (kind === "availability") return {
+		rows: [`When ${busyWho} busy`],
+		left: [
+			"titles",
+			"places",
+			"guests",
+			"notes"
+		]
+	};
+	const parts = resourceParts(kind, fields);
+	return {
+		rows: parts.filter((p) => p.fields.length).map((p) => p.label),
+		left: parts.filter((p) => !p.fields.length).map((p) => p.label)
+	};
+}
+/** The terms card: label/value rows, the label muted on the left and the value in ink on the right. */
+function Terms$1({ children }) {
+	return /* @__PURE__ */ jsx("div", {
+		className: "pp-card pp-terms",
+		"data-terms": true,
+		children
+	});
+}
+/**
+* One term. Read-only without `onToggle` or `onOpen`; with `onToggle` the row
+* opens the existing control under it, with `onOpen` a dialog, and either way
+* it carries a chevron.
+*/
+function TermRow({ label, value, icon, tone, open = false, onToggle, onOpen, children, data }) {
+	const id = "pp-term-" + label.toLowerCase().replace(/[^a-z]+/g, "-");
+	const inner = /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("span", {
+		className: "pp-k",
+		children: label
+	}), /* @__PURE__ */ jsxs("span", {
+		className: "pp-v" + (tone ? " " + tone : ""),
+		children: [
+			icon && /* @__PURE__ */ jsx(Icon, {
+				name: icon,
+				className: "pp-v-ic"
+			}),
+			/* @__PURE__ */ jsx("span", {
+				className: "pp-v-t",
+				children: value
+			}),
+			(onToggle || onOpen) && /* @__PURE__ */ jsx(Icon, {
+				name: "chevron",
+				className: "pp-chev"
+			})
+		]
+	})] });
+	return /* @__PURE__ */ jsxs("div", {
+		className: "pp-term" + (open ? " open" : ""),
+		...data,
+		children: [onOpen ? /* @__PURE__ */ jsx("button", {
+			type: "button",
+			className: "pp-row pp-tap",
+			"aria-haspopup": "dialog",
+			onClick: onOpen,
+			children: inner
+		}) : onToggle ? /* @__PURE__ */ jsx("button", {
+			type: "button",
+			className: "pp-row pp-tap",
+			"aria-expanded": open,
+			"aria-controls": id,
+			onClick: onToggle,
+			children: inner
+		}) : /* @__PURE__ */ jsx("div", {
+			className: "pp-row",
+			children: inner
+		}), onToggle && open && /* @__PURE__ */ jsx("div", {
+			className: "pp-open",
+			id,
+			children
+		})]
+	});
+}
+/** End access, Stop using this or Withdraw: a full-width capsule in the flag colour, and what it does. */
+function MainAction({ label, line, onClick, data }) {
+	return /* @__PURE__ */ jsxs("section", {
+		className: "pp-main",
+		...data,
+		children: [/* @__PURE__ */ jsx("button", {
+			type: "button",
+			className: "pp-end",
+			onClick,
+			children: label
+		}), /* @__PURE__ */ jsx("p", { children: line })]
+	});
+}
+/** "Today", "Yesterday", "Monday", "3 Oct": the day of a use, in the left column. */
+function useDay(d) {
+	const now = /* @__PURE__ */ new Date();
+	if (sameDay$1(d, now)) return "Today";
+	if (sameDay$1(d, /* @__PURE__ */ new Date(now.getTime() - 864e5))) return "Yesterday";
+	if (now.getTime() - d.getTime() < 5184e5) return longWeekday(d);
+	return day$1(d);
+}
+/**
+* A permission's last few uses as rows, each opening its own page, newest
+* first; on the holder's side each names the agent that made it.
+*/
+function RecentUses({ role, grant, template, icon, nameOf, count = 3 }) {
+	const log = useLoad(() => api("/v1/access-log" + query({
+		role,
+		grant_id: grant,
+		limit: count
+	})), [
+		role,
+		grant,
+		count
+	]);
+	const entries = log.data;
+	if (!entries) return log.error ? /* @__PURE__ */ jsx("p", {
+		className: "pp-none",
+		children: log.error
+	}) : /* @__PURE__ */ jsx(Loading, {});
+	if (!entries.length) return /* @__PURE__ */ jsx("p", {
+		className: "pp-none",
+		children: "Not used yet."
+	});
+	return /* @__PURE__ */ jsx("div", {
+		className: "slist hcard pp-recent",
+		"data-recent-uses": true,
+		children: entries.slice(0, count).map((e, i) => {
+			const d = new Date(e.occurred_at);
+			const change = isAccountChange(e);
+			const stopped = !change && e.outcome !== "ok";
+			const who = role === "requester" && nameOf ? nameOf(e) : "";
+			const text = change ? accountChangeText(e, role) : stopped ? failedUpstream(e) ? "Did not go through" : "Stopped" : capital$1(usedPhrase(e, template, role));
+			const sub = stopped ? denialText(e) : who;
+			const at = useDay(d) + (sameDay$1(d, /* @__PURE__ */ new Date()) ? " " + time$1(d) : "");
+			const row = /* @__PURE__ */ jsxs(Fragment$1, { children: [
+				/* @__PURE__ */ jsx("span", {
+					className: "lead soft" + (stopped ? " amb" : ""),
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ jsx(Icon, { name: icon })
+				}),
+				/* @__PURE__ */ jsxs("span", {
 					className: "t",
 					children: [/* @__PURE__ */ jsx("span", {
 						className: "t1",
-						children: /* @__PURE__ */ jsx("b", { children: assistantName(c) })
-					}), /* @__PURE__ */ jsx("span", {
+						children: text
+					}), sub && /* @__PURE__ */ jsx("span", {
 						className: "t2",
-						children: c.last_used_at ? "Last used " + ago(c.last_used_at) : "Never used"
+						children: sub
+					})]
+				}),
+				/* @__PURE__ */ jsx("span", {
+					className: "hdue",
+					children: at
+				})
+			] });
+			return change ? /* @__PURE__ */ jsx("div", {
+				className: "hrow",
+				"data-outcome": e.action,
+				children: row
+			}, e.trace_id + i) : /* @__PURE__ */ jsx(Link, {
+				className: "hrow",
+				to: paths$1.entry(role, e),
+				"data-outcome": stopped ? "stopped" : "ok",
+				children: row
+			}, e.trace_id + i);
+		})
+	});
+}
+/** Whether a disclosure row is open, one at a time is not enforced: each row keeps its own. */
+function useOpen(initial = {}) {
+	const [open, setOpen] = useState(initial);
+	return {
+		is: (k) => !!open[k],
+		toggle: (k) => setOpen((o) => ({
+			...o,
+			[k]: !o[k]
+		})),
+		set: (k, v) => setOpen((o) => ({
+			...o,
+			[k]: v
+		}))
+	};
+}
+var CHIP_LABEL;
+var init_PermLayout = __esmMin((() => {
+	init_api();
+	init_format();
+	init_plain();
+	init_router$1();
+	init_session$1();
+	init_types();
+	init_bits();
+	init_icons();
+	init_preview();
+	CHIP_LABEL = /^(From|To|Cc|With|Subject contains|Title contains|Titled|Subject|Mentions|Matching|At|On)\s+(.+)$/;
+}));
+//#endregion
+//#region app/pages/SentRequest.tsx
+/**
+* How long was asked: the end the requester named ("Ends Sun 10 Jan"), the
+* owner's choice when the request left it to them, or, for a template that
+* asks for a number of days, the end those days reach from when it was sent.
+*/
+function askedFor(r, first) {
+	if (r.owner_chooses_expiry) return r.requested_expires_at ? "Ends " + longDay$1(new Date(r.requested_expires_at)) : `${first} chooses how long`;
+	if (!r.requested_validity_days) return "One use";
+	return "Ends " + longDay$1(new Date(new Date(r.created_at).getTime() + r.requested_validity_days * DAY));
+}
+/**
+* What a request asks for, read-only: the resource, its filter chips, one
+* check row per part asked and one muted line for the rest. `owner` is the
+* owner's first name on a request you sent, or null for your own data;
+* `decider` confirms each send or add.
+*/
+function AskedForCard({ r, template, setup, owner, decider }) {
+	const mutation = template.effect === "mutation";
+	const busy = busyOnly(r.template_ref, r.params, r.scope);
+	const all = (template.returned_fields ?? []).filter((f) => !busy || ["time", "status"].includes(f));
+	const kind = kindOf$2(r.connector_slug, template.name ?? r.template_name, all, busy, r.template_ref);
+	const query = searchQuery(r.template_ref, r.params);
+	const docWords = docQuery(r.template_ref, r.params);
+	const docWrite = isDocWrite(r.template_ref);
+	const searching = isEmailSearch(r.template_ref) && !!(r.search || query);
+	const limits = isEmailSearch(r.template_ref) || docWords || docWrite ? [] : limitWords({
+		connector: r.connector_slug,
+		template: r.template_name,
+		ref: r.template_ref,
+		effect: template.effect,
+		params: r.params,
+		fields: all,
+		window: r.requested_data_window,
+		scope: r.scope
+	}, setup);
+	const many = ["email.send_to", "calendar.write"].includes(templateSlug(r.template_ref));
+	const action = docWrite ? docChangeLine(r.template_ref) : many ? kind === "email" ? `Send emails, each one confirmed by ${decider} first` : `Add events, each one confirmed by ${decider} first` : kind === "email" ? "Send one email" : kind === "event" || kind === "availability" ? "Add one event" : "Make one change";
+	const parts = readParts(kind, all, owner ? owner + " is" : "you’re");
+	return /* @__PURE__ */ jsxs(ResourceCard, {
+		icon: kindIcon(r.connector_slug),
+		name: owner ? `${possessive(owner)} ${thingOf(r.connector_slug)}` : `Your ${thingOf(r.connector_slug)}`,
+		chips: searching || docWords || limits.length ? /* @__PURE__ */ jsxs(Fragment$1, { children: [
+			searching && /* @__PURE__ */ jsx(WhichEmails, {
+				search: r.search,
+				query
+			}),
+			docWords && /* @__PURE__ */ jsx(WhichDocuments, { query: docWords }),
+			limits.map((l, i) => /* @__PURE__ */ jsx(LimitChip, {
+				icon: l.icon,
+				text: l.text
+			}, i))
+		] }) : void 0,
+		data: { "data-included": "" },
+		children: [
+			docWrite && /* @__PURE__ */ jsx("div", {
+				className: "pp-doc",
+				children: /* @__PURE__ */ jsx(DocChange, {
+					template: r.template_ref,
+					params: r.params
+				})
+			}),
+			/* @__PURE__ */ jsx(PartsFlow, { items: mutation ? [{
+				label: action,
+				key: "action"
+			}] : parts.rows.map((label) => ({ label })) }),
+			!mutation && /* @__PURE__ */ jsx(NotLine, {
+				word: "Not asked",
+				items: parts.left
+			})
+		]
+	});
+}
+function SentRequestPage({ id }) {
+	const { version } = useSession();
+	const { me } = useReady();
+	const data = useLoad(() => cachedDirection("in", version), [version]);
+	const listed = data.data?.waiting.find((r) => r.id === id);
+	const lookup = !!data.data && !listed;
+	const direct = useLoad(async () => {
+		if (!lookup) return void 0;
+		try {
+			const r = await api("/v1/requests/" + encodeURIComponent(id), "GET", void 0, { expected: [
+				403,
+				404,
+				410,
+				422
+			] });
+			const outcome = endedOutcome(r, me.id);
+			if (outcome && outcome.kind !== "gone" && outcome.kind !== "approved") return {
+				request: r,
+				outcome,
+				name: firstName(r.owner.display_name)
+			};
+			return outcome ? {
+				outcome,
+				name: outcome.kind === "gone" ? void 0 : firstName(r.owner.display_name)
+			} : { request: r };
+		} catch (e) {
+			if (e instanceof APIError && [
+				403,
+				404,
+				410,
+				422
+			].includes(e.status)) return { outcome: approvedOutcome(e) };
+			throw e;
+		}
+	}, [id, lookup]);
+	if (!data.data) return /* @__PURE__ */ jsx("div", {
+		className: "narrow wide",
+		children: data.error ? /* @__PURE__ */ jsx(Notice, {
+			tone: "error",
+			children: data.error
+		}) : /* @__PURE__ */ jsx(Loading, {})
+	});
+	const request = listed ?? direct.data?.request;
+	if (!request) {
+		const outcome = direct.data?.outcome;
+		const owner = outcome?.kind === "approved" ? data.data.perms.find((p) => p.g.grant_id === outcome.grantId)?.person : void 0;
+		return /* @__PURE__ */ jsxs("div", {
+			className: "narrow wide detail",
+			children: [/* @__PURE__ */ jsx(Back$1, { dir: "in" }), direct.error ? /* @__PURE__ */ jsx(Notice, {
+				tone: "error",
+				children: direct.error
+			}) : !outcome ? /* @__PURE__ */ jsx(Loading, {}) : outcome.kind === "gone" ? /* @__PURE__ */ jsx(Notice, { children: "This request is no longer waiting." }) : /* @__PURE__ */ jsx(SentOutcomeCard, {
+				outcome,
+				name: direct.data?.name ?? (owner && firstName(owner.display_name))
+			})]
+		});
+	}
+	const sharer = data.data.people.some((p) => p.person.id === request.owner.id && p.live.length > 0);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail",
+		children: [/* @__PURE__ */ jsx(Back$1, { dir: "in" }), /* @__PURE__ */ jsx(SentRequest, {
+			r: request,
+			linked: sharer,
+			outcome: listed ? void 0 : direct.data?.outcome
+		})]
+	});
+}
+/** A sent request that became a permission (with a link to it), or is otherwise no longer known. */
+function SentOutcomeCard({ outcome, name }) {
+	const { title, line } = outcomeWords(outcome, name);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "pp perm-page sent-page",
+		"data-sent-outcome": outcome.kind,
+		children: [/* @__PURE__ */ jsx("header", {
+			className: "pp-head",
+			children: /* @__PURE__ */ jsxs("div", {
+				className: "pp-t",
+				children: [/* @__PURE__ */ jsx("h1", {
+					className: "pp-title",
+					children: title
+				}), /* @__PURE__ */ jsxs("p", {
+					className: "pp-status",
+					"data-tone": outcome.kind === "approved" && outcome.live ? "live" : "ended",
+					children: [/* @__PURE__ */ jsx("i", {
+						className: "pp-dot",
+						"aria-hidden": "true"
+					}), /* @__PURE__ */ jsx("span", { children: line })]
+				})]
+			})
+		}), outcome.kind === "approved" && /* @__PURE__ */ jsx("p", { children: /* @__PURE__ */ jsx(Link, {
+			className: "b",
+			to: paths$1.permission("in", outcome.grantId),
+			"data-approved-link": true,
+			children: "See the permission"
+		}) })]
+	});
+}
+function SentRequest({ r, linked, outcome }) {
+	const { setup, me } = useReady();
+	const { changed } = useSession();
+	const toast = useToast();
+	const submit = useSubmit();
+	const [confirming, setConfirming] = useState(false);
+	const template = useLoad(() => api("/v1/templates/" + encodeURIComponent(r.template_ref)), [r.template_ref]);
+	const owner = r.owner;
+	const first = firstName(owner.display_name);
+	const t = template.data;
+	const ended = outcome ? outcomeWords(outcome, first) : null;
+	const withdraw = () => void submit.run(async () => {
+		await api("/v1/requests/" + r.id + "/withdraw", "POST", {});
+		toast("Request withdrawn.");
+		setConfirming(false);
+		changed();
+		navigate(paths$1.list("in"));
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "pp perm-page sent-page",
+		"data-sent-page": r.id,
+		"data-sent-outcome": outcome?.kind,
+		children: [
+			/* @__PURE__ */ jsx(PermHeader, {
+				person: {
+					id: owner.id,
+					name: owner.display_name,
+					handle: owner.handle,
+					to: linked ? paths$1.person("in", owner.id) : void 0,
+					label: `${owner.display_name}, @${owner.handle}: everything they share with you`
+				},
+				title: `You asked to ${namedAsk(r, first)}`,
+				status: ended ? {
+					tone: "ended",
+					text: ended.title + (r.decided_at ? " " + day$1(r.decided_at) : outcome?.kind === "expired" ? " " + day$1(r.expires_at) : "")
+				} : r.owner_status === "invited" ? {
+					tone: "wait",
+					text: `Invited by email · asked ${dayWords(r.created_at)}`,
+					data: {
+						"data-sent": "",
+						"data-invited": ""
+					}
+				} : {
+					tone: "wait",
+					text: `Waiting for ${first} · asked ${dayWords(r.created_at)}`,
+					data: { "data-sent": "" }
+				},
+				note: ended ? /* @__PURE__ */ jsx("p", {
+					className: "pp-note",
+					children: ended.line
+				}) : r.owner_status === "invited" ? /* @__PURE__ */ jsxs("p", {
+					className: "pp-note",
+					"data-invited-note": true,
+					children: [first, " doesn’t have an account yet. They were emailed this request and can answer from the email."]
+				}) : void 0,
+				why: r.purpose ? {
+					text: r.purpose,
+					color: colorFor(me.id),
+					who: `${[r.agent_name || "Your agent", makerLabel(r.agent_maker)].filter(Boolean).join(" ")} asked · ${dayWords(r.created_at)}`
+				} : null
+			}),
+			!t ? template.error ? /* @__PURE__ */ jsx(Notice, {
+				tone: "error",
+				children: template.error
+			}) : /* @__PURE__ */ jsx(Loading, {}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(PermSection, {
+				id: "h-sees",
+				className: "perm-sees",
+				title: "What you asked for",
+				children: /* @__PURE__ */ jsx(AskedForCard, {
+					r,
+					template: t,
+					setup,
+					owner: first,
+					decider: first
+				})
+			}), /* @__PURE__ */ jsxs(Terms$1, { children: [/* @__PURE__ */ jsx(TermRow, {
+				label: "Access",
+				value: /* @__PURE__ */ jsx("span", {
+					"data-asked-for": true,
+					children: askedFor(r, first)
+				})
+			}), /* @__PURE__ */ jsx(TermRow, {
+				label: "Results",
+				value: `${first} decides`
+			})] })] }),
+			!outcome && /* @__PURE__ */ jsx(MainAction, {
+				label: "Withdraw",
+				line: `${first} stops seeing this request.`,
+				onClick: () => setConfirming(true),
+				data: { "data-withdraw": "" }
+			}),
+			/* @__PURE__ */ jsx(Dialog, {
+				title: "Withdraw this request?",
+				open: confirming,
+				onClose: () => setConfirming(false),
+				children: /* @__PURE__ */ jsxs("form", {
+					onSubmit: (e) => {
+						e.preventDefault();
+						withdraw();
+					},
+					children: [
+						/* @__PURE__ */ jsxs("p", { children: [first, " won’t be asked any more."] }),
+						/* @__PURE__ */ jsx(FormError, { error: submit.error }),
+						/* @__PURE__ */ jsxs("div", {
+							className: "acts-row",
+							children: [
+								/* @__PURE__ */ jsx("span", { className: "sp" }),
+								/* @__PURE__ */ jsx("button", {
+									type: "button",
+									className: "b sm quiet",
+									onClick: () => setConfirming(false),
+									children: "Cancel"
+								}),
+								/* @__PURE__ */ jsx("button", {
+									type: "submit",
+									className: "b sm danger",
+									disabled: submit.busy,
+									children: "Withdraw request"
+								})
+							]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+var longDay$1;
+var init_SentRequest = __esmMin((() => {
+	init_who_sees();
+	init_api();
+	init_format();
+	init_plain();
+	init_router$1();
+	init_session$1();
+	init_bits();
+	init_Scope();
+	init_Search();
+	init_Docs();
+	init_assistants();
+	init_model();
+	init_Person();
+	init_preview();
+	init_PermLayout();
+	longDay$1 = (d) => `${weekday(d)} ${day$1(d)}`;
+}));
+//#endregion
+//#region app/pages/request/Head.tsx
+function RequestHead({ title, icon, person, agent, status, why, clamp, say, more }) {
+	const heading = icon ? /* @__PURE__ */ jsxs("div", {
+		className: "rq-kind",
+		children: [/* @__PURE__ */ jsx("span", {
+			className: "rq-ic",
+			"aria-hidden": "true",
+			children: /* @__PURE__ */ jsx(Icon, { name: icon })
+		}), /* @__PURE__ */ jsx("h1", {
+			className: "rq-title",
+			children: title
+		})]
+	}) : /* @__PURE__ */ jsx("h1", {
+		className: "rq-title",
+		children: title
+	});
+	return /* @__PURE__ */ jsxs("header", {
+		className: "rq-head",
+		children: [
+			more ? /* @__PURE__ */ jsxs("div", {
+				className: "rq-titled",
+				children: [heading, more]
+			}) : heading,
+			person && /* @__PURE__ */ jsxs("div", {
+				className: "rq-person",
+				children: [person.to ? /* @__PURE__ */ jsx(Link, {
+					className: "rq-face",
+					to: person.to,
+					tabIndex: -1,
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ jsx(Avatar, {
+						id: person.id,
+						name: person.name
+					})
+				}) : /* @__PURE__ */ jsx("span", {
+					className: "rq-face",
+					children: /* @__PURE__ */ jsx(Avatar, {
+						id: person.id,
+						name: person.name
+					})
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "rq-pt",
+					children: [person.to ? /* @__PURE__ */ jsxs(Link, {
+						className: "rq-name",
+						to: person.to,
+						"aria-label": person.label ?? `${person.name}, @${person.handle}`,
+						"data-person-link": true,
+						children: [/* @__PURE__ */ jsx("b", { children: person.name }), /* @__PURE__ */ jsx(Icon, { name: "chevron" })]
+					}) : /* @__PURE__ */ jsx("span", {
+						className: "rq-name",
+						"data-person": true,
+						children: /* @__PURE__ */ jsx("b", { children: person.name })
+					}), person.checked ? /* @__PURE__ */ jsxs("p", {
+						className: "pp-checked",
+						"data-asker": person.checked.address,
+						children: [/* @__PURE__ */ jsx("span", { children: person.checked.address }), person.checked.server && /* @__PURE__ */ jsx("span", {
+							className: "tag",
+							children: "From another server"
+						})]
+					}) : /* @__PURE__ */ jsxs("p", {
+						className: "rq-handle",
+						children: ["@", person.handle]
 					})]
 				})]
-			}, c.id)), /* @__PURE__ */ jsx(Foot, {
-				add: paths$1.agents(),
-				to: paths$1.agents(),
-				label: "Connect an agent",
-				shown: Math.min(live.length, SHOWN),
-				total: credentials.data?.length ?? 0
+			}),
+			agent && /* @__PURE__ */ jsxs("div", {
+				className: "rq-person rq-agent",
+				"data-own-agent": true,
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "rq-face",
+					children: /* @__PURE__ */ jsx(AgentFace, {
+						brand: agent.brand ?? null,
+						color: colorFor(agent.id)
+					})
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "rq-pt",
+					children: [/* @__PURE__ */ jsx("span", {
+						className: "rq-name",
+						children: /* @__PURE__ */ jsxs("b", { children: ["Your agent · ", agent.name] })
+					}), agent.maker && /* @__PURE__ */ jsx("p", {
+						className: "rq-handle",
+						children: agent.maker
+					})]
+				})]
+			}),
+			status && /* @__PURE__ */ jsx("p", {
+				className: "rq-status",
+				...status.data,
+				children: status.text
+			}),
+			why && /* @__PURE__ */ jsxs("div", {
+				className: "rq-say",
+				"data-why": true,
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "rq-face",
+					children: /* @__PURE__ */ jsx(AgentFace, {
+						brand: say?.brand ?? null,
+						color: colorFor(say?.id ?? why.who)
+					})
+				}), clamp ? /* @__PURE__ */ jsx(Words, {
+					text: why.text,
+					who: why.who
+				}) : /* @__PURE__ */ jsxs("blockquote", {
+					className: "rq-bubble",
+					children: [/* @__PURE__ */ jsxs("p", { children: [
+						"“",
+						why.text,
+						"”"
+					] }), /* @__PURE__ */ jsx("small", { children: why.who })]
+				})]
+			})
+		]
+	});
+}
+/** The agent's words cut to two lines, with More when they run longer. */
+function Words({ text, who }) {
+	const ref = useRef(null);
+	const [open, setOpen] = useState(false);
+	const [long, setLong] = useState(false);
+	useLayoutEffect(() => {
+		const el = ref.current;
+		if (el && !open) setLong(el.scrollHeight > el.clientHeight + 1);
+	}, [text, open]);
+	return /* @__PURE__ */ jsxs("blockquote", {
+		className: "rq-bubble",
+		children: [/* @__PURE__ */ jsxs("p", {
+			ref,
+			className: open ? "" : "rq-clamp",
+			children: [
+				"“",
+				text,
+				"”"
+			]
+		}), /* @__PURE__ */ jsxs("span", {
+			className: "rq-by",
+			children: [/* @__PURE__ */ jsx("small", { children: who }), (long || open) && /* @__PURE__ */ jsx("button", {
+				type: "button",
+				className: "lnk rq-more",
+				"aria-expanded": open,
+				onClick: () => setOpen((v) => !v),
+				children: open ? "Less" : "More"
 			})]
 		})]
 	});
 }
-var NEEDS_SHOWN, SHOWN;
-var init_Home = __esmMin((() => {
+/** Who asks, as a request card's first row (D220): their squircle, name and the address the server checked (D139). */
+function AskedBy({ person }) {
+	const value = /* @__PURE__ */ jsxs("span", {
+		className: "rq-v",
+		children: [
+			/* @__PURE__ */ jsx(Avatar, {
+				id: person.id,
+				name: person.name
+			}),
+			/* @__PURE__ */ jsxs("span", {
+				className: "rq-pn",
+				children: [/* @__PURE__ */ jsx("b", { children: person.name }), person.checked ? /* @__PURE__ */ jsxs("small", {
+					className: "pp-checked",
+					"data-asker": person.checked.address,
+					children: [/* @__PURE__ */ jsx("span", { children: person.checked.address }), person.checked.server && /* @__PURE__ */ jsx("span", {
+						className: "tag",
+						children: "From another server"
+					})]
+				}) : /* @__PURE__ */ jsxs("small", { children: ["@", person.handle] })]
+			}),
+			person.to && /* @__PURE__ */ jsx(Icon, {
+				name: "chevron",
+				className: "rq-chev"
+			})
+		]
+	});
+	const inner = /* @__PURE__ */ jsxs("span", {
+		className: "rq-tap",
+		children: [/* @__PURE__ */ jsx("span", {
+			className: "rq-k",
+			children: "Asked by"
+		}), value]
+	});
+	return person.to ? /* @__PURE__ */ jsx(Link, {
+		className: "rq-row rq-who",
+		to: person.to,
+		"aria-label": `Asked by ${person.label ?? `${person.name}, @${person.handle}`}`,
+		"data-person-link": true,
+		children: inner
+	}) : /* @__PURE__ */ jsx("div", {
+		className: "rq-row rq-who",
+		"data-person": true,
+		children: inner
+	});
+}
+var init_Head = __esmMin((() => {
 	init_agentMark();
+	init_router$1();
+	init_bits();
+	init_icons();
+}));
+//#endregion
+//#region app/pages/request/Decision.tsx
+/** The decision's buttons. On a phone the bar floats in a capsule on a shelf
+* fixed to the bottom of the screen, and the page reserves its measured
+* height so the last section scrolls clear of it. */
+function DecisionBar({ children, look }) {
+	const bar = useRef(null);
+	useEffect(() => {
+		const el = bar.current;
+		const root = document.documentElement;
+		const observer = new ResizeObserver(() => root.style.setProperty("--req-bar-h", el.offsetHeight + "px"));
+		observer.observe(el);
+		return () => {
+			observer.disconnect();
+			root.style.removeProperty("--req-bar-h");
+		};
+	}, []);
+	return /* @__PURE__ */ jsx("div", {
+		className: "req-dock" + (look ? " look-" + look : ""),
+		children: /* @__PURE__ */ jsx("div", {
+			className: "req-bar",
+			ref: bar,
+			children
+		})
+	});
+}
+/** The decision for the sheet: the deadline, or what is still needed, then Refuse and Approve. */
+function Decision({ s }) {
+	const { r, own, needs, inApp, submit, decline, accounts, blocker, scopedAction, approveIds, kind, withPasskey } = s;
+	const verb = scopedAction && approveIds.length <= 1 ? kind === "email" ? "Approve and send" : kind === "event" ? "Approve and add" : "Approve" : own ? "Allow" : "Approve";
+	const approve = withPasskey ? `${verb} with passkey` : verb;
+	return /* @__PURE__ */ jsxs(DecisionBar, {
+		look: "b",
+		children: [
+			needs ? /* @__PURE__ */ jsxs("p", {
+				className: "hint",
+				role: "status",
+				id: inApp ? `in-app-${r.id}` : `blocker-${r.id}`,
+				"data-answer-in-app": inApp ? "" : void 0,
+				children: [/* @__PURE__ */ jsx(Icon, { name: inApp ? "pin" : "alert" }), needs]
+			}) : /* @__PURE__ */ jsxs("p", {
+				className: "rq-due",
+				"data-due": true,
+				children: [/* @__PURE__ */ jsx(Icon, { name: "clock" }), decideBy(r.expires_at)]
+			}),
+			/* @__PURE__ */ jsx(FormError, { error: submit.error }),
+			/* @__PURE__ */ jsxs("div", {
+				className: "acts pair",
+				children: [/* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "b tint",
+					onClick: decline,
+					disabled: submit.busy,
+					children: "Refuse"
+				}), inApp ? /* @__PURE__ */ jsx("a", {
+					className: "b primary",
+					href: appDownloadUrl(),
+					target: "_blank",
+					rel: "noopener",
+					"aria-describedby": `in-app-${r.id}`,
+					children: "Get the app"
+				}) : /* @__PURE__ */ jsx("button", {
+					type: "submit",
+					className: "b primary",
+					disabled: submit.busy || !accounts.length,
+					"aria-describedby": blocker ? `blocker-${r.id}` : void 0,
+					children: approve
+				})]
+			})
+		]
+	});
+}
+var init_Decision = __esmMin((() => {
+	init_plain();
+	init_bits();
+	init_icons();
+	init_Guest();
+}));
+//#endregion
+//#region app/pages/request/account-choice.tsx
+/** Why nothing can approve yet, and what fixes it, said once in the card. */
+function MissingAccount({ s }) {
+	const { r, accounts, inApp, missing, unavailable, setup } = s;
+	if (accounts.length || inApp) return null;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "req-warn",
+		id: `blocker-${r.id}`,
+		"data-missing-account": missing?.state ?? "profile",
+		children: [/* @__PURE__ */ jsxs("p", { children: [unavailable, missing?.state === "paused" ? "" : " This request will wait here."] }), missing?.state === "unset" && setup.admin ? /* @__PURE__ */ jsx(Link, {
+			className: "b sm primary",
+			to: "/app/admin/services",
+			children: missing.action
+		}) : missing?.action && connectorAccount(r.connector_slug, setup) && /* @__PURE__ */ jsx(ConnectButton, {
+			slug: r.connector_slug,
+			label: missing.action,
+			returnTo: paths$1.request(r.id)
+		})]
+	});
+}
+/**
+* Why no account can approve this request, and the fix: none of the connector
+* ("Connect a Gmail account", even when the owner has another provider of the
+* same kind), one to sign in again (signed out, lapsed, or bound to a backend
+* approvals refuse), or all turned off by the server's admin, which the owner waits out.
+* A service the server has not set up yet needs the admin first: an admin
+* gets the way to set it up, anyone else whom to ask.
+*/
+function missingAccount(slug, ofConnector, setup) {
+	const name = setup.connectors.find((c) => c.slug === slug)?.display_name ?? setup.catalog.find((c) => c.slug === slug)?.display_name ?? ofConnector[0]?.connector_display_name ?? capability(slug);
+	const paused = (c) => !!c.integration_disabled || c.status === "disabled";
+	const fixable = ofConnector.filter((c) => !paused(c));
+	if (fixable.length) return {
+		state: "reconnect",
+		reason: fixable.length === 1 ? `Reconnect ${fixable[0].external_account_label} to approve.` : `Reconnect your ${name} accounts to approve.`,
+		action: "Reconnect"
+	};
+	if (ofConnector.length) return {
+		state: "paused",
+		reason: `This server’s admin has turned ${name} off. This request will wait here until they turn it on again.`,
+		action: ""
+	};
+	if (!setup.connectors.some((c) => c.slug === slug)) return setup.admin ? {
+		state: "unset",
+		reason: `Set up ${name} on this server, then connect an account to approve.`,
+		action: `Set up ${name}`
+	} : {
+		state: "unset",
+		reason: `Ask your admin to set up ${name}. Then you can connect an account and approve.`,
+		action: ""
+	};
+	return {
+		state: "connect",
+		reason: `Connect ${/^[aeiou]/i.test(name) ? "an" : "a"} ${name} account to approve.`,
+		action: `Connect ${name}`
+	};
+}
+var init_account_choice = __esmMin((() => {
+	init_format();
+	init_router$1();
+	init_RequestCard();
+}));
+//#endregion
+//#region app/pages/request/location.tsx
+/** Why no location device can answer yet. Devices are connected in the Embassys app on them, never on the web. */
+function missingDevice(devices) {
+	const quiet = devices.filter((c) => c.status === "needs_reauth");
+	return {
+		state: "device",
+		reason: quiet.length === 1 ? `Open Embassys on ${quiet[0].external_account_label} to connect it again, or on another phone you carry.` : "Open Embassys on the phone you carry to connect it there.",
+		action: ""
+	};
+}
+var init_location = __esmMin((() => {}));
+//#endregion
+//#region app/pages/request/sheet.ts
+/**
+* Who asks as the server checked it (D139), for the header beside the name
+* they chose; null until it loads, or when the server has nothing checked.
+*/
+function useAsker(id) {
+	const found = useLoad(() => api("/app/api/requests/" + encodeURIComponent(id) + "/asker", "GET", void 0, { expected: [404] }), [id]).data;
+	return found?.address ? {
+		address: found.address,
+		server: found.server
+	} : null;
+}
+function useSheet(r) {
+	const { setup, me } = useReady();
+	const { changed } = useSession();
+	const inbox = useInbox();
+	const toast = useToast();
+	const beside = useBeside();
+	const submit = useSubmit();
+	const [template, setTemplate] = useState(null);
+	const keys = useKeys();
+	useEffect(() => {
+		api("/v1/templates/" + encodeURIComponent(r.template_ref)).then(setTemplate, (e) => submit.setError(e.message));
+	}, [r.template_ref]);
+	const guarded = !!template && Object.keys(template.guardrails || {}).length > 0;
+	const guardKey = guarded ? Object.keys(template.guardrails)[0] ?? "" : "";
+	const required = guarded && Object.values(template.guardrails).includes("required");
+	const mutation = template?.effect === "mutation";
+	const operation = template?.operation ?? "";
+	const ofConnector = inbox.connections.filter((c) => c.connector_slug === r.connector_slug && !isRevoked(c));
+	const accounts = inbox.connections.filter((c) => serves(c, r.connector_slug, r.template_ref) && !isRevoked(c) && isConnected(c) && canApproveWith(c) && !c.integration_disabled);
+	const builtIn = isBuiltIn(r.connector_slug);
+	const device = isLocationDevice(r.connector_slug);
+	const inApp = !!me.guest && device;
+	const missing = builtIn ? null : device ? missingDevice(ofConnector) : missingAccount(r.connector_slug, ofConnector, setup);
+	const unavailable = !builtIn ? missing?.reason ?? "" : "Your contact details aren’t available to share right now.";
+	const was = r.extends ?? null;
+	const [account, setAccount] = useState(() => was?.connection_ids?.find((id) => accounts.some((c) => c.id === id)) ?? "");
+	const [ticked, setTicked] = useState(() => was?.connection_ids?.length ? was.connection_ids : null);
+	const [fields, setFields] = useState(() => was?.returned_fields?.length ? was.returned_fields : null);
+	const longest = Math.max(1, r.requested_validity_days);
+	const [picked, setPicked] = useState("");
+	const [calendars, setCalendars] = useState("primary");
+	const [invites, setInvites] = useState("");
+	const [downloads, setDownloads] = useState(true);
+	const [note, setNote] = useState("");
+	const askedEnd = r.requested_expires_at ? new Date(r.requested_expires_at) : null;
+	const most = template?.max_validity_days;
+	const latest = ((now) => {
+		const asked = askedEnd && askedEnd.getTime() > now ? askedEnd.getTime() : now + longest * DAY;
+		return new Date(most ? Math.min(asked, now + most * DAY) : asked);
+	})(Date.now());
+	const [end, setEnd] = useState("asked");
+	const [endDay, setEndDay] = useState("");
+	const endChoices = endChoicesFor(latest, !!r.owner_chooses_expiry);
+	const endAt = (now = Date.now()) => {
+		if (end === "once") return null;
+		if (end === "week") return new Date(now + 7 * DAY);
+		if (end === "tomorrow") return new Date(now + DAY);
+		if (end === "date") {
+			if (!endDay) return null;
+			const last = /* @__PURE__ */ new Date(endDay + "T23:59");
+			return last > latest ? latest : last;
+		}
+		return latest;
+	};
+	const [preview, setPreview] = useState(null);
+	const person = r.requester.display_name;
+	const guard = picked || (mutation || required ? "true" : was?.review != null && !isActionTool(r.template_ref) ? was.review ? "true" : "false" : "false");
+	const several = accounts.length > 1 && !device;
+	const chosenIds = several ? accounts.map((c) => c.id).filter((id) => !ticked || ticked.includes(id)) : [];
+	const chosenAccount = several ? chosenIds[0] ?? "" : account || accounts[0]?.id || "";
+	const accountLabel = accounts.find((c) => c.id === chosenAccount)?.external_account_label ?? "";
+	const approveIds = several ? chosenIds : chosenAccount ? [chosenAccount] : [];
+	const chosenDevices = accounts.filter((c) => isDeviceCalendar(c.connector_slug) && approveIds.includes(c.id));
+	const everyCalendar = r.template_ref === "calendar.read@1" ? accounts.filter((c) => !isDeviceCalendar(c.connector_slug) && approveIds.includes(c.id)) : [];
+	const busy = busyOnly(r.template_ref, r.params, r.scope);
+	const all = (template?.returned_fields ?? []).filter((f) => !busy || ["time", "status"].includes(f));
+	const chosen = fields ?? all;
+	const kind = kindOf$2(r.connector_slug, template?.name ?? r.template_name, all, busy, r.template_ref);
+	const tool = isActionTool(r.template_ref);
+	const ownerExpires = !!r.owner_chooses_expiry;
+	const scopedAction = mutation && tool;
+	const range = rangeOf(r.scope);
+	const to = recipientsOf(r.scope, r.params);
+	const search = searchQuery(r.template_ref, r.params);
+	const docSearch = docQuery(r.template_ref, r.params);
+	const docWrite = mutation && isDocWrite(r.template_ref);
+	const located = kind === "location";
+	const option = (name) => capabilityOf(r.template_ref)?.options?.find((o) => o.name === name);
+	const calendarsOption = option("calendars");
+	const invitesOption = option("send_updates");
+	const attachOption = option("attachment_downloads");
+	const takes = (o) => !!o && (!o.connectors || o.connectors.includes(r.connector_slug));
+	const chooses = (o) => takes(o) && accounts.some((c) => approveIds.includes(c.id) && (!o.connectors || o.connectors.includes(c.connector_slug)));
+	const googleCalendar = chooses(calendarsOption);
+	const asksInvites = chooses(invitesOption);
+	const canAttach = !!attachOption?.requires_field && chosen.includes(attachOption.requires_field);
+	const calendarList = calendars.split(/\n/).map((s) => s.trim()).filter(Boolean);
+	const asksDevice = isDeviceCalendar(accounts.find((c) => c.id === chosenAccount)?.connector_slug);
+	const previewKey = template && !mutation && !located && !asksDevice && chosenAccount ? [chosenAccount, ...googleCalendar && guarded ? calendarList : []].join("\n") : "";
+	useEffect(() => {
+		if (!previewKey) return;
+		let current = true;
+		const timer = setTimeout(() => {
+			const body = googleCalendar && guarded ? { bindings: { calendars: calendarList } } : void 0;
+			api(`/v1/requests/${r.id}/preview?connection_id=${encodeURIComponent(chosenAccount)}`, "POST", body, { quiet: true }).then((data) => current && setPreview({
+				key: previewKey,
+				data
+			}), () => current && setPreview({
+				key: previewKey,
+				data: null
+			}));
+		}, 350);
+		return () => {
+			current = false;
+			clearTimeout(timer);
+		};
+	}, [previewKey, r.id]);
+	const loaded = preview && preview.key === previewKey ? preview.data : void 0;
+	const blocker = !template || inApp ? "" : !accounts.length ? unavailable : !approveIds.length ? "Tick at least one account to share from." : !mutation && !chosen.some((f) => f !== "id") ? "Keep at least one piece of information to approve." : asksInvites && !invites ? "Choose whether invitations are sent." : "";
+	const approve = (e) => {
+		e.preventDefault();
+		submit.run(async () => {
+			if (!template) throw Error("This request is still loading.");
+			if (blocker) throw Error(blocker);
+			const at = endAt();
+			if (end === "date" && !at) throw Error("Pick the date access ends.");
+			const until = end === "asked" && askedEnd && at?.getTime() === askedEnd.getTime() ? r.requested_expires_at : at?.toISOString();
+			const expiry = !ownerExpires ? null : end === "once" ? { mode: "once" } : {
+				mode: "until",
+				until
+			};
+			const days = Math.min(longest, Math.max(1, Math.ceil(((at?.getTime() ?? Date.now()) - Date.now()) / DAY)));
+			const device = withPasskey ? await deviceApproval(me.id, r.id, approveIds) : null;
+			const grant = await api("/v1/requests/" + r.id + "/approve", "POST", {
+				execute_now: false,
+				connection_ids: approveIds,
+				...expiry ? { expiry } : { validity_days: days },
+				returned_fields: mutation ? template.returned_fields : chosen,
+				...canAttach ? { attachment_downloads: downloads } : {},
+				...guarded ? {
+					guardrails: { [guardKey]: !docWrite && (scopedAction || guard === "true") },
+					bindings: {
+						...takes(calendarsOption) ? { calendars: googleCalendar ? calendarList : calendarsOption.otherwise } : {},
+						...takes(invitesOption) ? { send_updates: asksInvites ? invites : invitesOption.otherwise } : {}
+					}
+				} : {},
+				note: note || null,
+				...device ? { device_approval: device } : {}
+			});
+			const ran = grant.execution?.status;
+			const lastsWords = grant.once ? "once" : grant.valid_until ? "until " + when(grant.valid_until) : "with no end date";
+			toast(scopedAction && ran ? ran === "unknown" ? "Approved. " + WRITE_UNKNOWN : ran === "succeeded" ? kind === "email" ? "Approved and sent. Later emails come here for you to confirm." : "Approved and added. Later events come here for you to confirm." : `Approved, but the ${kind === "email" ? "email could not be sent" : "event could not be added"}. ${firstName(person)}’s agent can try again.` : docWrite ? `Approved. ${possessive(firstName(person))} agent can now ${docWriteWords(r.template_ref)}.` : mutation ? "Approved. The agent can now send the action." : guard === "true" ? "Approved. Results come here for your check before they are shared." : "Approved. " + firstName(person) + "’s agent can use it " + lastsWords + ".", "happy");
+			inbox.settle(r.id);
+			changed();
+			if (beside) navigate(paths$1.home());
+			else navigate(paths$1.permission(r.requester.id === r.owner.id ? "in" : "out", grant.id ?? r.id), { replace: true });
+		});
+	};
+	const decline = () => void submit.run(async () => {
+		await api("/v1/requests/" + r.id + "/deny", "POST", { note: note || null });
+		toast("Refused. Nothing was shared.", "down");
+		inbox.settle(r.id);
+		changed();
+		navigate(paths$1.home());
+	});
+	const window_ = paramWindow(r.params, r.requested_data_window);
+	const byRole = {};
+	const otherFilters = [];
+	const asked = new Set(all.map((f) => roleOf(kind, f)).filter(Boolean));
+	for (const f of tool && !mutation || docSearch || docWrite ? [] : paramFacts(r.params)) {
+		const k = f.label.toLowerCase().replaceAll(" ", "_");
+		let target;
+		if (kind === "email" && [
+			"senders",
+			"sender",
+			"from"
+		].includes(k)) target = ["sender", "Only from " + f.text];
+		else if (kind === "email" && [
+			"to",
+			"recipients",
+			"addressees"
+		].includes(k)) target = ["to", "Only to " + f.text];
+		else if ((kind === "email" || kind === "document") && [
+			"subjects",
+			"subject",
+			"query",
+			"keywords",
+			"search"
+		].includes(k)) target = kind === "email" ? ["subject", `Matching “${f.text}”`] : ["title", `Titles matching “${f.text}”`];
+		if (target && asked.has(target[0]) && !mutation) byRole[target[0]] = target[1];
+		else otherFilters.push(f);
+	}
+	const windowLabel = window_ && !mutation && !tool ? windowText(window_) : "";
+	const rangeLabel = range ? rangeWords(range, mutation ? knownZone(r.params.timezone) : void 0) : "";
+	const real = loaded?.outcome === "results" ? fromRecords(kind, loaded.sample) : [];
+	const nothing = loaded?.outcome === "none";
+	const waiting = !!previewKey && loaded === void 0;
+	const example = real.length ? real : examples(kind, r.params, accountLabel || "you@example.test", r.search);
+	const firstParams = mutation ? {
+		...firstWriteParams(r.first_write),
+		...r.params
+	} : r.params;
+	const action = mutation ? actionValues(kind, firstParams) : {};
+	const parts = resourceParts(kind, all, mutation);
+	const extras = mutation ? [] : all.filter((f) => f !== "id" && !roleOf(kind, f));
+	const rows = parts.map((p) => {
+		const askedPart = mutation ? !!p.roles.map((x) => action[x]).find(Boolean) : p.fields.length > 0;
+		const openLabel = connectorOf(r.connector_slug)?.open_label;
+		const opensIn = !mutation && !!openLabel && p.roles.includes("link");
+		return {
+			p,
+			asked: askedPart,
+			value: mutation ? p.roles.map((x) => action[x]).find(Boolean) ?? "—" : opensIn ? openLabel.replace(/^Open\b/, "Opens it") : p.roles.map((x) => example[0]?.parts[x]).find(Boolean) ?? "—",
+			on: !mutation && askedPart && p.fields.every((f) => chosen.includes(f))
+		};
+	});
+	const notAsked = rows.filter((x) => !x.asked).map((x) => x.p.label.toLowerCase());
+	const eventAction = mutation && operation === "calendar.create_event";
+	const toggleAll = (fs, on) => setFields(on ? [.../* @__PURE__ */ new Set([...chosen, ...fs])] : chosen.filter((x) => !fs.includes(x)));
+	const shown = (example.length ? example : [{ parts: {} }]).map((x) => limited$1(x, kind, all, chosen));
+	const own = r.requester.id === me.id;
+	const withPasskey = !own && isLocked(keys.data);
+	const first = own ? r.agent_name || "your agent" : firstName(person);
+	const their = own ? first : `${possessive(first)} agent`;
+	const pickedEnd = endAt();
+	const lastsText = end === "once" ? "Just once" : pickedEnd ? day$1(pickedEnd) : "Pick a date";
+	const reviewed = guarded && !docWrite;
+	return {
+		withPasskey,
+		r,
+		setup,
+		me,
+		changed,
+		inbox,
+		toast,
+		submit,
+		template,
+		setTemplate,
+		guarded,
+		guardKey,
+		required,
+		mutation,
+		operation,
+		ofConnector,
+		accounts,
+		builtIn,
+		device,
+		inApp,
+		missing,
+		unavailable,
+		was,
+		account,
+		setAccount,
+		ticked,
+		setTicked,
+		fields,
+		setFields,
+		longest,
+		latest,
+		end,
+		setEnd,
+		endDay,
+		setEndDay,
+		endChoices,
+		endAt,
+		picked,
+		setPicked,
+		calendars,
+		setCalendars,
+		invites,
+		setInvites,
+		downloads,
+		setDownloads,
+		note,
+		setNote,
+		askedEnd,
+		preview,
+		setPreview,
+		person,
+		guard,
+		several,
+		chosenIds,
+		chosenAccount,
+		accountLabel,
+		approveIds,
+		chosenDevices,
+		everyCalendar,
+		busy,
+		all,
+		chosen,
+		kind,
+		tool,
+		ownerExpires,
+		scopedAction,
+		range,
+		to,
+		search,
+		docSearch,
+		docWrite,
+		located,
+		option,
+		calendarsOption,
+		invitesOption,
+		attachOption,
+		takes,
+		chooses,
+		googleCalendar,
+		asksInvites,
+		canAttach,
+		calendarList,
+		asksDevice,
+		previewKey,
+		loaded,
+		blocker,
+		approve,
+		decline,
+		window_,
+		byRole,
+		otherFilters,
+		asked,
+		windowLabel,
+		rangeLabel,
+		real,
+		nothing,
+		waiting,
+		example,
+		action,
+		parts,
+		extras,
+		rows,
+		notAsked,
+		eventAction,
+		firstParams,
+		toggleAll,
+		shown,
+		first,
+		own,
+		their,
+		pickedEnd,
+		lastsText,
+		reviewed,
+		choosable: reviewed && !(required || scopedAction),
+		hasPreview: !mutation && !located,
+		open: useOpen(),
+		accountOptions: accounts.map((c) => ({
+			id: c.id,
+			label: c.external_account_label,
+			slug: c.connector_slug,
+			name: c.connector_display_name
+		})),
+		needs: inApp ? "Answer this in the Embassys app. Where you are comes from a device you connect there, so it can’t be approved on the web." : accounts.length ? blocker : ""
+	};
+}
+/**
+* The ends to pick from, latest first: what was asked, a week and tomorrow
+* when they come sooner, just once where the owner sets the end, and another
+* date up to the ask.
+*/
+function endChoicesFor(latest, ownerSets, now = Date.now()) {
+	const sooner = (days) => latest.getTime() - now > days * DAY + 36e5;
+	return [
+		"asked",
+		...ownerSets && sooner(7) ? ["week"] : [],
+		...ownerSets && sooner(1) ? ["tomorrow"] : [],
+		...ownerSets ? ["once"] : [],
+		...ownerSets && sooner(1) ? ["date"] : []
+	];
+}
+var localDay;
+var init_sheet = __esmMin((() => {
+	init_api();
 	init_App();
 	init_format();
 	init_plain();
 	init_router$1();
-	init_queries();
 	init_session$1();
-	init_api();
 	init_types();
 	init_bits();
-	init_Bars();
-	init_icons();
-	init_entities();
-	init_Skeleton();
-	init_title();
-	init_assistants();
-	init_model();
-	init_rows$1();
-	init_signIns();
-	init_YourAccounts();
+	init_split();
+	init_Search();
+	init_Docs();
+	init_catalog();
+	init_preview();
+	init_PermLayout();
 	init_keys();
 	init_secret_key();
-	NEEDS_SHOWN = 10;
-	SHOWN = 3;
+	init_account_choice();
+	init_location();
+	localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }));
 //#endregion
-//#region start/routes/_workspace/home.tsx?tsr-split=component
-var home_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$15 });
-var SplitComponent$15;
-var init_home$1 = __esmMin((() => {
-	init_Home();
-	SplitComponent$15 = HomePage;
-}));
-//#endregion
-//#region start/routes/_workspace/home.tsx
-var $$splitComponentImporter$37, Route$39;
-var init_home = __esmMin((() => {
-	init_model();
-	init_queries();
-	$$splitComponentImporter$37 = () => Promise.resolve().then(() => (init_home$1(), home_exports));
-	Route$39 = createFileRoute("/_workspace/home")({
-		loader: ({ context }) => prefetch(context, (guest) => [
-			directionLoad("out", guest),
-			weekLoad("owner"),
-			credentialsLoad(guest)
-		]),
-		component: lazyRouteComponent($$splitComponentImporter$37, "component")
-	});
-}));
-//#endregion
-//#region start/routes/_workspace/people.tsx?tsr-split=component
-var people_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$14 });
-var SplitComponent$14;
-var init_people$2 = __esmMin((() => {
-	init_People();
-	SplitComponent$14 = () => /* @__PURE__ */ jsx(PeopleSplit, {});
-}));
-//#endregion
-//#region start/routes/_workspace/people.tsx
-var $$splitComponentImporter$36, Route$38;
-var init_people$1 = __esmMin((() => {
-	init_model();
-	init_queries();
-	$$splitComponentImporter$36 = () => Promise.resolve().then(() => (init_people$2(), people_exports));
-	Route$38 = createFileRoute("/_workspace/people")({
-		loader: ({ context }) => prefetch(context, (guest) => [directionLoad("out", guest), directionLoad("in", guest)]),
-		component: lazyRouteComponent($$splitComponentImporter$36, "component")
-	});
-}));
-//#endregion
-//#region app/pages/Legal.tsx
-function LegalPage({ doc }) {
-	const { data, error } = useQuery(legalQuery);
-	if (error) return /* @__PURE__ */ jsx(Notice, {
-		tone: "error",
-		children: error.message
-	});
-	if (!data) return /* @__PURE__ */ jsx(Loading, {});
-	return /* @__PURE__ */ jsx("div", {
-		className: "narrow legal",
-		children: doc === "privacy" ? /* @__PURE__ */ jsx(Privacy, { legal: data }) : /* @__PURE__ */ jsx(Terms$1, { legal: data })
+//#region app/pages/request/action.tsx
+/**
+* The action approving lets the agent take: the first message as it would be
+* sent, the event as it would sit in the calendar, or any other action's
+* values, with when it happens.
+*/
+function FirstAction({ s }) {
+	const { mutation, docWrite, eventAction, scopedAction, approveIds, kind, rows, firstParams } = s;
+	if (!mutation || docWrite) return null;
+	const now = scopedAction && approveIds.length <= 1;
+	const thing = kind === "email" ? "message" : kind === "event" ? "event" : "action";
+	const when = now ? kind === "email" ? "Sent when you approve" : kind === "event" ? "Added when you approve" : "Done when you approve" : "";
+	const shown = rows.filter((x) => x.asked);
+	const body = shown.find((x) => x.p.roles.some((role) => role === "body" || role === "description"));
+	return /* @__PURE__ */ jsxs("div", {
+		className: "rq-first",
+		"data-first-action": true,
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "rq-fh",
+			children: [/* @__PURE__ */ jsx("b", { children: scopedAction ? `The first ${thing}` : `The ${thing}` }), when && /* @__PURE__ */ jsx("span", { children: when })]
+		}), eventAction ? /* @__PURE__ */ jsx(EventDay, { params: firstParams }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("dl", {
+			className: "rq-fl",
+			children: shown.filter((x) => x !== body).map((x) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: x.p.label }), /* @__PURE__ */ jsx("dd", { children: x.value })] }, x.p.label))
+		}), body && /* @__PURE__ */ jsx("p", {
+			className: "rq-fb",
+			children: body.value
+		})] })]
 	});
 }
-function Contact({ legal }) {
-	return legal.contact ? /* @__PURE__ */ jsx("a", {
-		href: `mailto:${legal.contact}`,
-		children: legal.contact
-	}) : /* @__PURE__ */ jsx(Fragment$1, { children: "the person who invited you" });
+/**
+* An action's times are shown in the reader's format; the exact values stay
+* on the page so the consent can be checked exactly.
+*/
+function ActionTimes({ s }) {
+	const { r, mutation } = s;
+	return /* @__PURE__ */ jsx(Fragment$1, { children: mutation && paramFacts(r.params).filter((f) => f.datetime).map((f) => /* @__PURE__ */ jsx("time", {
+		dateTime: f.datetime,
+		hidden: true
+	}, f.label)) });
 }
-function Privacy({ legal }) {
-	const name = legal.server_name;
-	return /* @__PURE__ */ jsxs("article", {
-		className: "pane legal-doc",
+/**
+* The event an assistant would add, as it would sit in the day: an hour
+* before and after it, and the event as a block over its time. Other events
+* on that day are not read for a request, so the block stands alone.
+*/
+function EventDay({ params }) {
+	const start = typeof params.start === "string" ? new Date(params.start) : null;
+	const end = typeof params.end === "string" ? new Date(params.end) : null;
+	const block = useRef(null);
+	const valid = !!start && !!end && !isNaN(start.getTime()) && !isNaN(end.getTime());
+	const timeZone = knownZone(params.timezone);
+	const atHour = (d) => hourIn(d, timeZone);
+	const from = valid ? Math.max(0, Math.floor(atHour(start)) - 1) : 0;
+	const to = valid ? Math.min(24, Math.max(from + 3, Math.ceil(atHour(end) + (dayIn(end, timeZone) !== dayIn(start, timeZone) ? 24 : 0)) + 1)) : 0;
+	useEffect(() => {
+		if (!block.current || !valid) return;
+		const top = (atHour(start) - from) * HOUR;
+		const length = Math.max(.5, (end.getTime() - start.getTime()) / 36e5) * HOUR;
+		block.current.style.top = top + "px";
+		block.current.style.height = Math.max(56, Math.min(length, (to - from) * HOUR - top) - 2) + "px";
+	});
+	const text = (k) => typeof params[k] === "string" ? params[k] : Array.isArray(params[k]) ? params[k].join(", ") : "";
+	const guests = Array.isArray(params.attendees) ? params.attendees : text("attendees") ? text("attendees").split(/,\s*/) : [];
+	const hm = (d) => d.toLocaleTimeString(void 0, {
+		hour: "numeric",
+		minute: "2-digit",
+		timeZone
+	});
+	const hour = (h) => new Date(2e3, 0, 1, h).toLocaleTimeString(void 0, {
+		hour: "numeric",
+		minute: "2-digit"
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "rq-event",
+		"data-event": true,
 		children: [
-			/* @__PURE__ */ jsxs("h1", { children: ["Privacy at ", name] }),
-			/* @__PURE__ */ jsx("p", {
-				className: "note",
-				children: legal.public_url
+			valid && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("div", {
+				className: "rq-day",
+				children: [/* @__PURE__ */ jsx("b", { children: start.toLocaleDateString(void 0, {
+					weekday: "long",
+					day: "numeric",
+					month: "long",
+					timeZone
+				}) }), timeZone && /* @__PURE__ */ jsx("span", {
+					"data-event-zone": true,
+					children: timeZone
+				})]
+			}), /* @__PURE__ */ jsxs("div", {
+				className: "rq-hours",
+				ref: (el) => {
+					if (el) el.style.height = (to - from) * HOUR + "px";
+				},
+				children: [Array.from({ length: to - from }, (_, i) => /* @__PURE__ */ jsx("span", {
+					className: "rq-hr",
+					children: hour(from + i)
+				}, i)), /* @__PURE__ */ jsxs("div", {
+					className: "rq-block",
+					ref: block,
+					children: [
+						/* @__PURE__ */ jsx("b", { children: text("title") || "Untitled event" }),
+						/* @__PURE__ */ jsxs("span", {
+							"data-event-time": true,
+							children: [
+								hm(start),
+								" – ",
+								hm(end)
+							]
+						}),
+						text("location") && /* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx(Icon, { name: "pin" }), text("location")] })
+					]
+				})]
+			})] }),
+			!valid && /* @__PURE__ */ jsx("b", { children: text("title") }),
+			/* @__PURE__ */ jsxs("ul", {
+				className: "rq-ev-more",
+				children: [
+					guests.length > 0 && /* @__PURE__ */ jsx("li", {
+						className: "rq-guests",
+						children: guests.map((g) => /* @__PURE__ */ jsxs("span", {
+							className: "rq-at",
+							children: [/* @__PURE__ */ jsx(Icon, { name: "at" }), g]
+						}, g))
+					}),
+					text("description") && /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx(Icon, { name: "notes" }), text("description")] }),
+					!text("link") ? /* @__PURE__ */ jsxs("li", {
+						className: "muted",
+						children: [/* @__PURE__ */ jsx(Icon, { name: "cross" }), "No meeting link"]
+					}) : /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx(Icon, { name: "link" }), text("link")] })
+				]
+			})
+		]
+	});
+}
+var HOUR;
+var init_action = __esmMin((() => {
+	init_format();
+	init_icons();
+	HOUR = 44;
+}));
+//#endregion
+//#region app/pages/request/document.tsx
+/** The change, as the document would show it. */
+function DocWritePart({ s }) {
+	const { r, docWrite } = s;
+	return /* @__PURE__ */ jsx(Fragment$1, { children: docWrite && /* @__PURE__ */ jsx("div", {
+		className: "pp-doc",
+		children: /* @__PURE__ */ jsx(DocChange, {
+			template: r.template_ref,
+			params: r.params
+		})
+	}) });
+}
+var init_document = __esmMin((() => {
+	init_Docs();
+}));
+//#endregion
+//#region app/pages/request/read.tsx
+/** The request's own limits, under the card's headline. */
+function Limits$1({ s }) {
+	const { otherFilters, byRole, mutation } = s;
+	const parts = mutation ? [] : Object.values(byRole);
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [mutation && otherFilters.length > 0 && /* @__PURE__ */ jsx("p", {
+		className: "sr-only",
+		children: otherFilters.map((f) => /* @__PURE__ */ jsxs("span", { children: [
+			f.label,
+			" ",
+			f.datetime ? /* @__PURE__ */ jsx("time", {
+				dateTime: f.datetime,
+				children: f.text
+			}) : f.text,
+			".",
+			" "
+		] }, f.label))
+	}), !mutation && parts.length + otherFilters.length > 0 && /* @__PURE__ */ jsxs("ul", {
+		className: "rq-lims",
+		children: [parts.map((text) => /* @__PURE__ */ jsx("li", { children: text }, text)), otherFilters.map((f) => /* @__PURE__ */ jsxs("li", { children: [
+			f.label,
+			" ",
+			f.datetime ? /* @__PURE__ */ jsx("time", {
+				dateTime: f.datetime,
+				children: f.text
+			}) : f.text
+		] }, f.label))]
+	})] });
+}
+/** What the requester would receive if they asked now, from the owner's own results or a made-up example. */
+function PreviewList({ s }) {
+	const { first, kind, loaded, real, waiting, nothing, shown } = s;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "rq-now",
+		children: [waiting ? /* @__PURE__ */ jsx("p", {
+			className: "pp-foot",
+			role: "status",
+			children: "Loading your results…"
+		}) : nothing ? /* @__PURE__ */ jsx("div", {
+			className: "xcard muted",
+			"data-preview": "none",
+			children: loaded?.note
+		}) : /* @__PURE__ */ jsx("div", {
+			className: "req-results",
+			"data-preview": real.length ? "yours" : "example",
+			children: shown.map((x, i) => /* @__PURE__ */ jsx(ExampleCard, {
+				kind,
+				result: x
+			}, i))
+		}), !waiting && /* @__PURE__ */ jsx("p", {
+			className: "pp-foot",
+			children: real.length ? "Your own results, with only the parts you share." : nothing ? `${first} would be told there is nothing to share.` : `A made-up example with only the parts you share.${loaded?.outcome === "unavailable" ? " " + notLoaded(loaded.note) : ""}`
+		})]
+	});
+}
+/** One result as the requester would receive it, with only the shared parts. */
+function ExampleCard({ kind, result }) {
+	const p = result.parts;
+	if (!Object.keys(p).length) return /* @__PURE__ */ jsx("div", {
+		className: "xcard muted",
+		children: "Nothing would be shared."
+	});
+	if (kind === "email") return /* @__PURE__ */ jsxs("div", {
+		className: "xcard",
+		children: [
+			(p.sender || p.date) && /* @__PURE__ */ jsxs("div", {
+				className: "xm",
+				children: [p.sender && /* @__PURE__ */ jsx("span", {
+					className: "ini",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ jsx(Icon, { name: p.sender.includes("@") ? "at" : "globe" })
+				}), /* @__PURE__ */ jsxs("span", { children: [p.sender && /* @__PURE__ */ jsx("b", { children: p.sender }), p.date && /* @__PURE__ */ jsx("small", { children: p.date })] })]
 			}),
-			/* @__PURE__ */ jsxs("p", { children: [
-				name,
-				" is a private server run by ",
-				/* @__PURE__ */ jsx(Contact, { legal }),
-				" for the people they invite. It runs Embassy, open-source software that lets the AI agents you choose use the accounts you connect, with every use recorded. Embassys, the makers of Embassy, do not run this server and cannot see its data."
-			] }),
-			/* @__PURE__ */ jsx("h2", { children: "What it keeps" }),
-			/* @__PURE__ */ jsxs("ul", { children: [
-				/* @__PURE__ */ jsx("li", { children: "Your account: your name, email address and a hash of your password, and your sign-in sessions with the browser and IP address they came from." }),
-				/* @__PURE__ */ jsx("li", { children: "Accounts you connect, such as Google: the account’s ID and email address, and the tokens it gives this server, stored encrypted." }),
-				/* @__PURE__ */ jsx("li", { children: "The agents you allow, and a log of each request they or you make: who asked, for what kind of data, when, and whether it worked. The log does not keep the data itself." })
-			] }),
-			/* @__PURE__ */ jsx("h2", { children: "Google data" }),
-			/* @__PURE__ */ jsxs("p", { children: [
-				"If you connect a Google account, the server reads its data, such as your calendar, only when you or an agent you allowed asks, to answer that request, and passes the answer to whoever asked. It does not store that data, sell it or use it for anything else. ",
-				name,
-				"’s use and transfer of information received from Google APIs adheres to the",
-				" ",
-				/* @__PURE__ */ jsx("a", {
-					href: "https://developers.google.com/terms/api-services-user-data-policy",
-					children: "Google API Services User Data Policy"
+			(p.to || p.cc) && /* @__PURE__ */ jsxs("small", {
+				className: "xs",
+				children: ["To ", [p.to, p.cc].filter(Boolean).join(", ")]
+			}),
+			p.subject && /* @__PURE__ */ jsx("b", {
+				className: "xt",
+				children: p.subject
+			}),
+			(p.body || p.snippet) && /* @__PURE__ */ jsx("p", {
+				className: "xb",
+				children: /* @__PURE__ */ jsx(Linked, { text: p.body ?? p.snippet })
+			}),
+			p.attachments && /* @__PURE__ */ jsxs("span", {
+				className: "xa",
+				children: [/* @__PURE__ */ jsx(Icon, { name: "file" }), p.attachments]
+			})
+		]
+	});
+	if (kind === "contact") return /* @__PURE__ */ jsx("div", {
+		className: "xcard",
+		children: /* @__PURE__ */ jsx("dl", {
+			className: "xr",
+			children: [
+				["Name", p.name],
+				["Email address", p.address],
+				["Phone number", p.phone],
+				["Sharing handle", p.handle]
+			].filter(([, v]) => v).map(([label, v]) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: label }), /* @__PURE__ */ jsx("dd", { children: v })] }, label))
+		})
+	});
+	if (kind === "event" || kind === "availability") {
+		const [start, end] = result.span ?? [];
+		const time = (d) => d.toLocaleTimeString(void 0, {
+			hour: "numeric",
+			minute: "2-digit"
+		});
+		return /* @__PURE__ */ jsxs("div", {
+			className: "xcard",
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "xe",
+					children: [start && /* @__PURE__ */ jsxs("span", {
+						className: "tile-date",
+						"aria-hidden": "true",
+						children: [/* @__PURE__ */ jsx("small", { children: start.toLocaleDateString(void 0, { weekday: "short" }).toUpperCase() }), /* @__PURE__ */ jsx("b", { children: start.getDate() })]
+					}), /* @__PURE__ */ jsxs("span", { children: [
+						/* @__PURE__ */ jsx("b", {
+							className: "xt",
+							children: kind === "availability" ? "Busy" : p.title ?? "Title not shared"
+						}),
+						start && end && /* @__PURE__ */ jsx("small", { children: result.allDay ? "All day" : `${time(start)} – ${time(end)}` }),
+						p.status && p.status.toLowerCase() !== "confirmed" && /* @__PURE__ */ jsx("small", {
+							className: "warn",
+							children: p.status
+						})
+					] })]
 				}),
-				", including the Limited Use requirements."
-			] }),
-			/* @__PURE__ */ jsx("h2", { children: "Who else sees it" }),
-			/* @__PURE__ */ jsxs("ul", { children: [
-				/* @__PURE__ */ jsx("li", { children: "The hosting provider this server runs on processes its requests and stores its database." }),
-				/* @__PURE__ */ jsx("li", { children: "The agents you allow receive the answers to their requests." }),
-				legal.mail_via !== null && /* @__PURE__ */ jsxs("li", { children: [
-					"Invites and password links are emailed through ",
-					legal.mail_via === "central" ? `${legal.central_name ?? "its"} central` : legal.mail_via,
-					", which sees the address and the link in each message."
-				] })
-			] }),
-			/* @__PURE__ */ jsx("h2", { children: "Your choices" }),
-			/* @__PURE__ */ jsxs("p", { children: [
-				"Disconnect an account at any time; the server deletes its tokens and asks the provider to revoke them. Delete your account, and everything about you, on your account page; it happens at once. Questions go to ",
-				/* @__PURE__ */ jsx(Contact, { legal }),
-				"."
-			] }),
-			/* @__PURE__ */ jsxs("p", {
-				className: "note",
-				children: [
-					/* @__PURE__ */ jsx("a", {
-						href: "/terms",
-						children: "Terms"
-					}),
-					" · ",
-					/* @__PURE__ */ jsx(Link, {
-						to: paths$1.home(),
-						children: name
-					})
-				]
-			})
-		]
-	});
-}
-function Terms$1({ legal }) {
-	const name = legal.server_name;
-	return /* @__PURE__ */ jsxs("article", {
-		className: "pane legal-doc",
+				(p.location || p.attendees || p.link) && /* @__PURE__ */ jsx("ul", {
+					className: "xi",
+					children: [
+						[
+							"pin",
+							"Where",
+							p.location
+						],
+						[
+							"users",
+							"Guests",
+							p.attendees
+						],
+						[
+							"link",
+							"Link",
+							p.link
+						]
+					].filter(([, , v]) => v).map(([icon, label, v]) => /* @__PURE__ */ jsxs("li", { children: [
+						/* @__PURE__ */ jsx(Icon, { name: icon }),
+						/* @__PURE__ */ jsxs("span", {
+							className: "sr-only",
+							children: [label, ": "]
+						}),
+						v
+					] }, label))
+				}),
+				p.description && /* @__PURE__ */ jsx("p", {
+					className: "xb",
+					children: /* @__PURE__ */ jsx(Linked, { text: p.description })
+				})
+			]
+		});
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "xcard",
 		children: [
-			/* @__PURE__ */ jsxs("h1", { children: ["Terms of ", name] }),
-			/* @__PURE__ */ jsx("p", {
-				className: "note",
-				children: legal.public_url
+			p.location && /* @__PURE__ */ jsx("small", {
+				className: "xs",
+				children: p.location
 			}),
-			/* @__PURE__ */ jsxs("p", { children: [
-				name,
-				" is a private server run by ",
-				/* @__PURE__ */ jsx(Contact, { legal }),
-				". You can use it if they invited you."
-			] }),
-			/* @__PURE__ */ jsxs("ul", { children: [
-				/* @__PURE__ */ jsx("li", { children: "Connect only accounts that are yours, and allow only agents you trust with them. You are responsible for what you ask them to do." }),
-				/* @__PURE__ */ jsx("li", { children: "The admin can change or stop the server and remove accounts at any time." }),
-				/* @__PURE__ */ jsx("li", { children: "The server is provided as it is, without any warranty. The admin is not liable for lost data, missed events or what agents do with the access you give them." }),
-				/* @__PURE__ */ jsxs("li", { children: [
-					"How the server handles your data is in its ",
-					/* @__PURE__ */ jsx("a", {
-						href: "/privacy",
-						children: "privacy policy"
-					}),
-					"."
-				] })
-			] }),
-			/* @__PURE__ */ jsxs("p", { children: [
-				"Questions go to ",
-				/* @__PURE__ */ jsx(Contact, { legal }),
-				"."
-			] }),
-			/* @__PURE__ */ jsxs("p", {
-				className: "note",
-				children: [
-					/* @__PURE__ */ jsx("a", {
-						href: "/privacy",
-						children: "Privacy"
-					}),
-					" · ",
-					/* @__PURE__ */ jsx(Link, {
-						to: paths$1.home(),
-						children: name
-					})
-				]
+			p.title && /* @__PURE__ */ jsx("b", {
+				className: "xt",
+				children: p.title
+			}),
+			(p.created || p.date) && /* @__PURE__ */ jsx("small", {
+				className: "xs",
+				children: [p.created && "Created " + p.created, p.date && "Edited " + p.date].filter(Boolean).join(" · ")
+			}),
+			(p.body || p.snippet) && /* @__PURE__ */ jsx("p", {
+				className: "xb",
+				children: /* @__PURE__ */ jsx(Linked, { text: p.body ?? p.snippet })
+			}),
+			kind === "document" && docsHref(p.link) && /* @__PURE__ */ jsx("span", {
+				className: "xo",
+				children: /* @__PURE__ */ jsx(OpenInDocs, {
+					url: p.link,
+					title: p.title
+				})
 			})
 		]
 	});
 }
-var legalQuery;
-var init_Legal = __esmMin((() => {
-	init_api();
-	init_router$1();
-	init_bits();
-	legalQuery = {
-		queryKey: ["legal"],
-		queryFn: () => api("/app/api/legal")
-	};
-}));
-//#endregion
-//#region start/routes/_workspace/privacy.tsx?tsr-split=component
-var privacy_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$13 });
-var SplitComponent$13;
-var init_privacy$1 = __esmMin((() => {
-	init_Legal();
-	SplitComponent$13 = () => /* @__PURE__ */ jsx(LegalPage, { doc: "privacy" });
-}));
-//#endregion
-//#region start/routes/_workspace/privacy.tsx
-var $$splitComponentImporter$35, Route$37;
-var init_privacy = __esmMin((() => {
-	init_Legal();
-	$$splitComponentImporter$35 = () => Promise.resolve().then(() => (init_privacy$1(), privacy_exports));
-	Route$37 = createFileRoute("/_workspace/privacy")({
-		loader: ({ context }) => context.queryClient.ensureQueryData(legalQuery),
-		component: lazyRouteComponent($$splitComponentImporter$35, "component")
-	});
-}));
-//#endregion
-//#region start/routes/_workspace/terms.tsx?tsr-split=component
-var terms_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$12 });
-var SplitComponent$12;
-var init_terms$1 = __esmMin((() => {
-	init_Legal();
-	SplitComponent$12 = () => /* @__PURE__ */ jsx(LegalPage, { doc: "terms" });
-}));
-//#endregion
-//#region start/routes/_workspace/terms.tsx
-var $$splitComponentImporter$34, Route$36;
-var init_terms = __esmMin((() => {
-	init_Legal();
-	$$splitComponentImporter$34 = () => Promise.resolve().then(() => (init_terms$1(), terms_exports));
-	Route$36 = createFileRoute("/_workspace/terms")({
-		loader: ({ context }) => context.queryClient.ensureQueryData(legalQuery),
-		component: lazyRouteComponent($$splitComponentImporter$34, "component")
-	});
+var notLoaded;
+var init_read = __esmMin((() => {
+	init_OpenInDocs();
+	init_icons();
+	init_preview();
+	init_Linked();
+	notLoaded = (note) => note && /changed how it works/.test(note) ? note : "Your own results could not be loaded.";
 }));
 //#endregion
 //#region app/pages/accounts.tsx
@@ -22659,6 +25071,2345 @@ var init_accounts = __esmMin((() => {
 	PROMPT_SHOWN = 8;
 }));
 //#endregion
+//#region app/pages/request/rows.tsx
+function CardRow({ id, label, sub, value, open = false, onToggle, onOpen, onClose, inline = false, children, data }) {
+	const row = useRef(null);
+	const pop = !inline && !!onClose;
+	useEffect(() => {
+		if (!open || !pop) return;
+		const down = (e) => !row.current?.contains(e.target) && onClose();
+		const key = (e) => e.key === "Escape" && onClose();
+		document.addEventListener("pointerdown", down);
+		document.addEventListener("keydown", key);
+		return () => {
+			document.removeEventListener("pointerdown", down);
+			document.removeEventListener("keydown", key);
+		};
+	}, [
+		open,
+		pop,
+		onClose
+	]);
+	const inner = /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("span", {
+		className: "rq-k",
+		children: [label, sub && /* @__PURE__ */ jsx("small", { children: sub })]
+	}), /* @__PURE__ */ jsxs("span", {
+		className: "rq-v",
+		children: [/* @__PURE__ */ jsx("span", {
+			className: "rq-vt",
+			children: value
+		}), (onToggle || onOpen) && /* @__PURE__ */ jsx(Icon, {
+			name: "chevron",
+			className: "rq-chev"
+		})]
+	})] });
+	return /* @__PURE__ */ jsxs("div", {
+		className: "rq-row" + (inline ? " inline" : "") + (open ? " open" : ""),
+		ref: row,
+		...data,
+		children: [onToggle ? /* @__PURE__ */ jsx("button", {
+			type: "button",
+			className: "rq-tap",
+			"aria-expanded": open,
+			"aria-controls": id,
+			onClick: onToggle,
+			children: inner
+		}) : onOpen ? /* @__PURE__ */ jsx("button", {
+			type: "button",
+			className: "rq-tap",
+			"aria-haspopup": "dialog",
+			onClick: onOpen,
+			children: inner
+		}) : /* @__PURE__ */ jsx("div", {
+			className: "rq-tap",
+			children: inner
+		}), onToggle && open && /* @__PURE__ */ jsx("div", {
+			className: pop ? "rq-pop" : "rq-open",
+			id,
+			children
+		})]
+	});
+}
+/** A row whose choice is a switch, or a fixed one with a lock, with an optional ⓘ that explains it. */
+function SwitchRow({ label, sub, checked, onChange, locked, name, data, info }) {
+	const [explained, setExplained] = useState(false);
+	const id = useId();
+	const words = /* @__PURE__ */ jsxs("span", {
+		className: "rq-k",
+		children: [/* @__PURE__ */ jsxs("span", {
+			className: "rq-kt",
+			children: [/* @__PURE__ */ jsx("span", {
+				id: `${id}-k`,
+				children: label
+			}), info && /* @__PURE__ */ jsx("button", {
+				type: "button",
+				className: "rq-info",
+				"aria-label": `What “${label}” means`,
+				"aria-haspopup": "dialog",
+				onClick: (e) => {
+					e.preventDefault();
+					setExplained(true);
+				},
+				"data-row-info": true,
+				children: /* @__PURE__ */ jsx(Icon, { name: "info" })
+			})]
+		}), sub && /* @__PURE__ */ jsx("small", {
+			id: `${id}-s`,
+			children: sub
+		})]
+	});
+	const dialog = info && /* @__PURE__ */ jsxs(Dialog, {
+		title: info.title,
+		open: explained,
+		onClose: () => setExplained(false),
+		children: [/* @__PURE__ */ jsx("p", {
+			"data-row-info-text": true,
+			children: info.text
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "acts-row",
+			children: [/* @__PURE__ */ jsx("span", { className: "sp" }), /* @__PURE__ */ jsx("button", {
+				type: "button",
+				className: "b sm primary",
+				onClick: () => setExplained(false),
+				children: "Got it"
+			})]
+		})]
+	});
+	if (locked) return /* @__PURE__ */ jsxs("div", {
+		className: "rq-row",
+		...data,
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "rq-tap",
+			children: [words, /* @__PURE__ */ jsxs("span", {
+				className: "rq-v rq-lock",
+				children: [/* @__PURE__ */ jsx(Icon, { name: "lock" }), locked]
+			})]
+		}), dialog]
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "rq-row",
+		...data,
+		children: [/* @__PURE__ */ jsxs("label", {
+			className: "rq-tap switch",
+			children: [
+				words,
+				/* @__PURE__ */ jsx("input", {
+					type: "checkbox",
+					role: "switch",
+					name,
+					checked,
+					onChange: (e) => onChange?.(e.target.checked),
+					...info ? {
+						"aria-labelledby": `${id}-k`,
+						"aria-describedby": sub ? `${id}-s` : void 0
+					} : {}
+				}),
+				/* @__PURE__ */ jsx("i", {
+					className: "sw-ui",
+					"aria-hidden": "true"
+				})
+			]
+		}), dialog]
+	});
+}
+var CHECK_EACH_INFO;
+var init_rows = __esmMin((() => {
+	init_bits();
+	init_icons();
+	CHECK_EACH_INFO = {
+		title: "Check each result first",
+		text: "When this is on, each time their agent reads something under this permission, you see the result first and approve or refuse it. Nothing is shared until you approve. If what you checked changes before their agent collects it, it isn’t sent. Without it, each read is shared straight away."
+	};
+}));
+//#endregion
+//#region app/pages/request/Terms.tsx
+function CardTerms({ s }) {
+	const { r, mutation, located, docWrite, hasPreview, note, setNote, first, own, open } = s;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "rq-rows",
+		children: [
+			(mutation || located) && /* @__PURE__ */ jsx(FromRow, { s }),
+			/* @__PURE__ */ jsx(EndsRow, { s }),
+			!mutation && !located && /* @__PURE__ */ jsx(IncludesRow, { s }),
+			!docWrite && /* @__PURE__ */ jsx(CheckRow, { s }),
+			hasPreview && !own && /* @__PURE__ */ jsx(PreviewRow, { s }),
+			!mutation && !located && /* @__PURE__ */ jsx(FromRow, { s }),
+			/* @__PURE__ */ jsx(Options, { s }),
+			!own && /* @__PURE__ */ jsx(CardRow, {
+				id: `note-${r.id}`,
+				label: `Note to ${first}`,
+				value: note.trim() || "Add a note",
+				inline: true,
+				open: open.is("note"),
+				onToggle: () => open.toggle("note"),
+				data: { "data-note": "" },
+				children: /* @__PURE__ */ jsx("textarea", {
+					className: "req-note",
+					name: "note",
+					"aria-label": "Note",
+					maxLength: 280,
+					rows: 2,
+					placeholder: `Anything ${first} should know`,
+					value: note,
+					onChange: (e) => setNote(e.target.value)
+				})
+			})
+		]
+	});
+}
+/** When access ends: what was asked, sooner, just once, or another date, never later than the ask (D167). */
+function EndsRow({ s }) {
+	const { r, first, end, setEnd, endDay, setEndDay, endChoices, latest, lastsText, docWrite, scopedAction, kind, askedEnd, open } = s;
+	if (endChoices.length < 2) return /* @__PURE__ */ jsx(CardRow, {
+		id: `ends-${r.id}`,
+		label: "Ends",
+		value: lastsText,
+		data: { "data-how-long": "" }
+	});
+	const now = Date.now();
+	const words = {
+		asked: [day$1(latest), askedEnd && latest.getTime() === askedEnd.getTime() ? `What ${first} asked` : plural(Math.round((latest.getTime() - now) / DAY), "day")],
+		week: [day$1(new Date(now + 7 * DAY)), "A week"],
+		tomorrow: ["Tomorrow", ""],
+		once: ["Just once", docWrite ? "Only this change, then it ends" : scopedAction ? `Only this ${kind === "email" ? "message" : "event"}, then it ends` : "One use, then it ends"],
+		date: ["Another date", ""]
+	};
+	const close = () => open.set("long", false);
+	return /* @__PURE__ */ jsx(CardRow, {
+		id: `ends-${r.id}`,
+		label: "Ends",
+		value: /* @__PURE__ */ jsx("b", { children: lastsText }),
+		open: open.is("long"),
+		onToggle: () => open.toggle("long"),
+		onClose: close,
+		data: { "data-how-long": "" },
+		children: /* @__PURE__ */ jsxs("fieldset", {
+			className: "rq-choices",
+			"data-expiry": true,
+			children: [
+				/* @__PURE__ */ jsxs("legend", {
+					className: "sr-only",
+					children: [
+						"When does ",
+						possessive(first),
+						" access end?"
+					]
+				}),
+				endChoices.map((c) => /* @__PURE__ */ jsxs("label", {
+					className: "rq-choice",
+					"data-end": c,
+					children: [
+						/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("b", { children: words[c][0] }), words[c][1] && /* @__PURE__ */ jsx("small", { children: words[c][1] })] }),
+						c === "date" && /* @__PURE__ */ jsx("input", {
+							type: "date",
+							name: "expiry_day",
+							"aria-label": "Access ends on",
+							min: localDay(new Date(now + 864e5)),
+							max: localDay(latest),
+							value: endDay,
+							onChange: (e) => {
+								setEndDay(e.target.value);
+								if (e.target.value) setEnd("date");
+							}
+						}),
+						/* @__PURE__ */ jsx("input", {
+							type: "radio",
+							name: "expiry",
+							value: c,
+							checked: end === c,
+							onChange: () => {
+								setEnd(c);
+								if (c !== "date") close();
+							}
+						})
+					]
+				}, c)),
+				/* @__PURE__ */ jsxs("p", {
+					className: "rq-pop-note",
+					children: [
+						"Never later than what ",
+						first,
+						" asked."
+					]
+				})
+			]
+		})
+	});
+}
+/** The parts the read includes, each ticked to share; at least one stays. */
+function IncludesRow({ s }) {
+	const { r, rows, extras, chosen, toggleAll, setup, their, notAsked, open } = s;
+	const parts = [...rows.filter((x) => x.asked && x.p.fields.length).map((x) => ({
+		label: x.p.label,
+		fields: x.p.fields,
+		on: x.on
+	})), ...extras.map((f) => ({
+		label: fieldLabel(setup, f, r.connector_slug),
+		fields: [f],
+		on: chosen.includes(f)
+	}))];
+	if (!parts.length) return null;
+	const on = parts.filter((p) => p.on);
+	const off = parts.filter((p) => !p.on);
+	const value = !off.length ? "Everything" : !on.length ? "Nothing" : off.length <= on.length ? "Everything but " + listWords(off.map((p) => p.label.toLowerCase())) : listWords(on.map((p, i) => i ? p.label.toLowerCase() : p.label));
+	return /* @__PURE__ */ jsx(CardRow, {
+		id: `parts-${r.id}`,
+		label: "Includes",
+		value,
+		open: open.is("parts"),
+		onToggle: () => open.toggle("parts"),
+		onClose: () => open.set("parts", false),
+		data: { "data-includes": "" },
+		children: /* @__PURE__ */ jsxs("fieldset", {
+			className: "rq-ticks",
+			children: [
+				/* @__PURE__ */ jsxs("legend", {
+					className: "sr-only",
+					children: [
+						"What ",
+						their,
+						" gets"
+					]
+				}),
+				parts.map((p) => /* @__PURE__ */ jsxs("label", {
+					className: "rq-tick",
+					children: [/* @__PURE__ */ jsx("input", {
+						type: "checkbox",
+						name: "fields",
+						value: p.fields.join(" "),
+						checked: p.on,
+						onChange: (e) => toggleAll(p.fields, e.target.checked)
+					}), /* @__PURE__ */ jsx("span", { children: p.label })]
+				}, p.label)),
+				/* @__PURE__ */ jsxs("p", {
+					className: "rq-pop-note",
+					children: [
+						capital$1(their),
+						" gets only the ticked parts. Keep at least one.",
+						notAsked.length > 0 && ` Not asked: ${listWords(notAsked)}.`
+					]
+				})
+			]
+		})
+	});
+}
+/** Whether each result, or each later action, waits for the owner's check. */
+function CheckRow({ s }) {
+	const { reviewed, choosable, guard, setPicked, mutation, scopedAction, kind, first, located } = s;
+	if (!reviewed) return null;
+	const thing = kind === "email" ? "message" : kind === "event" ? "event" : "one";
+	if (scopedAction) return /* @__PURE__ */ jsx(SwitchRow, {
+		label: `Confirm each ${thing}`,
+		sub: `Each later ${thing} waits for your OK`,
+		checked: true,
+		locked: "Always",
+		data: { "data-results": "" }
+	});
+	const label = mutation ? "Confirm each one" : located ? "Check each time first" : "Check each result first";
+	const sub = mutation ? "You see the exact action and confirm it each time" : `${first} gets nothing until you OK it`;
+	const info = mutation ? void 0 : {
+		...CHECK_EACH_INFO,
+		title: label
+	};
+	if (!choosable) return /* @__PURE__ */ jsx(SwitchRow, {
+		label,
+		sub,
+		checked: true,
+		locked: "Always",
+		data: { "data-results": "" },
+		info
+	});
+	return /* @__PURE__ */ jsx(SwitchRow, {
+		label,
+		sub,
+		name: "guardrail",
+		checked: guard === "true",
+		onChange: (v) => setPicked(v ? "true" : "false"),
+		data: { "data-results": "" },
+		info
+	});
+}
+/** What the requester would receive if they asked now, opened in place. */
+function PreviewRow({ s }) {
+	const { r, waiting, nothing, real, loaded, kind, open } = s;
+	const value = waiting ? "Loading…" : nothing ? "Nothing yet" : real.length && loaded?.count != null ? plural(loaded.count, noun(kind)[0], noun(kind)[1]) : "Example";
+	return /* @__PURE__ */ jsx(CardRow, {
+		id: `now-${r.id}`,
+		label: "Preview",
+		value,
+		inline: true,
+		open: open.is("preview"),
+		onToggle: () => open.toggle("preview"),
+		data: { "data-preview-row": "" },
+		children: /* @__PURE__ */ jsx(PreviewList, { s })
+	});
+}
+/** Which of the owner's accounts it comes from, when there is a choice or an action names one. */
+function FromRow({ s }) {
+	const { r, accounts, several, device, accountOptions, chosenIds, setTicked, chosenAccount, setAccount, chosenDevices, everyCalendar, mutation, their, open } = s;
+	if (!accounts.length) return null;
+	const label = device ? "Asked of" : "From";
+	const notes = /* @__PURE__ */ jsxs(Fragment$1, { children: [
+		chosenDevices.map((d) => /* @__PURE__ */ jsxs("p", {
+			className: "rq-note",
+			"data-device-calendar": d.id,
+			children: [d.external_account_label, " answers from its own calendars each time they ask."]
+		}, d.id)),
+		everyCalendar.map((c) => /* @__PURE__ */ jsxs("p", {
+			className: "rq-note",
+			"data-every-calendar": c.id,
+			children: [
+				"Covers every calendar in ",
+				c.external_account_label,
+				"."
+			]
+		}, c.id)),
+		mutation && chosenDevices.length > 0 && /* @__PURE__ */ jsx("p", {
+			className: "rq-note",
+			"data-device-invites": true,
+			children: "Events are added without inviting anyone. Guests are listed in the event’s notes."
+		}),
+		mutation && chosenIds.length > 1 && /* @__PURE__ */ jsxs("p", {
+			className: "rq-note",
+			"data-several-accounts-hint": true,
+			children: [
+				"With more than one account, ",
+				their,
+				" has to say which one to use each time."
+			]
+		})
+	] });
+	if (several) return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(CardRow, {
+		id: `from-${r.id}`,
+		label,
+		value: chosenIds.length === accounts.length ? `All ${accounts.length} accounts` : listWords(accounts.filter((c) => chosenIds.includes(c.id)).map((c) => c.external_account_label)) || "None",
+		inline: true,
+		open: open.is("from"),
+		onToggle: () => open.toggle("from"),
+		data: { "data-accounts-choice": "" },
+		children: /* @__PURE__ */ jsx(AccountChecklist, {
+			options: accountOptions,
+			chosen: chosenIds,
+			onChange: setTicked,
+			legend: "Accounts to share from"
+		})
+	}), notes] });
+	const one = accounts.find((c) => c.id === chosenAccount) ?? accounts[0];
+	if (accounts.length < 2 && !mutation && !device) return notes;
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [accounts.length < 2 ? /* @__PURE__ */ jsx(CardRow, {
+		id: `from-${r.id}`,
+		label,
+		value: one.external_account_label,
+		data: {
+			"data-accounts-choice": "",
+			"data-account-one": one.id
+		}
+	}) : /* @__PURE__ */ jsx("div", {
+		className: "rq-row",
+		"data-accounts-choice": true,
+		children: /* @__PURE__ */ jsxs("label", {
+			className: "rq-tap",
+			children: [/* @__PURE__ */ jsx("span", {
+				className: "rq-k",
+				children: label
+			}), /* @__PURE__ */ jsx("select", {
+				className: "rq-select",
+				name: "connection_id",
+				"aria-label": device ? "Device that answers" : "Account to share from",
+				value: chosenAccount,
+				onChange: (e) => setAccount(e.target.value),
+				children: accounts.map((c) => /* @__PURE__ */ jsx("option", {
+					value: c.id,
+					children: c.external_account_label
+				}, c.id))
+			})]
+		})
+	}), notes] });
+}
+/** The service's own options: Google Calendar's calendars and invitations, email attachment downloads. */
+function Options({ s }) {
+	const { r, googleCalendar, guarded, calendarList, calendarsOption, calendars, setCalendars, asksInvites, invitesOption, invites, setInvites, canAttach, attachOption, downloads, setDownloads, open } = s;
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
+		googleCalendar && guarded && /* @__PURE__ */ jsx(CardRow, {
+			id: `cal-${r.id}`,
+			label: calendarsOption.label,
+			value: calendarList.map(calendarName).join(", ") || "None",
+			inline: true,
+			open: open.is("cal"),
+			onToggle: () => open.toggle("cal"),
+			children: /* @__PURE__ */ jsxs("label", {
+				className: "req-opt col",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "sr-only",
+					children: calendarsOption.label
+				}), /* @__PURE__ */ jsx("textarea", {
+					name: "calendars",
+					"aria-label": calendarsOption.hint,
+					value: calendars,
+					onChange: (e) => setCalendars(e.target.value),
+					rows: 1,
+					required: true
+				})]
+			})
+		}),
+		asksInvites && /* @__PURE__ */ jsx(CardRow, {
+			id: `invites-${r.id}`,
+			label: invitesOption.label,
+			value: invitesOption.choices?.find((c) => c.value === invites)?.short ?? "Choose",
+			inline: true,
+			open: open.is("invites"),
+			onToggle: () => open.toggle("invites"),
+			children: /* @__PURE__ */ jsxs("label", {
+				className: "req-opt",
+				children: [/* @__PURE__ */ jsx("span", { children: invitesOption.hint }), /* @__PURE__ */ jsxs("select", {
+					name: "send_updates",
+					value: invites,
+					onChange: (e) => setInvites(e.target.value),
+					required: true,
+					children: [/* @__PURE__ */ jsx("option", {
+						value: "",
+						children: "Choose…"
+					}), invitesOption.choices?.map((c) => /* @__PURE__ */ jsx("option", {
+						value: c.value,
+						children: c.label
+					}, c.value))]
+				})]
+			})
+		}),
+		canAttach && /* @__PURE__ */ jsx(SwitchRow, {
+			label: attachOption.label,
+			sub: attachOption.hint,
+			name: "attachment_downloads",
+			checked: downloads,
+			onChange: setDownloads
+		})
+	] });
+}
+var init_Terms = __esmMin((() => {
+	init_format();
+	init_PermLayout();
+	init_Records();
+	init_preview();
+	init_accounts();
+	init_rows();
+	init_read();
+	init_sheet();
+}));
+//#endregion
+//#region app/pages/request/WhatTheyGet.tsx
+/** The card's headline, with the request's own limits in bold. */
+function Headline({ s }) {
+	const { r, kind, mutation, located, busy, search, docSearch, windowLabel, rangeLabel, to } = s;
+	if (located) return /* @__PURE__ */ jsx(Fragment$1, { children: "Where you are now" });
+	if (mutation) {
+		if (kind === "email" && to.length) return /* @__PURE__ */ jsxs(Fragment$1, { children: [
+			"Send email ",
+			/* @__PURE__ */ jsx("b", { children: "as you" }),
+			" to ",
+			/* @__PURE__ */ jsx("b", { children: joinAnd(to) })
+		] });
+		return /* @__PURE__ */ jsx(Fragment$1, { children: capital$1(askText(r.template_ref, r.params, r.template_name, r.search)) });
+	}
+	const lower = (t) => t.replace(/^./, (c) => c.toLowerCase());
+	const what = busy ? "busy times" : kind === "event" || kind === "email" || kind === "document" ? noun(kind)[1] : requestThing(r);
+	const parts = [];
+	if (search && plainSearch(search)) parts.push(/* @__PURE__ */ jsxs(Fragment$1, { children: [
+		" ",
+		"about ",
+		/* @__PURE__ */ jsxs("b", { children: [
+			"“",
+			search,
+			"”"
+		] })
+	] }));
+	if (docSearch && plainSearch(docSearch)) parts.push(/* @__PURE__ */ jsxs(Fragment$1, { children: [
+		" ",
+		"matching ",
+		/* @__PURE__ */ jsxs("b", { children: [
+			"“",
+			docSearch,
+			"”"
+		] })
+	] }));
+	if (rangeLabel) parts.push(/* @__PURE__ */ jsxs(Fragment$1, { children: [" ", lower(rangeLabel.replace(/^Events /, ""))] }));
+	if (windowLabel) parts.push(/* @__PURE__ */ jsxs(Fragment$1, { children: [
+		" ",
+		"from ",
+		/^(Last|Next) /.test(windowLabel) ? "the " : "",
+		/* @__PURE__ */ jsx("b", { children: lower(windowLabel) })
+	] }));
+	const dates = askedDatesWords(r.asked_dates);
+	if (dates) parts.push(/* @__PURE__ */ jsxs(Fragment$1, { children: [" ", /* @__PURE__ */ jsx("b", {
+		"data-asked-dates": true,
+		children: dates
+	})] }));
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
+		"Your ",
+		/* @__PURE__ */ jsx("b", { children: what }),
+		parts.map((p, i) => /* @__PURE__ */ jsx("span", { children: p }, i))
+	] });
+}
+function WhatTheyGet({ s, askedBy = null }) {
+	const { r, first, their, located, mutation, search, docSearch, docWrite, scopedAction, approveIds, kind, accountLabel } = s;
+	const chips = search && !plainSearch(search) || docSearch && !plainSearch(docSearch);
+	return /* @__PURE__ */ jsxs("section", {
+		className: "card rq-card",
+		"aria-labelledby": `sees-${r.id}`,
+		"data-anatomy": mutation ? "action" : "read",
+		children: [
+			askedBy && /* @__PURE__ */ jsx("div", {
+				className: "rq-rows rq-asked",
+				children: askedBy
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "rq-ch",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "rq-ic",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ jsx(Icon, { name: mutation && kind === "email" ? "send" : kindIcon(r.connector_slug) })
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "rq-cht",
+					children: [/* @__PURE__ */ jsx("small", { children: mutation ? `What ${their} would do` : `What ${first} would get` }), /* @__PURE__ */ jsx("h2", {
+						id: `sees-${r.id}`,
+						children: /* @__PURE__ */ jsx(Headline, { s })
+					})]
+				})]
+			}),
+			chips && /* @__PURE__ */ jsxs("div", {
+				className: "rq-chips",
+				children: [search && /* @__PURE__ */ jsx(WhichEmails, {
+					search: r.search,
+					query: search
+				}), docSearch && /* @__PURE__ */ jsx(WhichDocuments, { query: docSearch })]
+			}),
+			/* @__PURE__ */ jsx(Limits$1, { s }),
+			/* @__PURE__ */ jsx(FirstAction, { s }),
+			/* @__PURE__ */ jsx(ActionTimes, { s }),
+			/* @__PURE__ */ jsx(DocWritePart, { s }),
+			/* @__PURE__ */ jsx(MissingAccount, { s }),
+			/* @__PURE__ */ jsx(CardTerms, { s }),
+			(docWrite || mutation && !scopedAction || scopedAction && approveIds.length > 1 || located) && /* @__PURE__ */ jsx("p", {
+				className: "rq-foot req-foot",
+				children: docWrite ? fill(wordsOf(r.template_ref).footer, { requester: first }) ?? `Approving lets ${their} ${docWriteWords(r.template_ref)} now. Nothing else in your documents changes.` : scopedAction ? `Approval lets the agent ${kind === "email" ? "send this email" : "add this event"} from the account it names.` : mutation ? `Approval lets the agent ${kind === "email" ? "send this email" : kind === "event" ? "add this event" : "do this"}. It does not do it immediately.` : `Each time ${their} asks, ${brand().name} asks ${accountLabel || "your device"} where you are. Nothing is kept between asks.`
+			})
+		]
+	});
+}
+var plainSearch;
+var init_WhatTheyGet = __esmMin((() => {
+	init_brand$2();
+	init_format();
+	init_plain();
+	init_Search();
+	init_Docs();
+	init_catalog();
+	init_icons();
+	init_assistants();
+	init_preview();
+	init_account_choice();
+	init_action();
+	init_document();
+	init_read();
+	init_Terms();
+	init_searchWindow();
+	plainSearch = (q) => /^[\p{L}\p{N} '’.-]{1,60}$/u.test(q.trim()) && !/\b(OR|AND|NOT)\b/.test(q);
+}));
+//#endregion
+//#region app/pages/request/RequestSheet.tsx
+function RequestSheet({ request }) {
+	const s = useSheet(request);
+	const { r, person, first, own, their, was, template, approve, mutation, kind } = s;
+	const asker = useAsker(r.id);
+	const who = own ? null : {
+		id: r.requester.id,
+		name: person,
+		handle: r.requester.handle,
+		to: paths$1.person("out", r.requester.id),
+		label: `${person}, @${r.requester.handle}`,
+		checked: asker
+	};
+	const blocking = useRequestBlocking(own ? null : {
+		name: person,
+		handle: r.requester.handle,
+		requestId: r.id
+	}, first);
+	return /* @__PURE__ */ jsxs("article", {
+		className: "rq",
+		"data-request": r.id,
+		"aria-label": `Request from ${person}: ${r.template_name}`,
+		children: [
+			/* @__PURE__ */ jsx(RequestHead, {
+				title: mutation ? capital$1(askText(r.template_ref, r.params, r.template_name, r.search)) : `Your ${requestThing(r)}`,
+				icon: mutation && kind === "email" ? "send" : kindIcon(r.connector_slug),
+				person: null,
+				agent: own && r.agent_name ? {
+					id: r.agent_client_id || r.agent_name,
+					name: r.agent_name,
+					maker: capital$1(makerLabel(r.agent_maker)),
+					brand: brandOfMaker(r.agent_maker) ?? brandOfClient(r.agent_client_id)
+				} : null,
+				status: was ? {
+					text: was.valid_until ? `Asks for longer: access now ends ${day$1(was.valid_until)}` : "Asks for longer",
+					data: { "data-extends": was.grant_id }
+				} : void 0,
+				why: r.purpose ? {
+					text: r.purpose,
+					who: `What ${their} said`
+				} : null,
+				say: own ? void 0 : {
+					id: r.agent_client_id || r.agent_name || r.requester.id,
+					brand: brandOfMaker(r.agent_maker) ?? brandOfClient(r.agent_client_id)
+				},
+				more: blocking.menu
+			}),
+			!template ? /* @__PURE__ */ jsx(Loading, {}) : /* @__PURE__ */ jsxs("form", {
+				onSubmit: approve,
+				"aria-label": "Approve this request",
+				children: [
+					/* @__PURE__ */ jsx(WhatTheyGet, {
+						s,
+						askedBy: who ? /* @__PURE__ */ jsx(AskedBy, { person: who }) : null
+					}),
+					!!r.outside_search_window?.length && /* @__PURE__ */ jsxs("p", {
+						className: "rq-own-note",
+						"data-outside-window": true,
+						children: [
+							/* @__PURE__ */ jsx(Icon, { name: "info" }),
+							own ? "Your agent asks" : `${capital$1(first)} asks`,
+							" for ",
+							FIELD_WORDS[r.outside_search_window[0].field].toLowerCase(),
+							" outside the time you keep",
+							" ",
+							r.outside_search_window.map((w) => `${w.label} (${windowWords(w).replace(/^./, (c) => c.toLowerCase())})`).join(" and "),
+							" to. Approving lets",
+							" ",
+							own ? "it" : first,
+							" search the dates it asked for there."
+						]
+					}),
+					own && r.outside_search_window?.length ? null : own ? /* @__PURE__ */ jsxs("p", {
+						className: "rq-own-note",
+						"data-own-note": true,
+						children: [
+							/* @__PURE__ */ jsx(Icon, { name: "info" }),
+							"You asked your agents to check with you first. ",
+							capital$1(first),
+							" asks once. After you allow it, ",
+							first,
+							" uses this like you would."
+						]
+					}) : /* @__PURE__ */ jsx(CompanyLine, {
+						r,
+						first
+					}),
+					r.agent_client_id && /* @__PURE__ */ jsxs("details", {
+						className: "req-details",
+						children: [/* @__PURE__ */ jsx("summary", { children: "Request details" }), /* @__PURE__ */ jsx("code", { children: r.agent_client_id })]
+					}),
+					/* @__PURE__ */ jsx(Decision, { s })
+				]
+			}),
+			blocking.foot,
+			blocking.dialogs
+		]
+	});
+}
+var init_RequestSheet = __esmMin((() => {
+	init_agentMark();
+	init_format();
+	init_plain();
+	init_router$1();
+	init_bits();
+	init_icons();
+	init_Decision();
+	init_assistants();
+	init_Head();
+	init_sheet();
+	init_WhatTheyGet();
+	init_searchWindow();
+	init_who_sees();
+	init_blocking();
+}));
+//#endregion
+//#region app/pages/Request.tsx
+function RequestPage({ id }) {
+	const inbox = useInbox();
+	const listed = inbox.requests.find((r) => r.id === id);
+	const lookup = !listed && (inbox.loaded || inbox.failed);
+	const { me } = useReady();
+	const direct = useLoad(async () => {
+		if (!lookup) return void 0;
+		try {
+			const r = await api("/v1/requests/" + encodeURIComponent(id), "GET", void 0, { expected: [
+				403,
+				404,
+				410,
+				422
+			] });
+			return r.owner.id === me.id ? r : null;
+		} catch (e) {
+			const grant = e instanceof APIError && e.status === 410 && e.reason === "request_approved" ? e.server?.grant_id : void 0;
+			if (typeof grant === "string") {
+				const used = e instanceof APIError && (e.server?.role === "requester" || e.server?.self === true);
+				navigate(paths$1.permission(used ? "in" : "out", grant), { replace: true });
+				return;
+			}
+			if (e instanceof APIError && [
+				403,
+				404,
+				410,
+				422
+			].includes(e.status)) return null;
+			throw e;
+		}
+	}, [id, lookup]);
+	const request = listed ?? (lookup ? direct.data : void 0) ?? void 0;
+	const back = /* @__PURE__ */ jsxs(Link, {
+		className: "back-lnk",
+		to: paths$1.home(),
+		children: [/* @__PURE__ */ jsx(Icon, { name: "back" }), "Home"]
+	});
+	if (!request) return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail",
+		children: [back, lookup && (direct.data === null || direct.error) ? direct.error ? /* @__PURE__ */ jsx(Notice, {
+			tone: "error",
+			children: direct.error
+		}) : /* @__PURE__ */ jsx(Notice, { children: "This request is no longer waiting for you." }) : /* @__PURE__ */ jsx(Loading, {})]
+	});
+	const waiting = request.status === "pending" && new Date(request.expires_at).getTime() > Date.now();
+	return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail",
+		children: [back, waiting ? /* @__PURE__ */ jsx(RequestSheet, { request }) : /* @__PURE__ */ jsx(RequestEnded, { request })]
+	});
+}
+/**
+* A request you no longer decide: declined, withdrawn or left to expire. The
+* same layout, read-only: who asked and what, how it ended, why they asked
+* and what they asked for, with no tabs and no action but Report and Block,
+* as on a request still waiting.
+*/
+function RequestEnded({ request: r }) {
+	const { setup, me } = useReady();
+	const template = useLoad(() => api("/v1/templates/" + encodeURIComponent(r.template_ref)), [r.template_ref]);
+	const person = r.requester.display_name;
+	const first = firstName(person);
+	const blocking = useRequestBlocking(r.requester.id === me.id ? null : {
+		name: person,
+		handle: r.requester.handle,
+		requestId: r.id
+	}, first);
+	const ended = r.status === "denied" ? "Refused" + (r.decided_at ? " " + day$1(r.decided_at) : "") : r.status === "withdrawn" ? "Withdrawn" + (r.decided_at ? " " + day$1(r.decided_at) : "") : "Expired " + day$1(r.expires_at);
+	return /* @__PURE__ */ jsxs("article", {
+		className: "rq rq-ended",
+		"data-request-ended": r.id,
+		"data-status": r.status === "pending" ? "expired" : r.status,
+		children: [
+			/* @__PURE__ */ jsx(RequestHead, {
+				title: `${first} asked to ${askText(r.template_ref, r.params, r.template_name, r.search)}`,
+				person: {
+					id: r.requester.id,
+					name: person,
+					handle: r.requester.handle,
+					to: paths$1.person("out", r.requester.id),
+					label: `${person}, @${r.requester.handle}`
+				},
+				status: { text: `${ended}. This request is no longer waiting for you.` },
+				why: r.purpose ? {
+					text: r.purpose,
+					who: `What ${possessive(first)} agent said`
+				} : null,
+				say: {
+					id: r.agent_client_id || r.agent_name || r.requester.id,
+					brand: brandOfMaker(r.agent_maker) ?? brandOfClient(r.agent_client_id)
+				},
+				more: blocking.menu
+			}),
+			!template.data ? template.error ? /* @__PURE__ */ jsx(Notice, {
+				tone: "error",
+				children: template.error
+			}) : /* @__PURE__ */ jsx(Loading, {}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(PermSection, {
+				id: `sees-${r.id}`,
+				title: `What ${first} asked for`,
+				children: /* @__PURE__ */ jsx(AskedForCard, {
+					r,
+					template: template.data,
+					setup,
+					owner: null,
+					decider: "you"
+				})
+			}), /* @__PURE__ */ jsx(Terms$1, { children: /* @__PURE__ */ jsx(TermRow, {
+				label: "Access",
+				value: askedFor(r, first)
+			}) })] }),
+			blocking.foot,
+			blocking.dialogs
+		]
+	});
+}
+var init_Request = __esmMin((() => {
+	init_api();
+	init_App();
+	init_format();
+	init_plain();
+	init_router$1();
+	init_session$1();
+	init_bits();
+	init_icons();
+	init_SentRequest();
+	init_PermLayout();
+	init_Head();
+	init_agentMark();
+	init_RequestSheet();
+	init_blocking();
+}));
+//#endregion
+//#region app/pages/ResultCard.tsx
+/** A result to check, on its own page; deciding returns to the list. */
+function ReviewPage({ id }) {
+	const inbox = useInbox();
+	const review = inbox.reviews.find((r) => r.review_id === id);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail",
+		children: [/* @__PURE__ */ jsxs(Link, {
+			className: "back-lnk",
+			to: paths$1.home(),
+			children: [/* @__PURE__ */ jsx(Icon, { name: "back" }), "Home"]
+		}), review ? /* @__PURE__ */ jsx(ResultCard, {
+			review,
+			onDone: () => navigate(paths$1.home())
+		}) : inbox.loaded || inbox.failed ? /* @__PURE__ */ jsx(Notice, { children: "This is no longer waiting for you." }) : /* @__PURE__ */ jsx(Loading, {})]
+	});
+}
+/** What a review's records are called: "2 emails", "3 busy times"; by its connector, not words in its id. */
+function nounOf(template, connector) {
+	if (templateSlug(template) === "calendar.availability") return ["busy time", "busy times"];
+	switch (kindOf$3(connector)) {
+		case "calendar": return ["event", "events"];
+		case "mail": return ["email", "emails"];
+		case "document": return ["document", "documents"];
+		case "location": return ["location", "locations"];
+		default: return ["result", "results"];
+	}
+}
+/** The content to check, read once when the page opens; how many records it has, and what they are called. */
+function useSnapshot(r, connector) {
+	const [snapshot, setSnapshot] = useState(null);
+	const load = useSubmit();
+	const asked = useRef(false);
+	useEffect(() => {
+		if (asked.current) return;
+		asked.current = true;
+		load.run(async () => setSnapshot(await api("/v1/reviews/" + r.review_id)));
+	}, [r.review_id, load]);
+	const content = snapshot?.content;
+	const count = Array.isArray(content?.records) ? content.records.length : Array.isArray(content?.busy) ? content.busy.length : null;
+	const [one, many] = nounOf(r.template, connector);
+	const things = count === null ? "" : `${num(count)} ${count === 1 ? one : many}`;
+	return {
+		snapshot,
+		error: load.error,
+		count,
+		one,
+		many,
+		things
+	};
+}
+/** The words on a write's two buttons, by what it does. */
+function writeWords(connector) {
+	switch (kindOf$3(connector)) {
+		case "mail": return ["Don’t send", "Send"];
+		case "calendar": return ["Don’t add", "Add"];
+		default: return ["Don’t do it", "Do it"];
+	}
+}
+/** The card: what they would get or what the agent would do, then the permission it comes under. */
+function Card({ r, label, headline, connector, snapshot, error, permission, children }) {
+	return /* @__PURE__ */ jsxs("section", {
+		className: "card rq-card rv-card",
+		"aria-labelledby": `rv-${r.review_id}`,
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "rq-ch",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "rq-ic",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ jsx(Icon, { name: kindIcon(connector) })
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "rq-cht",
+					children: [/* @__PURE__ */ jsx("small", { children: label }), /* @__PURE__ */ jsx("h2", {
+						id: `rv-${r.review_id}`,
+						children: headline
+					})]
+				})]
+			}),
+			snapshot ? /* @__PURE__ */ jsxs("div", {
+				className: "rv-items",
+				children: [
+					snapshot.attachment_download && /* @__PURE__ */ jsxs("p", {
+						className: "dc-note",
+						children: [
+							/* @__PURE__ */ jsx(Icon, { name: "file" }),
+							" They want this attachment file. We check it has not changed before it is released.",
+							" ",
+							/* @__PURE__ */ jsx("a", {
+								href: "/v1/reviews/" + r.review_id + "/attachment",
+								target: "_blank",
+								rel: "noopener",
+								children: "Download to review"
+							})
+						]
+					}),
+					snapshot.deferred_details ? /* @__PURE__ */ jsxs("p", {
+						className: "dc-note",
+						children: [
+							/* @__PURE__ */ jsx(Icon, { name: "lock" }),
+							" ",
+							snapshot.deferred_details,
+							" email bodies are not included here. Opening them needs a separate check."
+						]
+					}) : null,
+					children
+				]
+			}) : error ? /* @__PURE__ */ jsx(Notice, {
+				tone: "error",
+				children: error
+			}) : /* @__PURE__ */ jsx(Loading, {}),
+			/* @__PURE__ */ jsx("div", {
+				className: "rq-row",
+				"data-review-permission": true,
+				children: /* @__PURE__ */ jsxs(Link, {
+					className: "rq-tap",
+					to: permission.to,
+					children: [/* @__PURE__ */ jsx("span", {
+						className: "rq-k",
+						children: "Permission"
+					}), /* @__PURE__ */ jsxs("span", {
+						className: "rq-v",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "rq-vt",
+							children: permission.text
+						}), /* @__PURE__ */ jsx(Icon, {
+							name: "chevron",
+							className: "rq-chev"
+						})]
+					})]
+				})
+			})
+		]
+	});
+}
+/** The deadline, then the two choices, the same size. */
+function Decide({ r, busy, error, no, yes, onDecide }) {
+	const soon = new Date(r.expires_at).getTime() - Date.now() < 2 * DAY;
+	return /* @__PURE__ */ jsxs(DecisionBar, {
+		look: "b",
+		children: [
+			/* @__PURE__ */ jsxs("p", {
+				className: "rq-due" + (soon ? " soon" : ""),
+				"data-due": true,
+				children: [
+					/* @__PURE__ */ jsx(Icon, { name: "clock" }),
+					"Waits until ",
+					when(r.expires_at)
+				]
+			}),
+			/* @__PURE__ */ jsx(FormError, { error }),
+			/* @__PURE__ */ jsxs("div", {
+				className: "acts pair",
+				children: [/* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "b tint",
+					"data-decide": "reject",
+					onClick: () => onDecide(false),
+					disabled: busy,
+					children: no
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "b primary",
+					"data-decide": "approve",
+					onClick: () => onDecide(true),
+					disabled: busy,
+					children: yes
+				})]
+			})
+		]
+	});
+}
+/** Results to check or an action to confirm for someone else's agent, from your account. */
+function ResultCard({ review: r, onDone }) {
+	if (r.yours) return /* @__PURE__ */ jsx(YoursCard, {
+		review: r,
+		onDone
+	});
+	return /* @__PURE__ */ jsx(OwnerCard, {
+		review: r,
+		onDone
+	});
+}
+function OwnerCard({ review: r, onDone }) {
+	const { setup } = useReady();
+	const toast = useToast();
+	const { leaving, leave } = useLeaving();
+	const submit = useSubmit();
+	const inbox = useInbox();
+	const mutation = r.effect === "mutation";
+	const name = r.requester?.display_name || "Someone";
+	const first = firstName(name);
+	const connector = reviewConnector(r, setup);
+	const { snapshot, error, count, many, things } = useSnapshot(r, connector);
+	const blocking = useRequestBlocking(r.requester ? {
+		name,
+		handle: r.requester.handle,
+		requestId: r.grant_id
+	} : null, first);
+	const decide = (approve) => void submit.run(async () => {
+		const answer = await api("/v1/reviews/" + r.review_id, "POST", { approve });
+		inbox.settle(r.review_id);
+		toast(approve ? mutation ? decidedWords(answer?.status, "Approved. It runs now.") : `Sent to ${first}.` : mutation ? "Not done." : "Not sent. Nothing was shared.", approve ? "happy" : "down");
+		leave(approve, "");
+		onDone?.();
+	});
+	const [no, yes] = mutation ? writeWords(connector) : ["Don’t send", `Send to ${first}`];
+	return /* @__PURE__ */ jsxs("article", {
+		className: "rq rv5" + (leaving ? leaving.ok ? " sail" : " sink" : ""),
+		"data-review": r.review_id,
+		"aria-label": `${mutation ? "Action to confirm" : "Results to check"}: ${templateName(setup, r.template)}`,
+		children: [
+			/* @__PURE__ */ jsx(RequestHead, {
+				title: mutation ? `${first} ${reviewText(r.template, true)}` : `${first} is waiting for your ${many}`,
+				person: r.requester ? {
+					id: r.requester.id,
+					name,
+					handle: r.requester.handle,
+					to: paths$1.person("out", r.requester.id),
+					label: `${name}, @${r.requester.handle}`
+				} : null,
+				why: r.purpose ? {
+					text: r.purpose,
+					who: `What ${possessive(first)} agent said`
+				} : null,
+				say: r.requester ? { id: r.requester.id } : void 0,
+				more: blocking.menu
+			}),
+			/* @__PURE__ */ jsx(Card, {
+				r,
+				label: mutation ? `What ${possessive(first)} agent would do` : `What ${first} would get`,
+				headline: mutation ? doing(r.template) : count === null ? `Your ${many}` : count === 0 ? `No ${many}` : /* @__PURE__ */ jsx("b", { children: things }),
+				connector,
+				snapshot,
+				error,
+				permission: {
+					to: paths$1.permission("out", r.grant_id),
+					text: templateName(setup, r.template) + (r.account ? ` · ${r.account}` : "")
+				},
+				children: snapshot && (mutation ? /* @__PURE__ */ jsx(ActionContent, {
+					content: snapshot.content,
+					bindings: snapshot.bindings,
+					template: snapshot.template,
+					setup
+				}) : /* @__PURE__ */ jsx(ReviewContent, {
+					content: snapshot.content,
+					template: snapshot.template,
+					setup
+				}))
+			}),
+			/* @__PURE__ */ jsxs("p", {
+				className: "rv-next",
+				"data-review-why": true,
+				children: [/* @__PURE__ */ jsx(Icon, { name: "status" }), mutation ? `You chose to confirm each one first. Nothing happens until you do; then ${possessive(first)} agent does exactly this${snapshot?.account ? `, from ${snapshot.account}` : ""}.` : `You chose to check each result first. Nothing is shared until you send it; then ${first} gets exactly ${count === 1 ? "this" : "these"}, nothing more.`]
+			}),
+			/* @__PURE__ */ jsx(Decide, {
+				r,
+				busy: submit.busy || !!leaving || !snapshot,
+				error: submit.error,
+				no,
+				yes,
+				onDecide: decide
+			}),
+			blocking.foot,
+			blocking.dialogs
+		]
+	});
+}
+/**
+* One use by one of your own agents, held because you set it to Ask me on a
+* permission you hold: what it would get or do, in whose data and from which
+* permission, and Don't give or Give. When the owner also checks results,
+* giving passes them to the owner, who decides last.
+*/
+function YoursCard({ review: r, onDone }) {
+	const { setup, me } = useReady();
+	const toast = useToast();
+	const { leaving, leave } = useLeaving();
+	const submit = useSubmit();
+	const inbox = useInbox();
+	const mutation = r.effect === "mutation";
+	const connector = reviewConnector(r, setup);
+	const owner = r.owner;
+	const mine = !!owner && owner.id === me.id;
+	const who = reviewAssistant(r);
+	const assistant = who.name === "Your agent" ? "your agent" : who.name;
+	const ownerFirst = owner ? firstName(owner.display_name) : "";
+	const { snapshot, error, count, many, things } = useSnapshot(r, connector);
+	const whose = owner && !mine ? possessive(owner.display_name) : "your";
+	const decide = (approve) => void submit.run(async () => {
+		const answer = await api("/v1/reviews/" + r.review_id, "POST", { approve });
+		inbox.settle(r.review_id);
+		const passed = approve && answer?.status === "pending_review";
+		toast(!approve ? "Not given. Nothing was shared." : passed ? `Confirmed. ${ownerFirst || "The owner"} checks it next.` : mutation ? decidedWords(answer?.status, "Confirmed. It runs now.") : "Given to " + assistant + ".", approve ? "happy" : "down");
+		leave(approve, "");
+		onDone?.();
+	});
+	return /* @__PURE__ */ jsxs("article", {
+		className: "rq rv5 rv-yours" + (leaving ? leaving.ok ? " sail" : " sink" : ""),
+		"data-review": r.review_id,
+		"data-yours": true,
+		"aria-label": `Confirm one use by ${assistant}`,
+		children: [
+			/* @__PURE__ */ jsx(RequestHead, {
+				title: capital$1(mutation ? `${assistant} ${reviewText(r.template, true).replace(/ as you$/, owner && !mine ? ` from ${whose} account` : " as you")}` : `${assistant} is waiting for ${whose} ${many}`),
+				person: null,
+				status: { text: /* @__PURE__ */ jsxs("span", {
+					className: "rv-in",
+					"data-review-whose": true,
+					children: [owner && !mine ? /* @__PURE__ */ jsxs(Fragment$1, { children: [
+						/* @__PURE__ */ jsx(Avatar, {
+							id: owner.id,
+							name: owner.display_name
+						}),
+						"In ",
+						/* @__PURE__ */ jsx("b", { children: possessive(owner.display_name) }),
+						" ",
+						thingOf(connector)
+					] }) : /* @__PURE__ */ jsxs(Fragment$1, { children: ["In your ", thingOf(connector)] }), ", from a permission you use"]
+				}) },
+				why: r.purpose ? {
+					text: r.purpose,
+					who: `What ${who.name} said`
+				} : null
+			}),
+			/* @__PURE__ */ jsx(Card, {
+				r,
+				label: mutation ? `What ${assistant} would do` : `What ${assistant} would get`,
+				headline: mutation ? doing(r.template) : count === null ? `${capital$1(whose)} ${many}` : count === 0 ? `No ${many}` : /* @__PURE__ */ jsx("b", { children: things }),
+				connector,
+				snapshot,
+				error,
+				permission: {
+					to: paths$1.permission("in", r.grant_id),
+					text: templateName(setup, r.template)
+				},
+				children: snapshot && (mutation ? /* @__PURE__ */ jsx(ActionContent, {
+					content: snapshot.content,
+					bindings: snapshot.bindings,
+					template: snapshot.template,
+					setup
+				}) : /* @__PURE__ */ jsx(ReviewContent, {
+					content: snapshot.content,
+					template: snapshot.template,
+					setup,
+					openDocs: !owner || mine
+				}))
+			}),
+			/* @__PURE__ */ jsxs("p", {
+				className: "rv-next",
+				"data-review-why": true,
+				children: [/* @__PURE__ */ jsx(Icon, { name: "status" }), /* @__PURE__ */ jsxs("span", { children: [
+					mutation ? `Nothing runs until you confirm it.` : `Nothing reaches ${assistant} until you give it.`,
+					" You asked to confirm each time ",
+					assistant,
+					" uses this.",
+					" ",
+					/* @__PURE__ */ jsx(Link, {
+						to: paths$1.permission("in", r.grant_id),
+						children: "Change"
+					})
+				] })]
+			}),
+			/* @__PURE__ */ jsx(Decide, {
+				r,
+				busy: submit.busy || !!leaving || !snapshot,
+				error: submit.error,
+				no: mutation ? "Don’t run" : "Don’t give",
+				yes: mutation ? "Confirm and run" : count ? `Give ${things}` : "Give these results",
+				onDecide: decide
+			})
+		]
+	});
+}
+var doing;
+var init_ResultCard = __esmMin((() => {
+	init_api();
+	init_format();
+	init_plain();
+	init_App();
+	init_router$1();
+	init_session$1();
+	init_bits();
+	init_icons();
+	init_assistants();
+	init_Records();
+	init_Decision();
+	init_Head();
+	init_RequestCard();
+	init_blocking();
+	doing = (template) => capital$1(reviewText(template, true).replace(/^wants to /, ""));
+}));
+//#endregion
+//#region app/pages/YourAccounts.tsx
+/**
+* Your accounts as the poll lists them, with the accounts disconnected for
+* good that only the permissions' load still has; undefined until the poll
+* has answered once.
+*/
+function useAccounts(out) {
+	const inbox = useInbox();
+	return useMemo(() => {
+		if (!inbox.loaded) return void 0;
+		const known = new Set(inbox.connections.map((c) => c.id));
+		return [...inbox.connections, ...(out?.connections ?? []).filter((c) => !known.has(c.id))];
+	}, [
+		inbox.loaded,
+		inbox.connections,
+		out
+	]);
+}
+var init_YourAccounts = __esmMin((() => {
+	init_App();
+}));
+//#endregion
+//#region app/pages/Home.tsx
+/**
+* What an admin still has to set up, until it is done: a service people
+* connect their accounts with, and email. Each line opens Server admin.
+*/
+function FinishSetup() {
+	const { setup } = useReady();
+	if (!setup.admin) return null;
+	const services = setup.connectors.length === 0;
+	const email = setup.email_set_up === false;
+	if (!services && !email) return null;
+	return /* @__PURE__ */ jsxs("section", {
+		className: "hsec",
+		"aria-labelledby": "h-setup",
+		"data-finish-setup": true,
+		children: [/* @__PURE__ */ jsx("h2", {
+			id: "h-setup",
+			children: "Finish setting up"
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "slist",
+			children: [services && /* @__PURE__ */ jsxs(Link, {
+				className: "srow add-row",
+				to: "/app/admin/services",
+				"data-setup-left": "services",
+				children: [
+					/* @__PURE__ */ jsx(Tile, {
+						icon: "plug",
+						className: "av tile-av"
+					}),
+					/* @__PURE__ */ jsxs("span", {
+						className: "t",
+						children: [
+							/* @__PURE__ */ jsx(NameLine, { name: "Set up a service, such as Google" }),
+							" ",
+							/* @__PURE__ */ jsx("span", {
+								className: "d",
+								children: "Then people can connect their accounts and share from them."
+							})
+						]
+					}),
+					/* @__PURE__ */ jsx("span", { className: "r" }),
+					/* @__PURE__ */ jsx("span", {
+						className: "go",
+						"aria-hidden": "true"
+					})
+				]
+			}), email && /* @__PURE__ */ jsxs(Link, {
+				className: "srow add-row",
+				to: "/app/admin/email",
+				"data-setup-left": "email",
+				children: [
+					/* @__PURE__ */ jsx(Tile, {
+						icon: "mail",
+						className: "av tile-av"
+					}),
+					/* @__PURE__ */ jsxs("span", {
+						className: "t",
+						children: [
+							/* @__PURE__ */ jsx(NameLine, { name: "Set up email" }),
+							" ",
+							/* @__PURE__ */ jsx("span", {
+								className: "d",
+								children: "Then invites and news of requests reach people by email."
+							})
+						]
+					}),
+					/* @__PURE__ */ jsx("span", { className: "r" }),
+					/* @__PURE__ */ jsx("span", {
+						className: "go",
+						"aria-hidden": "true"
+					})
+				]
+			})]
+		})]
+	});
+}
+/**
+* For admins: each change Embassys central made to the server's settings,
+* until an admin dismisses theirs (D149, D161). Their phones and email are
+* told too; this is for an admin with neither at hand.
+*/
+function SettingsNotices() {
+	const { setup } = useReady();
+	const { changed } = useSession();
+	const dismiss = useSubmit();
+	const notices = useLoad(async () => setup.admin ? (await api("/v1/admin/notices")).notices : [], [setup.admin]);
+	if (!notices.data?.length) return null;
+	return /* @__PURE__ */ jsxs("section", {
+		className: "hsec settings-notices",
+		"aria-label": "Changes to this server",
+		"data-settings-notices": true,
+		children: [notices.data.map((n) => /* @__PURE__ */ jsxs(Notice, { children: [/* @__PURE__ */ jsxs("p", { children: [
+			/* @__PURE__ */ jsx("b", { children: n.text }),
+			" ",
+			/* @__PURE__ */ jsxs("span", {
+				className: "note",
+				children: [capital$1(ago(n.created_at)), "."]
+			})
+		] }), /* @__PURE__ */ jsxs("div", {
+			className: "acts-row",
+			children: [/* @__PURE__ */ jsx(Link, {
+				className: "b sm",
+				to: "/app/admin/server",
+				children: "Server settings"
+			}), /* @__PURE__ */ jsx("button", {
+				type: "button",
+				className: "b sm quiet",
+				disabled: dismiss.busy,
+				onClick: () => void dismiss.run(async () => {
+					await api(`/v1/admin/notices/${encodeURIComponent(n.id)}/dismiss`, "POST", {});
+					changed();
+				}),
+				children: "Dismiss"
+			})]
+		})] }, n.id)), /* @__PURE__ */ jsx(FormError, { error: dismiss.error })]
+	});
+}
+/**
+* For admins: other servers whose key is not the one first seen (D205).
+* Calls to and from one stop until an admin trusts its new key.
+*/
+function ServerKeyNotices() {
+	const { setup } = useReady();
+	const { changed } = useSession();
+	const trust = useSubmit();
+	const servers = useLoad(async () => setup.admin ? (await api("/v1/admin/federation/keys")).changed : [], [setup.admin]);
+	if (!servers.data?.length) return null;
+	return /* @__PURE__ */ jsxs("section", {
+		className: "hsec settings-notices",
+		"aria-label": "Other servers' keys",
+		"data-server-keys": true,
+		children: [servers.data.map((s) => /* @__PURE__ */ jsxs(Notice, { children: [/* @__PURE__ */ jsxs("p", { children: [
+			/* @__PURE__ */ jsxs("b", { children: [s.server, "’s key changed."] }),
+			" Calls to and from it stop until you trust its new key. Trust it only if ",
+			s.server,
+			"’s admin says they changed it. ",
+			/* @__PURE__ */ jsxs("span", {
+				className: "note",
+				children: [capital$1(ago(s.seen_at)), "."]
+			})
+		] }), /* @__PURE__ */ jsx("div", {
+			className: "acts-row",
+			children: /* @__PURE__ */ jsx("button", {
+				type: "button",
+				className: "b sm",
+				disabled: trust.busy,
+				onClick: () => void trust.run(async () => {
+					await api(`/v1/admin/federation/keys/${encodeURIComponent(s.server)}/trust`, "POST", {});
+					servers.reload();
+					changed();
+				}),
+				children: "Trust new key"
+			})
+		})] }, s.server)), /* @__PURE__ */ jsx(FormError, { error: trust.error })]
+	});
+}
+/**
+* A browser or phone asking to unlock the person's accounts (D206), on every
+* other device of theirs: approve it with the code it shows, or decline.
+*/
+function NewDeviceNotice() {
+	const keys = useKeys();
+	const decline = useSubmit();
+	const [open, setOpen] = useState(false);
+	const join = keys.data?.join;
+	if (!join || askedHere(join)) return null;
+	return /* @__PURE__ */ jsxs("section", {
+		className: "hsec settings-notices",
+		"aria-label": "New device",
+		"data-device-join": true,
+		children: [
+			/* @__PURE__ */ jsxs(Notice, { children: [/* @__PURE__ */ jsxs("p", { children: [/* @__PURE__ */ jsxs("b", { children: [join.name, " wants to unlock your accounts."] }), " Approve it only if it’s yours and you can see its code."] }), /* @__PURE__ */ jsxs("div", {
+				className: "acts-row",
+				children: [/* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "b sm primary",
+					onClick: () => setOpen(true),
+					children: "Approve"
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "b sm quiet",
+					disabled: decline.busy,
+					onClick: () => void decline.run(async () => {
+						await endJoin();
+						keys.reload();
+					}),
+					children: "Decline"
+				})]
+			})] }),
+			/* @__PURE__ */ jsx(FormError, { error: decline.error }),
+			/* @__PURE__ */ jsx(ApproveJoinDialog, {
+				open,
+				join,
+				onClose: () => setOpen(false),
+				done: keys.reload
+			})
+		]
+	});
+}
+/**
+* Home beside what waits (D254): on a wide screen, Home and the request or
+* result you chose side by side, the soonest to expire until you choose, and
+* the next one once you decide. Narrower, or with nothing waiting, Home alone
+* and each item at its own address.
+*/
+function HomeSplit({ selected, children }) {
+	const wide = useWide();
+	const inbox = useInbox();
+	const items = useMemo(() => waitingItems(inbox), [inbox.requests, inbox.reviews]);
+	const first = wide && !selected ? items[0] : void 0;
+	const item = children ?? (first && (first.kind === "review" ? /* @__PURE__ */ jsx(ReviewPage, { id: first.id }) : /* @__PURE__ */ jsx(RequestPage, { id: first.id })));
+	const shown = item ? /* @__PURE__ */ jsx(Fragment, { children: item }, selected ?? first?.id) : void 0;
+	return /* @__PURE__ */ jsx(Split, {
+		className: "home-split",
+		chosen: !!selected,
+		list: /* @__PURE__ */ jsx(HomePage, { chosen: selected ?? first?.id }),
+		item: shown
+	});
+}
+function HomePage({ chosen } = {}) {
+	const { me } = useReady();
+	const guest = useGuest();
+	const inbox = useInbox();
+	const out = useQueryLoad(directionLoad("out"));
+	const week = useQueryLoad(weekLoad("owner"));
+	const credentials = useQueryLoad(credentialsLoad(guest));
+	const [focus, setFocus] = useSearchParam("focus", "");
+	const [all, setAll] = useState(false);
+	const [busy, setBusy] = useState(false);
+	const items = useMemo(() => waitingItems(inbox), [inbox.requests, inbox.reviews]);
+	const reconnects = inbox.connections.filter(needsReconnect);
+	const joining = useJoining();
+	const many = useMemo(() => manyAccountKinds(inbox.connections), [inbox.connections]);
+	useEffect(() => {
+		if (!focus || !(inbox.loaded || inbox.failed)) return;
+		const item = items.find((i) => i.id === focus);
+		if (item) navigate(item.kind === "review" ? paths$1.review(item.id) : paths$1.request(item.id), { replace: true });
+		else setFocus("");
+	}, [
+		focus,
+		inbox.loaded,
+		inbox.failed
+	]);
+	const shown = all ? items : items.slice(0, NEEDS_SHOWN);
+	const showAll = async () => {
+		setAll(true);
+		if (!inbox.more || busy) return;
+		setBusy(true);
+		try {
+			await inbox.loadMore();
+		} catch {} finally {
+			setBusy(false);
+		}
+	};
+	const left = inbox.total - items.length;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "home2",
+		children: [
+			/* @__PURE__ */ jsx(PageTitle, {
+				kind: "home",
+				title: "Home"
+			}),
+			/* @__PURE__ */ jsx(SettingsNotices, {}),
+			/* @__PURE__ */ jsx(ServerKeyNotices, {}),
+			/* @__PURE__ */ jsx(NewDeviceNotice, {}),
+			/* @__PURE__ */ jsx(FinishSetup, {}),
+			/* @__PURE__ */ jsx(ThisWeek, {
+				out: out.data,
+				error: out.error,
+				week: week.data ?? (week.loading ? void 0 : null)
+			}),
+			reconnects.length > 0 && /* @__PURE__ */ jsx(Reconnects, { reconnects }),
+			!(inbox.loaded && items.length === 0 && !joining.length) && /* @__PURE__ */ jsxs("section", {
+				className: "hsec",
+				"aria-labelledby": "h-needs",
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "hsh",
+					children: [/* @__PURE__ */ jsx("h2", {
+						id: "h-needs",
+						children: "Needs you"
+					}), inbox.total + joining.length > 0 && /* @__PURE__ */ jsx("span", {
+						className: "n",
+						children: num(inbox.total + (joining.length ? 1 : 0))
+					})]
+				}), items.length > 0 || joining.length > 0 ? /* @__PURE__ */ jsxs("ul", {
+					className: "slist hlist",
+					children: [
+						shown.map((i) => {
+							if (i.review?.yours) return /* @__PURE__ */ jsx(YoursRow, {
+								on: i.id === chosen,
+								r: i.review,
+								who: reviewAssistant(i.review),
+								owner: i.review.owner ?? void 0,
+								me: me.id
+							}, i.id);
+							const name = i.who.display_name;
+							const purpose = i.request?.purpose ?? i.review?.purpose ?? "";
+							const what = i.request ? "wants to " + askText(i.request.template_ref, i.request.params, i.request.template_name, i.request.search) : reviewText(i.review.template, i.review.effect === "mutation");
+							const to = i.request ? paths$1.request(i.id) : paths$1.review(i.id);
+							const reviewed = i.review?.account ? inbox.connections.find((c) => c.external_account_label === i.review.account) : void 0;
+							const from = reviewed && many.has(reviewed.connector_slug) ? i.review.account : "";
+							const line = [
+								i.who.handle && "@" + i.who.handle,
+								from,
+								purpose && `“${purpose}”`
+							].filter(Boolean).join(" · ");
+							return /* @__PURE__ */ jsx("li", {
+								className: "hrow-li",
+								"data-waiting": i.id,
+								"data-kind": i.kind,
+								children: /* @__PURE__ */ jsxs(Link, {
+									className: "hrow" + (i.id === chosen ? " on" : ""),
+									to,
+									title: purpose ? `“${purpose}”` : void 0,
+									"aria-current": i.id === chosen ? "true" : void 0,
+									children: [
+										/* @__PURE__ */ jsxs("span", {
+											className: "face",
+											children: [/* @__PURE__ */ jsx(Avatar, {
+												id: i.who.id,
+												name
+											}), i.review ? /* @__PURE__ */ jsx("span", {
+												className: "face-b" + (i.review.effect === "mutation" ? " act" : ""),
+												"aria-hidden": "true",
+												children: /* @__PURE__ */ jsx(Icon, { name: i.review.effect === "mutation" ? "send" : "status" })
+											}) : /* @__PURE__ */ jsx("span", {
+												className: "face-b agent",
+												"aria-hidden": "true",
+												children: /* @__PURE__ */ jsx(AgentFace, {
+													brand: brandOfMaker(i.request?.agent_maker),
+													color: colorFor(i.who.id)
+												})
+											})]
+										}),
+										/* @__PURE__ */ jsxs("span", {
+											className: "t",
+											children: [/* @__PURE__ */ jsxs("span", {
+												className: "t1",
+												children: [
+													/* @__PURE__ */ jsx("b", { children: name }),
+													" ",
+													what
+												]
+											}), line && /* @__PURE__ */ jsx("span", {
+												className: "t2",
+												children: line
+											})]
+										}),
+										/* @__PURE__ */ jsx(Due, { at: i.expires })
+									]
+								})
+							}, i.id);
+						}),
+						(!all ? items.length > NEEDS_SHOWN || inbox.more : inbox.more) && /* @__PURE__ */ jsx("li", {
+							className: "grp-more-li",
+							children: /* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "grp-more",
+								"data-show-all": true,
+								onClick: showAll,
+								disabled: busy,
+								children: !all ? `Show all ${num(inbox.total)}` : left > 0 ? `Show more · ${num(left)} not shown yet` : "Show more"
+							})
+						}),
+						all && !inbox.more && items.length > NEEDS_SHOWN && /* @__PURE__ */ jsx("li", {
+							className: "grp-more-li",
+							children: /* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "grp-more",
+								onClick: () => setAll(false),
+								children: "Show fewer"
+							})
+						}),
+						joining.length > 0 && /* @__PURE__ */ jsx(JoiningRow, { names: joining })
+					]
+				}) : inbox.failed ? /* @__PURE__ */ jsx(Notice, { children: "Couldn’t check what needs you. Trying again." }) : /* @__PURE__ */ jsx(SkRows, { n: 2 })]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: guest ? "hduo one" : "hduo",
+				children: [/* @__PURE__ */ jsx(Connectors, { out: out.data }), !guest && /* @__PURE__ */ jsx(Agents, { credentials })]
+			}),
+			!guest && /* @__PURE__ */ jsx(Developers, {})
+		]
+	});
+}
+/** Embassy's addition (D222): the developer portal, for whoever has saved a connector here. */
+function Developers() {
+	const { setup } = useReady();
+	if (!setup.developers || !setup.developer) return null;
+	return /* @__PURE__ */ jsxs("section", {
+		className: "hsec",
+		"aria-labelledby": "h-developers",
+		children: [/* @__PURE__ */ jsx("div", {
+			className: "hsh",
+			children: /* @__PURE__ */ jsx("h2", {
+				id: "h-developers",
+				children: "Custom connectors"
+			})
+		}), /* @__PURE__ */ jsx("div", {
+			className: "slist hcard",
+			children: /* @__PURE__ */ jsxs(Link, {
+				className: "hrow",
+				to: "/app/developers",
+				"data-developers": true,
+				children: [
+					/* @__PURE__ */ jsx(Tile, {
+						icon: "plug",
+						className: "lead soft"
+					}),
+					/* @__PURE__ */ jsxs("span", {
+						className: "t",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "t1",
+							children: /* @__PURE__ */ jsx("b", { children: "Your connectors" })
+						}), /* @__PURE__ */ jsx("span", {
+							className: "t2",
+							children: "Make and edit connectors for services of your own"
+						})]
+					}),
+					/* @__PURE__ */ jsx(Icon, {
+						name: "chevron",
+						className: "hchev"
+					})
+				]
+			})
+		})]
+	});
+}
+/**
+* When a decision is due: "Decide by 17:40" in red within a day, else
+* "Decide by tomorrow 17:40" or "Decide by Thu 13:00" in grey.
+*/
+function Due({ at }) {
+	const soon = new Date(at).getTime() - Date.now() < DAY;
+	return /* @__PURE__ */ jsxs("span", {
+		className: "hdue" + (soon ? " soon" : ""),
+		title: decideBy(at),
+		children: ["Decide by ", when(at)]
+	});
+}
+/**
+* One of your agents waiting for you to confirm one use of a permission you
+* hold (Ask me): its mark with a tick, "ChatGPT asks you first", and whose
+* data it is. The page opens the same result check as anyone else's.
+*/
+function YoursRow({ r, who, owner, me, on }) {
+	const mutation = r.effect === "mutation";
+	const whose = !owner ? "" : owner.id === me ? "your " : possessive(owner.display_name) + " ";
+	const line = whose ? "In " + whose + thingOf(reviewConnector(r)) : capital$1(plainName(r.template, "") || "One use to confirm");
+	return /* @__PURE__ */ jsx("li", {
+		className: "hrow-li",
+		"data-waiting": r.review_id,
+		"data-kind": "review",
+		"data-yours": true,
+		children: /* @__PURE__ */ jsxs(Link, {
+			className: "hrow" + (on ? " on" : ""),
+			to: paths$1.review(r.review_id),
+			title: r.purpose ? `“${r.purpose}”` : void 0,
+			"aria-current": on ? "true" : void 0,
+			children: [
+				/* @__PURE__ */ jsxs("span", {
+					className: "face",
+					children: [/* @__PURE__ */ jsx(Agent, { color: colorFor(who.id ?? me) }), /* @__PURE__ */ jsx("span", {
+						className: "face-b" + (mutation ? " act" : ""),
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ jsx(Icon, { name: mutation ? "send" : "status" })
+					})]
+				}),
+				/* @__PURE__ */ jsxs("span", {
+					className: "t",
+					children: [/* @__PURE__ */ jsxs("span", {
+						className: "t1",
+						children: [/* @__PURE__ */ jsx("b", { children: who.name }), " asks you first"]
+					}), /* @__PURE__ */ jsx("span", {
+						className: "t2",
+						children: line
+					})]
+				}),
+				/* @__PURE__ */ jsx(Due, { at: r.expires_at })
+			]
+		})
+	});
+}
+/**
+* One note per sign-in that needs signing in again, above Needs you: the
+* account is yours to fix, so it says what waits on it.
+*/
+function Reconnects({ reconnects }) {
+	const inbox = useInbox();
+	return /* @__PURE__ */ jsx("div", {
+		className: "hnotes",
+		children: bySignIn(reconnects).map((s) => {
+			const c = s.services[0];
+			const slugs = new Set(s.services.map((x) => x.connector_slug));
+			const waiting = inbox.requests.filter((r) => slugs.has(r.connector_slug)).length;
+			return /* @__PURE__ */ jsxs("div", {
+				className: "hnote",
+				"data-reconnect": c.id,
+				children: [
+					/* @__PURE__ */ jsx(AccountTile, {
+						slug: c.connector_slug,
+						name: c.connector_display_name,
+						size: "lg"
+					}),
+					/* @__PURE__ */ jsxs("span", {
+						className: "t",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "t1",
+							children: /* @__PURE__ */ jsxs("b", { children: [
+								"Sign in to ",
+								providerName(c),
+								" again"
+							] })
+						}), /* @__PURE__ */ jsx("span", {
+							className: "t2",
+							children: [waiting > 0 && `${plural(waiting, "request waits", "requests wait")} until you do`, s.label].filter(Boolean).join(" · ")
+						})]
+					}),
+					/* @__PURE__ */ jsx(Link, {
+						className: "b sm",
+						to: paths$1.connections(),
+						"aria-label": `Reconnect ${c.connector_display_name}, ${c.external_account_label}`,
+						children: "Reconnect"
+					})
+				]
+			}, s.key);
+		})
+	});
+}
+/** For admins, the names of the people waiting to join this server (D146); none for anyone else. */
+function useJoining() {
+	const { setup } = useReady();
+	return (useLoad(async () => setup.admin ? await api("/v1/admin") : null, [setup.admin]).data?.people ?? []).filter((p) => p.approval === "pending").map((p) => p.name || p.email);
+}
+/** One row for everyone waiting to join, at the end of Needs you: it opens People. */
+function JoiningRow({ names }) {
+	const who = names.length > 3 ? `${names.slice(0, 2).join(", ")} and ${num(names.length - 2)} others` : joinAnd(names);
+	return /* @__PURE__ */ jsx("li", {
+		className: "hrow-li",
+		"data-joining": true,
+		children: /* @__PURE__ */ jsxs(Link, {
+			className: "hrow",
+			to: "/app/admin/people",
+			children: [/* @__PURE__ */ jsx(Tile, {
+				icon: "users",
+				className: "lead soft"
+			}), /* @__PURE__ */ jsxs("span", {
+				className: "t",
+				children: [/* @__PURE__ */ jsxs("span", {
+					className: "t1",
+					children: [
+						/* @__PURE__ */ jsx("b", { children: who }),
+						" ",
+						names.length === 1 ? "wants" : "want",
+						" to join this server"
+					]
+				}), /* @__PURE__ */ jsx("span", {
+					className: "t2",
+					children: "You’re an admin · approve or decline"
+				})]
+			})]
+		})
+	});
+}
+/**
+* This week's uses of your data: the total, how many came through share
+* links, what was stopped, and a bar a day. With daily counts the total is the
+* bars' sum. `week` is undefined while it loads and null if it failed. The
+* whole of it opens Activity. It names nobody: who used what is Activity's
+* (2026-11-03; "by Max and Riley" before).
+*/
+function ThisWeek({ out, error, week }) {
+	const t = out && week !== void 0 ? weekTotals(out, week) : null;
+	const bars = week ? weekBars(week) : null;
+	const links = t ? throughLinks(t.links, "owner") : "";
+	if (!t) return error ? /* @__PURE__ */ jsx(Notice, {
+		tone: "error",
+		children: error
+	}) : /* @__PURE__ */ jsx(SkWeek, {});
+	const line = [t.total > 0 ? "" : "Nobody used what you share this week", links].filter(Boolean);
+	return /* @__PURE__ */ jsxs(Link, {
+		className: "home-hero" + (t.total ? "" : " zero"),
+		to: paths$1.activity(),
+		"aria-labelledby": "h-week",
+		"data-week": true,
+		children: [/* @__PURE__ */ jsxs("span", {
+			className: "hero-t",
+			children: [
+				/* @__PURE__ */ jsx("h2", {
+					id: "h-week",
+					children: "This week"
+				}),
+				/* @__PURE__ */ jsxs("span", {
+					className: "hn",
+					children: [num(t.total), /* @__PURE__ */ jsx("small", { children: t.total === 1 ? "time your data was used" : "times your data was used" })]
+				}),
+				(line.length > 0 || t.stopped > 0) && /* @__PURE__ */ jsxs("span", {
+					className: "hu",
+					children: [line.join(" · "), t.stopped > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [line.length > 0 && " · ", /* @__PURE__ */ jsxs("em", {
+						className: "amb-t",
+						"data-stopped": true,
+						children: [num(t.stopped), " stopped"]
+					})] })]
+				})
+			]
+		}), bars && /* @__PURE__ */ jsx(WeekBars, {
+			values: bars.map((b) => b.n),
+			days: bars.map((b) => longWeekday(b.d).slice(0, 1)),
+			label: "Uses per day this week: " + bars.map((b) => `${longWeekday(b.d)} ${num(b.n)}`).join(", ")
+		})]
+	});
+}
+/**
+* The foot of a Home card: the first step, and See all only when the card is
+* capped, that is when its page lists more than the card shows.
+*/
+function Foot({ add, to, label, shown, total }) {
+	return /* @__PURE__ */ jsxs("div", {
+		className: "hfoot",
+		children: [/* @__PURE__ */ jsxs(Link, {
+			className: "hadd",
+			to: add,
+			children: [/* @__PURE__ */ jsx(Tile, {
+				icon: "plus",
+				className: "lead dash"
+			}), label]
+		}), total > shown && /* @__PURE__ */ jsxs(Link, {
+			className: "hall",
+			to,
+			"data-see-all": true,
+			children: ["See all ", num(total)]
+		})]
+	});
+}
+/**
+* Your connectors, a row per sign-in (D156), those that need signing in again
+* first: the first three, then Add a connector and See all.
+*/
+function Connectors({ out }) {
+	const connections = useAccounts(out);
+	const all = listedSignIns((connections ?? []).filter((c) => !isBuiltIn(c.connector_slug)));
+	const signIns = all.map((s) => ({
+		s,
+		c: firstOf(s)
+	})).filter(({ c }) => c.status === "connected" || needsReconnect(c)).sort((a, b) => Number(needsReconnect(b.c)) - Number(needsReconnect(a.c)));
+	return /* @__PURE__ */ jsxs("section", {
+		className: "hsec",
+		"aria-labelledby": "h-accounts",
+		children: [/* @__PURE__ */ jsx("div", {
+			className: "hsh",
+			children: /* @__PURE__ */ jsx("h2", {
+				id: "h-accounts",
+				children: "Connectors"
+			})
+		}), !connections ? /* @__PURE__ */ jsx(SkRows, {
+			n: 2,
+			tile: true
+		}) : !signIns.length ? /* @__PURE__ */ jsx(Empty, {
+			title: "No connectors yet",
+			icon: "plug",
+			action: /* @__PURE__ */ jsx(Link, {
+				className: "b sm tint",
+				to: paths$1.connections() + "?add=1",
+				"data-add-account": true,
+				children: "Add"
+			}),
+			children: "Share Google or your location."
+		}) : /* @__PURE__ */ jsxs("div", {
+			className: "slist hcard",
+			children: [signIns.slice(0, SHOWN).map(({ s, c }) => {
+				const name = providerName(c);
+				const fix = needsReconnect(c) ? "Sign in again" : c.status === "connected" ? "" : "Disconnected";
+				const device = isLocationDevice(c.connector_slug);
+				return /* @__PURE__ */ jsxs(Link, {
+					className: "hrow",
+					to: paths$1.connection(c.id),
+					"data-account": c.id,
+					children: [
+						/* @__PURE__ */ jsx(AccountTile, {
+							slug: c.connector_slug,
+							name: c.connector_display_name,
+							warn: !!fix,
+							size: "lg"
+						}),
+						/* @__PURE__ */ jsxs("span", {
+							className: "t",
+							children: [
+								/* @__PURE__ */ jsx("span", {
+									className: "t1",
+									children: /* @__PURE__ */ jsx("b", { children: device ? name : s.label })
+								}),
+								/* @__PURE__ */ jsx("span", {
+									className: "t2",
+									children: device ? "From " + s.label : providerLine(s.services, name)
+								}),
+								limitsLine(s.services) && /* @__PURE__ */ jsx("span", {
+									className: "t2",
+									"data-connector-limits": true,
+									children: limitsLine(s.services)
+								})
+							]
+						}),
+						fix && /* @__PURE__ */ jsx(Status, {
+							tone: "amb",
+							children: fix
+						})
+					]
+				}, s.key);
+			}), /* @__PURE__ */ jsx(Foot, {
+				add: paths$1.connections() + "?add=1",
+				to: paths$1.connections(),
+				label: "Add a connector",
+				shown: Math.min(signIns.length, SHOWN),
+				total: all.length
+			})]
+		})]
+	});
+}
+/** Your agents, the most recently used first: the first three, then Connect an agent and See all. */
+function Agents({ credentials }) {
+	const live = liveAssistants(credentials.data ?? []).sort((a, b) => (b.last_used_at ?? "").localeCompare(a.last_used_at ?? ""));
+	return /* @__PURE__ */ jsxs("section", {
+		className: "hsec",
+		"aria-labelledby": "h-assistants",
+		children: [/* @__PURE__ */ jsx("div", {
+			className: "hsh",
+			children: /* @__PURE__ */ jsx("h2", {
+				id: "h-assistants",
+				children: "Agents"
+			})
+		}), !credentials.data ? credentials.error ? /* @__PURE__ */ jsx(Notice, {
+			tone: "error",
+			children: credentials.error
+		}) : /* @__PURE__ */ jsx(SkRows, { n: 2 }) : !live.length ? /* @__PURE__ */ jsx(Empty, {
+			title: "No agents yet",
+			icon: "bot",
+			action: /* @__PURE__ */ jsx(Link, {
+				className: "b sm tint",
+				to: paths$1.agents(),
+				children: "Connect"
+			}),
+			children: "Claude, ChatGPT or another agent."
+		}) : /* @__PURE__ */ jsxs("div", {
+			className: "slist hcard",
+			children: [live.slice(0, SHOWN).map((c) => /* @__PURE__ */ jsxs(Link, {
+				className: "hrow",
+				to: hasAccountAccess(c) ? paths$1.assistant(c.id) : paths$1.agents(),
+				"data-assistant": c.id,
+				children: [/* @__PURE__ */ jsx(AgentFace, {
+					brand: brandOfClient(c.client_id),
+					color: colorFor(c.id)
+				}), /* @__PURE__ */ jsxs("span", {
+					className: "t",
+					children: [/* @__PURE__ */ jsx("span", {
+						className: "t1",
+						children: /* @__PURE__ */ jsx("b", { children: assistantName(c) })
+					}), /* @__PURE__ */ jsx("span", {
+						className: "t2",
+						children: c.last_used_at ? "Last used " + ago(c.last_used_at) : "Never used"
+					})]
+				})]
+			}, c.id)), /* @__PURE__ */ jsx(Foot, {
+				add: paths$1.agents(),
+				to: paths$1.agents(),
+				label: "Connect an agent",
+				shown: Math.min(live.length, SHOWN),
+				total: credentials.data?.length ?? 0
+			})]
+		})]
+	});
+}
+var NEEDS_SHOWN, SHOWN;
+var init_Home = __esmMin((() => {
+	init_agentMark();
+	init_App();
+	init_format();
+	init_plain();
+	init_router$1();
+	init_queries();
+	init_session$1();
+	init_api();
+	init_types();
+	init_bits();
+	init_Bars();
+	init_icons();
+	init_entities();
+	init_Skeleton();
+	init_title();
+	init_split();
+	init_Request();
+	init_ResultCard();
+	init_assistants();
+	init_model();
+	init_rows$1();
+	init_signIns();
+	init_YourAccounts();
+	init_keys();
+	init_secret_key();
+	NEEDS_SHOWN = 10;
+	SHOWN = 3;
+}));
+//#endregion
+//#region start/routes/_workspace/home.tsx?tsr-split=component
+var home_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$15 });
+var SplitComponent$15;
+var init_home$1 = __esmMin((() => {
+	init_Home();
+	SplitComponent$15 = () => /* @__PURE__ */ jsx(HomeSplit, {});
+}));
+//#endregion
+//#region start/routes/_workspace/home.tsx
+var $$splitComponentImporter$37, Route$39;
+var init_home = __esmMin((() => {
+	init_model();
+	init_queries();
+	$$splitComponentImporter$37 = () => Promise.resolve().then(() => (init_home$1(), home_exports));
+	Route$39 = createFileRoute("/_workspace/home")({
+		loader: ({ context }) => prefetch(context, (guest) => [
+			directionLoad("out", guest),
+			weekLoad("owner"),
+			credentialsLoad(guest)
+		]),
+		component: lazyRouteComponent($$splitComponentImporter$37, "component")
+	});
+}));
+//#endregion
+//#region start/routes/_workspace/people.tsx?tsr-split=component
+var people_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$14 });
+var SplitComponent$14;
+var init_people$2 = __esmMin((() => {
+	init_People();
+	SplitComponent$14 = () => /* @__PURE__ */ jsx(PeopleSplit, {});
+}));
+//#endregion
+//#region start/routes/_workspace/people.tsx
+var $$splitComponentImporter$36, Route$38;
+var init_people$1 = __esmMin((() => {
+	init_model();
+	init_queries();
+	$$splitComponentImporter$36 = () => Promise.resolve().then(() => (init_people$2(), people_exports));
+	Route$38 = createFileRoute("/_workspace/people")({
+		loader: ({ context }) => prefetch(context, (guest) => [directionLoad("out", guest), directionLoad("in", guest)]),
+		component: lazyRouteComponent($$splitComponentImporter$36, "component")
+	});
+}));
+//#endregion
+//#region app/pages/Legal.tsx
+function LegalPage({ doc }) {
+	const { data, error } = useQuery(legalQuery);
+	if (error) return /* @__PURE__ */ jsx(Notice, {
+		tone: "error",
+		children: error.message
+	});
+	if (!data) return /* @__PURE__ */ jsx(Loading, {});
+	return /* @__PURE__ */ jsx("div", {
+		className: "narrow legal",
+		children: doc === "privacy" ? /* @__PURE__ */ jsx(Privacy, { legal: data }) : /* @__PURE__ */ jsx(Terms, { legal: data })
+	});
+}
+function Contact({ legal }) {
+	return legal.contact ? /* @__PURE__ */ jsx("a", {
+		href: `mailto:${legal.contact}`,
+		children: legal.contact
+	}) : /* @__PURE__ */ jsx(Fragment$1, { children: "the person who invited you" });
+}
+function Privacy({ legal }) {
+	const name = legal.server_name;
+	return /* @__PURE__ */ jsxs("article", {
+		className: "pane legal-doc",
+		children: [
+			/* @__PURE__ */ jsxs("h1", { children: ["Privacy at ", name] }),
+			/* @__PURE__ */ jsx("p", {
+				className: "note",
+				children: legal.public_url
+			}),
+			/* @__PURE__ */ jsxs("p", { children: [
+				name,
+				" is a private server run by ",
+				/* @__PURE__ */ jsx(Contact, { legal }),
+				" for the people they invite. It runs Embassy, open-source software that lets the AI agents you choose use the accounts you connect, with every use recorded. Embassys, the makers of Embassy, do not run this server and cannot see its data."
+			] }),
+			/* @__PURE__ */ jsx("h2", { children: "What it keeps" }),
+			/* @__PURE__ */ jsxs("ul", { children: [
+				/* @__PURE__ */ jsx("li", { children: "Your account: your name, email address and a hash of your password, and your sign-in sessions with the browser and IP address they came from." }),
+				/* @__PURE__ */ jsx("li", { children: "Accounts you connect, such as Google: the account’s ID and email address, and the tokens it gives this server, stored encrypted." }),
+				/* @__PURE__ */ jsx("li", { children: "The agents you allow, and a log of each request they or you make: who asked, for what kind of data, when, and whether it worked. The log does not keep the data itself." })
+			] }),
+			/* @__PURE__ */ jsx("h2", { children: "Google data" }),
+			/* @__PURE__ */ jsxs("p", { children: [
+				"If you connect a Google account, the server reads its data, such as your calendar, only when you or an agent you allowed asks, to answer that request, and passes the answer to whoever asked. It does not store that data, sell it or use it for anything else. ",
+				name,
+				"’s use and transfer of information received from Google APIs adheres to the",
+				" ",
+				/* @__PURE__ */ jsx("a", {
+					href: "https://developers.google.com/terms/api-services-user-data-policy",
+					children: "Google API Services User Data Policy"
+				}),
+				", including the Limited Use requirements."
+			] }),
+			/* @__PURE__ */ jsx("h2", { children: "Who else sees it" }),
+			/* @__PURE__ */ jsxs("ul", { children: [
+				/* @__PURE__ */ jsx("li", { children: "The hosting provider this server runs on processes its requests and stores its database." }),
+				/* @__PURE__ */ jsx("li", { children: "The agents you allow receive the answers to their requests." }),
+				legal.mail_via !== null && /* @__PURE__ */ jsxs("li", { children: [
+					"Invites and password links are emailed through ",
+					legal.mail_via === "central" ? `${legal.central_name ?? "its"} central` : legal.mail_via,
+					", which sees the address and the link in each message."
+				] })
+			] }),
+			/* @__PURE__ */ jsx("h2", { children: "Your choices" }),
+			/* @__PURE__ */ jsxs("p", { children: [
+				"Disconnect an account at any time; the server deletes its tokens and asks the provider to revoke them. Delete your account, and everything about you, on your account page; it happens at once. Questions go to ",
+				/* @__PURE__ */ jsx(Contact, { legal }),
+				"."
+			] }),
+			/* @__PURE__ */ jsxs("p", {
+				className: "note",
+				children: [
+					/* @__PURE__ */ jsx("a", {
+						href: "/terms",
+						children: "Terms"
+					}),
+					" · ",
+					/* @__PURE__ */ jsx(Link, {
+						to: paths$1.home(),
+						children: name
+					})
+				]
+			})
+		]
+	});
+}
+function Terms({ legal }) {
+	const name = legal.server_name;
+	return /* @__PURE__ */ jsxs("article", {
+		className: "pane legal-doc",
+		children: [
+			/* @__PURE__ */ jsxs("h1", { children: ["Terms of ", name] }),
+			/* @__PURE__ */ jsx("p", {
+				className: "note",
+				children: legal.public_url
+			}),
+			/* @__PURE__ */ jsxs("p", { children: [
+				name,
+				" is a private server run by ",
+				/* @__PURE__ */ jsx(Contact, { legal }),
+				". You can use it if they invited you."
+			] }),
+			/* @__PURE__ */ jsxs("ul", { children: [
+				/* @__PURE__ */ jsx("li", { children: "Connect only accounts that are yours, and allow only agents you trust with them. You are responsible for what you ask them to do." }),
+				/* @__PURE__ */ jsx("li", { children: "The admin can change or stop the server and remove accounts at any time." }),
+				/* @__PURE__ */ jsx("li", { children: "The server is provided as it is, without any warranty. The admin is not liable for lost data, missed events or what agents do with the access you give them." }),
+				/* @__PURE__ */ jsxs("li", { children: [
+					"How the server handles your data is in its ",
+					/* @__PURE__ */ jsx("a", {
+						href: "/privacy",
+						children: "privacy policy"
+					}),
+					"."
+				] })
+			] }),
+			/* @__PURE__ */ jsxs("p", { children: [
+				"Questions go to ",
+				/* @__PURE__ */ jsx(Contact, { legal }),
+				"."
+			] }),
+			/* @__PURE__ */ jsxs("p", {
+				className: "note",
+				children: [
+					/* @__PURE__ */ jsx("a", {
+						href: "/privacy",
+						children: "Privacy"
+					}),
+					" · ",
+					/* @__PURE__ */ jsx(Link, {
+						to: paths$1.home(),
+						children: name
+					})
+				]
+			})
+		]
+	});
+}
+var legalQuery;
+var init_Legal = __esmMin((() => {
+	init_api();
+	init_router$1();
+	init_bits();
+	legalQuery = {
+		queryKey: ["legal"],
+		queryFn: () => api("/app/api/legal")
+	};
+}));
+//#endregion
+//#region start/routes/_workspace/privacy.tsx?tsr-split=component
+var privacy_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$13 });
+var SplitComponent$13;
+var init_privacy$1 = __esmMin((() => {
+	init_Legal();
+	SplitComponent$13 = () => /* @__PURE__ */ jsx(LegalPage, { doc: "privacy" });
+}));
+//#endregion
+//#region start/routes/_workspace/privacy.tsx
+var $$splitComponentImporter$35, Route$37;
+var init_privacy = __esmMin((() => {
+	init_Legal();
+	$$splitComponentImporter$35 = () => Promise.resolve().then(() => (init_privacy$1(), privacy_exports));
+	Route$37 = createFileRoute("/_workspace/privacy")({
+		loader: ({ context }) => context.queryClient.ensureQueryData(legalQuery),
+		component: lazyRouteComponent($$splitComponentImporter$35, "component")
+	});
+}));
+//#endregion
+//#region start/routes/_workspace/terms.tsx?tsr-split=component
+var terms_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$12 });
+var SplitComponent$12;
+var init_terms$1 = __esmMin((() => {
+	init_Legal();
+	SplitComponent$12 = () => /* @__PURE__ */ jsx(LegalPage, { doc: "terms" });
+}));
+//#endregion
+//#region start/routes/_workspace/terms.tsx
+var $$splitComponentImporter$34, Route$36;
+var init_terms = __esmMin((() => {
+	init_Legal();
+	$$splitComponentImporter$34 = () => Promise.resolve().then(() => (init_terms$1(), terms_exports));
+	Route$36 = createFileRoute("/_workspace/terms")({
+		loader: ({ context }) => context.queryClient.ensureQueryData(legalQuery),
+		component: lazyRouteComponent($$splitComponentImporter$34, "component")
+	});
+}));
+//#endregion
 //#region start/routes/connections.callback.tsx?tsr-split=component
 var connections_callback_exports = /* @__PURE__ */ __exportAll({ component: () => Callback });
 /** The page a connection was started from: only a path inside the app. */
@@ -23034,410 +27785,12 @@ var init_servers_return = __esmMin((() => {
 	});
 }));
 //#endregion
-//#region app/pages/Activity.tsx
-/** The first page's address: one account is asked of the service, a sign-in's several and an agent are kept here. */
-function usesPath(role, f = {}) {
-	const accounts = f.account ? f.account.split(",") : [];
-	return "/v1/access-log" + query({
-		role,
-		limit: PAGE,
-		counterpart: f.person,
-		grant_id: f.grant,
-		connection_id: role === "owner" && accounts.length === 1 ? accounts[0] : void 0
-	});
-}
-function ActivityPage() {
-	const [role, setRole] = useSearchParam("role", "owner");
-	const [person] = useSearchParam("person", "");
-	const [grant] = useSearchParam("grant", "");
-	const [account] = useSearchParam("account", "");
-	const [agent] = useSearchParam("agent", "");
-	const guest = useGuest();
-	const r = role === "requester" && !guest ? "requester" : "owner";
-	return /* @__PURE__ */ jsxs("div", {
-		className: "narrow wide activity act2",
-		children: [
-			/* @__PURE__ */ jsx(PageTitle, {
-				kind: "activity",
-				title: "Activity",
-				children: /* @__PURE__ */ jsx("p", {
-					className: "lede-line",
-					children: r === "owner" ? "Who used what you share, and when. It never shows the emails or events themselves." : "What your agents used of what others share with you. It never shows the emails or events themselves."
-				})
-			}),
-			!guest && /* @__PURE__ */ jsx("div", {
-				className: "act-tools",
-				children: /* @__PURE__ */ jsxs("div", {
-					className: "seg view-seg",
-					role: "group",
-					"aria-label": "Whose activity",
-					children: [/* @__PURE__ */ jsx("button", {
-						type: "button",
-						"aria-pressed": r === "owner",
-						onClick: () => setRole("owner"),
-						children: "Your data"
-					}), /* @__PURE__ */ jsx("button", {
-						type: "button",
-						"aria-pressed": r === "requester",
-						onClick: () => setRole("requester"),
-						children: "Theirs"
-					})]
-				})
-			}),
-			/* @__PURE__ */ jsx(EveryUse, {
-				role: r,
-				person,
-				grant,
-				account,
-				agent
-			}, [
-				r,
-				person,
-				grant,
-				account,
-				agent
-			].join(" "))
-		]
-	});
-}
-/** Every use, grouped by day, with the chips and Find a person; Show older loads the next page. */
-function EveryUse({ role, person, grant, account, agent }) {
-	const guest = useGuest();
-	const perms = useQueryLoad(directionLoad(role === "owner" ? "out" : "in"));
-	const credentials = useQueryLoad(credentialsLoad(guest));
-	const path = usesPath(role, {
-		person,
-		grant,
-		account
-	});
-	const first = useQueryLoad(usesLoad(path));
-	const [older, setOlder] = useState(null);
-	const [error, setError] = useState("");
-	const [busy, setBusy] = useState(false);
-	const [kind, setKind] = useState("");
-	const [q, setQ] = useState("");
-	const needle = useDebounced(q.trim().toLowerCase());
-	const uses = older && older.from === first.data ? older.uses : first.data;
-	const all = useMemo(() => {
-		const accounts = account ? account.split(",") : [];
-		return (uses?.rows ?? []).filter((e) => (accounts.length < 2 || accounts.includes(e.connection_id ?? "")) && (!agent || e.credential_id === agent));
-	}, [
-		uses,
-		account,
-		agent
-	]);
-	const loadMore = async () => {
-		if (!uses || !first.data || busy) return;
-		setBusy(true);
-		try {
-			const r = await apiPage(uses.cursor ? withCursor(path, uses.cursor) : path + "&" + query({ until: uses.rows.at(-1)?.occurred_at }).slice(1));
-			setOlder({
-				from: first.data,
-				uses: {
-					rows: [...uses.rows, ...r.items],
-					cursor: r.next,
-					more: !!r.next || !uses.cursor && r.items.length === PAGE
-				}
-			});
-			setError("");
-		} catch (e) {
-			setError(e.message);
-		} finally {
-			setBusy(false);
-		}
-	};
-	const ctx = useMemo(() => contextOf(perms.data, credentials.data), [perms.data, credentials.data]);
-	const stopped = all.filter((e) => isUse(e) && e.outcome !== "ok").length;
-	const kinds = useMemo(() => [...new Set(all.map(kindOf$1).filter(Boolean))].sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99)), [all]);
-	const rows = all.filter((e) => (!kind || (kind === "stopped" ? isUse(e) && e.outcome !== "ok" : kindOf$1(e) === kind)) && (!needle || matchesAny(needle, whoOf(e, role, ctx).name)));
-	const days = /* @__PURE__ */ new Map();
-	for (const e of rows) {
-		const key = new Date(e.occurred_at).toDateString();
-		const list = days.get(key);
-		if (list) list.push(e);
-		else days.set(key, [e]);
-	}
-	const label = (d) => sameDay$1(d, /* @__PURE__ */ new Date()) ? "Today" : sameDay$1(d, /* @__PURE__ */ new Date(Date.now() - 864e5)) ? "Yesterday" : longWeekday(d) + " " + d.toLocaleDateString(void 0, {
-		day: "numeric",
-		month: "short"
-	});
-	const filtered = person || grant || account || agent;
-	const filterName = filterOf({
-		person,
-		grant,
-		account,
-		agent
-	}, perms.data, credentials.data);
-	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
-		filtered ? /* @__PURE__ */ jsx("div", {
-			className: "ychips act-filter",
-			children: /* @__PURE__ */ jsxs(Link, {
-				className: "ychip on",
-				to: paths$1.activity() + (role === "requester" ? "?role=requester" : ""),
-				"aria-label": "Showing " + filterName + ". Show everything",
-				"data-filter": true,
-				children: [filterName, /* @__PURE__ */ jsx(Icon, { name: "cross" })]
-			})
-		}) : null,
-		(all.length > 0 || needle) && /* @__PURE__ */ jsxs("div", {
-			className: "act-chips",
-			children: [/* @__PURE__ */ jsxs("div", {
-				className: "ychips",
-				role: "group",
-				"aria-label": "Show",
-				children: [
-					(stopped > 0 || kinds.length > 1) && /* @__PURE__ */ jsx("button", {
-						type: "button",
-						className: "ychip",
-						"aria-pressed": !kind,
-						onClick: () => setKind(""),
-						children: "All"
-					}),
-					stopped > 0 && /* @__PURE__ */ jsxs("button", {
-						type: "button",
-						className: "ychip stop",
-						"aria-pressed": kind === "stopped",
-						onClick: () => setKind(kind === "stopped" ? "" : "stopped"),
-						"data-chip-stopped": true,
-						children: ["Stopped ", /* @__PURE__ */ jsx("span", {
-							className: "n",
-							children: num(stopped)
-						})]
-					}),
-					kinds.length > 1 && kinds.map((k) => /* @__PURE__ */ jsxs("button", {
-						type: "button",
-						className: "ychip",
-						"aria-pressed": kind === k,
-						onClick: () => setKind(kind === k ? "" : k),
-						children: [/* @__PURE__ */ jsx(Icon, { name: kindIcon(all.find((e) => kindOf$1(e) === k)?.connector_slug) }), k]
-					}, k))
-				]
-			}), !filtered && /* @__PURE__ */ jsx(ListFilter, {
-				label: "Find a person",
-				value: q,
-				onChange: setQ
-			})]
-		}),
-		!first.data ? first.error ? /* @__PURE__ */ jsx(Notice, {
-			tone: "error",
-			children: first.error
-		}) : /* @__PURE__ */ jsx(Loading, {}) : rows.length ? [...days].map(([key, list]) => /* @__PURE__ */ jsxs("section", {
-			className: "hsec day-sec",
-			"aria-label": label(new Date(key)),
-			children: [/* @__PURE__ */ jsxs("h2", { children: [
-				label(new Date(key)),
-				" ",
-				dayCount(list) && /* @__PURE__ */ jsx("span", {
-					className: "c",
-					"data-day-count": true,
-					children: dayCount(list)
-				})
-			] }), /* @__PURE__ */ jsx("div", {
-				className: "slist hcard uses2",
-				children: list.map((e, i) => /* @__PURE__ */ jsx(UseRow, {
-					e,
-					role,
-					ctx
-				}, e.trace_id + i))
-			})]
-		}, key)) : all.length || needle ? /* @__PURE__ */ jsx(Empty, {
-			title: "Nothing matches",
-			children: "Try another person or chip, or show older uses."
-		}) : /* @__PURE__ */ jsx(Empty, {
-			title: "No activity yet",
-			icon: "pulse",
-			children: role === "owner" ? "When someone’s agent uses what you share, you’ll see who, when and how much." : "When one of your agents uses what someone shares with you, it shows here."
-		}),
-		uses?.more && /* @__PURE__ */ jsxs("div", {
-			className: "more-lnk",
-			children: [/* @__PURE__ */ jsx("button", {
-				type: "button",
-				className: "lnk",
-				onClick: loadMore,
-				disabled: busy,
-				children: "Show older"
-			}), error && /* @__PURE__ */ jsx("p", {
-				className: "form-error",
-				children: error
-			})]
-		})
-	] });
-}
-/** What a filtered list shows, by name: a permission, a person, an account or an agent. */
-function filterOf(f, d, credentials) {
-	if (f.grant) {
-		const p = d?.perms.find((x) => x.g.grant_id === f.grant);
-		if (!p) return "One permission";
-		const name = plainName(p.g.template, p.g.template_name, p.g.search);
-		return p.self ? name : `${name} · ${firstName(p.person.display_name)}`;
-	}
-	if (f.person) return d?.perms.find((x) => x.person.id === f.person)?.person.display_name ?? "One person";
-	if (f.account) {
-		const ids = f.account.split(",");
-		return (d?.connections.find((x) => ids.includes(x.id)))?.external_account_label || "One account";
-	}
-	const agent = credentials?.find((c) => c.id === f.agent);
-	return agent ? assistantName(agent) : "One agent";
-}
-function contextOf(d, credentials) {
-	const kinds = /* @__PURE__ */ new Map();
-	for (const c of d?.connections ?? []) kinds.set(c.connector_slug, (kinds.get(c.connector_slug) ?? 0) + 1);
-	return {
-		perms: new Map((d?.perms ?? []).map((p) => [p.g.grant_id, p])),
-		links: d?.links ?? [],
-		agents: new Map((credentials ?? []).map((c) => [c.id, c])),
-		many: new Set([...kinds].filter(([, n]) => n > 1).map(([k]) => k))
-	};
-}
-/**
-* Who a use is about: on your data, the person whose agent used it (or a
-* link's holder, named by the link while it is live, D161); on what you used,
-* the agent of yours that asked, and the person who shares it.
-*/
-function whoOf(e, role, ctx) {
-	const perm = ctx.perms.get(e.grant_id);
-	if (role === "requester") {
-		const agent = e.credential_id ? ctx.agents.get(e.credential_id) : void 0;
-		return {
-			name: agent ? assistantName(agent) : "Your agent",
-			id: perm?.person.id ?? e.grant_id,
-			other: perm && !perm.self ? perm.person.display_name : void 0
-		};
-	}
-	if (perm?.self) return {
-		name: "Your agent",
-		id: perm.person.id
-	};
-	if (e.requester?.display_name) return {
-		name: e.requester.display_name,
-		id: e.requester.id ?? e.grant_id
-	};
-	if (viaLink(e)) {
-		const label = e.share_link_id ? ctx.links.find((l) => l.id === e.share_link_id)?.label : null;
-		return {
-			name: label ? `Someone with your link “${label}”` : "Someone with a share link",
-			id: e.share_link_id ?? e.grant_id
-		};
-	}
-	return {
-		name: "An agent",
-		id: e.grant_id
-	};
-}
-/** The line under a use: why it was stopped, or what it was under and from where. */
-function detailOf(e, role, ctx, setup) {
-	if (isAccountChange(e)) return accountChangeNote(e, role);
-	if (e.outcome !== "ok") return denialText(e) + " Nothing was shared.";
-	const perm = ctx.perms.get(e.grant_id);
-	const limit = perm ? limitSummary(scopeOf(perm.g, role === "owner" ? "out" : "in"), setup) : "";
-	const from = role === "requester" ? whoOf(e, role, ctx).other : void 0;
-	const acct = role === "owner" && e.account && ctx.many.has(e.connector_slug ?? "") ? e.account : "";
-	return [
-		from ? "From " + from : "",
-		limit,
-		acct
-	].filter(Boolean).join(" · ");
-}
-/** One use: when, who, what they did and under what, and the kind of data at the right; a stopped one in amber. */
-function UseRow({ e, role, ctx }) {
-	const { setup } = useReady();
-	const at = new Date(e.occurred_at);
-	const change = isAccountChange(e);
-	const stopped = !change && e.outcome !== "ok";
-	const who = whoOf(e, role, ctx);
-	const perm = ctx.perms.get(e.grant_id);
-	const sentence = change ? accountChangeText(e, role, perm?.person.display_name) : usedPhrase(e, perm?.g.template, role);
-	const detail = detailOf(e, role, ctx, setup);
-	return /* @__PURE__ */ jsxs(Link, {
-		className: "hrow use2" + (stopped ? " stopped" : ""),
-		to: change ? paths$1.permission(role === "owner" ? "out" : "in", e.grant_id) : paths$1.entry(role, e),
-		"data-outcome": change ? e.action : e.outcome === "ok" ? "ok" : "stopped",
-		children: [
-			/* @__PURE__ */ jsx("span", {
-				className: "hwhen",
-				children: time$1(at)
-			}),
-			stopped ? /* @__PURE__ */ jsx("span", {
-				className: "lead soft amb",
-				"aria-hidden": "true",
-				children: /* @__PURE__ */ jsx(Icon, { name: "alert" })
-			}) : /* @__PURE__ */ jsx("span", {
-				className: "face",
-				children: /* @__PURE__ */ jsx(Avatar, {
-					id: who.id,
-					name: role === "requester" ? who.other ?? who.name : who.name
-				})
-			}),
-			/* @__PURE__ */ jsxs("span", {
-				className: "t",
-				children: [/* @__PURE__ */ jsx("span", {
-					className: "t1",
-					children: change ? sentence : /* @__PURE__ */ jsxs(Fragment$1, { children: [
-						/* @__PURE__ */ jsx("b", { children: who.name }),
-						" ",
-						stopped && failedUpstream(e) ? "did not go through" : sentence
-					] })
-				}), /* @__PURE__ */ jsxs("span", {
-					className: "t2",
-					children: [/* @__PURE__ */ jsxs("span", {
-						className: "tw",
-						children: [time$1(at), detail ? " · " : ""]
-					}), detail]
-				})]
-			}),
-			!stopped && !change && e.connector_slug && /* @__PURE__ */ jsx("span", {
-				className: "hkind",
-				"aria-hidden": "true",
-				children: /* @__PURE__ */ jsx(Icon, { name: kindIcon(e.connector_slug) })
-			})
-		]
-	});
-}
-var PAGE, usesLoad, kindOf$1, ORDER;
-var init_Activity = __esmMin((() => {
-	init_api();
-	init_format();
-	init_plain();
-	init_router$1();
-	init_queries();
-	init_session$1();
-	init_types();
-	init_bits();
-	init_icons();
-	init_lists();
-	init_Scope();
-	init_title();
-	init_model();
-	init_rows$1();
-	PAGE = 100;
-	usesLoad = (path) => ({
-		queryKey: ["access-log", path],
-		queryFn: async () => {
-			const r = await apiPage(path);
-			return {
-				rows: r.items,
-				cursor: r.next,
-				more: !!r.next || r.items.length === PAGE
-			};
-		}
-	});
-	kindOf$1 = (e) => e.connector_slug ? capability(e.connector_slug) : "";
-	ORDER = [
-		"Calendar",
-		"Email",
-		"Location",
-		"Documents",
-		"Files",
-		"Contact details"
-	];
-}));
-//#endregion
 //#region start/routes/_workspace/activity.index.tsx?tsr-split=component
 var activity_index_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$11 });
 var SplitComponent$11;
 var init_activity_index$1 = __esmMin((() => {
 	init_Activity();
-	SplitComponent$11 = ActivityPage;
+	SplitComponent$11 = FirstUsePane;
 }));
 //#endregion
 //#region start/routes/_workspace/activity.index.tsx
@@ -23462,204 +27815,6 @@ var init_activity_index = __esmMin((() => {
 		}),
 		component: lazyRouteComponent($$splitComponentImporter$28, "component")
 	});
-}));
-//#endregion
-//#region app/ui/SupportDetails.tsx
-function SupportDetails({ items, children }) {
-	const shown = items.filter(([, value]) => value);
-	if (!shown.length && !children) return null;
-	return /* @__PURE__ */ jsxs("details", {
-		className: "support",
-		"data-support": true,
-		children: [
-			/* @__PURE__ */ jsx("summary", { children: "Details for support" }),
-			/* @__PURE__ */ jsx("dl", {
-				className: "box facts",
-				children: shown.map(([label, value]) => /* @__PURE__ */ jsx(CopyRow, {
-					label,
-					value
-				}, label))
-			}),
-			children
-		]
-	});
-}
-function CopyRow({ label, value }) {
-	const [copied, setCopied] = useState(false);
-	const code = useRef(null);
-	return /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: label }), /* @__PURE__ */ jsxs("dd", {
-		className: "trace",
-		children: [/* @__PURE__ */ jsx("code", {
-			ref: code,
-			children: value
-		}), /* @__PURE__ */ jsx("button", {
-			type: "button",
-			className: "b sm quiet",
-			onClick: async () => setCopied(await copyText(value, code.current)),
-			children: copied ? "Copied" : "Copy"
-		})]
-	})] });
-}
-var init_SupportDetails = __esmMin((() => {
-	init_bits();
-}));
-//#endregion
-//#region app/pages/ActivityEntry.tsx
-function ActivityEntryPage({ trace }) {
-	const { setup } = useReady();
-	const { version } = useSession();
-	const guest = useGuest();
-	const [role] = useSearchParam("role", "owner");
-	const [grant] = useSearchParam("grant", "");
-	const [at] = useSearchParam("at", "");
-	const r = role === "requester" ? "requester" : "owner";
-	const dir = r === "owner" ? "out" : "in";
-	const entry = useLoad(async () => {
-		const moment = new Date(at).getTime();
-		const window = Number.isFinite(moment) ? {
-			since: (/* @__PURE__ */ new Date(moment - 1e3)).toISOString(),
-			until: new Date(moment + 1e3).toISOString()
-		} : {};
-		return (await api("/v1/access-log" + query({
-			role: r,
-			grant_id: grant,
-			limit: 200,
-			...window
-		}))).find((x) => x.trace_id === trace) ?? null;
-	}, [
-		trace,
-		r,
-		grant,
-		at
-	]);
-	const perms = useLoad(() => cachedDirection(dir, version), [dir, version]);
-	const credentials = useQueryLoad(credentialsLoad(guest));
-	const ctx = useMemo(() => contextOf(perms.data, credentials.data), [perms.data, credentials.data]);
-	const back = /* @__PURE__ */ jsxs(Link, {
-		className: "back-lnk",
-		to: paths$1.activity() + (r === "requester" ? "?role=requester" : ""),
-		children: [/* @__PURE__ */ jsx(Icon, { name: "back" }), "Activity"]
-	});
-	if (entry.data === void 0) return /* @__PURE__ */ jsxs("div", {
-		className: "narrow wide detail",
-		children: [back, entry.error ? /* @__PURE__ */ jsx(Notice, {
-			tone: "error",
-			children: entry.error
-		}) : /* @__PURE__ */ jsx(Loading, {})]
-	});
-	const e = entry.data;
-	if (!e) return /* @__PURE__ */ jsxs("div", {
-		className: "narrow wide detail",
-		children: [back, /* @__PURE__ */ jsx(Notice, { children: "This use is no longer in Activity." })]
-	});
-	const allowed = e.outcome === "ok";
-	const failed = failedUpstream(e);
-	const perm = ctx.perms.get(e.grant_id);
-	const who = whoOf(e, r, ctx);
-	const change = isAccountChange(e);
-	const headline = change ? accountChangeText(e, r, perm?.person.display_name) : `${who.name} ${allowed ? usedPhrase(e, perm?.g.template, r) : failed ? "did not go through" : "was stopped"}`;
-	const limit = perm ? limitSummary(scopeOf(perm.g, dir), setup) : "";
-	const agent = r === "requester" ? who.name : "";
-	const first = perm ? firstName(perm.person.display_name) : "";
-	return /* @__PURE__ */ jsxs("div", {
-		className: "narrow wide detail",
-		children: [back, /* @__PURE__ */ jsxs("div", {
-			className: "pd entry-page en2",
-			children: [
-				/* @__PURE__ */ jsxs("div", {
-					className: "pd-h",
-					children: [allowed || change ? /* @__PURE__ */ jsx(Avatar, {
-						id: who.id,
-						name: r === "requester" ? who.other ?? who.name : who.name
-					}) : /* @__PURE__ */ jsx("span", {
-						className: "entry-mark ref",
-						"aria-hidden": "true",
-						children: /* @__PURE__ */ jsx(Icon, { name: "alert" })
-					}), /* @__PURE__ */ jsxs("div", {
-						className: "t",
-						children: [/* @__PURE__ */ jsx("h1", {
-							className: "nm",
-							children: capital$1(headline)
-						}), /* @__PURE__ */ jsx("span", {
-							className: "sub",
-							children: onDay(new Date(e.occurred_at))
-						})]
-					})]
-				}),
-				!allowed && /* @__PURE__ */ jsx("div", {
-					className: "hnote",
-					"data-entry-stopped": true,
-					children: /* @__PURE__ */ jsxs("span", {
-						className: "t",
-						children: [
-							/* @__PURE__ */ jsx("b", { children: "Nothing was shared." }),
-							" ",
-							denialText(e)
-						]
-					})
-				}),
-				/* @__PURE__ */ jsxs("dl", {
-					className: "box facts",
-					children: [
-						limit && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "What" }), /* @__PURE__ */ jsx("dd", { children: limit })] }),
-						e.fields_returned.length > 0 && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Parts" }), /* @__PURE__ */ jsx("dd", { children: e.fields_returned.map((f) => fieldLabel(setup, f, e.connector_slug ?? "")).join(", ") })] }),
-						e.account && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Account" }), /* @__PURE__ */ jsx("dd", {
-							"data-use-account": true,
-							children: e.account
-						})] }),
-						r === "requester" && who.other && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "From" }), /* @__PURE__ */ jsx("dd", { children: who.other })] }),
-						agent && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Agent" }), /* @__PURE__ */ jsx("dd", { children: agent })] }),
-						viaLink(e) ? /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Through" }), /* @__PURE__ */ jsx("dd", { children: /* @__PURE__ */ jsx(Link, {
-							to: paths$1.links("out"),
-							children: "A share link"
-						}) })] }) : perm && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Permission" }), /* @__PURE__ */ jsx("dd", { children: /* @__PURE__ */ jsx(Link, {
-							to: paths$1.permission(dir, perm.g.grant_id),
-							children: plainName(perm.g.template, perm.g.template_name, perm.g.search)
-						}) })] }),
-						e.connector_slug && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: r === "owner" ? "Service" : "Information" }), /* @__PURE__ */ jsx("dd", { children: r === "owner" ? serviceName(e.connector_slug) : capability(e.connector_slug) })] })
-					]
-				}),
-				!allowed && !failed && r === "owner" && perm && !perm.self && /* @__PURE__ */ jsxs(Link, {
-					className: "pp-end en-change",
-					to: paths$1.permission(dir, perm.g.grant_id),
-					"data-entry-change": true,
-					children: [
-						"Change what ",
-						first,
-						" can see"
-					]
-				}),
-				/* @__PURE__ */ jsx(SupportDetails, { items: [
-					["Time", e.occurred_at],
-					["Trace ID", e.trace_id],
-					["Reason code", e.denial_reason ?? ""]
-				] })
-			]
-		})]
-	});
-}
-/** "Today at 12:04", "Yesterday at 09:30", "Monday 3 Nov at 18:20". */
-function onDay(d) {
-	return `${sameDay$1(d, /* @__PURE__ */ new Date()) ? "Today" : sameDay$1(d, /* @__PURE__ */ new Date(Date.now() - 864e5)) ? "Yesterday" : longWeekday(d) + " " + d.toLocaleDateString(void 0, {
-		day: "numeric",
-		month: "short"
-	})} at ${time$1(d)}`;
-}
-var init_ActivityEntry = __esmMin((() => {
-	init_api();
-	init_format();
-	init_plain();
-	init_router$1();
-	init_queries();
-	init_session$1();
-	init_types();
-	init_bits();
-	init_icons();
-	init_Scope();
-	init_SupportDetails();
-	init_Activity();
-	init_model();
-	init_rows$1();
 }));
 //#endregion
 //#region start/routes/_workspace/activity.$id.tsx?tsr-split=component
@@ -24553,7 +28708,7 @@ function CustomConnectors({ mode }) {
 	});
 }
 /** The default limiter's numbers and the notification caps (D136). */
-function Limits$1({ limits }) {
+function Limits({ limits }) {
 	return /* @__PURE__ */ jsxs("div", {
 		role: "group",
 		"aria-label": "Limits",
@@ -24736,7 +28891,7 @@ function Server({ data }) {
 					})] }),
 					data.listed && /* @__PURE__ */ jsx("p", {
 						className: "note",
-						children: LISTED$1[data.listed](central)
+						children: LISTED[data.listed](central)
 					}),
 					/* @__PURE__ */ jsx(FormError, { error: federation.error || back.error }),
 					/* @__PURE__ */ jsxs("div", {
@@ -24843,7 +28998,7 @@ function Server({ data }) {
 					}),
 					/* @__PURE__ */ jsx(WriteReview, { minutes: data.writeReviewMinutes }),
 					/* @__PURE__ */ jsx(CustomConnectors, { mode: data.customConnectors }),
-					/* @__PURE__ */ jsx(Limits$1, { limits: data.limits }),
+					/* @__PURE__ */ jsx(Limits, { limits: data.limits }),
 					/* @__PURE__ */ jsx(FormError, { error: save.error }),
 					/* @__PURE__ */ jsx("div", {
 						className: "acts-row",
@@ -24866,11 +29021,11 @@ function Server({ data }) {
 		})
 	] });
 }
-var LISTED$1, WAITS, LIMITS, NOTIFICATION_CAPS;
+var LISTED, WAITS, LIMITS, NOTIFICATION_CAPS;
 var init_server = __esmMin((() => {
 	init_bits();
 	init_shared();
-	LISTED$1 = {
+	LISTED = {
 		active: (central) => `Listed on ${central}.`,
 		pending: (central) => `Waiting for ${central} to approve this server.`,
 		suspended: (central) => `${central} has suspended this server.`,
@@ -28100,3592 +32255,18 @@ var init_developers_new = __esmMin((() => {
 	Route$18 = createFileRoute("/_workspace/developers/new")({ component: lazyRouteComponent($$splitComponentImporter$16, "component") });
 }));
 //#endregion
-//#region app/pages/request/who-sees.tsx
-/** A few words after the assistant's name: "by Anthropic", "from example.com". Empty when nothing is known. */
-function makerLabel(maker) {
-	if (!maker) return "";
-	switch (maker.kind) {
-		case "company": return maker.name ? `by ${maker.name}` : `from ${maker.domain}`;
-		case "local": return "running locally";
-		case "other_server": return `on ${maker.server}`;
-		default: return "";
-	}
-}
-/** Who else sees what the requester gets, in one sentence (D169). */
-function companyLine(maker, agent, first) {
-	const theirs = possessive(first) + " agent";
-	switch (maker?.kind) {
-		case "company": return maker.name ? agent ? `${first} uses ${agent}. ${maker.name}, its maker, also sees what ${first} gets.` : `${maker.name} makes ${theirs} and also sees what ${first} gets.` : `${theirs} signs in from ${maker.domain}. Whoever runs it also sees what ${first} gets.`;
-		case "local": return `${theirs} runs on ${possessive(first)} own computer. What ${first} gets goes there, and to any AI service it uses.`;
-		case "other_server": return `${theirs} is on ${maker.server}. That server and the company behind the agent also see what ${first} gets.`;
-		case "this_server": return `${first} asked from this app, not through an AI agent.`;
-		default: return `This server can’t tell who makes ${theirs}. Whoever it is also sees what ${first} gets.`;
-	}
-}
-/**
-* The line under the request card: who else sees what is shared. Ending
-* access later doesn't delete copies already shared, which the line's
-* description says for screen readers and its title on hover.
-*/
-function CompanyLine({ r, first }) {
-	const copies = `Ending access later stops new uses, but it doesn’t delete copies already shared: they stay with ${first} and with the agent’s maker.`;
-	return /* @__PURE__ */ jsxs("p", {
-		className: "rq-company",
-		"data-who-sees": r.agent_maker?.kind ?? "unknown",
-		title: copies,
-		children: [companyLine(r.agent_maker, r.agent_name ?? null, first), /* @__PURE__ */ jsxs("span", {
-			className: "sr-only",
-			children: [" ", copies]
-		})]
-	});
-}
-var init_who_sees = __esmMin((() => {
-	init_format();
-}));
-//#endregion
-//#region app/ui/Docs.tsx
-/** The words a document search covers ("offsite"), or "" for any other template. */
-function docQuery(ref, params) {
-	const q = params?.query;
-	return templateSlug(ref) === "docs.search" && typeof q === "string" ? q.trim() : "";
-}
-/** The Which documents card: the search's words as one chip, as the Which emails card draws a field. */
-function WhichDocuments({ query }) {
-	return /* @__PURE__ */ jsxs("div", {
-		className: "slist which",
-		"data-which-documents": true,
-		children: [/* @__PURE__ */ jsx("div", {
-			className: "sw-flow",
-			children: /* @__PURE__ */ jsxs("span", {
-				className: "sw-chip words",
-				"data-chip": true,
-				children: [
-					/* @__PURE__ */ jsxs("span", {
-						className: "sr-only",
-						children: [
-							"Has the words “",
-							query,
-							"” in its title or text"
-						]
-					}),
-					/* @__PURE__ */ jsx("span", {
-						className: "k",
-						"aria-hidden": "true",
-						children: "Has the words"
-					}),
-					/* @__PURE__ */ jsxs("span", {
-						className: "v",
-						"aria-hidden": "true",
-						children: [
-							"“",
-							query,
-							"”"
-						]
-					})
-				]
-			})
-		}), /* @__PURE__ */ jsx("p", {
-			className: "sw-note",
-			children: "Searches titles and text. Opening a document it finds is covered too."
-		})]
-	});
-}
-/** One document change's own values, in reading order, as label and text. */
-function docChangeRows(ref, params) {
-	const p = params || {};
-	switch (templateSlug(ref)) {
-		case "docs.create": return [{
-			label: "Title",
-			value: text(p.title) || "Untitled",
-			strong: true
-		}, {
-			label: "Content",
-			value: text(p.content) || "Empty",
-			long: true
-		}];
-		case "docs.append": return [{
-			label: "Adds at the end",
-			value: text(p.content ?? p.text),
-			long: true
-		}];
-		case "docs.replace": return [
-			{
-				label: "Find",
-				value: `“${text(p.find)}”`,
-				strong: true
-			},
-			{
-				label: "Replace with",
-				value: text(p.replace_with) ? `“${text(p.replace_with)}”` : "Nothing: every match is removed"
-			},
-			{
-				label: "Matching",
-				value: p.match_case ? "Only with the same capitals" : "Any capitals"
-			}
-		];
-		case "docs.comment": return [...text(p.quote) ? [{
-			label: "About",
-			value: `“${text(p.quote)}”`
-		}] : [], {
-			label: "Comment",
-			value: text(p.content ?? p.text),
-			long: true
-		}];
-		default: return [];
-	}
-}
-/** The change a document write would make, with "Open in …" for the document it changes. */
-function DocChange({ template, params }) {
-	const rows = docChangeRows(template, params);
-	const link = docLink(params?.document ?? params?.document_id, template);
-	return /* @__PURE__ */ jsxs("div", {
-		className: "doc-change",
-		"data-doc-change": templateSlug(template).replace("docs.", ""),
-		children: [rows.map((r) => /* @__PURE__ */ jsxs("div", {
-			className: "dc-row",
-			children: [/* @__PURE__ */ jsx("span", {
-				className: "dc-l",
-				children: r.label
-			}), r.long ? /* @__PURE__ */ jsx("div", {
-				className: "dc-v",
-				children: /* @__PURE__ */ jsx(LongText, {
-					text: r.value,
-					label: "Show all of it"
-				})
-			}) : /* @__PURE__ */ jsx("span", {
-				className: "dc-v" + (r.strong ? " strong" : ""),
-				children: r.value
-			})]
-		}, r.label)), link && /* @__PURE__ */ jsxs("div", {
-			className: "dc-row",
-			children: [/* @__PURE__ */ jsx("span", {
-				className: "dc-l",
-				children: "Document"
-			}), /* @__PURE__ */ jsx("span", {
-				className: "dc-v",
-				children: /* @__PURE__ */ jsx(OpenInDocs, { url: link })
-			})]
-		})]
-	});
-}
-var text;
-var init_Docs = __esmMin((() => {
-	init_format();
-	init_plain();
-	init_Records();
-	init_OpenInDocs();
-	text = (v) => typeof v === "string" ? v : "";
-}));
-//#endregion
-//#region app/pages/dialogs.tsx
-/** Ending access is final: the owner and the requester can both end it. */
-function EndAccess({ perms, dir, onClose, onEnded, title: heading }) {
-	const { changed } = useSession();
-	const toast = useToast();
-	const submit = useSubmit();
-	const many = (perms?.length ?? 0) > 1;
-	const who = perms?.[0]?.person ?? "";
-	const people = [...new Set((perms ?? []).map((p) => p.person))];
-	if (people.length > 1 && perms) return /* @__PURE__ */ jsx(Dialog, {
-		title: heading ?? `End access for ${num(people.length)} people?`,
-		open: true,
-		onClose,
-		children: /* @__PURE__ */ jsxs("form", {
-			onSubmit: (e) => {
-				e.preventDefault();
-				submit.run(async () => {
-					for (const p of perms) await api("/v1/grants/" + p.grant_id + "/revoke", "POST", { reason: `Ended from the ${brand().name} app` });
-					toast(`Access ended for ${num(people.length)} people. Future uses will be refused.`);
-					onClose();
-					changed();
-					onEnded?.();
-				});
-			},
-			children: [
-				/* @__PURE__ */ jsx("p", { children: "They lose this straight away. Any of them can ask again later." }),
-				/* @__PURE__ */ jsxs("ul", {
-					className: "end-list",
-					children: [people.slice(0, LISTED).map((name) => /* @__PURE__ */ jsx("li", { children: name }, name)), people.length > LISTED && /* @__PURE__ */ jsxs("li", { children: ["and ", plural(people.length - LISTED, "other person", "other people")] })]
-				}),
-				/* @__PURE__ */ jsx(FormError, { error: submit.error }),
-				/* @__PURE__ */ jsxs("div", {
-					className: "acts-row",
-					children: [
-						/* @__PURE__ */ jsx("span", { className: "sp" }),
-						/* @__PURE__ */ jsx("button", {
-							type: "button",
-							className: "b sm quiet",
-							onClick: onClose,
-							children: "Keep access"
-						}),
-						/* @__PURE__ */ jsx("button", {
-							type: "submit",
-							className: "b sm danger",
-							disabled: submit.busy,
-							children: "End access"
-						})
-					]
-				})
-			]
-		})
-	});
-	const confirm = (e) => {
-		e.preventDefault();
-		submit.run(async () => {
-			for (const p of perms ?? []) await api("/v1/grants/" + p.grant_id + "/revoke", "POST", { reason: `Ended from the ${brand().name} app` });
-			toast(many ? "Access ended. Future uses will be refused." : "Access ended. Future uses will be refused.");
-			onClose();
-			changed();
-			onEnded?.();
-		});
-	};
-	const one = perms?.length === 1 ? perms[0] : void 0;
-	const canQuiet = dir === "out" && !!one && !one.self;
-	const endQuietly = () => void submit.run(async () => {
-		await api("/v1/grants/" + one.grant_id + "/end-quietly", "POST", {});
-		toast("Access ended quietly.");
-		onClose();
-		changed();
-		onEnded?.();
-	});
-	const title = dir === "out" ? many ? `End all access for ${who}?` : "End access?" : "Stop using this?";
-	return /* @__PURE__ */ jsx(Dialog, {
-		title,
-		open: !!perms,
-		onClose,
-		children: /* @__PURE__ */ jsxs("form", {
-			onSubmit: confirm,
-			children: [
-				/* @__PURE__ */ jsx("p", { children: dir === "out" ? many ? `${who} loses ${num(perms.length)} permissions straight away. They can ask again later.` : `${who} loses this access straight away. They can ask again later.` : "None of your agents can use it after this. To use it again, ask for it again." }),
-				canQuiet && /* @__PURE__ */ jsxs("p", {
-					className: "note",
-					"data-end-quietly-note": true,
-					children: [
-						"To end it quietly instead, ",
-						who,
-						" isn’t told or notified: to them it looks as if it ran out."
-					]
-				}),
-				/* @__PURE__ */ jsx(FormError, { error: submit.error }),
-				/* @__PURE__ */ jsxs("div", {
-					className: "acts-row",
-					children: [
-						/* @__PURE__ */ jsx("span", { className: "sp" }),
-						/* @__PURE__ */ jsx("button", {
-							type: "button",
-							className: "b sm quiet",
-							onClick: onClose,
-							children: "Keep access"
-						}),
-						canQuiet && /* @__PURE__ */ jsx("button", {
-							type: "button",
-							className: "b sm",
-							disabled: submit.busy,
-							onClick: endQuietly,
-							"data-end-quietly": true,
-							children: "End quietly"
-						}),
-						/* @__PURE__ */ jsx("button", {
-							type: "submit",
-							className: "b sm danger",
-							disabled: submit.busy,
-							children: dir === "out" ? "End access" : "Stop using it"
-						})
-					]
-				})
-			]
-		})
-	});
-}
-/** A name only you see, for a person or a saved link. */
-function NicknameDialog({ target, onClose }) {
-	const { changed } = useSession();
-	const submit = useSubmit();
-	const [value, setValue] = useState("");
-	useEffect(() => setValue(target?.current ?? ""), [target]);
-	const save = (e) => {
-		e.preventDefault();
-		submit.run(async () => {
-			const t = target;
-			await api(t.kind === "person" ? "/v1/access/nicknames/" + t.id : "/v1/saved-links/" + t.id, t.kind === "person" ? "PUT" : "PATCH", { nickname: value.trim() || null });
-			onClose();
-			changed();
-		});
-	};
-	return /* @__PURE__ */ jsx(Dialog, {
-		title: "Private nickname",
-		open: !!target,
-		onClose,
-		children: /* @__PURE__ */ jsxs("form", {
-			onSubmit: save,
-			className: "form",
-			children: [
-				/* @__PURE__ */ jsx("p", {
-					className: "note",
-					children: "Only you and your agents use this name. If two share a nickname, your agent asks which one you mean."
-				}),
-				/* @__PURE__ */ jsxs("label", {
-					className: "fld",
-					children: [/* @__PURE__ */ jsx("span", { children: "Nickname" }), /* @__PURE__ */ jsx("input", {
-						name: "nickname",
-						value,
-						maxLength: 120,
-						onChange: (e) => setValue(e.target.value),
-						autoFocus: true
-					})]
-				}),
-				/* @__PURE__ */ jsx(FormError, { error: submit.error }),
-				/* @__PURE__ */ jsxs("div", {
-					className: "acts-row",
-					children: [
-						/* @__PURE__ */ jsx("span", { className: "sp" }),
-						/* @__PURE__ */ jsx("button", {
-							type: "button",
-							className: "b sm quiet",
-							onClick: onClose,
-							children: "Cancel"
-						}),
-						/* @__PURE__ */ jsx("button", {
-							type: "submit",
-							className: "b sm primary",
-							disabled: submit.busy,
-							children: "Save"
-						})
-					]
-				})
-			]
-		})
-	});
-}
-var LISTED, endTarget;
-var init_dialogs = __esmMin((() => {
-	init_brand$2();
-	init_api();
-	init_format();
-	init_session$1();
-	init_bits();
-	LISTED = 50;
-	endTarget = (p) => ({
-		grant_id: p.g.grant_id,
-		person: p.person.display_name,
-		template: p.g.template_name,
-		self: p.self
-	});
-}));
-//#endregion
-//#region app/pages/Person.tsx
-function Back$1({ dir }) {
-	return /* @__PURE__ */ jsxs(Link, {
-		className: "back-lnk",
-		to: paths$1.list(dir),
-		children: [/* @__PURE__ */ jsx(Icon, { name: "back" }), "People"]
-	});
-}
-function PersonPage({ dir, id }) {
-	const inbox = useInbox();
-	const toast = useToast();
-	const { changed, version } = useSession();
-	const guest = useGuest();
-	const out = useLoad(() => cachedDirection("out", version), []);
-	const incoming = useLoad(() => cachedDirection("in", version), []);
-	const [showEnded, setShowEnded] = useState(false);
-	const shownEnded = useShown(50);
-	const [nickname, setNickname] = useState(null);
-	const [ending, setEnding] = useState(false);
-	const [blocking, setBlocking] = useState(null);
-	const [reporting, setReporting] = useState(null);
-	const withdraw = useSubmit();
-	const outP = useMemo(() => out.data?.people.find((x) => x.person.id === id), [out.data, id]);
-	const inP = useMemo(() => incoming.data?.people.find((x) => x.person.id === id), [incoming.data, id]);
-	const ended = useMemo(() => [...(outP?.perms ?? []).map((x) => [x, "out"]), ...(inP?.perms ?? []).map((x) => [x, "in"])].filter(([x]) => x.state === "ended"), [outP, inP]);
-	if (!out.data || !guest && !incoming.data) {
-		const error = out.error || incoming.error;
-		return /* @__PURE__ */ jsx("div", {
-			className: "narrow wide",
-			children: error ? /* @__PURE__ */ jsx(Notice, {
-				tone: "error",
-				children: error
-			}) : /* @__PURE__ */ jsx(Loading, {})
-		});
-	}
-	const p = outP ?? inP;
-	if (!p) return /* @__PURE__ */ jsxs("div", {
-		className: "narrow wide detail",
-		children: [/* @__PURE__ */ jsx(Back$1, { dir }), /* @__PURE__ */ jsx(Notice, { children: "Nothing is shared between you and this person." })]
-	});
-	const first = firstName(p.person.display_name);
-	const reviews = inbox.reviews.filter((r) => r.requester?.id === id && !r.yours);
-	const seesLive = outP?.live ?? [];
-	const sharesLive = inP?.live ?? [];
-	const asks = outP?.waiting ?? [];
-	const mine = inP?.waiting ?? [];
-	const lastUse = Math.max(outP?.lastUse ?? 0, inP?.lastUse ?? 0);
-	const withdrawRequest = (requestId) => void withdraw.run(async () => {
-		await api("/v1/requests/" + requestId + "/withdraw", "POST", {});
-		toast("Request withdrawn.");
-		changed();
-	});
-	return /* @__PURE__ */ jsxs("div", {
-		className: "narrow wide detail ps2 ps3",
-		"data-person-page": id,
-		children: [
-			/* @__PURE__ */ jsx(Back$1, { dir }),
-			/* @__PURE__ */ jsxs("div", {
-				className: "pd person",
-				children: [
-					/* @__PURE__ */ jsxs("div", {
-						className: "pd-h ps-h",
-						children: [
-							/* @__PURE__ */ jsx(Avatar, {
-								id: p.person.id,
-								name: p.name,
-								size: "xl"
-							}),
-							/* @__PURE__ */ jsxs("div", {
-								className: "t",
-								children: [/* @__PURE__ */ jsx("h1", {
-									className: "nm",
-									children: p.name
-								}), /* @__PURE__ */ jsxs("span", {
-									className: "sub",
-									children: [
-										"@",
-										p.person.handle,
-										p.name !== p.person.display_name && ` · ${p.person.display_name}`
-									]
-								})]
-							}),
-							/* @__PURE__ */ jsx(MoreMenu, {
-								label: "More for " + p.name,
-								items: [...guest ? [] : [{
-									label: "Private nickname",
-									onSelect: () => setNickname({
-										kind: "person",
-										id,
-										current: p.perms[0]?.g.nickname || ""
-									})
-								}], {
-									label: "Report " + first,
-									onSelect: () => setReporting({
-										name: p.name,
-										handle: p.person.handle
-									})
-								}]
-							})
-						]
-					}),
-					/* @__PURE__ */ jsx(PersonWeek, {
-						id,
-						first,
-						sees: seesLive,
-						shares: sharesLive,
-						lastUse
-					}),
-					(seesLive.length > 0 || asks.length > 0 || reviews.length > 0) && /* @__PURE__ */ jsxs(PermSection$1, {
-						title: "You share",
-						count: seesLive.length,
-						perms: seesLive,
-						dir: "out",
-						data: "sees",
-						children: [asks.map((r) => /* @__PURE__ */ jsx(PendingRow, {
-							id: r.id,
-							connector: r.connector_slug,
-							title: `Asks to ${askText(r.template_ref, r.params, r.template_name, r.search)}`,
-							sub: decideBy(r.expires_at),
-							children: /* @__PURE__ */ jsx(Link, {
-								className: "b sm primary",
-								to: paths$1.request(r.id),
-								children: "Review"
-							})
-						}, r.id)), reviews.map((r) => /* @__PURE__ */ jsx(PendingRow, {
-							id: r.review_id,
-							connector: r.connector_slug ?? "",
-							title: `${possessive(first)} agent ${reviewText(r.template, r.effect === "mutation")}`,
-							sub: decideBy(r.expires_at),
-							children: /* @__PURE__ */ jsx(Link, {
-								className: "b sm primary",
-								to: paths$1.review(r.review_id),
-								children: "Review"
-							})
-						}, r.review_id))]
-					}),
-					(sharesLive.length > 0 || mine.length > 0) && /* @__PURE__ */ jsx(PermSection$1, {
-						title: "They share",
-						count: sharesLive.length,
-						perms: sharesLive,
-						dir: "in",
-						data: "shares",
-						children: mine.map((r) => /* @__PURE__ */ jsx(PendingRow, {
-							id: r.id,
-							connector: r.connector_slug,
-							title: plainName(r.template_ref, r.template_name, r.search),
-							sub: `Waiting for ${first}`,
-							children: /* @__PURE__ */ jsx("button", {
-								type: "button",
-								className: "b sm tint",
-								onClick: () => withdrawRequest(r.id),
-								disabled: withdraw.busy,
-								children: "Withdraw"
-							})
-						}, r.id))
-					}),
-					!seesLive.length && !sharesLive.length && !asks.length && !mine.length && !reviews.length && /* @__PURE__ */ jsx("p", {
-						className: "none",
-						children: "Nothing shared now."
-					}),
-					/* @__PURE__ */ jsx(FormError, { error: withdraw.error }),
-					(seesLive.length > 0 || sharesLive.length > 0) && /* @__PURE__ */ jsx("div", {
-						className: "person-end",
-						children: /* @__PURE__ */ jsxs("button", {
-							type: "button",
-							className: "b danger",
-							"data-end-all": true,
-							onClick: () => setEnding(true),
-							children: ["End everything with ", first]
-						})
-					}),
-					/* @__PURE__ */ jsxs("p", {
-						className: "ps-quiet",
-						children: [/* @__PURE__ */ jsxs("button", {
-							type: "button",
-							className: "lnk",
-							onClick: () => setBlocking({
-								name: p.name,
-								handle: p.person.handle
-							}),
-							children: ["Block ", first]
-						}), ended.length > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [" · ", /* @__PURE__ */ jsxs("button", {
-							type: "button",
-							className: "lnk",
-							"aria-expanded": showEnded,
-							onClick: () => setShowEnded(!showEnded),
-							children: [
-								showEnded ? "Hide" : "Show",
-								" ",
-								num(ended.length),
-								" ended"
-							]
-						})] })]
-					}),
-					showEnded && ended.length > 0 && /* @__PURE__ */ jsxs("div", {
-						className: "slist ended-list",
-						children: [ended.slice(0, shownEnded.shown).map(([x, d]) => /* @__PURE__ */ jsx(PermRow, {
-							perm: x,
-							dir: d
-						}, x.g.grant_id)), /* @__PURE__ */ jsx(ShowMore, {
-							total: ended.length,
-							shown: shownEnded.shown,
-							first: 50,
-							onMore: shownEnded.more,
-							onFewer: shownEnded.fewer
-						})]
-					})
-				]
-			}),
-			/* @__PURE__ */ jsx(NicknameDialog, {
-				target: nickname,
-				onClose: () => setNickname(null)
-			}),
-			/* @__PURE__ */ jsx(BlockDialog, {
-				target: blocking,
-				onClose: () => setBlocking(null),
-				onBlocked: () => navigate(paths$1.list(dir))
-			}),
-			/* @__PURE__ */ jsx(ReportDialog, {
-				target: reporting,
-				onClose: () => setReporting(null),
-				onBlocked: () => navigate(paths$1.list(dir))
-			}),
-			ending && /* @__PURE__ */ jsx(EndEverything, {
-				first,
-				name: p.name,
-				sees: seesLive,
-				shares: sharesLive,
-				onClose: () => setEnding(false)
-			})
-		]
-	});
-}
-/** What waits on one side: the kind's tile, what it is, when, and its one action. */
-function PendingRow({ id, connector, title, sub, children }) {
-	return /* @__PURE__ */ jsxs("div", {
-		className: "hrow ps-row ps-pending",
-		"data-waiting": id,
-		children: [
-			/* @__PURE__ */ jsx("span", {
-				className: "pp-tile",
-				"aria-hidden": "true",
-				children: /* @__PURE__ */ jsx(Icon, { name: kindIcon(connector) })
-			}),
-			/* @__PURE__ */ jsxs("span", {
-				className: "t",
-				children: [/* @__PURE__ */ jsx("span", {
-					className: "t1",
-					children: title
-				}), /* @__PURE__ */ jsx("span", {
-					className: "t2",
-					children: sub
-				})]
-			}),
-			children
-		]
-	});
-}
-/**
-* This week between you, as Home's: how many times they used your data (or,
-* when they only share, you used theirs), when last, how many were stopped,
-* and a bar a day. It opens your activity with them.
-*/
-function PersonWeek({ id, first, sees, shares, lastUse }) {
-	const count = (perms) => perms.reduce((n, x) => n + (x.g.uses_7d ?? 0), 0);
-	const side = count(sees) > 0 || !shares.length ? "out" : "in";
-	const perms = side === "out" ? sees : shares;
-	const week = useWeekOf(perms, side);
-	const total = week ? week.reduce((n, v) => n + v, 0) : count(perms);
-	const stopped = sees.reduce((n, x) => n + stoppedOf(x), 0);
-	const days = lastDays();
-	const what = side === "out" ? total === 1 ? `time ${first} used your data` : `times ${first} used your data` : total === 1 ? `time you used ${possessive(first)} data` : `times you used ${possessive(first)} data`;
-	return /* @__PURE__ */ jsxs(Link, {
-		className: "home-hero ps-hero" + (total ? "" : " zero"),
-		to: paths$1.activity() + "?view=every&person=" + id + (side === "out" ? "" : "&role=requester"),
-		"aria-labelledby": "h-person-week",
-		"data-week": true,
-		children: [/* @__PURE__ */ jsxs("span", {
-			className: "hero-t",
-			children: [
-				/* @__PURE__ */ jsx("h2", {
-					id: "h-person-week",
-					children: "This week"
-				}),
-				/* @__PURE__ */ jsxs("span", {
-					className: "hn",
-					children: [num(total), /* @__PURE__ */ jsx("small", { children: what })]
-				}),
-				/* @__PURE__ */ jsxs("span", {
-					className: "hu",
-					children: [lastUse ? "Last used " + ago(lastUse) : total ? "" : "Not used yet", stopped > 0 && /* @__PURE__ */ jsxs(Fragment$1, { children: [(lastUse || !total) && " · ", /* @__PURE__ */ jsxs("em", {
-						className: "amb-t",
-						"data-stopped": true,
-						children: [num(stopped), " stopped"]
-					})] })]
-				})
-			]
-		}), week && /* @__PURE__ */ jsx(WeekBars, {
-			values: week,
-			days: days.map((d) => longWeekday(d).slice(0, 1)),
-			label: "Uses per day this week: " + days.map((d, i) => `${longWeekday(d)} ${num(week[i] ?? 0)}`).join(", ")
-		})]
-	});
-}
-/** One confirmation for both sides: what they lose of yours, and what you stop using of theirs. */
-function EndEverything({ first, name, sees, shares, onClose }) {
-	const { changed } = useSession();
-	const toast = useToast();
-	const submit = useSubmit();
-	return /* @__PURE__ */ jsx(Dialog, {
-		title: `End everything with ${first}?`,
-		open: true,
-		onClose,
-		children: /* @__PURE__ */ jsxs("form", {
-			onSubmit: (e) => {
-				e.preventDefault();
-				submit.run(async () => {
-					for (const x of [...sees, ...shares]) await api("/v1/grants/" + x.g.grant_id + "/revoke", "POST", { reason: `Ended from the ${brand().name} app` });
-					toast(`Everything with ${first} ended.`);
-					onClose();
-					changed();
-				});
-			},
-			children: [
-				/* @__PURE__ */ jsxs("ul", {
-					className: "end-list",
-					children: [sees.length > 0 && /* @__PURE__ */ jsxs("li", { children: [
-						name,
-						" loses ",
-						plural(sees.length, "permission"),
-						" to your data"
-					] }), shares.length > 0 && /* @__PURE__ */ jsxs("li", { children: [
-						"You stop using ",
-						plural(shares.length, "permission"),
-						" ",
-						first,
-						" gave you"
-					] })]
-				}),
-				/* @__PURE__ */ jsx("p", { children: "This happens straight away. Either of you can ask again later." }),
-				/* @__PURE__ */ jsx(FormError, { error: submit.error }),
-				/* @__PURE__ */ jsxs("div", {
-					className: "acts-row",
-					children: [
-						/* @__PURE__ */ jsx("span", { className: "sp" }),
-						/* @__PURE__ */ jsx("button", {
-							type: "button",
-							className: "b sm quiet",
-							onClick: onClose,
-							children: "Keep it"
-						}),
-						/* @__PURE__ */ jsx("button", {
-							type: "submit",
-							className: "b sm danger",
-							disabled: submit.busy,
-							children: "End everything"
-						})
-					]
-				})
-			]
-		})
-	});
-}
-/** What one side holds, with its count: a row per permission, each opening its own page, then what waits, dashed. */
-function PermSection$1({ title, count, perms, dir, data, children }) {
-	const { shown, more, fewer } = useShown(FIRST);
-	const sorted = useMemo(() => [...perms].sort((a, b) => (a.ends?.getTime() ?? Infinity) - (b.ends?.getTime() ?? Infinity)), [perms]);
-	return /* @__PURE__ */ jsxs("section", {
-		["data-" + data]: "",
-		children: [/* @__PURE__ */ jsx("div", {
-			className: "hsh",
-			children: /* @__PURE__ */ jsxs("h2", { children: [title, count > 0 && /* @__PURE__ */ jsx("span", {
-				className: "ps-n",
-				children: num(count)
-			})] })
-		}), /* @__PURE__ */ jsxs("div", {
-			className: "slist hcard",
-			children: [
-				sorted.slice(0, shown).map((x) => /* @__PURE__ */ jsx(SeeRow, {
-					perm: x,
-					dir
-				}, x.g.grant_id)),
-				children,
-				/* @__PURE__ */ jsx(ShowMore, {
-					total: sorted.length,
-					shown,
-					first: FIRST,
-					onMore: more,
-					onFewer: fewer
-				})
-			]
-		})]
-	});
-}
-/**
-* One permission, to scan at a glance: its kind's tile (with a pen when it
-* acts), what it is in a few words, and its end at the right, amber within
-* two days. What limits it is on its own page.
-*/
-function SeeRow({ perm, dir }) {
-	const { setup } = useReady();
-	const search = isEmailSearch(perm.g.template) && perm.g.search?.rows?.length ? perm.g.search : null;
-	const kind = perm.g.template.startsWith("notes.") ? "Documents" : capability(perm.g.connector);
-	const limit = search ? "" : limitSummary(scopeOf(perm.g, dir), setup).split(" · ")[0] ?? "";
-	const soon = endsWithin(perm, 2 * DAY);
-	const end = perm.paused ? "Paused" : perm.g.once ? "One use" : perm.ends ? "Ends " + when(perm.ends) : "No end";
-	return /* @__PURE__ */ jsxs(Link, {
-		className: "hrow ps-row",
-		to: paths$1.permission(dir, perm.g.grant_id),
-		"data-grant": perm.g.grant_id,
-		children: [
-			/* @__PURE__ */ jsxs("span", {
-				className: "pp-tile " + dir,
-				"aria-hidden": "true",
-				children: [/* @__PURE__ */ jsx(Icon, { name: kindIcon(perm.g.connector) }), isAction(perm.g.template, setup) && /* @__PURE__ */ jsx("span", {
-					className: "pen",
-					children: /* @__PURE__ */ jsx(Icon, { name: "pen" })
-				})]
-			}),
-			/* @__PURE__ */ jsx("span", {
-				className: "t",
-				children: /* @__PURE__ */ jsx("span", {
-					className: "t1",
-					children: search ? /* @__PURE__ */ jsx(SearchTitle, { search }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("b", { children: kind }), limit && /* @__PURE__ */ jsxs("span", {
-						className: "ps-lim",
-						children: [" · ", limit.replace(/^./, (c) => c.toLowerCase())]
-					})] })
-				})
-			}),
-			/* @__PURE__ */ jsx("span", {
-				className: "ps-end" + (soon ? " soon" : perm.paused ? " amb" : ""),
-				"data-ends": true,
-				children: end
-			}),
-			/* @__PURE__ */ jsx(Icon, {
-				name: "chevron",
-				className: "hchev"
-			})
-		]
-	});
-}
-var lastDays, FIRST;
-var init_Person = __esmMin((() => {
-	init_api();
-	init_format();
-	init_plain();
-	init_router$1();
-	init_App();
-	init_brand$2();
-	init_session$1();
-	init_bits();
-	init_icons();
-	init_lists();
-	init_Bars();
-	init_blocking();
-	init_dialogs();
-	init_Scope();
-	init_Search();
-	init_model();
-	init_rows$1();
-	lastDays = () => Array.from({ length: 7 }, (_, i) => /* @__PURE__ */ new Date(Date.now() - (6 - i) * DAY));
-	FIRST = 5;
-}));
-//#endregion
-//#region app/pages/PermLayout.tsx
-/** "today", "yesterday", "Monday", "2 Oct": when something happened, inside a sentence. */
-function dayWords(s) {
-	const d = typeof s === "string" ? new Date(s) : s;
-	const now = /* @__PURE__ */ new Date();
-	if (sameDay$1(d, now)) return "today";
-	if (sameDay$1(d, /* @__PURE__ */ new Date(now.getTime() - 864e5))) return "yesterday";
-	if (d.getTime() < now.getTime() && now.getTime() - d.getTime() < 5184e5) return longWeekday(d);
-	return day$1(d);
-}
-/**
-* The header in every state: a 52px island (the person's, or your lagoon
-* "You" island for your own permission), the eyebrow with their name and
-* username, the one-sentence title, one status line and, when there is a
-* purpose, their assistant's words with who asked under them.
-*/
-function PermHeader({ person, title, status, note, why }) {
-	const { me } = useReady();
-	const island = person ? /* @__PURE__ */ jsx(Avatar, {
-		id: person.id,
-		name: person.name,
-		size: "xl"
-	}) : /* @__PURE__ */ jsx(Avatar, {
-		id: me.id,
-		name: "You",
-		size: "xl",
-		me: true
-	});
-	return /* @__PURE__ */ jsxs("header", {
-		className: "pp-head",
-		children: [/* @__PURE__ */ jsxs("div", {
-			className: "pp-who",
-			children: [person?.to ? /* @__PURE__ */ jsx(Link, {
-				className: "pp-isle",
-				to: person.to,
-				tabIndex: -1,
-				"aria-hidden": "true",
-				children: island
-			}) : /* @__PURE__ */ jsx("span", {
-				className: "pp-isle",
-				children: island
-			}), /* @__PURE__ */ jsxs("div", {
-				className: "pp-t",
-				children: [
-					person && (person.to ? /* @__PURE__ */ jsxs(Link, {
-						className: "pp-eyebrow",
-						to: person.to,
-						"aria-label": person.label ?? `${person.name}, @${person.handle}`,
-						"data-person-link": true,
-						children: [/* @__PURE__ */ jsxs("span", {
-							className: "pp-eb-w",
-							children: [/* @__PURE__ */ jsx("span", {
-								className: "pp-eb-n",
-								children: person.name
-							}), /* @__PURE__ */ jsxs("span", {
-								className: "pp-eb-h",
-								children: ["· @", person.handle]
-							})]
-						}), /* @__PURE__ */ jsx(Icon, {
-							name: "chevron",
-							className: "pp-eb-c"
-						})]
-					}) : /* @__PURE__ */ jsx("span", {
-						className: "pp-eyebrow",
-						"data-person": true,
-						children: /* @__PURE__ */ jsxs("span", {
-							className: "pp-eb-w",
-							children: [/* @__PURE__ */ jsx("span", {
-								className: "pp-eb-n",
-								children: person.name
-							}), /* @__PURE__ */ jsxs("span", {
-								className: "pp-eb-h",
-								children: ["· @", person.handle]
-							})]
-						})
-					})),
-					person?.checked && /* @__PURE__ */ jsxs("p", {
-						className: "pp-checked",
-						"data-asker": person.checked.address,
-						children: [/* @__PURE__ */ jsx("span", { children: person.checked.address }), person.checked.server && /* @__PURE__ */ jsx("span", {
-							className: "tag",
-							children: "From another server"
-						})]
-					}),
-					/* @__PURE__ */ jsx("h1", {
-						className: "pp-title",
-						children: title
-					}),
-					/* @__PURE__ */ jsxs("p", {
-						className: "pp-status",
-						"data-tone": status.tone,
-						...status.data,
-						children: [status.tone === "wait" ? /* @__PURE__ */ jsx(Icon, { name: "clock" }) : /* @__PURE__ */ jsx("i", {
-							className: "pp-dot",
-							"aria-hidden": "true"
-						}), /* @__PURE__ */ jsx("span", { children: status.text })]
-					}),
-					note
-				]
-			})]
-		}), why && /* @__PURE__ */ jsxs("div", {
-			className: "pp-why",
-			children: [/* @__PURE__ */ jsx(Agent, { color: why.color }), /* @__PURE__ */ jsxs("p", { children: [/* @__PURE__ */ jsxs("span", {
-				className: "pp-why-q",
-				children: [
-					"“",
-					why.text,
-					"”"
-				]
-			}), /* @__PURE__ */ jsx("small", { children: why.who })] })]
-		})]
-	});
-}
-/** A section: its heading on the left, an optional hint or link on the right. */
-function PermSection({ id, title, hint, action, children, className = "", data }) {
-	return /* @__PURE__ */ jsxs("section", {
-		className: "pp-sec " + className,
-		"aria-labelledby": id,
-		...data,
-		children: [/* @__PURE__ */ jsxs("div", {
-			className: "pp-sh",
-			children: [
-				/* @__PURE__ */ jsx("h2", {
-					id,
-					children: title
-				}),
-				hint && /* @__PURE__ */ jsx("span", {
-					className: "pp-hint",
-					children: hint
-				}),
-				action
-			]
-		}), children]
-	});
-}
-/** The resource card: the sand kind tile and the resource's name, its filter chips, then its parts. */
-function ResourceCard({ icon, name, tag, chips, children, data }) {
-	return /* @__PURE__ */ jsxs("div", {
-		className: "pp-card pp-res",
-		...data,
-		children: [
-			/* @__PURE__ */ jsxs("div", {
-				className: "pp-res-h",
-				children: [
-					/* @__PURE__ */ jsx(Tile, {
-						icon,
-						className: "pp-kind"
-					}),
-					/* @__PURE__ */ jsx("b", { children: name }),
-					tag
-				]
-			}),
-			chips && /* @__PURE__ */ jsx("div", {
-				className: "pp-chips",
-				"data-limits": true,
-				children: chips
-			}),
-			children
-		]
-	});
-}
-/** One filter chip: a muted label and the value in ink, or a calendar icon and a range. */
-function Chip({ label, value, icon }) {
-	return /* @__PURE__ */ jsxs("span", {
-		className: "pp-chip",
-		"data-limit-chip": true,
-		children: [
-			icon && /* @__PURE__ */ jsx(Icon, { name: icon }),
-			label && /* @__PURE__ */ jsxs("i", { children: [label, " "] }),
-			/* @__PURE__ */ jsx("b", { children: value })
-		]
-	});
-}
-/** A limit in plain words as a chip: "From billing@example.test" reads From, then the address. */
-function LimitChip({ icon, text }) {
-	if (icon === "calendar" || icon === "clock") return /* @__PURE__ */ jsx(Chip, {
-		icon: "calendar",
-		value: text
-	});
-	const m = text.match(CHIP_LABEL);
-	return m ? /* @__PURE__ */ jsx(Chip, {
-		label: m[1],
-		value: m[2]
-	}) : /* @__PURE__ */ jsx(Chip, { value: text });
-}
-/**
-* The shared parts in every state but a request waiting for you: one
-* wrapping flow of a small lagoon check and the part's name each, in one
-* block without dividers.
-*/
-function PartsFlow({ items, onEdit, editLabel }) {
-	if (!items.length) return null;
-	const flow = /* @__PURE__ */ jsx("ul", {
-		className: "pp-flow",
-		"data-parts": true,
-		children: items.map((x) => /* @__PURE__ */ jsxs("li", {
-			"data-part": x.key ?? x.label,
-			children: [/* @__PURE__ */ jsx(Icon, {
-				name: "check",
-				className: "pp-chk"
-			}), /* @__PURE__ */ jsx("span", { children: x.label })]
-		}, x.key ?? x.label))
-	});
-	if (!onEdit) return flow;
-	return /* @__PURE__ */ jsxs("button", {
-		type: "button",
-		className: "pp-flow-tap",
-		"aria-haspopup": "dialog",
-		"aria-label": editLabel,
-		onClick: onEdit,
-		"data-permission-parts": true,
-		children: [flow, /* @__PURE__ */ jsx(Icon, {
-			name: "chevron",
-			className: "pp-chev"
-		})]
-	});
-}
-/** Everything left out, in one muted line ("Not shared: To, Cc and attachments"). */
-function NotLine({ word, items }) {
-	if (!items.length) return null;
-	return /* @__PURE__ */ jsxs("p", {
-		className: "pp-not",
-		"data-not-shared": true,
-		children: [
-			word,
-			": ",
-			listWords(items)
-		]
-	});
-}
-/** "To, Cc and attachments", "titles, places, guests and notes". */
-function listWords(items) {
-	const words = items.map((x) => /^(To|Cc)$/.test(x) ? x : x.toLowerCase());
-	return words.length < 2 ? words.join("") : words.slice(0, -1).join(", ") + " and " + words[words.length - 1];
-}
-/**
-* The parts a read shares and leaves out, from the template's fields, for the
-* read-only states. Busy times are one part; an action is one line of its own.
-*/
-function readParts(kind, fields, busyWho) {
-	if (kind === "availability") return {
-		rows: [`When ${busyWho} busy`],
-		left: [
-			"titles",
-			"places",
-			"guests",
-			"notes"
-		]
-	};
-	const parts = resourceParts(kind, fields);
-	return {
-		rows: parts.filter((p) => p.fields.length).map((p) => p.label),
-		left: parts.filter((p) => !p.fields.length).map((p) => p.label)
-	};
-}
-/** The terms card: label/value rows, the label muted on the left and the value in ink on the right. */
-function Terms({ children }) {
-	return /* @__PURE__ */ jsx("div", {
-		className: "pp-card pp-terms",
-		"data-terms": true,
-		children
-	});
-}
-/**
-* One term. Read-only without `onToggle` or `onOpen`; with `onToggle` the row
-* opens the existing control under it, with `onOpen` a dialog, and either way
-* it carries a chevron.
-*/
-function TermRow({ label, value, icon, tone, open = false, onToggle, onOpen, children, data }) {
-	const id = "pp-term-" + label.toLowerCase().replace(/[^a-z]+/g, "-");
-	const inner = /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("span", {
-		className: "pp-k",
-		children: label
-	}), /* @__PURE__ */ jsxs("span", {
-		className: "pp-v" + (tone ? " " + tone : ""),
-		children: [
-			icon && /* @__PURE__ */ jsx(Icon, {
-				name: icon,
-				className: "pp-v-ic"
-			}),
-			/* @__PURE__ */ jsx("span", {
-				className: "pp-v-t",
-				children: value
-			}),
-			(onToggle || onOpen) && /* @__PURE__ */ jsx(Icon, {
-				name: "chevron",
-				className: "pp-chev"
-			})
-		]
-	})] });
-	return /* @__PURE__ */ jsxs("div", {
-		className: "pp-term" + (open ? " open" : ""),
-		...data,
-		children: [onOpen ? /* @__PURE__ */ jsx("button", {
-			type: "button",
-			className: "pp-row pp-tap",
-			"aria-haspopup": "dialog",
-			onClick: onOpen,
-			children: inner
-		}) : onToggle ? /* @__PURE__ */ jsx("button", {
-			type: "button",
-			className: "pp-row pp-tap",
-			"aria-expanded": open,
-			"aria-controls": id,
-			onClick: onToggle,
-			children: inner
-		}) : /* @__PURE__ */ jsx("div", {
-			className: "pp-row",
-			children: inner
-		}), onToggle && open && /* @__PURE__ */ jsx("div", {
-			className: "pp-open",
-			id,
-			children
-		})]
-	});
-}
-/** End access, Stop using this or Withdraw: a full-width capsule in the flag colour, and what it does. */
-function MainAction({ label, line, onClick, data }) {
-	return /* @__PURE__ */ jsxs("section", {
-		className: "pp-main",
-		...data,
-		children: [/* @__PURE__ */ jsx("button", {
-			type: "button",
-			className: "pp-end",
-			onClick,
-			children: label
-		}), /* @__PURE__ */ jsx("p", { children: line })]
-	});
-}
-/** "Today", "Yesterday", "Monday", "3 Oct": the day of a use, in the left column. */
-function useDay(d) {
-	const now = /* @__PURE__ */ new Date();
-	if (sameDay$1(d, now)) return "Today";
-	if (sameDay$1(d, /* @__PURE__ */ new Date(now.getTime() - 864e5))) return "Yesterday";
-	if (now.getTime() - d.getTime() < 5184e5) return longWeekday(d);
-	return day$1(d);
-}
-/**
-* A permission's last few uses as rows, each opening its own page, newest
-* first; on the holder's side each names the agent that made it.
-*/
-function RecentUses({ role, grant, template, icon, nameOf, count = 3 }) {
-	const log = useLoad(() => api("/v1/access-log" + query({
-		role,
-		grant_id: grant,
-		limit: count
-	})), [
-		role,
-		grant,
-		count
-	]);
-	const entries = log.data;
-	if (!entries) return log.error ? /* @__PURE__ */ jsx("p", {
-		className: "pp-none",
-		children: log.error
-	}) : /* @__PURE__ */ jsx(Loading, {});
-	if (!entries.length) return /* @__PURE__ */ jsx("p", {
-		className: "pp-none",
-		children: "Not used yet."
-	});
-	return /* @__PURE__ */ jsx("div", {
-		className: "slist hcard pp-recent",
-		"data-recent-uses": true,
-		children: entries.slice(0, count).map((e, i) => {
-			const d = new Date(e.occurred_at);
-			const change = isAccountChange(e);
-			const stopped = !change && e.outcome !== "ok";
-			const who = role === "requester" && nameOf ? nameOf(e) : "";
-			const text = change ? accountChangeText(e, role) : stopped ? failedUpstream(e) ? "Did not go through" : "Stopped" : capital$1(usedPhrase(e, template, role));
-			const sub = stopped ? denialText(e) : who;
-			const at = useDay(d) + (sameDay$1(d, /* @__PURE__ */ new Date()) ? " " + time$1(d) : "");
-			const row = /* @__PURE__ */ jsxs(Fragment$1, { children: [
-				/* @__PURE__ */ jsx("span", {
-					className: "lead soft" + (stopped ? " amb" : ""),
-					"aria-hidden": "true",
-					children: /* @__PURE__ */ jsx(Icon, { name: icon })
-				}),
-				/* @__PURE__ */ jsxs("span", {
-					className: "t",
-					children: [/* @__PURE__ */ jsx("span", {
-						className: "t1",
-						children: text
-					}), sub && /* @__PURE__ */ jsx("span", {
-						className: "t2",
-						children: sub
-					})]
-				}),
-				/* @__PURE__ */ jsx("span", {
-					className: "hdue",
-					children: at
-				})
-			] });
-			return change ? /* @__PURE__ */ jsx("div", {
-				className: "hrow",
-				"data-outcome": e.action,
-				children: row
-			}, e.trace_id + i) : /* @__PURE__ */ jsx(Link, {
-				className: "hrow",
-				to: paths$1.entry(role, e),
-				"data-outcome": stopped ? "stopped" : "ok",
-				children: row
-			}, e.trace_id + i);
-		})
-	});
-}
-/** Whether a disclosure row is open, one at a time is not enforced: each row keeps its own. */
-function useOpen(initial = {}) {
-	const [open, setOpen] = useState(initial);
-	return {
-		is: (k) => !!open[k],
-		toggle: (k) => setOpen((o) => ({
-			...o,
-			[k]: !o[k]
-		})),
-		set: (k, v) => setOpen((o) => ({
-			...o,
-			[k]: v
-		}))
-	};
-}
-var CHIP_LABEL;
-var init_PermLayout = __esmMin((() => {
-	init_api();
-	init_format();
-	init_plain();
-	init_router$1();
-	init_session$1();
-	init_types();
-	init_bits();
-	init_icons();
-	init_preview();
-	CHIP_LABEL = /^(From|To|Cc|With|Subject contains|Title contains|Titled|Subject|Mentions|Matching|At|On)\s+(.+)$/;
-}));
-//#endregion
-//#region app/pages/SentRequest.tsx
-/**
-* How long was asked: the end the requester named ("Ends Sun 10 Jan"), the
-* owner's choice when the request left it to them, or, for a template that
-* asks for a number of days, the end those days reach from when it was sent.
-*/
-function askedFor(r, first) {
-	if (r.owner_chooses_expiry) return r.requested_expires_at ? "Ends " + longDay$1(new Date(r.requested_expires_at)) : `${first} chooses how long`;
-	if (!r.requested_validity_days) return "One use";
-	return "Ends " + longDay$1(new Date(new Date(r.created_at).getTime() + r.requested_validity_days * DAY));
-}
-/**
-* What a request asks for, read-only: the resource, its filter chips, one
-* check row per part asked and one muted line for the rest. `owner` is the
-* owner's first name on a request you sent, or null for your own data;
-* `decider` confirms each send or add.
-*/
-function AskedForCard({ r, template, setup, owner, decider }) {
-	const mutation = template.effect === "mutation";
-	const busy = busyOnly(r.template_ref, r.params, r.scope);
-	const all = (template.returned_fields ?? []).filter((f) => !busy || ["time", "status"].includes(f));
-	const kind = kindOf$2(r.connector_slug, template.name ?? r.template_name, all, busy, r.template_ref);
-	const query = searchQuery(r.template_ref, r.params);
-	const docWords = docQuery(r.template_ref, r.params);
-	const docWrite = isDocWrite(r.template_ref);
-	const searching = isEmailSearch(r.template_ref) && !!(r.search || query);
-	const limits = isEmailSearch(r.template_ref) || docWords || docWrite ? [] : limitWords({
-		connector: r.connector_slug,
-		template: r.template_name,
-		ref: r.template_ref,
-		effect: template.effect,
-		params: r.params,
-		fields: all,
-		window: r.requested_data_window,
-		scope: r.scope
-	}, setup);
-	const many = ["email.send_to", "calendar.write"].includes(templateSlug(r.template_ref));
-	const action = docWrite ? docChangeLine(r.template_ref) : many ? kind === "email" ? `Send emails, each one confirmed by ${decider} first` : `Add events, each one confirmed by ${decider} first` : kind === "email" ? "Send one email" : kind === "event" || kind === "availability" ? "Add one event" : "Make one change";
-	const parts = readParts(kind, all, owner ? owner + " is" : "you’re");
-	return /* @__PURE__ */ jsxs(ResourceCard, {
-		icon: kindIcon(r.connector_slug),
-		name: owner ? `${possessive(owner)} ${thingOf(r.connector_slug)}` : `Your ${thingOf(r.connector_slug)}`,
-		chips: searching || docWords || limits.length ? /* @__PURE__ */ jsxs(Fragment$1, { children: [
-			searching && /* @__PURE__ */ jsx(WhichEmails, {
-				search: r.search,
-				query
-			}),
-			docWords && /* @__PURE__ */ jsx(WhichDocuments, { query: docWords }),
-			limits.map((l, i) => /* @__PURE__ */ jsx(LimitChip, {
-				icon: l.icon,
-				text: l.text
-			}, i))
-		] }) : void 0,
-		data: { "data-included": "" },
-		children: [
-			docWrite && /* @__PURE__ */ jsx("div", {
-				className: "pp-doc",
-				children: /* @__PURE__ */ jsx(DocChange, {
-					template: r.template_ref,
-					params: r.params
-				})
-			}),
-			/* @__PURE__ */ jsx(PartsFlow, { items: mutation ? [{
-				label: action,
-				key: "action"
-			}] : parts.rows.map((label) => ({ label })) }),
-			!mutation && /* @__PURE__ */ jsx(NotLine, {
-				word: "Not asked",
-				items: parts.left
-			})
-		]
-	});
-}
-function SentRequestPage({ id }) {
-	const { version } = useSession();
-	const { me } = useReady();
-	const data = useLoad(() => cachedDirection("in", version), [version]);
-	const listed = data.data?.waiting.find((r) => r.id === id);
-	const lookup = !!data.data && !listed;
-	const direct = useLoad(async () => {
-		if (!lookup) return void 0;
-		try {
-			const r = await api("/v1/requests/" + encodeURIComponent(id), "GET", void 0, { expected: [
-				403,
-				404,
-				410,
-				422
-			] });
-			const outcome = endedOutcome(r, me.id);
-			if (outcome && outcome.kind !== "gone" && outcome.kind !== "approved") return {
-				request: r,
-				outcome,
-				name: firstName(r.owner.display_name)
-			};
-			return outcome ? {
-				outcome,
-				name: outcome.kind === "gone" ? void 0 : firstName(r.owner.display_name)
-			} : { request: r };
-		} catch (e) {
-			if (e instanceof APIError && [
-				403,
-				404,
-				410,
-				422
-			].includes(e.status)) return { outcome: approvedOutcome(e) };
-			throw e;
-		}
-	}, [id, lookup]);
-	if (!data.data) return /* @__PURE__ */ jsx("div", {
-		className: "narrow wide",
-		children: data.error ? /* @__PURE__ */ jsx(Notice, {
-			tone: "error",
-			children: data.error
-		}) : /* @__PURE__ */ jsx(Loading, {})
-	});
-	const request = listed ?? direct.data?.request;
-	if (!request) {
-		const outcome = direct.data?.outcome;
-		const owner = outcome?.kind === "approved" ? data.data.perms.find((p) => p.g.grant_id === outcome.grantId)?.person : void 0;
-		return /* @__PURE__ */ jsxs("div", {
-			className: "narrow wide detail",
-			children: [/* @__PURE__ */ jsx(Back$1, { dir: "in" }), direct.error ? /* @__PURE__ */ jsx(Notice, {
-				tone: "error",
-				children: direct.error
-			}) : !outcome ? /* @__PURE__ */ jsx(Loading, {}) : outcome.kind === "gone" ? /* @__PURE__ */ jsx(Notice, { children: "This request is no longer waiting." }) : /* @__PURE__ */ jsx(SentOutcomeCard, {
-				outcome,
-				name: direct.data?.name ?? (owner && firstName(owner.display_name))
-			})]
-		});
-	}
-	const sharer = data.data.people.some((p) => p.person.id === request.owner.id && p.live.length > 0);
-	return /* @__PURE__ */ jsxs("div", {
-		className: "narrow wide detail",
-		children: [/* @__PURE__ */ jsx(Back$1, { dir: "in" }), /* @__PURE__ */ jsx(SentRequest, {
-			r: request,
-			linked: sharer,
-			outcome: listed ? void 0 : direct.data?.outcome
-		})]
-	});
-}
-/** A sent request that became a permission (with a link to it), or is otherwise no longer known. */
-function SentOutcomeCard({ outcome, name }) {
-	const { title, line } = outcomeWords(outcome, name);
-	return /* @__PURE__ */ jsxs("div", {
-		className: "pp perm-page sent-page",
-		"data-sent-outcome": outcome.kind,
-		children: [/* @__PURE__ */ jsx("header", {
-			className: "pp-head",
-			children: /* @__PURE__ */ jsxs("div", {
-				className: "pp-t",
-				children: [/* @__PURE__ */ jsx("h1", {
-					className: "pp-title",
-					children: title
-				}), /* @__PURE__ */ jsxs("p", {
-					className: "pp-status",
-					"data-tone": outcome.kind === "approved" && outcome.live ? "live" : "ended",
-					children: [/* @__PURE__ */ jsx("i", {
-						className: "pp-dot",
-						"aria-hidden": "true"
-					}), /* @__PURE__ */ jsx("span", { children: line })]
-				})]
-			})
-		}), outcome.kind === "approved" && /* @__PURE__ */ jsx("p", { children: /* @__PURE__ */ jsx(Link, {
-			className: "b",
-			to: paths$1.permission("in", outcome.grantId),
-			"data-approved-link": true,
-			children: "See the permission"
-		}) })]
-	});
-}
-function SentRequest({ r, linked, outcome }) {
-	const { setup, me } = useReady();
-	const { changed } = useSession();
-	const toast = useToast();
-	const submit = useSubmit();
-	const [confirming, setConfirming] = useState(false);
-	const template = useLoad(() => api("/v1/templates/" + encodeURIComponent(r.template_ref)), [r.template_ref]);
-	const owner = r.owner;
-	const first = firstName(owner.display_name);
-	const t = template.data;
-	const ended = outcome ? outcomeWords(outcome, first) : null;
-	const withdraw = () => void submit.run(async () => {
-		await api("/v1/requests/" + r.id + "/withdraw", "POST", {});
-		toast("Request withdrawn.");
-		setConfirming(false);
-		changed();
-		navigate(paths$1.list("in"));
-	});
-	return /* @__PURE__ */ jsxs("div", {
-		className: "pp perm-page sent-page",
-		"data-sent-page": r.id,
-		"data-sent-outcome": outcome?.kind,
-		children: [
-			/* @__PURE__ */ jsx(PermHeader, {
-				person: {
-					id: owner.id,
-					name: owner.display_name,
-					handle: owner.handle,
-					to: linked ? paths$1.person("in", owner.id) : void 0,
-					label: `${owner.display_name}, @${owner.handle}: everything they share with you`
-				},
-				title: `You asked to ${namedAsk(r, first)}`,
-				status: ended ? {
-					tone: "ended",
-					text: ended.title + (r.decided_at ? " " + day$1(r.decided_at) : outcome?.kind === "expired" ? " " + day$1(r.expires_at) : "")
-				} : r.owner_status === "invited" ? {
-					tone: "wait",
-					text: `Invited by email · asked ${dayWords(r.created_at)}`,
-					data: {
-						"data-sent": "",
-						"data-invited": ""
-					}
-				} : {
-					tone: "wait",
-					text: `Waiting for ${first} · asked ${dayWords(r.created_at)}`,
-					data: { "data-sent": "" }
-				},
-				note: ended ? /* @__PURE__ */ jsx("p", {
-					className: "pp-note",
-					children: ended.line
-				}) : r.owner_status === "invited" ? /* @__PURE__ */ jsxs("p", {
-					className: "pp-note",
-					"data-invited-note": true,
-					children: [first, " doesn’t have an account yet. They were emailed this request and can answer from the email."]
-				}) : void 0,
-				why: r.purpose ? {
-					text: r.purpose,
-					color: colorFor(me.id),
-					who: `${[r.agent_name || "Your agent", makerLabel(r.agent_maker)].filter(Boolean).join(" ")} asked · ${dayWords(r.created_at)}`
-				} : null
-			}),
-			!t ? template.error ? /* @__PURE__ */ jsx(Notice, {
-				tone: "error",
-				children: template.error
-			}) : /* @__PURE__ */ jsx(Loading, {}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(PermSection, {
-				id: "h-sees",
-				className: "perm-sees",
-				title: "What you asked for",
-				children: /* @__PURE__ */ jsx(AskedForCard, {
-					r,
-					template: t,
-					setup,
-					owner: first,
-					decider: first
-				})
-			}), /* @__PURE__ */ jsxs(Terms, { children: [/* @__PURE__ */ jsx(TermRow, {
-				label: "Access",
-				value: /* @__PURE__ */ jsx("span", {
-					"data-asked-for": true,
-					children: askedFor(r, first)
-				})
-			}), /* @__PURE__ */ jsx(TermRow, {
-				label: "Results",
-				value: `${first} decides`
-			})] })] }),
-			!outcome && /* @__PURE__ */ jsx(MainAction, {
-				label: "Withdraw",
-				line: `${first} stops seeing this request.`,
-				onClick: () => setConfirming(true),
-				data: { "data-withdraw": "" }
-			}),
-			/* @__PURE__ */ jsx(Dialog, {
-				title: "Withdraw this request?",
-				open: confirming,
-				onClose: () => setConfirming(false),
-				children: /* @__PURE__ */ jsxs("form", {
-					onSubmit: (e) => {
-						e.preventDefault();
-						withdraw();
-					},
-					children: [
-						/* @__PURE__ */ jsxs("p", { children: [first, " won’t be asked any more."] }),
-						/* @__PURE__ */ jsx(FormError, { error: submit.error }),
-						/* @__PURE__ */ jsxs("div", {
-							className: "acts-row",
-							children: [
-								/* @__PURE__ */ jsx("span", { className: "sp" }),
-								/* @__PURE__ */ jsx("button", {
-									type: "button",
-									className: "b sm quiet",
-									onClick: () => setConfirming(false),
-									children: "Cancel"
-								}),
-								/* @__PURE__ */ jsx("button", {
-									type: "submit",
-									className: "b sm danger",
-									disabled: submit.busy,
-									children: "Withdraw request"
-								})
-							]
-						})
-					]
-				})
-			})
-		]
-	});
-}
-var longDay$1;
-var init_SentRequest = __esmMin((() => {
-	init_who_sees();
-	init_api();
-	init_format();
-	init_plain();
-	init_router$1();
-	init_session$1();
-	init_bits();
-	init_Scope();
-	init_Search();
-	init_Docs();
-	init_assistants();
-	init_model();
-	init_Person();
-	init_preview();
-	init_PermLayout();
-	longDay$1 = (d) => `${weekday(d)} ${day$1(d)}`;
-}));
-//#endregion
-//#region app/pages/request/Head.tsx
-function RequestHead({ title, icon, person, agent, status, why, clamp, say, more }) {
-	const heading = icon ? /* @__PURE__ */ jsxs("div", {
-		className: "rq-kind",
-		children: [/* @__PURE__ */ jsx("span", {
-			className: "rq-ic",
-			"aria-hidden": "true",
-			children: /* @__PURE__ */ jsx(Icon, { name: icon })
-		}), /* @__PURE__ */ jsx("h1", {
-			className: "rq-title",
-			children: title
-		})]
-	}) : /* @__PURE__ */ jsx("h1", {
-		className: "rq-title",
-		children: title
-	});
-	return /* @__PURE__ */ jsxs("header", {
-		className: "rq-head",
-		children: [
-			more ? /* @__PURE__ */ jsxs("div", {
-				className: "rq-titled",
-				children: [heading, more]
-			}) : heading,
-			person && /* @__PURE__ */ jsxs("div", {
-				className: "rq-person",
-				children: [person.to ? /* @__PURE__ */ jsx(Link, {
-					className: "rq-face",
-					to: person.to,
-					tabIndex: -1,
-					"aria-hidden": "true",
-					children: /* @__PURE__ */ jsx(Avatar, {
-						id: person.id,
-						name: person.name
-					})
-				}) : /* @__PURE__ */ jsx("span", {
-					className: "rq-face",
-					children: /* @__PURE__ */ jsx(Avatar, {
-						id: person.id,
-						name: person.name
-					})
-				}), /* @__PURE__ */ jsxs("div", {
-					className: "rq-pt",
-					children: [person.to ? /* @__PURE__ */ jsxs(Link, {
-						className: "rq-name",
-						to: person.to,
-						"aria-label": person.label ?? `${person.name}, @${person.handle}`,
-						"data-person-link": true,
-						children: [/* @__PURE__ */ jsx("b", { children: person.name }), /* @__PURE__ */ jsx(Icon, { name: "chevron" })]
-					}) : /* @__PURE__ */ jsx("span", {
-						className: "rq-name",
-						"data-person": true,
-						children: /* @__PURE__ */ jsx("b", { children: person.name })
-					}), person.checked ? /* @__PURE__ */ jsxs("p", {
-						className: "pp-checked",
-						"data-asker": person.checked.address,
-						children: [/* @__PURE__ */ jsx("span", { children: person.checked.address }), person.checked.server && /* @__PURE__ */ jsx("span", {
-							className: "tag",
-							children: "From another server"
-						})]
-					}) : /* @__PURE__ */ jsxs("p", {
-						className: "rq-handle",
-						children: ["@", person.handle]
-					})]
-				})]
-			}),
-			agent && /* @__PURE__ */ jsxs("div", {
-				className: "rq-person rq-agent",
-				"data-own-agent": true,
-				children: [/* @__PURE__ */ jsx("span", {
-					className: "rq-face",
-					children: /* @__PURE__ */ jsx(AgentFace, {
-						brand: agent.brand ?? null,
-						color: colorFor(agent.id)
-					})
-				}), /* @__PURE__ */ jsxs("div", {
-					className: "rq-pt",
-					children: [/* @__PURE__ */ jsx("span", {
-						className: "rq-name",
-						children: /* @__PURE__ */ jsxs("b", { children: ["Your agent · ", agent.name] })
-					}), agent.maker && /* @__PURE__ */ jsx("p", {
-						className: "rq-handle",
-						children: agent.maker
-					})]
-				})]
-			}),
-			status && /* @__PURE__ */ jsx("p", {
-				className: "rq-status",
-				...status.data,
-				children: status.text
-			}),
-			why && /* @__PURE__ */ jsxs("div", {
-				className: "rq-say",
-				"data-why": true,
-				children: [/* @__PURE__ */ jsx("span", {
-					className: "rq-face",
-					children: /* @__PURE__ */ jsx(AgentFace, {
-						brand: say?.brand ?? null,
-						color: colorFor(say?.id ?? why.who)
-					})
-				}), clamp ? /* @__PURE__ */ jsx(Words, {
-					text: why.text,
-					who: why.who
-				}) : /* @__PURE__ */ jsxs("blockquote", {
-					className: "rq-bubble",
-					children: [/* @__PURE__ */ jsxs("p", { children: [
-						"“",
-						why.text,
-						"”"
-					] }), /* @__PURE__ */ jsx("small", { children: why.who })]
-				})]
-			})
-		]
-	});
-}
-/** The agent's words cut to two lines, with More when they run longer. */
-function Words({ text, who }) {
-	const ref = useRef(null);
-	const [open, setOpen] = useState(false);
-	const [long, setLong] = useState(false);
-	useLayoutEffect(() => {
-		const el = ref.current;
-		if (el && !open) setLong(el.scrollHeight > el.clientHeight + 1);
-	}, [text, open]);
-	return /* @__PURE__ */ jsxs("blockquote", {
-		className: "rq-bubble",
-		children: [/* @__PURE__ */ jsxs("p", {
-			ref,
-			className: open ? "" : "rq-clamp",
-			children: [
-				"“",
-				text,
-				"”"
-			]
-		}), /* @__PURE__ */ jsxs("span", {
-			className: "rq-by",
-			children: [/* @__PURE__ */ jsx("small", { children: who }), (long || open) && /* @__PURE__ */ jsx("button", {
-				type: "button",
-				className: "lnk rq-more",
-				"aria-expanded": open,
-				onClick: () => setOpen((v) => !v),
-				children: open ? "Less" : "More"
-			})]
-		})]
-	});
-}
-/** Who asks, as a request card's first row (D220): their squircle, name and the address the server checked (D139). */
-function AskedBy({ person }) {
-	const value = /* @__PURE__ */ jsxs("span", {
-		className: "rq-v",
-		children: [
-			/* @__PURE__ */ jsx(Avatar, {
-				id: person.id,
-				name: person.name
-			}),
-			/* @__PURE__ */ jsxs("span", {
-				className: "rq-pn",
-				children: [/* @__PURE__ */ jsx("b", { children: person.name }), person.checked ? /* @__PURE__ */ jsxs("small", {
-					className: "pp-checked",
-					"data-asker": person.checked.address,
-					children: [/* @__PURE__ */ jsx("span", { children: person.checked.address }), person.checked.server && /* @__PURE__ */ jsx("span", {
-						className: "tag",
-						children: "From another server"
-					})]
-				}) : /* @__PURE__ */ jsxs("small", { children: ["@", person.handle] })]
-			}),
-			person.to && /* @__PURE__ */ jsx(Icon, {
-				name: "chevron",
-				className: "rq-chev"
-			})
-		]
-	});
-	const inner = /* @__PURE__ */ jsxs("span", {
-		className: "rq-tap",
-		children: [/* @__PURE__ */ jsx("span", {
-			className: "rq-k",
-			children: "Asked by"
-		}), value]
-	});
-	return person.to ? /* @__PURE__ */ jsx(Link, {
-		className: "rq-row rq-who",
-		to: person.to,
-		"aria-label": `Asked by ${person.label ?? `${person.name}, @${person.handle}`}`,
-		"data-person-link": true,
-		children: inner
-	}) : /* @__PURE__ */ jsx("div", {
-		className: "rq-row rq-who",
-		"data-person": true,
-		children: inner
-	});
-}
-var init_Head = __esmMin((() => {
-	init_agentMark();
-	init_router$1();
-	init_bits();
-	init_icons();
-}));
-//#endregion
-//#region app/pages/request/Decision.tsx
-/** The decision's buttons. On a phone the bar floats in a capsule on a shelf
-* fixed to the bottom of the screen, and the page reserves its measured
-* height so the last section scrolls clear of it. */
-function DecisionBar({ children, look }) {
-	const bar = useRef(null);
-	useEffect(() => {
-		const el = bar.current;
-		const root = document.documentElement;
-		const observer = new ResizeObserver(() => root.style.setProperty("--req-bar-h", el.offsetHeight + "px"));
-		observer.observe(el);
-		return () => {
-			observer.disconnect();
-			root.style.removeProperty("--req-bar-h");
-		};
-	}, []);
-	return /* @__PURE__ */ jsx("div", {
-		className: "req-dock" + (look ? " look-" + look : ""),
-		children: /* @__PURE__ */ jsx("div", {
-			className: "req-bar",
-			ref: bar,
-			children
-		})
-	});
-}
-/** The decision for the sheet: the deadline, or what is still needed, then Refuse and Approve. */
-function Decision({ s }) {
-	const { r, own, needs, inApp, submit, decline, accounts, blocker, scopedAction, approveIds, kind, withPasskey } = s;
-	const verb = scopedAction && approveIds.length <= 1 ? kind === "email" ? "Approve and send" : kind === "event" ? "Approve and add" : "Approve" : own ? "Allow" : "Approve";
-	const approve = withPasskey ? `${verb} with passkey` : verb;
-	return /* @__PURE__ */ jsxs(DecisionBar, {
-		look: "b",
-		children: [
-			needs ? /* @__PURE__ */ jsxs("p", {
-				className: "hint",
-				role: "status",
-				id: inApp ? `in-app-${r.id}` : `blocker-${r.id}`,
-				"data-answer-in-app": inApp ? "" : void 0,
-				children: [/* @__PURE__ */ jsx(Icon, { name: inApp ? "pin" : "alert" }), needs]
-			}) : /* @__PURE__ */ jsxs("p", {
-				className: "rq-due",
-				"data-due": true,
-				children: [/* @__PURE__ */ jsx(Icon, { name: "clock" }), decideBy(r.expires_at)]
-			}),
-			/* @__PURE__ */ jsx(FormError, { error: submit.error }),
-			/* @__PURE__ */ jsxs("div", {
-				className: "acts pair",
-				children: [/* @__PURE__ */ jsx("button", {
-					type: "button",
-					className: "b tint",
-					onClick: decline,
-					disabled: submit.busy,
-					children: "Refuse"
-				}), inApp ? /* @__PURE__ */ jsx("a", {
-					className: "b primary",
-					href: appDownloadUrl(),
-					target: "_blank",
-					rel: "noopener",
-					"aria-describedby": `in-app-${r.id}`,
-					children: "Get the app"
-				}) : /* @__PURE__ */ jsx("button", {
-					type: "submit",
-					className: "b primary",
-					disabled: submit.busy || !accounts.length,
-					"aria-describedby": blocker ? `blocker-${r.id}` : void 0,
-					children: approve
-				})]
-			})
-		]
-	});
-}
-var init_Decision = __esmMin((() => {
-	init_plain();
-	init_bits();
-	init_icons();
-	init_Guest();
-}));
-//#endregion
-//#region app/pages/request/account-choice.tsx
-/** Why nothing can approve yet, and what fixes it, said once in the card. */
-function MissingAccount({ s }) {
-	const { r, accounts, inApp, missing, unavailable, setup } = s;
-	if (accounts.length || inApp) return null;
-	return /* @__PURE__ */ jsxs("div", {
-		className: "req-warn",
-		id: `blocker-${r.id}`,
-		"data-missing-account": missing?.state ?? "profile",
-		children: [/* @__PURE__ */ jsxs("p", { children: [unavailable, missing?.state === "paused" ? "" : " This request will wait here."] }), missing?.state === "unset" && setup.admin ? /* @__PURE__ */ jsx(Link, {
-			className: "b sm primary",
-			to: "/app/admin/services",
-			children: missing.action
-		}) : missing?.action && connectorAccount(r.connector_slug, setup) && /* @__PURE__ */ jsx(ConnectButton, {
-			slug: r.connector_slug,
-			label: missing.action,
-			returnTo: paths$1.request(r.id)
-		})]
-	});
-}
-/**
-* Why no account can approve this request, and the fix: none of the connector
-* ("Connect a Gmail account", even when the owner has another provider of the
-* same kind), one to sign in again (signed out, lapsed, or bound to a backend
-* approvals refuse), or all turned off by the server's admin, which the owner waits out.
-* A service the server has not set up yet needs the admin first: an admin
-* gets the way to set it up, anyone else whom to ask.
-*/
-function missingAccount(slug, ofConnector, setup) {
-	const name = setup.connectors.find((c) => c.slug === slug)?.display_name ?? setup.catalog.find((c) => c.slug === slug)?.display_name ?? ofConnector[0]?.connector_display_name ?? capability(slug);
-	const paused = (c) => !!c.integration_disabled || c.status === "disabled";
-	const fixable = ofConnector.filter((c) => !paused(c));
-	if (fixable.length) return {
-		state: "reconnect",
-		reason: fixable.length === 1 ? `Reconnect ${fixable[0].external_account_label} to approve.` : `Reconnect your ${name} accounts to approve.`,
-		action: "Reconnect"
-	};
-	if (ofConnector.length) return {
-		state: "paused",
-		reason: `This server’s admin has turned ${name} off. This request will wait here until they turn it on again.`,
-		action: ""
-	};
-	if (!setup.connectors.some((c) => c.slug === slug)) return setup.admin ? {
-		state: "unset",
-		reason: `Set up ${name} on this server, then connect an account to approve.`,
-		action: `Set up ${name}`
-	} : {
-		state: "unset",
-		reason: `Ask your admin to set up ${name}. Then you can connect an account and approve.`,
-		action: ""
-	};
-	return {
-		state: "connect",
-		reason: `Connect ${/^[aeiou]/i.test(name) ? "an" : "a"} ${name} account to approve.`,
-		action: `Connect ${name}`
-	};
-}
-var init_account_choice = __esmMin((() => {
-	init_format();
-	init_router$1();
-	init_RequestCard();
-}));
-//#endregion
-//#region app/pages/request/location.tsx
-/** Why no location device can answer yet. Devices are connected in the Embassys app on them, never on the web. */
-function missingDevice(devices) {
-	const quiet = devices.filter((c) => c.status === "needs_reauth");
-	return {
-		state: "device",
-		reason: quiet.length === 1 ? `Open Embassys on ${quiet[0].external_account_label} to connect it again, or on another phone you carry.` : "Open Embassys on the phone you carry to connect it there.",
-		action: ""
-	};
-}
-var init_location = __esmMin((() => {}));
-//#endregion
-//#region app/pages/request/sheet.ts
-/**
-* Who asks as the server checked it (D139), for the header beside the name
-* they chose; null until it loads, or when the server has nothing checked.
-*/
-function useAsker(id) {
-	const found = useLoad(() => api("/app/api/requests/" + encodeURIComponent(id) + "/asker", "GET", void 0, { expected: [404] }), [id]).data;
-	return found?.address ? {
-		address: found.address,
-		server: found.server
-	} : null;
-}
-function useSheet(r) {
-	const { setup, me } = useReady();
-	const { changed } = useSession();
-	const inbox = useInbox();
-	const toast = useToast();
-	const submit = useSubmit();
-	const [template, setTemplate] = useState(null);
-	const keys = useKeys();
-	useEffect(() => {
-		api("/v1/templates/" + encodeURIComponent(r.template_ref)).then(setTemplate, (e) => submit.setError(e.message));
-	}, [r.template_ref]);
-	const guarded = !!template && Object.keys(template.guardrails || {}).length > 0;
-	const guardKey = guarded ? Object.keys(template.guardrails)[0] ?? "" : "";
-	const required = guarded && Object.values(template.guardrails).includes("required");
-	const mutation = template?.effect === "mutation";
-	const operation = template?.operation ?? "";
-	const ofConnector = inbox.connections.filter((c) => c.connector_slug === r.connector_slug && !isRevoked(c));
-	const accounts = inbox.connections.filter((c) => serves(c, r.connector_slug, r.template_ref) && !isRevoked(c) && isConnected(c) && canApproveWith(c) && !c.integration_disabled);
-	const builtIn = isBuiltIn(r.connector_slug);
-	const device = isLocationDevice(r.connector_slug);
-	const inApp = !!me.guest && device;
-	const missing = builtIn ? null : device ? missingDevice(ofConnector) : missingAccount(r.connector_slug, ofConnector, setup);
-	const unavailable = !builtIn ? missing?.reason ?? "" : "Your contact details aren’t available to share right now.";
-	const was = r.extends ?? null;
-	const [account, setAccount] = useState(() => was?.connection_ids?.find((id) => accounts.some((c) => c.id === id)) ?? "");
-	const [ticked, setTicked] = useState(() => was?.connection_ids?.length ? was.connection_ids : null);
-	const [fields, setFields] = useState(() => was?.returned_fields?.length ? was.returned_fields : null);
-	const longest = Math.max(1, r.requested_validity_days);
-	const [picked, setPicked] = useState("");
-	const [calendars, setCalendars] = useState("primary");
-	const [invites, setInvites] = useState("");
-	const [downloads, setDownloads] = useState(true);
-	const [note, setNote] = useState("");
-	const askedEnd = r.requested_expires_at ? new Date(r.requested_expires_at) : null;
-	const most = template?.max_validity_days;
-	const latest = ((now) => {
-		const asked = askedEnd && askedEnd.getTime() > now ? askedEnd.getTime() : now + longest * DAY;
-		return new Date(most ? Math.min(asked, now + most * DAY) : asked);
-	})(Date.now());
-	const [end, setEnd] = useState("asked");
-	const [endDay, setEndDay] = useState("");
-	const endChoices = endChoicesFor(latest, !!r.owner_chooses_expiry);
-	const endAt = (now = Date.now()) => {
-		if (end === "once") return null;
-		if (end === "week") return new Date(now + 7 * DAY);
-		if (end === "tomorrow") return new Date(now + DAY);
-		if (end === "date") {
-			if (!endDay) return null;
-			const last = /* @__PURE__ */ new Date(endDay + "T23:59");
-			return last > latest ? latest : last;
-		}
-		return latest;
-	};
-	const [preview, setPreview] = useState(null);
-	const person = r.requester.display_name;
-	const guard = picked || (mutation || required ? "true" : was?.review != null && !isActionTool(r.template_ref) ? was.review ? "true" : "false" : "false");
-	const several = accounts.length > 1 && !device;
-	const chosenIds = several ? accounts.map((c) => c.id).filter((id) => !ticked || ticked.includes(id)) : [];
-	const chosenAccount = several ? chosenIds[0] ?? "" : account || accounts[0]?.id || "";
-	const accountLabel = accounts.find((c) => c.id === chosenAccount)?.external_account_label ?? "";
-	const approveIds = several ? chosenIds : chosenAccount ? [chosenAccount] : [];
-	const chosenDevices = accounts.filter((c) => isDeviceCalendar(c.connector_slug) && approveIds.includes(c.id));
-	const everyCalendar = r.template_ref === "calendar.read@1" ? accounts.filter((c) => !isDeviceCalendar(c.connector_slug) && approveIds.includes(c.id)) : [];
-	const busy = busyOnly(r.template_ref, r.params, r.scope);
-	const all = (template?.returned_fields ?? []).filter((f) => !busy || ["time", "status"].includes(f));
-	const chosen = fields ?? all;
-	const kind = kindOf$2(r.connector_slug, template?.name ?? r.template_name, all, busy, r.template_ref);
-	const tool = isActionTool(r.template_ref);
-	const ownerExpires = !!r.owner_chooses_expiry;
-	const scopedAction = mutation && tool;
-	const range = rangeOf(r.scope);
-	const to = recipientsOf(r.scope, r.params);
-	const search = searchQuery(r.template_ref, r.params);
-	const docSearch = docQuery(r.template_ref, r.params);
-	const docWrite = mutation && isDocWrite(r.template_ref);
-	const located = kind === "location";
-	const option = (name) => capabilityOf(r.template_ref)?.options?.find((o) => o.name === name);
-	const calendarsOption = option("calendars");
-	const invitesOption = option("send_updates");
-	const attachOption = option("attachment_downloads");
-	const takes = (o) => !!o && (!o.connectors || o.connectors.includes(r.connector_slug));
-	const chooses = (o) => takes(o) && accounts.some((c) => approveIds.includes(c.id) && (!o.connectors || o.connectors.includes(c.connector_slug)));
-	const googleCalendar = chooses(calendarsOption);
-	const asksInvites = chooses(invitesOption);
-	const canAttach = !!attachOption?.requires_field && chosen.includes(attachOption.requires_field);
-	const calendarList = calendars.split(/\n/).map((s) => s.trim()).filter(Boolean);
-	const asksDevice = isDeviceCalendar(accounts.find((c) => c.id === chosenAccount)?.connector_slug);
-	const previewKey = template && !mutation && !located && !asksDevice && chosenAccount ? [chosenAccount, ...googleCalendar && guarded ? calendarList : []].join("\n") : "";
-	useEffect(() => {
-		if (!previewKey) return;
-		let current = true;
-		const timer = setTimeout(() => {
-			const body = googleCalendar && guarded ? { bindings: { calendars: calendarList } } : void 0;
-			api(`/v1/requests/${r.id}/preview?connection_id=${encodeURIComponent(chosenAccount)}`, "POST", body, { quiet: true }).then((data) => current && setPreview({
-				key: previewKey,
-				data
-			}), () => current && setPreview({
-				key: previewKey,
-				data: null
-			}));
-		}, 350);
-		return () => {
-			current = false;
-			clearTimeout(timer);
-		};
-	}, [previewKey, r.id]);
-	const loaded = preview && preview.key === previewKey ? preview.data : void 0;
-	const blocker = !template || inApp ? "" : !accounts.length ? unavailable : !approveIds.length ? "Tick at least one account to share from." : !mutation && !chosen.some((f) => f !== "id") ? "Keep at least one piece of information to approve." : asksInvites && !invites ? "Choose whether invitations are sent." : "";
-	const approve = (e) => {
-		e.preventDefault();
-		submit.run(async () => {
-			if (!template) throw Error("This request is still loading.");
-			if (blocker) throw Error(blocker);
-			const at = endAt();
-			if (end === "date" && !at) throw Error("Pick the date access ends.");
-			const until = end === "asked" && askedEnd && at?.getTime() === askedEnd.getTime() ? r.requested_expires_at : at?.toISOString();
-			const expiry = !ownerExpires ? null : end === "once" ? { mode: "once" } : {
-				mode: "until",
-				until
-			};
-			const days = Math.min(longest, Math.max(1, Math.ceil(((at?.getTime() ?? Date.now()) - Date.now()) / DAY)));
-			const device = withPasskey ? await deviceApproval(me.id, r.id, approveIds) : null;
-			const grant = await api("/v1/requests/" + r.id + "/approve", "POST", {
-				execute_now: false,
-				connection_ids: approveIds,
-				...expiry ? { expiry } : { validity_days: days },
-				returned_fields: mutation ? template.returned_fields : chosen,
-				...canAttach ? { attachment_downloads: downloads } : {},
-				...guarded ? {
-					guardrails: { [guardKey]: !docWrite && (scopedAction || guard === "true") },
-					bindings: {
-						...takes(calendarsOption) ? { calendars: googleCalendar ? calendarList : calendarsOption.otherwise } : {},
-						...takes(invitesOption) ? { send_updates: asksInvites ? invites : invitesOption.otherwise } : {}
-					}
-				} : {},
-				note: note || null,
-				...device ? { device_approval: device } : {}
-			});
-			const ran = grant.execution?.status;
-			const lastsWords = grant.once ? "once" : grant.valid_until ? "until " + when(grant.valid_until) : "with no end date";
-			toast(scopedAction && ran ? ran === "unknown" ? "Approved. " + WRITE_UNKNOWN : ran === "succeeded" ? kind === "email" ? "Approved and sent. Later emails come here for you to confirm." : "Approved and added. Later events come here for you to confirm." : `Approved, but the ${kind === "email" ? "email could not be sent" : "event could not be added"}. ${firstName(person)}’s agent can try again.` : docWrite ? `Approved. ${possessive(firstName(person))} agent can now ${docWriteWords(r.template_ref)}.` : mutation ? "Approved. The agent can now send the action." : guard === "true" ? "Approved. Results come here for your check before they are shared." : "Approved. " + firstName(person) + "’s agent can use it " + lastsWords + ".", "happy");
-			inbox.settle(r.id);
-			changed();
-			navigate(paths$1.permission(r.requester.id === r.owner.id ? "in" : "out", grant.id ?? r.id), { replace: true });
-		});
-	};
-	const decline = () => void submit.run(async () => {
-		await api("/v1/requests/" + r.id + "/deny", "POST", { note: note || null });
-		toast("Refused. Nothing was shared.", "down");
-		inbox.settle(r.id);
-		changed();
-		navigate(paths$1.home());
-	});
-	const window_ = paramWindow(r.params, r.requested_data_window);
-	const byRole = {};
-	const otherFilters = [];
-	const asked = new Set(all.map((f) => roleOf(kind, f)).filter(Boolean));
-	for (const f of tool && !mutation || docSearch || docWrite ? [] : paramFacts(r.params)) {
-		const k = f.label.toLowerCase().replaceAll(" ", "_");
-		let target;
-		if (kind === "email" && [
-			"senders",
-			"sender",
-			"from"
-		].includes(k)) target = ["sender", "Only from " + f.text];
-		else if (kind === "email" && [
-			"to",
-			"recipients",
-			"addressees"
-		].includes(k)) target = ["to", "Only to " + f.text];
-		else if ((kind === "email" || kind === "document") && [
-			"subjects",
-			"subject",
-			"query",
-			"keywords",
-			"search"
-		].includes(k)) target = kind === "email" ? ["subject", `Matching “${f.text}”`] : ["title", `Titles matching “${f.text}”`];
-		if (target && asked.has(target[0]) && !mutation) byRole[target[0]] = target[1];
-		else otherFilters.push(f);
-	}
-	const windowLabel = window_ && !mutation && !tool ? windowText(window_) : "";
-	const rangeLabel = range ? rangeWords(range, mutation ? knownZone(r.params.timezone) : void 0) : "";
-	const real = loaded?.outcome === "results" ? fromRecords(kind, loaded.sample) : [];
-	const nothing = loaded?.outcome === "none";
-	const waiting = !!previewKey && loaded === void 0;
-	const example = real.length ? real : examples(kind, r.params, accountLabel || "you@example.test", r.search);
-	const firstParams = mutation ? {
-		...firstWriteParams(r.first_write),
-		...r.params
-	} : r.params;
-	const action = mutation ? actionValues(kind, firstParams) : {};
-	const parts = resourceParts(kind, all, mutation);
-	const extras = mutation ? [] : all.filter((f) => f !== "id" && !roleOf(kind, f));
-	const rows = parts.map((p) => {
-		const askedPart = mutation ? !!p.roles.map((x) => action[x]).find(Boolean) : p.fields.length > 0;
-		const openLabel = connectorOf(r.connector_slug)?.open_label;
-		const opensIn = !mutation && !!openLabel && p.roles.includes("link");
-		return {
-			p,
-			asked: askedPart,
-			value: mutation ? p.roles.map((x) => action[x]).find(Boolean) ?? "—" : opensIn ? openLabel.replace(/^Open\b/, "Opens it") : p.roles.map((x) => example[0]?.parts[x]).find(Boolean) ?? "—",
-			on: !mutation && askedPart && p.fields.every((f) => chosen.includes(f))
-		};
-	});
-	const notAsked = rows.filter((x) => !x.asked).map((x) => x.p.label.toLowerCase());
-	const eventAction = mutation && operation === "calendar.create_event";
-	const toggleAll = (fs, on) => setFields(on ? [.../* @__PURE__ */ new Set([...chosen, ...fs])] : chosen.filter((x) => !fs.includes(x)));
-	const shown = (example.length ? example : [{ parts: {} }]).map((x) => limited$1(x, kind, all, chosen));
-	const own = r.requester.id === me.id;
-	const withPasskey = !own && isLocked(keys.data);
-	const first = own ? r.agent_name || "your agent" : firstName(person);
-	const their = own ? first : `${possessive(first)} agent`;
-	const pickedEnd = endAt();
-	const lastsText = end === "once" ? "Just once" : pickedEnd ? day$1(pickedEnd) : "Pick a date";
-	const reviewed = guarded && !docWrite;
-	return {
-		withPasskey,
-		r,
-		setup,
-		me,
-		changed,
-		inbox,
-		toast,
-		submit,
-		template,
-		setTemplate,
-		guarded,
-		guardKey,
-		required,
-		mutation,
-		operation,
-		ofConnector,
-		accounts,
-		builtIn,
-		device,
-		inApp,
-		missing,
-		unavailable,
-		was,
-		account,
-		setAccount,
-		ticked,
-		setTicked,
-		fields,
-		setFields,
-		longest,
-		latest,
-		end,
-		setEnd,
-		endDay,
-		setEndDay,
-		endChoices,
-		endAt,
-		picked,
-		setPicked,
-		calendars,
-		setCalendars,
-		invites,
-		setInvites,
-		downloads,
-		setDownloads,
-		note,
-		setNote,
-		askedEnd,
-		preview,
-		setPreview,
-		person,
-		guard,
-		several,
-		chosenIds,
-		chosenAccount,
-		accountLabel,
-		approveIds,
-		chosenDevices,
-		everyCalendar,
-		busy,
-		all,
-		chosen,
-		kind,
-		tool,
-		ownerExpires,
-		scopedAction,
-		range,
-		to,
-		search,
-		docSearch,
-		docWrite,
-		located,
-		option,
-		calendarsOption,
-		invitesOption,
-		attachOption,
-		takes,
-		chooses,
-		googleCalendar,
-		asksInvites,
-		canAttach,
-		calendarList,
-		asksDevice,
-		previewKey,
-		loaded,
-		blocker,
-		approve,
-		decline,
-		window_,
-		byRole,
-		otherFilters,
-		asked,
-		windowLabel,
-		rangeLabel,
-		real,
-		nothing,
-		waiting,
-		example,
-		action,
-		parts,
-		extras,
-		rows,
-		notAsked,
-		eventAction,
-		firstParams,
-		toggleAll,
-		shown,
-		first,
-		own,
-		their,
-		pickedEnd,
-		lastsText,
-		reviewed,
-		choosable: reviewed && !(required || scopedAction),
-		hasPreview: !mutation && !located,
-		open: useOpen(),
-		accountOptions: accounts.map((c) => ({
-			id: c.id,
-			label: c.external_account_label,
-			slug: c.connector_slug,
-			name: c.connector_display_name
-		})),
-		needs: inApp ? "Answer this in the Embassys app. Where you are comes from a device you connect there, so it can’t be approved on the web." : accounts.length ? blocker : ""
-	};
-}
-/**
-* The ends to pick from, latest first: what was asked, a week and tomorrow
-* when they come sooner, just once where the owner sets the end, and another
-* date up to the ask.
-*/
-function endChoicesFor(latest, ownerSets, now = Date.now()) {
-	const sooner = (days) => latest.getTime() - now > days * DAY + 36e5;
-	return [
-		"asked",
-		...ownerSets && sooner(7) ? ["week"] : [],
-		...ownerSets && sooner(1) ? ["tomorrow"] : [],
-		...ownerSets ? ["once"] : [],
-		...ownerSets && sooner(1) ? ["date"] : []
-	];
-}
-var localDay;
-var init_sheet = __esmMin((() => {
-	init_api();
-	init_App();
-	init_format();
-	init_plain();
-	init_router$1();
-	init_session$1();
-	init_types();
-	init_bits();
-	init_Search();
-	init_Docs();
-	init_catalog();
-	init_preview();
-	init_PermLayout();
-	init_keys();
-	init_secret_key();
-	init_account_choice();
-	init_location();
-	localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}));
-//#endregion
-//#region app/pages/request/action.tsx
-/**
-* The action approving lets the agent take: the first message as it would be
-* sent, the event as it would sit in the calendar, or any other action's
-* values, with when it happens.
-*/
-function FirstAction({ s }) {
-	const { mutation, docWrite, eventAction, scopedAction, approveIds, kind, rows, firstParams } = s;
-	if (!mutation || docWrite) return null;
-	const now = scopedAction && approveIds.length <= 1;
-	const thing = kind === "email" ? "message" : kind === "event" ? "event" : "action";
-	const when = now ? kind === "email" ? "Sent when you approve" : kind === "event" ? "Added when you approve" : "Done when you approve" : "";
-	const shown = rows.filter((x) => x.asked);
-	const body = shown.find((x) => x.p.roles.some((role) => role === "body" || role === "description"));
-	return /* @__PURE__ */ jsxs("div", {
-		className: "rq-first",
-		"data-first-action": true,
-		children: [/* @__PURE__ */ jsxs("div", {
-			className: "rq-fh",
-			children: [/* @__PURE__ */ jsx("b", { children: scopedAction ? `The first ${thing}` : `The ${thing}` }), when && /* @__PURE__ */ jsx("span", { children: when })]
-		}), eventAction ? /* @__PURE__ */ jsx(EventDay, { params: firstParams }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("dl", {
-			className: "rq-fl",
-			children: shown.filter((x) => x !== body).map((x) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: x.p.label }), /* @__PURE__ */ jsx("dd", { children: x.value })] }, x.p.label))
-		}), body && /* @__PURE__ */ jsx("p", {
-			className: "rq-fb",
-			children: body.value
-		})] })]
-	});
-}
-/**
-* An action's times are shown in the reader's format; the exact values stay
-* on the page so the consent can be checked exactly.
-*/
-function ActionTimes({ s }) {
-	const { r, mutation } = s;
-	return /* @__PURE__ */ jsx(Fragment$1, { children: mutation && paramFacts(r.params).filter((f) => f.datetime).map((f) => /* @__PURE__ */ jsx("time", {
-		dateTime: f.datetime,
-		hidden: true
-	}, f.label)) });
-}
-/**
-* The event an assistant would add, as it would sit in the day: an hour
-* before and after it, and the event as a block over its time. Other events
-* on that day are not read for a request, so the block stands alone.
-*/
-function EventDay({ params }) {
-	const start = typeof params.start === "string" ? new Date(params.start) : null;
-	const end = typeof params.end === "string" ? new Date(params.end) : null;
-	const block = useRef(null);
-	const valid = !!start && !!end && !isNaN(start.getTime()) && !isNaN(end.getTime());
-	const timeZone = knownZone(params.timezone);
-	const atHour = (d) => hourIn(d, timeZone);
-	const from = valid ? Math.max(0, Math.floor(atHour(start)) - 1) : 0;
-	const to = valid ? Math.min(24, Math.max(from + 3, Math.ceil(atHour(end) + (dayIn(end, timeZone) !== dayIn(start, timeZone) ? 24 : 0)) + 1)) : 0;
-	useEffect(() => {
-		if (!block.current || !valid) return;
-		const top = (atHour(start) - from) * HOUR;
-		const length = Math.max(.5, (end.getTime() - start.getTime()) / 36e5) * HOUR;
-		block.current.style.top = top + "px";
-		block.current.style.height = Math.max(56, Math.min(length, (to - from) * HOUR - top) - 2) + "px";
-	});
-	const text = (k) => typeof params[k] === "string" ? params[k] : Array.isArray(params[k]) ? params[k].join(", ") : "";
-	const guests = Array.isArray(params.attendees) ? params.attendees : text("attendees") ? text("attendees").split(/,\s*/) : [];
-	const hm = (d) => d.toLocaleTimeString(void 0, {
-		hour: "numeric",
-		minute: "2-digit",
-		timeZone
-	});
-	const hour = (h) => new Date(2e3, 0, 1, h).toLocaleTimeString(void 0, {
-		hour: "numeric",
-		minute: "2-digit"
-	});
-	return /* @__PURE__ */ jsxs("div", {
-		className: "rq-event",
-		"data-event": true,
-		children: [
-			valid && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("div", {
-				className: "rq-day",
-				children: [/* @__PURE__ */ jsx("b", { children: start.toLocaleDateString(void 0, {
-					weekday: "long",
-					day: "numeric",
-					month: "long",
-					timeZone
-				}) }), timeZone && /* @__PURE__ */ jsx("span", {
-					"data-event-zone": true,
-					children: timeZone
-				})]
-			}), /* @__PURE__ */ jsxs("div", {
-				className: "rq-hours",
-				ref: (el) => {
-					if (el) el.style.height = (to - from) * HOUR + "px";
-				},
-				children: [Array.from({ length: to - from }, (_, i) => /* @__PURE__ */ jsx("span", {
-					className: "rq-hr",
-					children: hour(from + i)
-				}, i)), /* @__PURE__ */ jsxs("div", {
-					className: "rq-block",
-					ref: block,
-					children: [
-						/* @__PURE__ */ jsx("b", { children: text("title") || "Untitled event" }),
-						/* @__PURE__ */ jsxs("span", {
-							"data-event-time": true,
-							children: [
-								hm(start),
-								" – ",
-								hm(end)
-							]
-						}),
-						text("location") && /* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx(Icon, { name: "pin" }), text("location")] })
-					]
-				})]
-			})] }),
-			!valid && /* @__PURE__ */ jsx("b", { children: text("title") }),
-			/* @__PURE__ */ jsxs("ul", {
-				className: "rq-ev-more",
-				children: [
-					guests.length > 0 && /* @__PURE__ */ jsx("li", {
-						className: "rq-guests",
-						children: guests.map((g) => /* @__PURE__ */ jsxs("span", {
-							className: "rq-at",
-							children: [/* @__PURE__ */ jsx(Icon, { name: "at" }), g]
-						}, g))
-					}),
-					text("description") && /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx(Icon, { name: "notes" }), text("description")] }),
-					!text("link") ? /* @__PURE__ */ jsxs("li", {
-						className: "muted",
-						children: [/* @__PURE__ */ jsx(Icon, { name: "cross" }), "No meeting link"]
-					}) : /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx(Icon, { name: "link" }), text("link")] })
-				]
-			})
-		]
-	});
-}
-var HOUR;
-var init_action = __esmMin((() => {
-	init_format();
-	init_icons();
-	HOUR = 44;
-}));
-//#endregion
-//#region app/pages/request/document.tsx
-/** The change, as the document would show it. */
-function DocWritePart({ s }) {
-	const { r, docWrite } = s;
-	return /* @__PURE__ */ jsx(Fragment$1, { children: docWrite && /* @__PURE__ */ jsx("div", {
-		className: "pp-doc",
-		children: /* @__PURE__ */ jsx(DocChange, {
-			template: r.template_ref,
-			params: r.params
-		})
-	}) });
-}
-var init_document = __esmMin((() => {
-	init_Docs();
-}));
-//#endregion
-//#region app/pages/request/read.tsx
-/** The request's own limits, under the card's headline. */
-function Limits({ s }) {
-	const { otherFilters, byRole, mutation } = s;
-	const parts = mutation ? [] : Object.values(byRole);
-	return /* @__PURE__ */ jsxs(Fragment$1, { children: [mutation && otherFilters.length > 0 && /* @__PURE__ */ jsx("p", {
-		className: "sr-only",
-		children: otherFilters.map((f) => /* @__PURE__ */ jsxs("span", { children: [
-			f.label,
-			" ",
-			f.datetime ? /* @__PURE__ */ jsx("time", {
-				dateTime: f.datetime,
-				children: f.text
-			}) : f.text,
-			".",
-			" "
-		] }, f.label))
-	}), !mutation && parts.length + otherFilters.length > 0 && /* @__PURE__ */ jsxs("ul", {
-		className: "rq-lims",
-		children: [parts.map((text) => /* @__PURE__ */ jsx("li", { children: text }, text)), otherFilters.map((f) => /* @__PURE__ */ jsxs("li", { children: [
-			f.label,
-			" ",
-			f.datetime ? /* @__PURE__ */ jsx("time", {
-				dateTime: f.datetime,
-				children: f.text
-			}) : f.text
-		] }, f.label))]
-	})] });
-}
-/** What the requester would receive if they asked now, from the owner's own results or a made-up example. */
-function PreviewList({ s }) {
-	const { first, kind, loaded, real, waiting, nothing, shown } = s;
-	return /* @__PURE__ */ jsxs("div", {
-		className: "rq-now",
-		children: [waiting ? /* @__PURE__ */ jsx("p", {
-			className: "pp-foot",
-			role: "status",
-			children: "Loading your results…"
-		}) : nothing ? /* @__PURE__ */ jsx("div", {
-			className: "xcard muted",
-			"data-preview": "none",
-			children: loaded?.note
-		}) : /* @__PURE__ */ jsx("div", {
-			className: "req-results",
-			"data-preview": real.length ? "yours" : "example",
-			children: shown.map((x, i) => /* @__PURE__ */ jsx(ExampleCard, {
-				kind,
-				result: x
-			}, i))
-		}), !waiting && /* @__PURE__ */ jsx("p", {
-			className: "pp-foot",
-			children: real.length ? "Your own results, with only the parts you share." : nothing ? `${first} would be told there is nothing to share.` : `A made-up example with only the parts you share.${loaded?.outcome === "unavailable" ? " " + notLoaded(loaded.note) : ""}`
-		})]
-	});
-}
-/** One result as the requester would receive it, with only the shared parts. */
-function ExampleCard({ kind, result }) {
-	const p = result.parts;
-	if (!Object.keys(p).length) return /* @__PURE__ */ jsx("div", {
-		className: "xcard muted",
-		children: "Nothing would be shared."
-	});
-	if (kind === "email") return /* @__PURE__ */ jsxs("div", {
-		className: "xcard",
-		children: [
-			(p.sender || p.date) && /* @__PURE__ */ jsxs("div", {
-				className: "xm",
-				children: [p.sender && /* @__PURE__ */ jsx("span", {
-					className: "ini",
-					"aria-hidden": "true",
-					children: /* @__PURE__ */ jsx(Icon, { name: p.sender.includes("@") ? "at" : "globe" })
-				}), /* @__PURE__ */ jsxs("span", { children: [p.sender && /* @__PURE__ */ jsx("b", { children: p.sender }), p.date && /* @__PURE__ */ jsx("small", { children: p.date })] })]
-			}),
-			(p.to || p.cc) && /* @__PURE__ */ jsxs("small", {
-				className: "xs",
-				children: ["To ", [p.to, p.cc].filter(Boolean).join(", ")]
-			}),
-			p.subject && /* @__PURE__ */ jsx("b", {
-				className: "xt",
-				children: p.subject
-			}),
-			(p.body || p.snippet) && /* @__PURE__ */ jsx("p", {
-				className: "xb",
-				children: /* @__PURE__ */ jsx(Linked, { text: p.body ?? p.snippet })
-			}),
-			p.attachments && /* @__PURE__ */ jsxs("span", {
-				className: "xa",
-				children: [/* @__PURE__ */ jsx(Icon, { name: "file" }), p.attachments]
-			})
-		]
-	});
-	if (kind === "contact") return /* @__PURE__ */ jsx("div", {
-		className: "xcard",
-		children: /* @__PURE__ */ jsx("dl", {
-			className: "xr",
-			children: [
-				["Name", p.name],
-				["Email address", p.address],
-				["Phone number", p.phone],
-				["Sharing handle", p.handle]
-			].filter(([, v]) => v).map(([label, v]) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: label }), /* @__PURE__ */ jsx("dd", { children: v })] }, label))
-		})
-	});
-	if (kind === "event" || kind === "availability") {
-		const [start, end] = result.span ?? [];
-		const time = (d) => d.toLocaleTimeString(void 0, {
-			hour: "numeric",
-			minute: "2-digit"
-		});
-		return /* @__PURE__ */ jsxs("div", {
-			className: "xcard",
-			children: [
-				/* @__PURE__ */ jsxs("div", {
-					className: "xe",
-					children: [start && /* @__PURE__ */ jsxs("span", {
-						className: "tile-date",
-						"aria-hidden": "true",
-						children: [/* @__PURE__ */ jsx("small", { children: start.toLocaleDateString(void 0, { weekday: "short" }).toUpperCase() }), /* @__PURE__ */ jsx("b", { children: start.getDate() })]
-					}), /* @__PURE__ */ jsxs("span", { children: [
-						/* @__PURE__ */ jsx("b", {
-							className: "xt",
-							children: kind === "availability" ? "Busy" : p.title ?? "Title not shared"
-						}),
-						start && end && /* @__PURE__ */ jsx("small", { children: result.allDay ? "All day" : `${time(start)} – ${time(end)}` }),
-						p.status && p.status.toLowerCase() !== "confirmed" && /* @__PURE__ */ jsx("small", {
-							className: "warn",
-							children: p.status
-						})
-					] })]
-				}),
-				(p.location || p.attendees || p.link) && /* @__PURE__ */ jsx("ul", {
-					className: "xi",
-					children: [
-						[
-							"pin",
-							"Where",
-							p.location
-						],
-						[
-							"users",
-							"Guests",
-							p.attendees
-						],
-						[
-							"link",
-							"Link",
-							p.link
-						]
-					].filter(([, , v]) => v).map(([icon, label, v]) => /* @__PURE__ */ jsxs("li", { children: [
-						/* @__PURE__ */ jsx(Icon, { name: icon }),
-						/* @__PURE__ */ jsxs("span", {
-							className: "sr-only",
-							children: [label, ": "]
-						}),
-						v
-					] }, label))
-				}),
-				p.description && /* @__PURE__ */ jsx("p", {
-					className: "xb",
-					children: /* @__PURE__ */ jsx(Linked, { text: p.description })
-				})
-			]
-		});
-	}
-	return /* @__PURE__ */ jsxs("div", {
-		className: "xcard",
-		children: [
-			p.location && /* @__PURE__ */ jsx("small", {
-				className: "xs",
-				children: p.location
-			}),
-			p.title && /* @__PURE__ */ jsx("b", {
-				className: "xt",
-				children: p.title
-			}),
-			(p.created || p.date) && /* @__PURE__ */ jsx("small", {
-				className: "xs",
-				children: [p.created && "Created " + p.created, p.date && "Edited " + p.date].filter(Boolean).join(" · ")
-			}),
-			(p.body || p.snippet) && /* @__PURE__ */ jsx("p", {
-				className: "xb",
-				children: /* @__PURE__ */ jsx(Linked, { text: p.body ?? p.snippet })
-			}),
-			kind === "document" && docsHref(p.link) && /* @__PURE__ */ jsx("span", {
-				className: "xo",
-				children: /* @__PURE__ */ jsx(OpenInDocs, {
-					url: p.link,
-					title: p.title
-				})
-			})
-		]
-	});
-}
-var notLoaded;
-var init_read = __esmMin((() => {
-	init_OpenInDocs();
-	init_icons();
-	init_preview();
-	init_Linked();
-	notLoaded = (note) => note && /changed how it works/.test(note) ? note : "Your own results could not be loaded.";
-}));
-//#endregion
-//#region app/pages/request/rows.tsx
-function CardRow({ id, label, sub, value, open = false, onToggle, onOpen, onClose, inline = false, children, data }) {
-	const row = useRef(null);
-	const pop = !inline && !!onClose;
-	useEffect(() => {
-		if (!open || !pop) return;
-		const down = (e) => !row.current?.contains(e.target) && onClose();
-		const key = (e) => e.key === "Escape" && onClose();
-		document.addEventListener("pointerdown", down);
-		document.addEventListener("keydown", key);
-		return () => {
-			document.removeEventListener("pointerdown", down);
-			document.removeEventListener("keydown", key);
-		};
-	}, [
-		open,
-		pop,
-		onClose
-	]);
-	const inner = /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("span", {
-		className: "rq-k",
-		children: [label, sub && /* @__PURE__ */ jsx("small", { children: sub })]
-	}), /* @__PURE__ */ jsxs("span", {
-		className: "rq-v",
-		children: [/* @__PURE__ */ jsx("span", {
-			className: "rq-vt",
-			children: value
-		}), (onToggle || onOpen) && /* @__PURE__ */ jsx(Icon, {
-			name: "chevron",
-			className: "rq-chev"
-		})]
-	})] });
-	return /* @__PURE__ */ jsxs("div", {
-		className: "rq-row" + (inline ? " inline" : "") + (open ? " open" : ""),
-		ref: row,
-		...data,
-		children: [onToggle ? /* @__PURE__ */ jsx("button", {
-			type: "button",
-			className: "rq-tap",
-			"aria-expanded": open,
-			"aria-controls": id,
-			onClick: onToggle,
-			children: inner
-		}) : onOpen ? /* @__PURE__ */ jsx("button", {
-			type: "button",
-			className: "rq-tap",
-			"aria-haspopup": "dialog",
-			onClick: onOpen,
-			children: inner
-		}) : /* @__PURE__ */ jsx("div", {
-			className: "rq-tap",
-			children: inner
-		}), onToggle && open && /* @__PURE__ */ jsx("div", {
-			className: pop ? "rq-pop" : "rq-open",
-			id,
-			children
-		})]
-	});
-}
-/** A row whose choice is a switch, or a fixed one with a lock, with an optional ⓘ that explains it. */
-function SwitchRow({ label, sub, checked, onChange, locked, name, data, info }) {
-	const [explained, setExplained] = useState(false);
-	const id = useId();
-	const words = /* @__PURE__ */ jsxs("span", {
-		className: "rq-k",
-		children: [/* @__PURE__ */ jsxs("span", {
-			className: "rq-kt",
-			children: [/* @__PURE__ */ jsx("span", {
-				id: `${id}-k`,
-				children: label
-			}), info && /* @__PURE__ */ jsx("button", {
-				type: "button",
-				className: "rq-info",
-				"aria-label": `What “${label}” means`,
-				"aria-haspopup": "dialog",
-				onClick: (e) => {
-					e.preventDefault();
-					setExplained(true);
-				},
-				"data-row-info": true,
-				children: /* @__PURE__ */ jsx(Icon, { name: "info" })
-			})]
-		}), sub && /* @__PURE__ */ jsx("small", {
-			id: `${id}-s`,
-			children: sub
-		})]
-	});
-	const dialog = info && /* @__PURE__ */ jsxs(Dialog, {
-		title: info.title,
-		open: explained,
-		onClose: () => setExplained(false),
-		children: [/* @__PURE__ */ jsx("p", {
-			"data-row-info-text": true,
-			children: info.text
-		}), /* @__PURE__ */ jsxs("div", {
-			className: "acts-row",
-			children: [/* @__PURE__ */ jsx("span", { className: "sp" }), /* @__PURE__ */ jsx("button", {
-				type: "button",
-				className: "b sm primary",
-				onClick: () => setExplained(false),
-				children: "Got it"
-			})]
-		})]
-	});
-	if (locked) return /* @__PURE__ */ jsxs("div", {
-		className: "rq-row",
-		...data,
-		children: [/* @__PURE__ */ jsxs("div", {
-			className: "rq-tap",
-			children: [words, /* @__PURE__ */ jsxs("span", {
-				className: "rq-v rq-lock",
-				children: [/* @__PURE__ */ jsx(Icon, { name: "lock" }), locked]
-			})]
-		}), dialog]
-	});
-	return /* @__PURE__ */ jsxs("div", {
-		className: "rq-row",
-		...data,
-		children: [/* @__PURE__ */ jsxs("label", {
-			className: "rq-tap switch",
-			children: [
-				words,
-				/* @__PURE__ */ jsx("input", {
-					type: "checkbox",
-					role: "switch",
-					name,
-					checked,
-					onChange: (e) => onChange?.(e.target.checked),
-					...info ? {
-						"aria-labelledby": `${id}-k`,
-						"aria-describedby": sub ? `${id}-s` : void 0
-					} : {}
-				}),
-				/* @__PURE__ */ jsx("i", {
-					className: "sw-ui",
-					"aria-hidden": "true"
-				})
-			]
-		}), dialog]
-	});
-}
-var CHECK_EACH_INFO;
-var init_rows = __esmMin((() => {
-	init_bits();
-	init_icons();
-	CHECK_EACH_INFO = {
-		title: "Check each result first",
-		text: "When this is on, each time their agent reads something under this permission, you see the result first and approve or refuse it. Nothing is shared until you approve. If what you checked changes before their agent collects it, it isn’t sent. Without it, each read is shared straight away."
-	};
-}));
-//#endregion
-//#region app/pages/request/Terms.tsx
-function CardTerms({ s }) {
-	const { r, mutation, located, docWrite, hasPreview, note, setNote, first, own, open } = s;
-	return /* @__PURE__ */ jsxs("div", {
-		className: "rq-rows",
-		children: [
-			(mutation || located) && /* @__PURE__ */ jsx(FromRow, { s }),
-			/* @__PURE__ */ jsx(EndsRow, { s }),
-			!mutation && !located && /* @__PURE__ */ jsx(IncludesRow, { s }),
-			!docWrite && /* @__PURE__ */ jsx(CheckRow, { s }),
-			hasPreview && !own && /* @__PURE__ */ jsx(PreviewRow, { s }),
-			!mutation && !located && /* @__PURE__ */ jsx(FromRow, { s }),
-			/* @__PURE__ */ jsx(Options, { s }),
-			!own && /* @__PURE__ */ jsx(CardRow, {
-				id: `note-${r.id}`,
-				label: `Note to ${first}`,
-				value: note.trim() || "Add a note",
-				inline: true,
-				open: open.is("note"),
-				onToggle: () => open.toggle("note"),
-				data: { "data-note": "" },
-				children: /* @__PURE__ */ jsx("textarea", {
-					className: "req-note",
-					name: "note",
-					"aria-label": "Note",
-					maxLength: 280,
-					rows: 2,
-					placeholder: `Anything ${first} should know`,
-					value: note,
-					onChange: (e) => setNote(e.target.value)
-				})
-			})
-		]
-	});
-}
-/** When access ends: what was asked, sooner, just once, or another date, never later than the ask (D167). */
-function EndsRow({ s }) {
-	const { r, first, end, setEnd, endDay, setEndDay, endChoices, latest, lastsText, docWrite, scopedAction, kind, askedEnd, open } = s;
-	if (endChoices.length < 2) return /* @__PURE__ */ jsx(CardRow, {
-		id: `ends-${r.id}`,
-		label: "Ends",
-		value: lastsText,
-		data: { "data-how-long": "" }
-	});
-	const now = Date.now();
-	const words = {
-		asked: [day$1(latest), askedEnd && latest.getTime() === askedEnd.getTime() ? `What ${first} asked` : plural(Math.round((latest.getTime() - now) / DAY), "day")],
-		week: [day$1(new Date(now + 7 * DAY)), "A week"],
-		tomorrow: ["Tomorrow", ""],
-		once: ["Just once", docWrite ? "Only this change, then it ends" : scopedAction ? `Only this ${kind === "email" ? "message" : "event"}, then it ends` : "One use, then it ends"],
-		date: ["Another date", ""]
-	};
-	const close = () => open.set("long", false);
-	return /* @__PURE__ */ jsx(CardRow, {
-		id: `ends-${r.id}`,
-		label: "Ends",
-		value: /* @__PURE__ */ jsx("b", { children: lastsText }),
-		open: open.is("long"),
-		onToggle: () => open.toggle("long"),
-		onClose: close,
-		data: { "data-how-long": "" },
-		children: /* @__PURE__ */ jsxs("fieldset", {
-			className: "rq-choices",
-			"data-expiry": true,
-			children: [
-				/* @__PURE__ */ jsxs("legend", {
-					className: "sr-only",
-					children: [
-						"When does ",
-						possessive(first),
-						" access end?"
-					]
-				}),
-				endChoices.map((c) => /* @__PURE__ */ jsxs("label", {
-					className: "rq-choice",
-					"data-end": c,
-					children: [
-						/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("b", { children: words[c][0] }), words[c][1] && /* @__PURE__ */ jsx("small", { children: words[c][1] })] }),
-						c === "date" && /* @__PURE__ */ jsx("input", {
-							type: "date",
-							name: "expiry_day",
-							"aria-label": "Access ends on",
-							min: localDay(new Date(now + 864e5)),
-							max: localDay(latest),
-							value: endDay,
-							onChange: (e) => {
-								setEndDay(e.target.value);
-								if (e.target.value) setEnd("date");
-							}
-						}),
-						/* @__PURE__ */ jsx("input", {
-							type: "radio",
-							name: "expiry",
-							value: c,
-							checked: end === c,
-							onChange: () => {
-								setEnd(c);
-								if (c !== "date") close();
-							}
-						})
-					]
-				}, c)),
-				/* @__PURE__ */ jsxs("p", {
-					className: "rq-pop-note",
-					children: [
-						"Never later than what ",
-						first,
-						" asked."
-					]
-				})
-			]
-		})
-	});
-}
-/** The parts the read includes, each ticked to share; at least one stays. */
-function IncludesRow({ s }) {
-	const { r, rows, extras, chosen, toggleAll, setup, their, notAsked, open } = s;
-	const parts = [...rows.filter((x) => x.asked && x.p.fields.length).map((x) => ({
-		label: x.p.label,
-		fields: x.p.fields,
-		on: x.on
-	})), ...extras.map((f) => ({
-		label: fieldLabel(setup, f, r.connector_slug),
-		fields: [f],
-		on: chosen.includes(f)
-	}))];
-	if (!parts.length) return null;
-	const on = parts.filter((p) => p.on);
-	const off = parts.filter((p) => !p.on);
-	const value = !off.length ? "Everything" : !on.length ? "Nothing" : off.length <= on.length ? "Everything but " + listWords(off.map((p) => p.label.toLowerCase())) : listWords(on.map((p, i) => i ? p.label.toLowerCase() : p.label));
-	return /* @__PURE__ */ jsx(CardRow, {
-		id: `parts-${r.id}`,
-		label: "Includes",
-		value,
-		open: open.is("parts"),
-		onToggle: () => open.toggle("parts"),
-		onClose: () => open.set("parts", false),
-		data: { "data-includes": "" },
-		children: /* @__PURE__ */ jsxs("fieldset", {
-			className: "rq-ticks",
-			children: [
-				/* @__PURE__ */ jsxs("legend", {
-					className: "sr-only",
-					children: [
-						"What ",
-						their,
-						" gets"
-					]
-				}),
-				parts.map((p) => /* @__PURE__ */ jsxs("label", {
-					className: "rq-tick",
-					children: [/* @__PURE__ */ jsx("input", {
-						type: "checkbox",
-						name: "fields",
-						value: p.fields.join(" "),
-						checked: p.on,
-						onChange: (e) => toggleAll(p.fields, e.target.checked)
-					}), /* @__PURE__ */ jsx("span", { children: p.label })]
-				}, p.label)),
-				/* @__PURE__ */ jsxs("p", {
-					className: "rq-pop-note",
-					children: [
-						capital$1(their),
-						" gets only the ticked parts. Keep at least one.",
-						notAsked.length > 0 && ` Not asked: ${listWords(notAsked)}.`
-					]
-				})
-			]
-		})
-	});
-}
-/** Whether each result, or each later action, waits for the owner's check. */
-function CheckRow({ s }) {
-	const { reviewed, choosable, guard, setPicked, mutation, scopedAction, kind, first, located } = s;
-	if (!reviewed) return null;
-	const thing = kind === "email" ? "message" : kind === "event" ? "event" : "one";
-	if (scopedAction) return /* @__PURE__ */ jsx(SwitchRow, {
-		label: `Confirm each ${thing}`,
-		sub: `Each later ${thing} waits for your OK`,
-		checked: true,
-		locked: "Always",
-		data: { "data-results": "" }
-	});
-	const label = mutation ? "Confirm each one" : located ? "Check each time first" : "Check each result first";
-	const sub = mutation ? "You see the exact action and confirm it each time" : `${first} gets nothing until you OK it`;
-	const info = mutation ? void 0 : {
-		...CHECK_EACH_INFO,
-		title: label
-	};
-	if (!choosable) return /* @__PURE__ */ jsx(SwitchRow, {
-		label,
-		sub,
-		checked: true,
-		locked: "Always",
-		data: { "data-results": "" },
-		info
-	});
-	return /* @__PURE__ */ jsx(SwitchRow, {
-		label,
-		sub,
-		name: "guardrail",
-		checked: guard === "true",
-		onChange: (v) => setPicked(v ? "true" : "false"),
-		data: { "data-results": "" },
-		info
-	});
-}
-/** What the requester would receive if they asked now, opened in place. */
-function PreviewRow({ s }) {
-	const { r, waiting, nothing, real, loaded, kind, open } = s;
-	const value = waiting ? "Loading…" : nothing ? "Nothing yet" : real.length && loaded?.count != null ? plural(loaded.count, noun(kind)[0], noun(kind)[1]) : "Example";
-	return /* @__PURE__ */ jsx(CardRow, {
-		id: `now-${r.id}`,
-		label: "Preview",
-		value,
-		inline: true,
-		open: open.is("preview"),
-		onToggle: () => open.toggle("preview"),
-		data: { "data-preview-row": "" },
-		children: /* @__PURE__ */ jsx(PreviewList, { s })
-	});
-}
-/** Which of the owner's accounts it comes from, when there is a choice or an action names one. */
-function FromRow({ s }) {
-	const { r, accounts, several, device, accountOptions, chosenIds, setTicked, chosenAccount, setAccount, chosenDevices, everyCalendar, mutation, their, open } = s;
-	if (!accounts.length) return null;
-	const label = device ? "Asked of" : "From";
-	const notes = /* @__PURE__ */ jsxs(Fragment$1, { children: [
-		chosenDevices.map((d) => /* @__PURE__ */ jsxs("p", {
-			className: "rq-note",
-			"data-device-calendar": d.id,
-			children: [d.external_account_label, " answers from its own calendars each time they ask."]
-		}, d.id)),
-		everyCalendar.map((c) => /* @__PURE__ */ jsxs("p", {
-			className: "rq-note",
-			"data-every-calendar": c.id,
-			children: [
-				"Covers every calendar in ",
-				c.external_account_label,
-				"."
-			]
-		}, c.id)),
-		mutation && chosenDevices.length > 0 && /* @__PURE__ */ jsx("p", {
-			className: "rq-note",
-			"data-device-invites": true,
-			children: "Events are added without inviting anyone. Guests are listed in the event’s notes."
-		}),
-		mutation && chosenIds.length > 1 && /* @__PURE__ */ jsxs("p", {
-			className: "rq-note",
-			"data-several-accounts-hint": true,
-			children: [
-				"With more than one account, ",
-				their,
-				" has to say which one to use each time."
-			]
-		})
-	] });
-	if (several) return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(CardRow, {
-		id: `from-${r.id}`,
-		label,
-		value: chosenIds.length === accounts.length ? `All ${accounts.length} accounts` : listWords(accounts.filter((c) => chosenIds.includes(c.id)).map((c) => c.external_account_label)) || "None",
-		inline: true,
-		open: open.is("from"),
-		onToggle: () => open.toggle("from"),
-		data: { "data-accounts-choice": "" },
-		children: /* @__PURE__ */ jsx(AccountChecklist, {
-			options: accountOptions,
-			chosen: chosenIds,
-			onChange: setTicked,
-			legend: "Accounts to share from"
-		})
-	}), notes] });
-	const one = accounts.find((c) => c.id === chosenAccount) ?? accounts[0];
-	if (accounts.length < 2 && !mutation && !device) return notes;
-	return /* @__PURE__ */ jsxs(Fragment$1, { children: [accounts.length < 2 ? /* @__PURE__ */ jsx(CardRow, {
-		id: `from-${r.id}`,
-		label,
-		value: one.external_account_label,
-		data: {
-			"data-accounts-choice": "",
-			"data-account-one": one.id
-		}
-	}) : /* @__PURE__ */ jsx("div", {
-		className: "rq-row",
-		"data-accounts-choice": true,
-		children: /* @__PURE__ */ jsxs("label", {
-			className: "rq-tap",
-			children: [/* @__PURE__ */ jsx("span", {
-				className: "rq-k",
-				children: label
-			}), /* @__PURE__ */ jsx("select", {
-				className: "rq-select",
-				name: "connection_id",
-				"aria-label": device ? "Device that answers" : "Account to share from",
-				value: chosenAccount,
-				onChange: (e) => setAccount(e.target.value),
-				children: accounts.map((c) => /* @__PURE__ */ jsx("option", {
-					value: c.id,
-					children: c.external_account_label
-				}, c.id))
-			})]
-		})
-	}), notes] });
-}
-/** The service's own options: Google Calendar's calendars and invitations, email attachment downloads. */
-function Options({ s }) {
-	const { r, googleCalendar, guarded, calendarList, calendarsOption, calendars, setCalendars, asksInvites, invitesOption, invites, setInvites, canAttach, attachOption, downloads, setDownloads, open } = s;
-	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
-		googleCalendar && guarded && /* @__PURE__ */ jsx(CardRow, {
-			id: `cal-${r.id}`,
-			label: calendarsOption.label,
-			value: calendarList.map(calendarName).join(", ") || "None",
-			inline: true,
-			open: open.is("cal"),
-			onToggle: () => open.toggle("cal"),
-			children: /* @__PURE__ */ jsxs("label", {
-				className: "req-opt col",
-				children: [/* @__PURE__ */ jsx("span", {
-					className: "sr-only",
-					children: calendarsOption.label
-				}), /* @__PURE__ */ jsx("textarea", {
-					name: "calendars",
-					"aria-label": calendarsOption.hint,
-					value: calendars,
-					onChange: (e) => setCalendars(e.target.value),
-					rows: 1,
-					required: true
-				})]
-			})
-		}),
-		asksInvites && /* @__PURE__ */ jsx(CardRow, {
-			id: `invites-${r.id}`,
-			label: invitesOption.label,
-			value: invitesOption.choices?.find((c) => c.value === invites)?.short ?? "Choose",
-			inline: true,
-			open: open.is("invites"),
-			onToggle: () => open.toggle("invites"),
-			children: /* @__PURE__ */ jsxs("label", {
-				className: "req-opt",
-				children: [/* @__PURE__ */ jsx("span", { children: invitesOption.hint }), /* @__PURE__ */ jsxs("select", {
-					name: "send_updates",
-					value: invites,
-					onChange: (e) => setInvites(e.target.value),
-					required: true,
-					children: [/* @__PURE__ */ jsx("option", {
-						value: "",
-						children: "Choose…"
-					}), invitesOption.choices?.map((c) => /* @__PURE__ */ jsx("option", {
-						value: c.value,
-						children: c.label
-					}, c.value))]
-				})]
-			})
-		}),
-		canAttach && /* @__PURE__ */ jsx(SwitchRow, {
-			label: attachOption.label,
-			sub: attachOption.hint,
-			name: "attachment_downloads",
-			checked: downloads,
-			onChange: setDownloads
-		})
-	] });
-}
-var init_Terms = __esmMin((() => {
-	init_format();
-	init_PermLayout();
-	init_Records();
-	init_preview();
-	init_accounts();
-	init_rows();
-	init_read();
-	init_sheet();
-}));
-//#endregion
-//#region app/pages/request/WhatTheyGet.tsx
-/** The card's headline, with the request's own limits in bold. */
-function Headline({ s }) {
-	const { r, kind, mutation, located, busy, search, docSearch, windowLabel, rangeLabel, to } = s;
-	if (located) return /* @__PURE__ */ jsx(Fragment$1, { children: "Where you are now" });
-	if (mutation) {
-		if (kind === "email" && to.length) return /* @__PURE__ */ jsxs(Fragment$1, { children: [
-			"Send email ",
-			/* @__PURE__ */ jsx("b", { children: "as you" }),
-			" to ",
-			/* @__PURE__ */ jsx("b", { children: joinAnd(to) })
-		] });
-		return /* @__PURE__ */ jsx(Fragment$1, { children: capital$1(askText(r.template_ref, r.params, r.template_name, r.search)) });
-	}
-	const lower = (t) => t.replace(/^./, (c) => c.toLowerCase());
-	const what = busy ? "busy times" : kind === "event" || kind === "email" || kind === "document" ? noun(kind)[1] : requestThing(r);
-	const parts = [];
-	if (search && plainSearch(search)) parts.push(/* @__PURE__ */ jsxs(Fragment$1, { children: [
-		" ",
-		"about ",
-		/* @__PURE__ */ jsxs("b", { children: [
-			"“",
-			search,
-			"”"
-		] })
-	] }));
-	if (docSearch && plainSearch(docSearch)) parts.push(/* @__PURE__ */ jsxs(Fragment$1, { children: [
-		" ",
-		"matching ",
-		/* @__PURE__ */ jsxs("b", { children: [
-			"“",
-			docSearch,
-			"”"
-		] })
-	] }));
-	if (rangeLabel) parts.push(/* @__PURE__ */ jsxs(Fragment$1, { children: [" ", lower(rangeLabel.replace(/^Events /, ""))] }));
-	if (windowLabel) parts.push(/* @__PURE__ */ jsxs(Fragment$1, { children: [
-		" ",
-		"from ",
-		/^(Last|Next) /.test(windowLabel) ? "the " : "",
-		/* @__PURE__ */ jsx("b", { children: lower(windowLabel) })
-	] }));
-	const dates = askedDatesWords(r.asked_dates);
-	if (dates) parts.push(/* @__PURE__ */ jsxs(Fragment$1, { children: [" ", /* @__PURE__ */ jsx("b", {
-		"data-asked-dates": true,
-		children: dates
-	})] }));
-	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
-		"Your ",
-		/* @__PURE__ */ jsx("b", { children: what }),
-		parts.map((p, i) => /* @__PURE__ */ jsx("span", { children: p }, i))
-	] });
-}
-function WhatTheyGet({ s, askedBy = null }) {
-	const { r, first, their, located, mutation, search, docSearch, docWrite, scopedAction, approveIds, kind, accountLabel } = s;
-	const chips = search && !plainSearch(search) || docSearch && !plainSearch(docSearch);
-	return /* @__PURE__ */ jsxs("section", {
-		className: "card rq-card",
-		"aria-labelledby": `sees-${r.id}`,
-		"data-anatomy": mutation ? "action" : "read",
-		children: [
-			askedBy && /* @__PURE__ */ jsx("div", {
-				className: "rq-rows rq-asked",
-				children: askedBy
-			}),
-			/* @__PURE__ */ jsxs("div", {
-				className: "rq-ch",
-				children: [/* @__PURE__ */ jsx("span", {
-					className: "rq-ic",
-					"aria-hidden": "true",
-					children: /* @__PURE__ */ jsx(Icon, { name: mutation && kind === "email" ? "send" : kindIcon(r.connector_slug) })
-				}), /* @__PURE__ */ jsxs("div", {
-					className: "rq-cht",
-					children: [/* @__PURE__ */ jsx("small", { children: mutation ? `What ${their} would do` : `What ${first} would get` }), /* @__PURE__ */ jsx("h2", {
-						id: `sees-${r.id}`,
-						children: /* @__PURE__ */ jsx(Headline, { s })
-					})]
-				})]
-			}),
-			chips && /* @__PURE__ */ jsxs("div", {
-				className: "rq-chips",
-				children: [search && /* @__PURE__ */ jsx(WhichEmails, {
-					search: r.search,
-					query: search
-				}), docSearch && /* @__PURE__ */ jsx(WhichDocuments, { query: docSearch })]
-			}),
-			/* @__PURE__ */ jsx(Limits, { s }),
-			/* @__PURE__ */ jsx(FirstAction, { s }),
-			/* @__PURE__ */ jsx(ActionTimes, { s }),
-			/* @__PURE__ */ jsx(DocWritePart, { s }),
-			/* @__PURE__ */ jsx(MissingAccount, { s }),
-			/* @__PURE__ */ jsx(CardTerms, { s }),
-			(docWrite || mutation && !scopedAction || scopedAction && approveIds.length > 1 || located) && /* @__PURE__ */ jsx("p", {
-				className: "rq-foot req-foot",
-				children: docWrite ? fill(wordsOf(r.template_ref).footer, { requester: first }) ?? `Approving lets ${their} ${docWriteWords(r.template_ref)} now. Nothing else in your documents changes.` : scopedAction ? `Approval lets the agent ${kind === "email" ? "send this email" : "add this event"} from the account it names.` : mutation ? `Approval lets the agent ${kind === "email" ? "send this email" : kind === "event" ? "add this event" : "do this"}. It does not do it immediately.` : `Each time ${their} asks, ${brand().name} asks ${accountLabel || "your device"} where you are. Nothing is kept between asks.`
-			})
-		]
-	});
-}
-var plainSearch;
-var init_WhatTheyGet = __esmMin((() => {
-	init_brand$2();
-	init_format();
-	init_plain();
-	init_Search();
-	init_Docs();
-	init_catalog();
-	init_icons();
-	init_assistants();
-	init_preview();
-	init_account_choice();
-	init_action();
-	init_document();
-	init_read();
-	init_Terms();
-	init_searchWindow();
-	plainSearch = (q) => /^[\p{L}\p{N} '’.-]{1,60}$/u.test(q.trim()) && !/\b(OR|AND|NOT)\b/.test(q);
-}));
-//#endregion
-//#region app/pages/request/RequestSheet.tsx
-function RequestSheet({ request }) {
-	const s = useSheet(request);
-	const { r, person, first, own, their, was, template, approve, mutation, kind } = s;
-	const asker = useAsker(r.id);
-	const who = own ? null : {
-		id: r.requester.id,
-		name: person,
-		handle: r.requester.handle,
-		to: paths$1.person("out", r.requester.id),
-		label: `${person}, @${r.requester.handle}`,
-		checked: asker
-	};
-	const blocking = useRequestBlocking(own ? null : {
-		name: person,
-		handle: r.requester.handle,
-		requestId: r.id
-	}, first);
-	return /* @__PURE__ */ jsxs("article", {
-		className: "rq",
-		"data-request": r.id,
-		"aria-label": `Request from ${person}: ${r.template_name}`,
-		children: [
-			/* @__PURE__ */ jsx(RequestHead, {
-				title: mutation ? capital$1(askText(r.template_ref, r.params, r.template_name, r.search)) : `Your ${requestThing(r)}`,
-				icon: mutation && kind === "email" ? "send" : kindIcon(r.connector_slug),
-				person: null,
-				agent: own && r.agent_name ? {
-					id: r.agent_client_id || r.agent_name,
-					name: r.agent_name,
-					maker: capital$1(makerLabel(r.agent_maker)),
-					brand: brandOfMaker(r.agent_maker) ?? brandOfClient(r.agent_client_id)
-				} : null,
-				status: was ? {
-					text: was.valid_until ? `Asks for longer: access now ends ${day$1(was.valid_until)}` : "Asks for longer",
-					data: { "data-extends": was.grant_id }
-				} : void 0,
-				why: r.purpose ? {
-					text: r.purpose,
-					who: `What ${their} said`
-				} : null,
-				say: own ? void 0 : {
-					id: r.agent_client_id || r.agent_name || r.requester.id,
-					brand: brandOfMaker(r.agent_maker) ?? brandOfClient(r.agent_client_id)
-				},
-				more: blocking.menu
-			}),
-			!template ? /* @__PURE__ */ jsx(Loading, {}) : /* @__PURE__ */ jsxs("form", {
-				onSubmit: approve,
-				"aria-label": "Approve this request",
-				children: [
-					/* @__PURE__ */ jsx(WhatTheyGet, {
-						s,
-						askedBy: who ? /* @__PURE__ */ jsx(AskedBy, { person: who }) : null
-					}),
-					!!r.outside_search_window?.length && /* @__PURE__ */ jsxs("p", {
-						className: "rq-own-note",
-						"data-outside-window": true,
-						children: [
-							/* @__PURE__ */ jsx(Icon, { name: "info" }),
-							own ? "Your agent asks" : `${capital$1(first)} asks`,
-							" for ",
-							FIELD_WORDS[r.outside_search_window[0].field].toLowerCase(),
-							" outside the time you keep",
-							" ",
-							r.outside_search_window.map((w) => `${w.label} (${windowWords(w).replace(/^./, (c) => c.toLowerCase())})`).join(" and "),
-							" to. Approving lets",
-							" ",
-							own ? "it" : first,
-							" search the dates it asked for there."
-						]
-					}),
-					own && r.outside_search_window?.length ? null : own ? /* @__PURE__ */ jsxs("p", {
-						className: "rq-own-note",
-						"data-own-note": true,
-						children: [
-							/* @__PURE__ */ jsx(Icon, { name: "info" }),
-							"You asked your agents to check with you first. ",
-							capital$1(first),
-							" asks once. After you allow it, ",
-							first,
-							" uses this like you would."
-						]
-					}) : /* @__PURE__ */ jsx(CompanyLine, {
-						r,
-						first
-					}),
-					r.agent_client_id && /* @__PURE__ */ jsxs("details", {
-						className: "req-details",
-						children: [/* @__PURE__ */ jsx("summary", { children: "Request details" }), /* @__PURE__ */ jsx("code", { children: r.agent_client_id })]
-					}),
-					/* @__PURE__ */ jsx(Decision, { s })
-				]
-			}),
-			blocking.foot,
-			blocking.dialogs
-		]
-	});
-}
-var init_RequestSheet = __esmMin((() => {
-	init_agentMark();
-	init_format();
-	init_plain();
-	init_router$1();
-	init_bits();
-	init_icons();
-	init_Decision();
-	init_assistants();
-	init_Head();
-	init_sheet();
-	init_WhatTheyGet();
-	init_searchWindow();
-	init_who_sees();
-	init_blocking();
-}));
-//#endregion
-//#region app/pages/Request.tsx
-function RequestPage({ id }) {
-	const inbox = useInbox();
-	const listed = inbox.requests.find((r) => r.id === id);
-	const lookup = !listed && (inbox.loaded || inbox.failed);
-	const { me } = useReady();
-	const direct = useLoad(async () => {
-		if (!lookup) return void 0;
-		try {
-			const r = await api("/v1/requests/" + encodeURIComponent(id), "GET", void 0, { expected: [
-				403,
-				404,
-				410,
-				422
-			] });
-			return r.owner.id === me.id ? r : null;
-		} catch (e) {
-			const grant = e instanceof APIError && e.status === 410 && e.reason === "request_approved" ? e.server?.grant_id : void 0;
-			if (typeof grant === "string") {
-				const used = e instanceof APIError && (e.server?.role === "requester" || e.server?.self === true);
-				navigate(paths$1.permission(used ? "in" : "out", grant), { replace: true });
-				return;
-			}
-			if (e instanceof APIError && [
-				403,
-				404,
-				410,
-				422
-			].includes(e.status)) return null;
-			throw e;
-		}
-	}, [id, lookup]);
-	const request = listed ?? (lookup ? direct.data : void 0) ?? void 0;
-	const back = /* @__PURE__ */ jsxs(Link, {
-		className: "back-lnk",
-		to: paths$1.home(),
-		children: [/* @__PURE__ */ jsx(Icon, { name: "back" }), "Home"]
-	});
-	if (!request) return /* @__PURE__ */ jsxs("div", {
-		className: "narrow wide detail",
-		children: [back, lookup && (direct.data === null || direct.error) ? direct.error ? /* @__PURE__ */ jsx(Notice, {
-			tone: "error",
-			children: direct.error
-		}) : /* @__PURE__ */ jsx(Notice, { children: "This request is no longer waiting for you." }) : /* @__PURE__ */ jsx(Loading, {})]
-	});
-	const waiting = request.status === "pending" && new Date(request.expires_at).getTime() > Date.now();
-	return /* @__PURE__ */ jsxs("div", {
-		className: "narrow wide detail",
-		children: [back, waiting ? /* @__PURE__ */ jsx(RequestSheet, { request }) : /* @__PURE__ */ jsx(RequestEnded, { request })]
-	});
-}
-/**
-* A request you no longer decide: declined, withdrawn or left to expire. The
-* same layout, read-only: who asked and what, how it ended, why they asked
-* and what they asked for, with no tabs and no action but Report and Block,
-* as on a request still waiting.
-*/
-function RequestEnded({ request: r }) {
-	const { setup, me } = useReady();
-	const template = useLoad(() => api("/v1/templates/" + encodeURIComponent(r.template_ref)), [r.template_ref]);
-	const person = r.requester.display_name;
-	const first = firstName(person);
-	const blocking = useRequestBlocking(r.requester.id === me.id ? null : {
-		name: person,
-		handle: r.requester.handle,
-		requestId: r.id
-	}, first);
-	const ended = r.status === "denied" ? "Refused" + (r.decided_at ? " " + day$1(r.decided_at) : "") : r.status === "withdrawn" ? "Withdrawn" + (r.decided_at ? " " + day$1(r.decided_at) : "") : "Expired " + day$1(r.expires_at);
-	return /* @__PURE__ */ jsxs("article", {
-		className: "rq rq-ended",
-		"data-request-ended": r.id,
-		"data-status": r.status === "pending" ? "expired" : r.status,
-		children: [
-			/* @__PURE__ */ jsx(RequestHead, {
-				title: `${first} asked to ${askText(r.template_ref, r.params, r.template_name, r.search)}`,
-				person: {
-					id: r.requester.id,
-					name: person,
-					handle: r.requester.handle,
-					to: paths$1.person("out", r.requester.id),
-					label: `${person}, @${r.requester.handle}`
-				},
-				status: { text: `${ended}. This request is no longer waiting for you.` },
-				why: r.purpose ? {
-					text: r.purpose,
-					who: `What ${possessive(first)} agent said`
-				} : null,
-				say: {
-					id: r.agent_client_id || r.agent_name || r.requester.id,
-					brand: brandOfMaker(r.agent_maker) ?? brandOfClient(r.agent_client_id)
-				},
-				more: blocking.menu
-			}),
-			!template.data ? template.error ? /* @__PURE__ */ jsx(Notice, {
-				tone: "error",
-				children: template.error
-			}) : /* @__PURE__ */ jsx(Loading, {}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(PermSection, {
-				id: `sees-${r.id}`,
-				title: `What ${first} asked for`,
-				children: /* @__PURE__ */ jsx(AskedForCard, {
-					r,
-					template: template.data,
-					setup,
-					owner: null,
-					decider: "you"
-				})
-			}), /* @__PURE__ */ jsx(Terms, { children: /* @__PURE__ */ jsx(TermRow, {
-				label: "Access",
-				value: askedFor(r, first)
-			}) })] }),
-			blocking.foot,
-			blocking.dialogs
-		]
-	});
-}
-var init_Request = __esmMin((() => {
-	init_api();
-	init_App();
-	init_format();
-	init_plain();
-	init_router$1();
-	init_session$1();
-	init_bits();
-	init_icons();
-	init_SentRequest();
-	init_PermLayout();
-	init_Head();
-	init_agentMark();
-	init_RequestSheet();
-	init_blocking();
-}));
-//#endregion
 //#region start/routes/_workspace/requests.$id.tsx?tsr-split=component
 var requests_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$11 });
 function Page$11() {
 	const { id } = Route$17.useParams();
-	return /* @__PURE__ */ jsx(RequestPage, { id });
+	return /* @__PURE__ */ jsx(HomeSplit, {
+		selected: id,
+		children: /* @__PURE__ */ jsx(RequestPage, { id })
+	});
 }
 var init_requests_$id$1 = __esmMin((() => {
 	init_Request();
+	init_Home();
 	init_requests_$id();
 }));
 //#endregion
@@ -31696,407 +32277,18 @@ var init_requests_$id = __esmMin((() => {
 	Route$17 = createFileRoute("/_workspace/requests/$id")({ component: lazyRouteComponent($$splitComponentImporter$15, "component") });
 }));
 //#endregion
-//#region app/pages/ResultCard.tsx
-/** A result to check, on its own page; deciding returns to the list. */
-function ReviewPage({ id }) {
-	const inbox = useInbox();
-	const review = inbox.reviews.find((r) => r.review_id === id);
-	return /* @__PURE__ */ jsxs("div", {
-		className: "narrow wide detail",
-		children: [/* @__PURE__ */ jsxs(Link, {
-			className: "back-lnk",
-			to: paths$1.home(),
-			children: [/* @__PURE__ */ jsx(Icon, { name: "back" }), "Home"]
-		}), review ? /* @__PURE__ */ jsx(ResultCard, {
-			review,
-			onDone: () => navigate(paths$1.home())
-		}) : inbox.loaded || inbox.failed ? /* @__PURE__ */ jsx(Notice, { children: "This is no longer waiting for you." }) : /* @__PURE__ */ jsx(Loading, {})]
-	});
-}
-/** What a review's records are called: "2 emails", "3 busy times"; by its connector, not words in its id. */
-function nounOf(template, connector) {
-	if (templateSlug(template) === "calendar.availability") return ["busy time", "busy times"];
-	switch (kindOf$3(connector)) {
-		case "calendar": return ["event", "events"];
-		case "mail": return ["email", "emails"];
-		case "document": return ["document", "documents"];
-		case "location": return ["location", "locations"];
-		default: return ["result", "results"];
-	}
-}
-/** The content to check, read once when the page opens; how many records it has, and what they are called. */
-function useSnapshot(r, connector) {
-	const [snapshot, setSnapshot] = useState(null);
-	const load = useSubmit();
-	const asked = useRef(false);
-	useEffect(() => {
-		if (asked.current) return;
-		asked.current = true;
-		load.run(async () => setSnapshot(await api("/v1/reviews/" + r.review_id)));
-	}, [r.review_id, load]);
-	const content = snapshot?.content;
-	const count = Array.isArray(content?.records) ? content.records.length : Array.isArray(content?.busy) ? content.busy.length : null;
-	const [one, many] = nounOf(r.template, connector);
-	const things = count === null ? "" : `${num(count)} ${count === 1 ? one : many}`;
-	return {
-		snapshot,
-		error: load.error,
-		count,
-		one,
-		many,
-		things
-	};
-}
-/** The words on a write's two buttons, by what it does. */
-function writeWords(connector) {
-	switch (kindOf$3(connector)) {
-		case "mail": return ["Don’t send", "Send"];
-		case "calendar": return ["Don’t add", "Add"];
-		default: return ["Don’t do it", "Do it"];
-	}
-}
-/** The card: what they would get or what the agent would do, then the permission it comes under. */
-function Card({ r, label, headline, connector, snapshot, error, permission, children }) {
-	return /* @__PURE__ */ jsxs("section", {
-		className: "card rq-card rv-card",
-		"aria-labelledby": `rv-${r.review_id}`,
-		children: [
-			/* @__PURE__ */ jsxs("div", {
-				className: "rq-ch",
-				children: [/* @__PURE__ */ jsx("span", {
-					className: "rq-ic",
-					"aria-hidden": "true",
-					children: /* @__PURE__ */ jsx(Icon, { name: kindIcon(connector) })
-				}), /* @__PURE__ */ jsxs("div", {
-					className: "rq-cht",
-					children: [/* @__PURE__ */ jsx("small", { children: label }), /* @__PURE__ */ jsx("h2", {
-						id: `rv-${r.review_id}`,
-						children: headline
-					})]
-				})]
-			}),
-			snapshot ? /* @__PURE__ */ jsxs("div", {
-				className: "rv-items",
-				children: [
-					snapshot.attachment_download && /* @__PURE__ */ jsxs("p", {
-						className: "dc-note",
-						children: [
-							/* @__PURE__ */ jsx(Icon, { name: "file" }),
-							" They want this attachment file. We check it has not changed before it is released.",
-							" ",
-							/* @__PURE__ */ jsx("a", {
-								href: "/v1/reviews/" + r.review_id + "/attachment",
-								target: "_blank",
-								rel: "noopener",
-								children: "Download to review"
-							})
-						]
-					}),
-					snapshot.deferred_details ? /* @__PURE__ */ jsxs("p", {
-						className: "dc-note",
-						children: [
-							/* @__PURE__ */ jsx(Icon, { name: "lock" }),
-							" ",
-							snapshot.deferred_details,
-							" email bodies are not included here. Opening them needs a separate check."
-						]
-					}) : null,
-					children
-				]
-			}) : error ? /* @__PURE__ */ jsx(Notice, {
-				tone: "error",
-				children: error
-			}) : /* @__PURE__ */ jsx(Loading, {}),
-			/* @__PURE__ */ jsx("div", {
-				className: "rq-row",
-				"data-review-permission": true,
-				children: /* @__PURE__ */ jsxs(Link, {
-					className: "rq-tap",
-					to: permission.to,
-					children: [/* @__PURE__ */ jsx("span", {
-						className: "rq-k",
-						children: "Permission"
-					}), /* @__PURE__ */ jsxs("span", {
-						className: "rq-v",
-						children: [/* @__PURE__ */ jsx("span", {
-							className: "rq-vt",
-							children: permission.text
-						}), /* @__PURE__ */ jsx(Icon, {
-							name: "chevron",
-							className: "rq-chev"
-						})]
-					})]
-				})
-			})
-		]
-	});
-}
-/** The deadline, then the two choices, the same size. */
-function Decide({ r, busy, error, no, yes, onDecide }) {
-	const soon = new Date(r.expires_at).getTime() - Date.now() < 2 * DAY;
-	return /* @__PURE__ */ jsxs(DecisionBar, {
-		look: "b",
-		children: [
-			/* @__PURE__ */ jsxs("p", {
-				className: "rq-due" + (soon ? " soon" : ""),
-				"data-due": true,
-				children: [
-					/* @__PURE__ */ jsx(Icon, { name: "clock" }),
-					"Waits until ",
-					when(r.expires_at)
-				]
-			}),
-			/* @__PURE__ */ jsx(FormError, { error }),
-			/* @__PURE__ */ jsxs("div", {
-				className: "acts pair",
-				children: [/* @__PURE__ */ jsx("button", {
-					type: "button",
-					className: "b tint",
-					"data-decide": "reject",
-					onClick: () => onDecide(false),
-					disabled: busy,
-					children: no
-				}), /* @__PURE__ */ jsx("button", {
-					type: "button",
-					className: "b primary",
-					"data-decide": "approve",
-					onClick: () => onDecide(true),
-					disabled: busy,
-					children: yes
-				})]
-			})
-		]
-	});
-}
-/** Results to check or an action to confirm for someone else's agent, from your account. */
-function ResultCard({ review: r, onDone }) {
-	if (r.yours) return /* @__PURE__ */ jsx(YoursCard, {
-		review: r,
-		onDone
-	});
-	return /* @__PURE__ */ jsx(OwnerCard, {
-		review: r,
-		onDone
-	});
-}
-function OwnerCard({ review: r, onDone }) {
-	const { setup } = useReady();
-	const toast = useToast();
-	const { leaving, leave } = useLeaving();
-	const submit = useSubmit();
-	const inbox = useInbox();
-	const mutation = r.effect === "mutation";
-	const name = r.requester?.display_name || "Someone";
-	const first = firstName(name);
-	const connector = reviewConnector(r, setup);
-	const { snapshot, error, count, many, things } = useSnapshot(r, connector);
-	const blocking = useRequestBlocking(r.requester ? {
-		name,
-		handle: r.requester.handle,
-		requestId: r.grant_id
-	} : null, first);
-	const decide = (approve) => void submit.run(async () => {
-		const answer = await api("/v1/reviews/" + r.review_id, "POST", { approve });
-		inbox.settle(r.review_id);
-		toast(approve ? mutation ? decidedWords(answer?.status, "Approved. It runs now.") : `Sent to ${first}.` : mutation ? "Not done." : "Not sent. Nothing was shared.", approve ? "happy" : "down");
-		leave(approve, "");
-		onDone?.();
-	});
-	const [no, yes] = mutation ? writeWords(connector) : ["Don’t send", `Send to ${first}`];
-	return /* @__PURE__ */ jsxs("article", {
-		className: "rq rv5" + (leaving ? leaving.ok ? " sail" : " sink" : ""),
-		"data-review": r.review_id,
-		"aria-label": `${mutation ? "Action to confirm" : "Results to check"}: ${templateName(setup, r.template)}`,
-		children: [
-			/* @__PURE__ */ jsx(RequestHead, {
-				title: mutation ? `${first} ${reviewText(r.template, true)}` : `${first} is waiting for your ${many}`,
-				person: r.requester ? {
-					id: r.requester.id,
-					name,
-					handle: r.requester.handle,
-					to: paths$1.person("out", r.requester.id),
-					label: `${name}, @${r.requester.handle}`
-				} : null,
-				why: r.purpose ? {
-					text: r.purpose,
-					who: `What ${possessive(first)} agent said`
-				} : null,
-				say: r.requester ? { id: r.requester.id } : void 0,
-				more: blocking.menu
-			}),
-			/* @__PURE__ */ jsx(Card, {
-				r,
-				label: mutation ? `What ${possessive(first)} agent would do` : `What ${first} would get`,
-				headline: mutation ? doing(r.template) : count === null ? `Your ${many}` : count === 0 ? `No ${many}` : /* @__PURE__ */ jsx("b", { children: things }),
-				connector,
-				snapshot,
-				error,
-				permission: {
-					to: paths$1.permission("out", r.grant_id),
-					text: templateName(setup, r.template) + (r.account ? ` · ${r.account}` : "")
-				},
-				children: snapshot && (mutation ? /* @__PURE__ */ jsx(ActionContent, {
-					content: snapshot.content,
-					bindings: snapshot.bindings,
-					template: snapshot.template,
-					setup
-				}) : /* @__PURE__ */ jsx(ReviewContent, {
-					content: snapshot.content,
-					template: snapshot.template,
-					setup
-				}))
-			}),
-			/* @__PURE__ */ jsxs("p", {
-				className: "rv-next",
-				"data-review-why": true,
-				children: [/* @__PURE__ */ jsx(Icon, { name: "status" }), mutation ? `You chose to confirm each one first. Nothing happens until you do; then ${possessive(first)} agent does exactly this${snapshot?.account ? `, from ${snapshot.account}` : ""}.` : `You chose to check each result first. Nothing is shared until you send it; then ${first} gets exactly ${count === 1 ? "this" : "these"}, nothing more.`]
-			}),
-			/* @__PURE__ */ jsx(Decide, {
-				r,
-				busy: submit.busy || !!leaving || !snapshot,
-				error: submit.error,
-				no,
-				yes,
-				onDecide: decide
-			}),
-			blocking.foot,
-			blocking.dialogs
-		]
-	});
-}
-/**
-* One use by one of your own agents, held because you set it to Ask me on a
-* permission you hold: what it would get or do, in whose data and from which
-* permission, and Don't give or Give. When the owner also checks results,
-* giving passes them to the owner, who decides last.
-*/
-function YoursCard({ review: r, onDone }) {
-	const { setup, me } = useReady();
-	const toast = useToast();
-	const { leaving, leave } = useLeaving();
-	const submit = useSubmit();
-	const inbox = useInbox();
-	const mutation = r.effect === "mutation";
-	const connector = reviewConnector(r, setup);
-	const owner = r.owner;
-	const mine = !!owner && owner.id === me.id;
-	const who = reviewAssistant(r);
-	const assistant = who.name === "Your agent" ? "your agent" : who.name;
-	const ownerFirst = owner ? firstName(owner.display_name) : "";
-	const { snapshot, error, count, many, things } = useSnapshot(r, connector);
-	const whose = owner && !mine ? possessive(owner.display_name) : "your";
-	const decide = (approve) => void submit.run(async () => {
-		const answer = await api("/v1/reviews/" + r.review_id, "POST", { approve });
-		inbox.settle(r.review_id);
-		const passed = approve && answer?.status === "pending_review";
-		toast(!approve ? "Not given. Nothing was shared." : passed ? `Confirmed. ${ownerFirst || "The owner"} checks it next.` : mutation ? decidedWords(answer?.status, "Confirmed. It runs now.") : "Given to " + assistant + ".", approve ? "happy" : "down");
-		leave(approve, "");
-		onDone?.();
-	});
-	return /* @__PURE__ */ jsxs("article", {
-		className: "rq rv5 rv-yours" + (leaving ? leaving.ok ? " sail" : " sink" : ""),
-		"data-review": r.review_id,
-		"data-yours": true,
-		"aria-label": `Confirm one use by ${assistant}`,
-		children: [
-			/* @__PURE__ */ jsx(RequestHead, {
-				title: capital$1(mutation ? `${assistant} ${reviewText(r.template, true).replace(/ as you$/, owner && !mine ? ` from ${whose} account` : " as you")}` : `${assistant} is waiting for ${whose} ${many}`),
-				person: null,
-				status: { text: /* @__PURE__ */ jsxs("span", {
-					className: "rv-in",
-					"data-review-whose": true,
-					children: [owner && !mine ? /* @__PURE__ */ jsxs(Fragment$1, { children: [
-						/* @__PURE__ */ jsx(Avatar, {
-							id: owner.id,
-							name: owner.display_name
-						}),
-						"In ",
-						/* @__PURE__ */ jsx("b", { children: possessive(owner.display_name) }),
-						" ",
-						thingOf(connector)
-					] }) : /* @__PURE__ */ jsxs(Fragment$1, { children: ["In your ", thingOf(connector)] }), ", from a permission you use"]
-				}) },
-				why: r.purpose ? {
-					text: r.purpose,
-					who: `What ${who.name} said`
-				} : null
-			}),
-			/* @__PURE__ */ jsx(Card, {
-				r,
-				label: mutation ? `What ${assistant} would do` : `What ${assistant} would get`,
-				headline: mutation ? doing(r.template) : count === null ? `${capital$1(whose)} ${many}` : count === 0 ? `No ${many}` : /* @__PURE__ */ jsx("b", { children: things }),
-				connector,
-				snapshot,
-				error,
-				permission: {
-					to: paths$1.permission("in", r.grant_id),
-					text: templateName(setup, r.template)
-				},
-				children: snapshot && (mutation ? /* @__PURE__ */ jsx(ActionContent, {
-					content: snapshot.content,
-					bindings: snapshot.bindings,
-					template: snapshot.template,
-					setup
-				}) : /* @__PURE__ */ jsx(ReviewContent, {
-					content: snapshot.content,
-					template: snapshot.template,
-					setup,
-					openDocs: !owner || mine
-				}))
-			}),
-			/* @__PURE__ */ jsxs("p", {
-				className: "rv-next",
-				"data-review-why": true,
-				children: [/* @__PURE__ */ jsx(Icon, { name: "status" }), /* @__PURE__ */ jsxs("span", { children: [
-					mutation ? `Nothing runs until you confirm it.` : `Nothing reaches ${assistant} until you give it.`,
-					" You asked to confirm each time ",
-					assistant,
-					" uses this.",
-					" ",
-					/* @__PURE__ */ jsx(Link, {
-						to: paths$1.permission("in", r.grant_id),
-						children: "Change"
-					})
-				] })]
-			}),
-			/* @__PURE__ */ jsx(Decide, {
-				r,
-				busy: submit.busy || !!leaving || !snapshot,
-				error: submit.error,
-				no: mutation ? "Don’t run" : "Don’t give",
-				yes: mutation ? "Confirm and run" : count ? `Give ${things}` : "Give these results",
-				onDecide: decide
-			})
-		]
-	});
-}
-var doing;
-var init_ResultCard = __esmMin((() => {
-	init_api();
-	init_format();
-	init_plain();
-	init_App();
-	init_router$1();
-	init_session$1();
-	init_bits();
-	init_icons();
-	init_assistants();
-	init_Records();
-	init_Decision();
-	init_Head();
-	init_RequestCard();
-	init_blocking();
-	doing = (template) => capital$1(reviewText(template, true).replace(/^wants to /, ""));
-}));
-//#endregion
 //#region start/routes/_workspace/reviews.$id.tsx?tsr-split=component
 var reviews_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$10 });
 function Page$10() {
 	const { id } = Route$16.useParams();
-	return /* @__PURE__ */ jsx(ReviewPage, { id });
+	return /* @__PURE__ */ jsx(HomeSplit, {
+		selected: id,
+		children: /* @__PURE__ */ jsx(ReviewPage, { id })
+	});
 }
 var init_reviews_$id$1 = __esmMin((() => {
 	init_ResultCard();
+	init_Home();
 	init_reviews_$id();
 }));
 //#endregion
@@ -34954,7 +35146,7 @@ var init_developers_connectors_$id_edit = __esmMin((() => {
 }));
 //#endregion
 //#region start/routeTree.gen.ts
-var IndexRoute, SplatRoute, WorkspaceRoute, ConsentRoute, GuestRoute, LoginRoute, RecoverRoute, ResetPasswordRoute, SetupRoute, ShareRoute, WorkspaceAccountRoute, WorkspaceAdminRoute, WorkspaceAgentsRoute, WorkspaceHomeRoute, WorkspacePeopleRoute, WorkspacePrivacyRoute, WorkspaceTermsRoute, ConnectionsCallbackRoute, InviteTokenRoute, ServersAddRoute, ServersConnectRoute, ServersReturnRoute, WorkspaceActivityIndexRoute, WorkspaceActivityIdRoute, WorkspaceAdminIndexRoute, WorkspaceAdminConnectorRoute, WorkspaceAdminAccessRoute, WorkspaceAdminEmailRoute, WorkspaceAdminPeopleRoute, WorkspaceAdminChar91serverChar93Route, WorkspaceAdminServicesRoute, WorkspaceAdminSignInRoute, WorkspaceConnectionsIndexRoute, WorkspaceDevelopersIndexRoute, WorkspaceDevelopersNewRoute, WorkspaceRequestsIdRoute, WorkspaceReviewsIdRoute, WorkspaceSharedIndexRoute, WorkspaceSharedLinksRoute, WorkspaceYouShareIndexRoute, WorkspaceYouShareLinksRoute, WorkspaceConnectionsAccountsIdRoute, WorkspaceSharedPeopleIdRoute, WorkspaceSharedPermissionsIdRoute, WorkspaceSharedRequestsIdRoute, WorkspaceSharedTemplatesIdRoute, WorkspaceYouSharePeopleIdRoute, WorkspaceYouSharePermissionsIdRoute, WorkspaceYouShareTemplatesIdRoute, WorkspaceConnectionsAssistantsIdIndexRoute, WorkspaceConnectionsAssistantsIdAllowRoute, WorkspaceDevelopersConnectorsIdIndexRoute, WorkspaceDevelopersConnectorsIdEditRoute, WorkspaceAdminRouteChildren, WorkspaceRouteChildren, rootRouteChildren, routeTree;
+var IndexRoute, SplatRoute, WorkspaceRoute, ConsentRoute, GuestRoute, LoginRoute, RecoverRoute, ResetPasswordRoute, SetupRoute, ShareRoute, WorkspaceAccountRoute, WorkspaceActivityRoute, WorkspaceAdminRoute, WorkspaceAgentsRoute, WorkspaceHomeRoute, WorkspacePeopleRoute, WorkspacePrivacyRoute, WorkspaceTermsRoute, ConnectionsCallbackRoute, InviteTokenRoute, ServersAddRoute, ServersConnectRoute, ServersReturnRoute, WorkspaceActivityIndexRoute, WorkspaceActivityIdRoute, WorkspaceAdminIndexRoute, WorkspaceAdminConnectorRoute, WorkspaceAdminAccessRoute, WorkspaceAdminEmailRoute, WorkspaceAdminPeopleRoute, WorkspaceAdminChar91serverChar93Route, WorkspaceAdminServicesRoute, WorkspaceAdminSignInRoute, WorkspaceConnectionsIndexRoute, WorkspaceDevelopersIndexRoute, WorkspaceDevelopersNewRoute, WorkspaceRequestsIdRoute, WorkspaceReviewsIdRoute, WorkspaceSharedIndexRoute, WorkspaceSharedLinksRoute, WorkspaceYouShareIndexRoute, WorkspaceYouShareLinksRoute, WorkspaceConnectionsAccountsIdRoute, WorkspaceSharedPeopleIdRoute, WorkspaceSharedPermissionsIdRoute, WorkspaceSharedRequestsIdRoute, WorkspaceSharedTemplatesIdRoute, WorkspaceYouSharePeopleIdRoute, WorkspaceYouSharePermissionsIdRoute, WorkspaceYouShareTemplatesIdRoute, WorkspaceConnectionsAssistantsIdIndexRoute, WorkspaceConnectionsAssistantsIdAllowRoute, WorkspaceDevelopersConnectorsIdIndexRoute, WorkspaceDevelopersConnectorsIdEditRoute, WorkspaceActivityRouteChildren, WorkspaceActivityRouteWithChildren, WorkspaceAdminRouteChildren, WorkspaceRouteChildren, rootRouteChildren, routeTree;
 var init_routeTree_gen = __esmMin((() => {
 	init___root();
 	init_routes();
@@ -34968,6 +35160,7 @@ var init_routeTree_gen = __esmMin((() => {
 	init_setup();
 	init_share();
 	init_account();
+	init_activity();
 	init_admin();
 	init_agents();
 	init_home();
@@ -35010,58 +35203,63 @@ var init_routeTree_gen = __esmMin((() => {
 	init_connections_assistants_$id_allow();
 	init_developers_connectors_$id_index();
 	init_developers_connectors_$id_edit();
-	IndexRoute = Route$52.update({
+	IndexRoute = Route$53.update({
 		id: "/",
 		path: "/",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
-	SplatRoute = Route$51.update({
+	SplatRoute = Route$52.update({
 		id: "/$",
 		path: "/$",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
-	WorkspaceRoute = Route$50.update({
+	WorkspaceRoute = Route$51.update({
 		id: "/_workspace",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
-	ConsentRoute = Route$49.update({
+	ConsentRoute = Route$50.update({
 		id: "/consent",
 		path: "/consent",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
-	GuestRoute = Route$48.update({
+	GuestRoute = Route$49.update({
 		id: "/guest",
 		path: "/guest",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
-	LoginRoute = Route$47.update({
+	LoginRoute = Route$48.update({
 		id: "/login",
 		path: "/login",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
-	RecoverRoute = Route$46.update({
+	RecoverRoute = Route$47.update({
 		id: "/recover",
 		path: "/recover",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
-	ResetPasswordRoute = Route$45.update({
+	ResetPasswordRoute = Route$46.update({
 		id: "/reset-password",
 		path: "/reset-password",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
-	SetupRoute = Route$44.update({
+	SetupRoute = Route$45.update({
 		id: "/setup",
 		path: "/setup",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
-	ShareRoute = Route$43.update({
+	ShareRoute = Route$44.update({
 		id: "/share",
 		path: "/share",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
-	WorkspaceAccountRoute = Route$42.update({
+	WorkspaceAccountRoute = Route$43.update({
 		id: "/account",
 		path: "/account",
+		getParentRoute: () => WorkspaceRoute
+	});
+	WorkspaceActivityRoute = Route$42.update({
+		id: "/activity",
+		path: "/activity",
 		getParentRoute: () => WorkspaceRoute
 	});
 	WorkspaceAdminRoute = Route$41.update({
@@ -35097,37 +35295,37 @@ var init_routeTree_gen = __esmMin((() => {
 	ConnectionsCallbackRoute = Route$35.update({
 		id: "/connections/callback",
 		path: "/connections/callback",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
 	InviteTokenRoute = Route$34.update({
 		id: "/invite/$token",
 		path: "/invite/$token",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
 	ServersAddRoute = Route$33.update({
 		id: "/servers/add",
 		path: "/servers/add",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
 	ServersConnectRoute = Route$32.update({
 		id: "/servers/connect",
 		path: "/servers/connect",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
 	ServersReturnRoute = Route$31.update({
 		id: "/servers/return",
 		path: "/servers/return",
-		getParentRoute: () => Route$53
+		getParentRoute: () => Route$54
 	});
 	WorkspaceActivityIndexRoute = Route$30.update({
-		id: "/activity/",
-		path: "/activity/",
-		getParentRoute: () => WorkspaceRoute
+		id: "/",
+		path: "/",
+		getParentRoute: () => WorkspaceActivityRoute
 	});
 	WorkspaceActivityIdRoute = Route$29.update({
-		id: "/activity/$id",
-		path: "/activity/$id",
-		getParentRoute: () => WorkspaceRoute
+		id: "/$id",
+		path: "/$id",
+		getParentRoute: () => WorkspaceActivityRoute
 	});
 	WorkspaceAdminIndexRoute = Route$28.update({
 		id: "/",
@@ -35274,6 +35472,11 @@ var init_routeTree_gen = __esmMin((() => {
 		path: "/developers/connectors/$id/edit",
 		getParentRoute: () => WorkspaceRoute
 	});
+	WorkspaceActivityRouteChildren = {
+		WorkspaceActivityIdRoute,
+		WorkspaceActivityIndexRoute
+	};
+	WorkspaceActivityRouteWithChildren = WorkspaceActivityRoute._addFileChildren(WorkspaceActivityRouteChildren);
 	WorkspaceAdminRouteChildren = {
 		WorkspaceAdminConnectorRoute,
 		WorkspaceAdminAccessRoute,
@@ -35286,19 +35489,18 @@ var init_routeTree_gen = __esmMin((() => {
 	};
 	WorkspaceRouteChildren = {
 		WorkspaceAccountRoute,
+		WorkspaceActivityRoute: WorkspaceActivityRouteWithChildren,
 		WorkspaceAdminRoute: WorkspaceAdminRoute._addFileChildren(WorkspaceAdminRouteChildren),
 		WorkspaceAgentsRoute,
 		WorkspaceHomeRoute,
 		WorkspacePeopleRoute,
 		WorkspacePrivacyRoute,
 		WorkspaceTermsRoute,
-		WorkspaceActivityIdRoute,
 		WorkspaceDevelopersNewRoute,
 		WorkspaceRequestsIdRoute,
 		WorkspaceReviewsIdRoute,
 		WorkspaceSharedLinksRoute,
 		WorkspaceYouShareLinksRoute,
-		WorkspaceActivityIndexRoute,
 		WorkspaceConnectionsIndexRoute,
 		WorkspaceDevelopersIndexRoute,
 		WorkspaceSharedIndexRoute,
@@ -35333,7 +35535,7 @@ var init_routeTree_gen = __esmMin((() => {
 		ServersConnectRoute,
 		ServersReturnRoute
 	};
-	routeTree = Route$53._addFileChildren(rootRouteChildren)._addFileTypes();
+	routeTree = Route$54._addFileChildren(rootRouteChildren)._addFileTypes();
 }));
 //#endregion
 //#region start/router.tsx

@@ -3,11 +3,11 @@
 // data, and Find a person keeps one person's uses. It never holds the data
 // itself. Until 2026-10-30 the page opened on a summary of the week, with
 // every use a page of its own.
-import { useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { apiPage, query, withCursor } from "../api";
 import { DAY, capability, firstName, kindIcon, num, sameDay, time } from "../format";
 import { accountChangeNote, accountChangeText, assistantName, denialText, failedUpstream, longWeekday, plainName, usedPhrase } from "../plain";
-import { Link, paths, useSearchParam } from "../router";
+import { Link, navigate, paths, useLocation, useSearchParam } from "../router";
 import { credentialsLoad, useQueryLoad } from "../../start/queries";
 import { useGuest, useReady } from "../session";
 import { isAccountChange, isUse, viaLink, type AccessEntry, type Credential } from "../types";
@@ -16,6 +16,8 @@ import { Icon } from "../ui/icons";
 import { ListFilter, matchesAny, useDebounced } from "../ui/lists";
 import { limitSummary } from "../ui/Scope";
 import { PageTitle } from "../ui/title";
+import { Split, useWide } from "../ui/split";
+import { ActivityEntryPage } from "./ActivityEntry";
 import { dayCount, directionLoad, type DirectionData } from "./model";
 import { scopeOf } from "./rows";
 
@@ -51,13 +53,59 @@ export function usesPath(role: Role, f: { person?: string; grant?: string; accou
 const kindOf = (e: AccessEntry) => (e.connector_slug ? capability(e.connector_slug) : "");
 const ORDER = ["Calendar", "Email", "Location", "Documents", "Files", "Contact details"];
 
-export function ActivityPage() {
-  const [role, setRole] = useSearchParam("role", "owner");
-  const [person] = useSearchParam("person", "");
-  const [grant] = useSearchParam("grant", "");
+/** What the list beside a use shares with the pane: the first use shown, opened on a wide screen until you choose one. */
+const FirstUse = createContext<{ first: AccessEntry | null; role: Role }>({ first: null, role: "owner" });
+
+/** The list's own address (its side and filters), kept while a use is open beside it. */
+let listSearch = "";
+
+/**
+ * Activity beside a use (D254): on a wide screen, the list and the use you
+ * chose side by side, the newest until you choose; narrower, one or the other
+ * at the same addresses as before. The list keeps its filters, chips and older
+ * pages while uses open beside it.
+ */
+export function ActivitySplit({ selected, children }: { selected?: string; children: ReactNode }) {
+  const { search } = useLocation();
+  const [first, setFirst] = useState<AccessEntry | null>(null);
+  const roleOf = (q: string): Role => (new URLSearchParams(q).get("role") === "requester" ? "requester" : "owner");
+  if (!selected) listSearch = search;
+  // A use from elsewhere (a person's page, Home's week) opens beside its own side's list.
+  const role = roleOf(search);
+  const list = selected ? (roleOf(listSearch) === role ? listSearch : role === "requester" ? "?role=requester" : "") : undefined;
+  const value = useMemo(() => ({ first, role }), [first, role]);
+  return (
+    <Split
+      className="activity-split"
+      chosen={!!selected}
+      list={<ActivityPage list={list} chosen={selected} onFirst={setFirst} />}
+      item={<FirstUse.Provider value={value}>{children}</FirstUse.Provider>}
+    />
+  );
+}
+
+/** Beside the list with no use chosen: the newest on a wide screen, or a word on what opens here. */
+export function FirstUsePane() {
+  const wide = useWide();
+  const { first, role } = useContext(FirstUse);
+  if (!wide || !first) return <Empty title="Choose a use" icon="pulse">Who used what, when and under which permission.</Empty>;
+  return <ActivityEntryPage key={first.trace_id} trace={first.trace_id} use={{ role, grant: first.grant_id, at: first.occurred_at }} />;
+}
+
+/** Activity: from its own address, or (`list`) from the address kept while a use is open beside it. */
+export function ActivityPage({ list, chosen, onFirst }: { list?: string; chosen?: string; onFirst?: (e: AccessEntry | null) => void } = {}) {
+  const [roleHere, setRoleHere] = useSearchParam("role", "owner");
+  const [personHere] = useSearchParam("person", "");
+  const [grantHere] = useSearchParam("grant", "");
   // An account's uses (owner), from a connector's page, or one agent's (requester), from its page.
-  const [account] = useSearchParam("account", "");
-  const [agent] = useSearchParam("agent", "");
+  const [accountHere] = useSearchParam("account", "");
+  const [agentHere] = useSearchParam("agent", "");
+  const kept = list === undefined ? null : new URLSearchParams(list);
+  const [role, person, grant, account, agent] = kept
+    ? [kept.get("role") ?? "owner", kept.get("person") ?? "", kept.get("grant") ?? "", kept.get("account") ?? "", kept.get("agent") ?? ""]
+    : [roleHere, personHere, grantHere, accountHere, agentHere];
+  // Beside a use, the other side's list is Activity's own address again.
+  const setRole = (v: string) => (kept ? navigate(paths.activity() + (v === "requester" ? "?role=requester" : "")) : setRoleHere(v));
   // A guest's activity is only of their data: their agent needs an account.
   const guest = useGuest();
   const r: Role = role === "requester" && !guest ? "requester" : "owner";
@@ -82,13 +130,13 @@ export function ActivityPage() {
           </div>
         </div>
       )}
-      <EveryUse key={[r, person, grant, account, agent].join(" ")} role={r} person={person} grant={grant} account={account} agent={agent} />
+      <EveryUse key={[r, person, grant, account, agent].join(" ")} role={r} person={person} grant={grant} account={account} agent={agent} chosen={chosen} onFirst={onFirst} />
     </div>
   );
 }
 
 /** Every use, grouped by day, with the chips and Find a person; Show older loads the next page. */
-function EveryUse({ role, person, grant, account, agent }: { role: Role; person: string; grant: string; account: string; agent: string }) {
+function EveryUse({ role, person, grant, account, agent, chosen, onFirst }: { role: Role; person: string; grant: string; account: string; agent: string; chosen?: string; onFirst?: (e: AccessEntry | null) => void }) {
   const guest = useGuest();
   const dir = role === "owner" ? "out" : "in";
   // Embassy (D40): what the route loaded, from the query cache.
@@ -102,6 +150,7 @@ function EveryUse({ role, person, grant, account, agent }: { role: Role; person:
   const [kind, setKind] = useState("");
   const [q, setQ] = useState("");
   const needle = useDebounced(q.trim().toLowerCase());
+  const wide = useWide() && !!onFirst;
   // A new first page (a change elsewhere) starts again from it.
   const uses = older && older.from === first.data ? older.uses : first.data;
   const all = useMemo(() => {
@@ -128,6 +177,10 @@ function EveryUse({ role, person, grant, account, agent }: { role: Role; person:
   const rows = all.filter(
     (e) => (!kind || (kind === "stopped" ? isUse(e) && e.outcome !== "ok" : kindOf(e) === kind)) && (!needle || matchesAny(needle, whoOf(e, role, ctx).name)),
   );
+  // The newest use shown, for the pane beside the list; a change to an account opens its permission instead.
+  const newest = rows.find((e) => !isAccountChange(e)) ?? null;
+  useEffect(() => onFirst?.(newest), [newest?.trace_id, newest?.grant_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const open = chosen ?? (wide ? newest?.trace_id : undefined);
   // Grouped by day in one pass; each page adds to the end.
   const days = new Map<string, AccessEntry[]>();
   for (const e of rows) {
@@ -185,7 +238,7 @@ function EveryUse({ role, person, grant, account, agent }: { role: Role; person:
             </h2>
             <div className="slist hcard uses2">
               {list.map((e, i) => (
-                <UseRow key={e.trace_id + i} e={e} role={role} ctx={ctx} />
+                <UseRow key={e.trace_id + i} e={e} role={role} ctx={ctx} on={!!open && e.trace_id === open && !isAccountChange(e)} />
               ))}
             </div>
           </section>
@@ -279,7 +332,7 @@ export function detailOf(e: AccessEntry, role: Role, ctx: UseContext, setup: Ret
 }
 
 /** One use: when, who, what they did and under what, and the kind of data at the right; a stopped one in amber. */
-function UseRow({ e, role, ctx }: { e: AccessEntry; role: Role; ctx: UseContext }) {
+function UseRow({ e, role, ctx, on }: { e: AccessEntry; role: Role; ctx: UseContext; on: boolean }) {
   const { setup } = useReady();
   const at = new Date(e.occurred_at);
   const change = isAccountChange(e);
@@ -292,7 +345,8 @@ function UseRow({ e, role, ctx }: { e: AccessEntry; role: Role; ctx: UseContext 
   const detail = detailOf(e, role, ctx, setup);
   return (
     <Link
-      className={"hrow use2" + (stopped ? " stopped" : "")}
+      className={"hrow use2" + (stopped ? " stopped" : "") + (on ? " on" : "")}
+      aria-current={on ? "true" : undefined}
       to={change ? paths.permission(role === "owner" ? "out" : "in", e.grant_id) : paths.entry(role, e)}
       data-outcome={change ? e.action : e.outcome === "ok" ? "ok" : "stopped"}
     >

@@ -19,13 +19,15 @@ import { contextOf, whoOf, type Role } from "./Activity";
 import { cachedDirection } from "./model";
 import { scopeOf } from "./rows";
 
-export function ActivityEntryPage({ trace }: { trace: string }) {
+/** One use, found by its address; or (`use`) by what the list beside it already knows. */
+export function ActivityEntryPage({ trace, use }: { trace: string; use?: { role: Role; grant: string; at: string } }) {
   const { setup } = useReady();
   const { version } = useSession();
   const guest = useGuest();
-  const [role] = useSearchParam("role", "owner");
-  const [grant] = useSearchParam("grant", "");
-  const [at] = useSearchParam("at", "");
+  const [roleHere] = useSearchParam("role", "owner");
+  const [grantHere] = useSearchParam("grant", "");
+  const [atHere] = useSearchParam("at", "");
+  const [role, grant, at] = use ? [use.role, use.grant, use.at] : [roleHere, grantHere, atHere];
   const r: Role = role === "requester" ? "requester" : "owner";
   const dir = r === "owner" ? "out" : "in";
   // Activity has no single-entry address, so the entry is found again in the

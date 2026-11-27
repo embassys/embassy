@@ -1,5 +1,5 @@
 import { usesLoad, usesPath, type Role } from '../../../app/pages/Activity';
-import { ActivityPage } from '../../../app/pages/Activity';
+import { FirstUsePane } from '../../../app/pages/Activity';
 import { directionLoad } from '../../../app/pages/model';
 import { credentialsLoad } from '../../queries';
 import { createFileRoute } from '@tanstack/react-router';
@@ -23,5 +23,6 @@ export const Route = createFileRoute('/_workspace/activity/')({
             credentialsLoad(guest),
           ];
         }),
-  component: ActivityPage,
+  // The list is the layout's (`activity.tsx`); beside it, the newest use on a wide screen.
+  component: FirstUsePane,
 });
