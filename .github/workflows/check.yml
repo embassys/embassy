@@ -29,7 +29,6 @@ jobs:
       - name: privacy
         env:
           PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
-          PRIVACY_WORDS: ${{ secrets.PRIVACY_WORDS }}
         run: bash scripts/privacy-check.sh
       - uses: pnpm/action-setup@v4
         with:

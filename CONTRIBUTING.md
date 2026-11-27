@@ -36,7 +36,7 @@ It installs from the lockfile, checks formatting, lint, types and whitespace, ru
 
 Every change goes in through a pull request from its own branch, in the maintainers' private repository. On a public repository, GitHub Actions runs `vp check` and `vp test` on every pull request (`.github/workflows/check.yml`), with no secrets. A maintainer then runs the full `scripts/check.sh`, and the end-to-end run when the change touches an integration, on their own machine with `bash scripts/pr-check.sh <number>`, which posts the `embassy/check` status. A pull request is merged when both are green on its latest commit.
 
-Keep personal details out: take people in tests and examples from `@embassys/people`, name no one in docs, and commit with an address you are happy to publish (not your machine's host name). `scripts/privacy-check.sh`, part of both checks, refuses agent session links and attribution trailers in commit messages and commit authors at a machine's host name. Maintainers also keep a private list of words (real names, addresses) outside the repository, in `PRIVACY_WORDS` or a `.privacy-words` file that is never published; the check then refuses those too.
+Keep personal details out: take people in tests and examples from `@embassys/people`, name no one in docs, and commit with an address you are happy to publish (not your machine's host name). `scripts/privacy-check.sh`, part of both checks, refuses agent session links and attribution trailers in commit messages and commit authors at a machine's host name. Maintainers also keep a private list of words (real names, addresses) in a `.privacy-words` file that is never published; the check then refuses those too.
 
 ## Releasing
 
