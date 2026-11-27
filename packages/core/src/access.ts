@@ -52,6 +52,7 @@ import type {
   Connection,
   Execution,
   ExecutionStore,
+  HeldUse,
   Kept,
   KeptPart,
   PermissionTerms,
@@ -421,6 +422,11 @@ function shown(
 
 const digestOf = (value: unknown) => digest(canonical(value));
 
+/** Whether a read is held for someone to check, as `keep` holds it: by the holder, the owner or both. */
+function holds(request: RunRequest): boolean {
+  return !!request.keep && (request.keep.review === true || request.ownerChecks === true);
+}
+
 /** The accounts of a read that kept to their search window, for its result (D249). */
 function kept(request: RunRequest, rows: Connection[]): { windows?: AccountWindow[] } {
   const windows = rows.flatMap((row) => {
@@ -581,8 +587,10 @@ export class Access {
    * throws. A use is a `query` (a read) or `execute` (a write) unless
    * `as` says otherwise, and a successful read records the parts it returned;
    * `returned` gives the parts and the size instead, as for a download.
+   * With `held`, a successful run's row is put there instead of written: a
+   * read held for someone to check is a use once it is approved (D255).
    */
-  private logger(request: RunRequest, as?: { action: AccessAction }) {
+  private logger(request: RunRequest, as?: { action: AccessAction }, held?: HeldUse[]) {
     const started = Date.now();
     const template = this.events.templateOf(request.capability, request.input);
     const traceId = request.traceId ?? crypto.randomUUID().replace(/-/g, '');
@@ -621,6 +629,10 @@ export class Access {
         action,
         fields,
       };
+      if (ok && held) {
+        held.push(call);
+        return;
+      }
       const event: AccessEvent = ok
         ? { type: 'call.ran', call }
         : outcome === 'rate_limited'
@@ -629,6 +641,21 @@ export class Access {
       // A row that cannot be written is logged; refused only where the deployment fails closed.
       await this.events.emit(event);
     };
+  }
+
+  /** Writes the uses held back for a read that does not wait for a check after all. */
+  private async writeHeld(held: HeldUse[] | undefined): Promise<void> {
+    for (const call of held?.splice(0) ?? []) await this.events.emit({ type: 'call.ran', call });
+  }
+
+  /**
+   * Writes the uses a read held for someone to check kept back (D255), once
+   * it is approved: from then on the holder's assistant gets it. Called once,
+   * by the decision that approved it.
+   */
+  async logApproved(execution: Execution): Promise<void> {
+    for (const call of execution.kept?.uses ?? [])
+      await this.events.emit({ type: 'call.ran', call });
   }
 
   /**
@@ -692,8 +719,21 @@ export class Access {
    */
   async attempt(grant: Authorized, call: RunCall): Promise<RunResult | RunWaiting> {
     const resolved = resolve(grant, call);
-    const log = this.logger(resolved);
+    // A read someone checks first is a use once it is approved, not when it runs (D255).
+    const held = holds(resolved) ? ([] as HeldUse[]) : undefined;
+    try {
+      return await this.attemptOn(resolved, this.logger(resolved, undefined, held), held);
+    } catch (error) {
+      await this.writeHeld(held);
+      throw error;
+    }
+  }
 
+  private async attemptOn(
+    resolved: RunRequest,
+    log: ReturnType<Access['logger']>,
+    held: HeldUse[] | undefined,
+  ): Promise<RunResult | RunWaiting> {
     let rows: Connection[];
     let list: RecordList | undefined;
     let paging: Paging | null;
@@ -724,7 +764,9 @@ export class Access {
         const issued: Issued = {};
         const output = await this.runOn(row, request, input, issued);
         await log('ok', row.id, count(list, output), output);
-        if (!list)
+        if (!list) {
+          // Only a list is kept, so nothing else waits for a check.
+          await this.writeHeld(held);
           return {
             accounts: [ref(row)],
             skipped: [],
@@ -736,6 +778,7 @@ export class Access {
             ...(issued.checked ? { checked: true } : {}),
             ...kept(request, [row]),
           };
+        }
         const answered = [{ row, output }];
         const merged = this.merge(list, answered, {}, await this.next(list, answered, paging));
         const omitted = this.omitted(request.capability, request.terms);
@@ -743,7 +786,7 @@ export class Access {
           accounts: [ref(row)],
           skipped: [],
           output: shown(list, request.input, merged, omitted),
-          ...(await this.keep(request, list, answered, [], merged)),
+          ...(await this.keep(request, list, answered, [], merged, held)),
           ...(issued.handle ? { handle: issued.handle } : {}),
           ...(issued.checked ? { checked: true } : {}),
           ...kept(request, [row]),
@@ -813,6 +856,7 @@ export class Access {
         answered,
         skipped.map((s) => ({ connectionId: s.id, reason: s.reason })),
         merged,
+        held,
       )),
       ...kept(
         request,
@@ -825,7 +869,9 @@ export class Access {
    * Keeps a read that ran: each account's record IDs, the ones returned in
    * full, a digest per record of what opening it must match, and a digest of
    * all it returned. Nothing is kept for a capability that cannot be read
-   * again by ID, or when the store fails.
+   * again by ID, or when the store fails. A read held for someone to check
+   * keeps the uses `held` holds back, to write once it is approved (D255);
+   * any other read writes them now.
    */
   private async keep(
     request: RunRequest,
@@ -833,6 +879,20 @@ export class Access {
     answered: { row: Connection; output: unknown }[],
     skipped: Kept['skipped'],
     merged: Record<string, unknown>,
+    held?: HeldUse[],
+  ): Promise<{ execution?: KeptRef }> {
+    const kept = await this.keepRead(request, list, answered, skipped, merged, held);
+    await this.writeHeld(held);
+    return kept;
+  }
+
+  private async keepRead(
+    request: RunRequest,
+    list: RecordList,
+    answered: { row: Connection; output: unknown }[],
+    skipped: Kept['skipped'],
+    merged: Record<string, unknown>,
+    held: HeldUse[] | undefined,
   ): Promise<{ execution?: KeptRef }> {
     const { executions } = this.options;
     if (!executions || !request.keep) return {};
@@ -888,7 +948,13 @@ export class Access {
           fingerprint: request.keep.fingerprint,
           parentId: null,
           recordIndex: null,
-          kept: { input: request.input as Record<string, unknown>, parts, skipped, order },
+          kept: {
+            input: request.input as Record<string, unknown>,
+            parts,
+            skipped,
+            order,
+            ...(held?.length ? { uses: [...held] } : {}),
+          },
           expiresAt,
           review: holderChecks || ownerChecks ? 'pending' : null,
           reviewerId: holderChecks ? holderId : request.ownerId,
@@ -900,6 +966,8 @@ export class Access {
         await this.events.read(execution, execution.review === 'pending' ? 'held' : 'succeeded', {
           traceId: request.traceId ?? null,
         });
+      // Held now: its uses wait on the row until it is approved.
+      if (created && execution.review === 'pending') held?.splice(0);
       const opens = answered.some(({ row }) => recalls(row)!.details);
       return { execution: this.ref(execution, opens ? 'states' : null) };
     } catch (error) {
@@ -1162,6 +1230,8 @@ export class Access {
       capability: Capability<unknown>,
     ) => Promise<T>,
     download?: (value: T) => { fields: string[]; bytes: number },
+    /** Holds a successful read's use back for a record held for someone to check (D255). */
+    held?: HeldUse[],
   ): Promise<{ value: T; account: AccountRef }> {
     const { row, id } = await this.record(execution, recordIndex);
     const input = execution.kept!.input;
@@ -1171,7 +1241,7 @@ export class Access {
       input,
       traceId: request.traceId,
     });
-    const log = this.logger(under, download ? { action: 'download' } : undefined);
+    const log = this.logger(under, download ? { action: 'download' } : undefined, held);
     try {
       const value = await this.withAccount(
         row,
@@ -1226,6 +1296,25 @@ export class Access {
       review?: { reviewerId: Id<'user'>; thenOwner: boolean } | undefined;
     },
   ): Promise<RunResult> {
+    // A record someone checks first is a use once it is approved (D255).
+    const held = request.review ? ([] as HeldUse[]) : undefined;
+    try {
+      return await this.openRecord(grant, parent, recordIndex, request, held);
+    } finally {
+      await this.writeHeld(held);
+    }
+  }
+
+  private async openRecord(
+    grant: Authorized,
+    parent: Execution,
+    recordIndex: number,
+    request: RecordCall & {
+      clientId: string;
+      review?: { reviewerId: Id<'user'>; thenOwner: boolean } | undefined;
+    },
+    held: HeldUse[] | undefined,
+  ): Promise<RunResult> {
     const { list } = this.capability(parent.capability);
     const { row: account } = await this.record(parent, recordIndex);
     const details = this.capabilityOn(account, parent.capability).keep?.details;
@@ -1240,6 +1329,8 @@ export class Access {
         if (!(await this.matches(parent, recordIndex, opened))) throw changed();
         return opened;
       },
+      undefined,
+      held,
     );
     const { row, id, listed } = await this.record(parent, recordIndex);
     const { execution, created } = await this.options.executions!.create(
@@ -1266,6 +1357,7 @@ export class Access {
           ],
           skipped: [],
           order: [[0, 0]],
+          ...(held?.length ? { uses: [...held] } : {}),
         },
         expiresAt: parent.expiresAt,
         ...(request.review
@@ -1282,6 +1374,8 @@ export class Access {
       await this.events.read(execution, execution.review === 'pending' ? 'held' : 'succeeded', {
         traceId: request.traceId ?? null,
       });
+    // Held now: its use waits on the row until it is approved.
+    if (created && execution.review === 'pending') held?.splice(0);
     return {
       accounts: [ref(row)],
       skipped: [],

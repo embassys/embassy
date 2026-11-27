@@ -62,7 +62,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D52](#d52-phone-apps-sign-in-through-the-servers-own-sign-in-page-and-hold-a-better-auth-session-2026-10-20): Phone apps sign in through the server's own sign-in page and hold a Better Auth session. _superseded in part by D62._
 - [D53](#d53-email-through-central-sends-a-template-and-its-parameters-central-writes-the-message-2026-10-20): Email through central sends a template and its parameters; central writes the message. _current._
 - [D54](#d54-a-phone-calendar-read-is-checked-by-the-owner-on-the-phone-2026-10-20): A phone calendar read is checked by the owner on the phone. _superseded in part by D55._
-- [D55](#d55-the-owner-checks-each-result-of-a-read-as-envoy-does-as-a-kept-read-held-for-them-2026-10-20): The owner checks each result of a read as Envoy does, as a kept read held for them. _superseded in part by D59._
+- [D55](#d55-the-owner-checks-each-result-of-a-read-as-envoy-does-as-a-kept-read-held-for-them-2026-10-20): The owner checks each result of a read as Envoy does, as a kept read held for them. _superseded in part by D59; when a held read is logged amended by D255._
 - [D56](#d56-an-attachment-held-for-someone-to-check-gets-its-own-row-as-envoys-2026-10-20): An attachment held for someone to check gets its own row, as Envoy's. _current._
 - [D57](#d57-how-long-a-held-write-waits-is-the-admins-choice-24-hours-by-default-2026-10-20): How long a held write waits is the admin's choice, 24 hours by default. _current._
 - [D58](#d58-the-client-asks-the-user-only-on-the-2026-07-28-protocol-2026-10-20): The client asks the user only on the 2026-07-28 protocol. _current._
@@ -220,6 +220,8 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D252](#d252-muses-agents-carry-the-muse-mark-2026-11-27): Muse's agents carry the Muse mark. _current._
 - [D253](#d253-embassy-is-developed-in-a-private-repository-and-published-by-an-export-2026-11-27): Embassy is developed in a private repository and published by an export. _current._
 - [D254](#d254-home-and-activity-beside-the-chosen-item-on-a-wide-screen-2026-11-24): Home and Activity beside the chosen item on a wide screen. _current._
+- [D255](#d255-a-read-held-for-a-check-is-a-use-once-it-is-given-2026-11-27): A read held for a check is a use once it is given. _current._
+- [D256](#d256-the-card-remembers-how-a-call-ended-by-the-call-itself-2026-11-27): The card remembers how a call ended by the call itself. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1530,3 +1532,13 @@ On a screen 1100 pixels wide or more, Home and Activity sit beside what you chos
 - **Activity** (`ActivitySplit` in `app/pages/Activity.tsx`, the layout route `activity.tsx` over `/app/activity` and `/app/activity/{trace}`): the list in a column with the chosen use marked, and the use beside it, the newest until you choose. The list stays put while uses open beside it, with its side, filter, chips, search and older pages; a use's own address (its permission and time) does not filter it. A change to an account on a permission opens the permission, as before.
 
 Narrower, nothing changes: Home, Activity, a request, a result and a use each at their own address. Home's week, connectors and agents, and Activity's chips, lay out in the column as on a phone.
+
+## D255. A read held for a check is a use once it is given (2026-11-27)
+
+A read held for someone to check (an agent set to Ask me first, or the owner's Check each result first, D55, D187), and a record opened from one, is written to the access log when it is approved, not when it runs. The server still reads it from the provider when the call comes, to show the person checking, but nothing reaches the assistant until it is given, so Activity counts no use before then. Each account's row is made as the read runs (its records, size, parts, latency and trace ID) and kept with the held read (`Kept.uses`, in the execution's `result_ref`, so no migration), then written with the approval's time by the decision that approves it (`ReadReviews.decideRead`, `Access.logApproved`). A holder's yes on a read the owner also checks writes nothing until the owner's. A read refused, or one that lapses or expires while it waits, writes no use; its audit events (`execution.held`, `execution.rejected`) say what happened to it. Following an approved read writes nothing more, as before (D37). A read that is not held after all, such as one that cannot be kept, writes its rows when it runs, as every other read does.
+
+Envoy writes a read's row when its result is first released to the assistant (`access_logged_at` in its execution module), never for one held or refused. Embassy writes it at the approval, the moment the read becomes the assistant's: a decision happens once, while the follow-up that releases it can come many times.
+
+## D256. The card remembers how a call ended by the call itself (2026-11-27)
+
+A card that a host shows again for the same tool result shows how that call ended, from the browser's storage, instead of calling the tool again, as Envoy's card does. It now files and finds that ending by the tool result it first showed (`endingKey` in `packages/card/app/result-cache.ts`): the ID of its read or review (`execution_id`, `review_id`), or, for a result with no read, its request ID with its status. Envoy's card files an ending under the request ID and the read's ID and finds it by either, so a new call under the same permission, whose `request_id` is the permission's ID, matched an earlier call's ending and showed "Result unavailable" while the server had held a new read for the person to check. Endings stored before this change are not found, so such a card checks with the server instead. After **Continue in chat**, the card's note that the host may ask before sending the message is shown as information rather than as an error.

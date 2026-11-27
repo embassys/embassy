@@ -1,4 +1,5 @@
 /** Reads and writes under a permission, kept in one table, `template_executions`. */
+import type { AccessLogEntry } from './access-log.ts';
 import type { Id } from './ids.ts';
 
 /**
@@ -209,7 +210,16 @@ export interface Kept {
   skipped: { connectionId: Id<'connection'>; reason: string }[];
   /** The released records in order, as [part, index in that part]. */
   order: [number, number][];
+  /**
+   * For a read held for someone to check: each account's access-log row as
+   * it ran, written once the read is approved and never while it waits or
+   * after a refusal (D255). Absent for a read released at once.
+   */
+  uses?: HeldUse[];
 }
+
+/** One access-log row a held read writes when it is approved; its time is the approval's. */
+export type HeldUse = Omit<AccessLogEntry, 'outcome' | 'at'>;
 
 /**
  * A read that ran, or one record opened from one (`get_record_details`): a

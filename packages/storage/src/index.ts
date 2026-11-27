@@ -93,6 +93,7 @@ export type {
   ActionStore,
   KeptPart,
   Kept,
+  HeldUse,
   Execution,
   ExecutionReview,
   HeldAttachment,

@@ -7,7 +7,7 @@ import type { McpUiHostContext } from "@modelcontextprotocol/ext-apps";
 import { PollingSchedule } from "./polling.ts";
 import { RecordDetails } from "./details.ts";
 import { ModelContext } from "./context.ts";
-import { ResultCache, resultSnapshot } from "./result-cache.ts";
+import { endingKey, ResultCache, resultSnapshot } from "./result-cache.ts";
 import { CardVersion, loadedBuild } from "./version.ts";
 import { accountRequiredCopy } from "./accounts.ts";
 import { brandName } from "./brand.ts";
@@ -331,6 +331,8 @@ export class CardController {
   };
   stage: string | undefined; expiresAt: string | undefined; outcome: string | undefined;
   requestId: string | undefined; executionId: string | undefined;
+  /** The tool result this card first showed, which its ending is remembered by (`endingKey`). */
+  origin: string | undefined;
   continuation: StatusValue["continuation"];
   // An action tool's own call, repeated to follow its request (see repeatable).
   repeat: Continuation | undefined; requestExpiresAt: string | undefined;
@@ -373,6 +375,7 @@ export class CardController {
     if (value.execution_id && value.execution_id === this.emptyPageId) return;
     const first = !this.receivedInitialResult;
     this.receivedInitialResult = true;
+    if (first) this.origin = endingKey(value);
     // Some hosts reuse the same iframe for consecutive calls. An empty tail
     // page ends pagination; it must not erase the page that supplied its cursor.
     const cursor = value.view?.previous_cursor || this.inputCursor;
@@ -407,7 +410,8 @@ export class CardController {
     // Calling an action tool again after its request ended would ask again,
     // or repeat a read. A replayed card shows the outcome it already saw.
     if (first && repeat) {
-      const ended = this.cache.ended([value.request_id, value.execution_id]);
+      // By this call's own read, not the request: a permission's earlier read ended, not this one.
+      const ended = this.cache.ended([this.origin]);
       if (ended) { this.repeat = repeat; this.render(ended, false, true); return; }
     }
     // Hosts replay the original tool result on remount, even after this card
@@ -566,7 +570,7 @@ export class CardController {
     }
     // Remember how an action tool's request ended, so a replayed card does not
     // call the tool again: that would ask again or repeat the read.
-    if (this.repeat && this.terminal && !savedCopy && !remembered) this.cache.end([this.requestId, this.executionId], value);
+    if (this.repeat && this.terminal && !savedCopy && !remembered) this.cache.end([this.origin], value);
     // An access list answers the question already being discussed in chat.
     patch.action = {
       // Choosing an account is the assistant's question to ask, not a button here.
@@ -716,7 +720,8 @@ export class CardController {
       const reply = await this.app.sendMessage({ role: "user", content: [{ type: "text", text }] });
       if (reply.isError) throw Error("This host could not continue the conversation. Return to chat to continue; your result is still shown here.");
       this.sent = true;
-      this.set({notice: "Your client may ask you to review and send the message in chat."});
+      // Not a failure: the host sent it, or asks first.
+      this.set({notice: "Your client may ask you to review and send the message in chat.", noticeTone: "info"});
     } catch (error) { this.set({notice: (error as Error).message}); }
     finally { this.set({action: {...this.state.action, disabled: this.sent, label: this.sent ? "Added to chat" : "Continue in chat"}}); }
   };

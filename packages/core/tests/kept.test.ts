@@ -940,6 +940,47 @@ describe('Ask me on a read', () => {
     expect((again as { execution: { id: string } }).execution.id).not.toBe(held.execution.id);
   });
 
+  test('a held read is a use in Activity once approved, never while it waits or after a refusal (D255)', async () => {
+    const id = await approvedWith('ask');
+    const uses = async () =>
+      (await storage.system.accessLog.page({ ownerId: idOf('user', 'owner'), limit: 20 })).filter(
+        (entry) => entry.outcome === 'ok',
+      );
+    const before = (await uses()).length;
+    const refused = (await permissions.call(call())) as { execution: { id: string } };
+    expect(await uses()).toHaveLength(before);
+    await permissions.decideRead(
+      idOf('user', 'asker'),
+      idOf('execution', refused.execution.id),
+      false,
+    );
+    expect(await uses()).toHaveLength(before);
+
+    const held = (await permissions.call(call())) as { execution: { id: string } };
+    expect(await uses()).toHaveLength(before);
+    await permissions.decideRead(idOf('user', 'asker'), idOf('execution', held.execution.id), true);
+    const given = await uses();
+    expect(given).toHaveLength(before + 1);
+    expect(given[0]).toMatchObject({
+      requesterId: idOf('user', 'asker'),
+      permissionId: id,
+      records: 3,
+      action: 'query',
+    });
+    // The assistant picking it up writes nothing more.
+    expect(await permissions.call(call())).toMatchObject({ status: 'succeeded' });
+    expect(await uses()).toHaveLength(before + 1);
+
+    // A record opened from it waits for the holder too, and is a use once they confirm it.
+    const opened = await permissions.details(asker, idOf('execution', held.execution.id), 2);
+    expect(opened.outcome).toMatchObject({ status: 'pending_review' });
+    expect(await uses()).toHaveLength(before + 1);
+    const record = (opened.outcome as { execution: { id: string } }).execution.id;
+    await permissions.decideRead(idOf('user', 'asker'), idOf('execution', record), true);
+    expect(await uses()).toHaveLength(before + 2);
+    expect((await uses())[0]).toMatchObject({ records: 1, permissionId: id });
+  });
+
   test('a blocked assistant is refused, and the owner is not asked again', async () => {
     const id = await approvedWith('blocked');
     const before = await storage.system.permissions.list({ ownerId: idOf('user', 'owner') });

@@ -184,6 +184,8 @@ export class ReadReviews {
     if (!decided) throw new AccessError('review_already_decided', 'this read was already decided');
     const action = !approve ? 'rejected' : decided.review === 'pending' ? 'confirmed' : 'approved';
     await this.options.access.events.read(decided, action, { actor: reviewerId });
+    // Only now is it a use: a read refused, or still waiting on the owner, was never shared (D255).
+    if (action === 'approved') await this.options.access.logApproved(decided);
     return decided;
   }
 }

@@ -10,6 +10,16 @@ type Store = Pick<Storage, "length" | "key" | "getItem" | "setItem" | "removeIte
 type Copy = { version: 1; savedAt: number; value: StatusValue };
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 
+// Which tool result an ending answered, as a replay of that result shows it
+// again: its read or review, else its request and status. A request is a
+// permission, which a new call under it shares; a new read under it is
+// another call, whose ending is its own.
+export function endingKey(value: Pick<StatusValue, "execution_id" | "review_id" | "request_id" | "status">): string | undefined {
+  const read = value.execution_id || value.review_id;
+  if (read) return "execution:" + read;
+  return value.request_id ? "request:" + value.request_id + ":" + value.status : undefined;
+}
+
 // Persist only results already released to this card. Live permissions,
 // pending reviews and short-lived download links are not saved results.
 export function resultSnapshot(value: StatusValue): StatusValue {
@@ -64,10 +74,10 @@ export class ResultCache {
     } catch { return; }
   }
 
-  // How an action tool's request ended, by request and execution id: only the
-  // status fields, never results. A replayed card shows it instead of calling
-  // the tool again. A success is remembered as completed with its result
-  // unavailable, for when the saved copy itself is gone.
+  // How an action tool's call ended, by the tool result it answered
+  // (`endingKey`): only the status fields, never results. A replayed card
+  // shows it instead of calling the tool again. A success is remembered as
+  // completed with its result unavailable, for when the saved copy itself is gone.
   end(ids: (string | undefined)[], value: StatusValue) {
     const kept = ["status", "stage", "code", "owner", "template", "request_id", "execution_id", "accounts", "last_known_status"] as const;
     const outcome: Record<string, unknown> = {terminal: true};
