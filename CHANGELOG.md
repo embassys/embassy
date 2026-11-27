@@ -47,7 +47,7 @@ Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main
 
 ## 0.46.1 (2026-11-20)
 
-- After D249's staging run (#42): a documents or tasks request names the days it asks for (`RequestOut.asked_dates`; the web app's request headline, "changed up to 12 Nov"); a single week, month or year after Last or Next reads "Last week", not "Last 1 week"; the MCP answer for one's own read waiting outside a time limit says why once.
+- After D249 (#42): a documents or tasks request names the days it asks for (`RequestOut.asked_dates`; the web app's request headline, "changed up to 12 Nov"); a single week, month or year after Last or Next reads "Last week", not "Last 1 week"; the MCP answer for one's own read waiting outside a time limit says why once.
 - No migration.
 
 ## 0.46.0 (2026-11-20)
@@ -183,7 +183,7 @@ Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main
 
 ## 0.28.1 (2026-11-08)
 
-- The developer portal's pages, after testing custom connectors on staging: a suspended connector's page shows no sign-in or tools, where it showed an empty OAuth 2 form whatever its sign-in; a suspension reason's full stop is not doubled; the way back to Developers is the app's back link, and the review page has a heading; and Home and Connected accounts name a custom connector's account by its title, not "Data · Data".
+- The developer portal's pages: a suspended connector's page shows no sign-in or tools, where it showed an empty OAuth 2 form whatever its sign-in; a suspension reason's full stop is not doubled; the way back to Developers is the app's back link, and the review page has a heading; and Home and Connected accounts name a custom connector's account by its title, not "Data · Data".
 
 ## 0.28.0 (2026-11-08)
 

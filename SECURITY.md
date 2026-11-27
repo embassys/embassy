@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Embassy has no releases yet. Security fixes go to the latest `main`; run a deployment from it. Once releases are tagged (`vX.Y.Z`, see [CHANGELOG.md](CHANGELOG.md)), this section will name the releases that still get fixes.
+Only the latest release (`vX.Y.Z`, see [CHANGELOG.md](CHANGELOG.md)) gets security fixes: a fix goes to `main` and out in the next release. Keep a server on the latest release; the admin page says when one is out ([Updating a server](docs/updating.md)).
 
 ## Reporting a vulnerability
 

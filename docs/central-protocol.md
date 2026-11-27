@@ -1,6 +1,6 @@
 # Central protocol
 
-Status: current. Last reviewed: 2026-11-07.
+Status: current. Last reviewed: 2026-11-27.
 
 `@embassys/central` holds everything a server says to the outside world: the Embassys central directory and email API, signed calls to other servers, and checks on calls from them. It is isolated because the protocol will change; the rest of the code depends only on the `Federation` interface.
 
@@ -38,7 +38,6 @@ Status: current. Last reviewed: 2026-11-07.
 - `packages/central/src/federation.ts`, `packages/central/src/v1.ts`, `packages/central/src/signing.ts`, `packages/central/src/handshake.ts`, `packages/central/src/central-keys.ts`; `packages/core/src/links.ts` (`AppLinks`)
 - `packages/central/tests/protocol.test.ts`, `packages/central/tests/central.test.ts`, `packages/central/tests/central-keys.test.ts`, `packages/central/tests/vectors.json`
 - `packages/storage/src/server.ts` (`NonceStore`)
-- Envoy's [self-hosting and federation design](https://github.com/embassys/envoy/blob/main/docs/self-hosting-and-federation.md)
 
 ## Related pages
 

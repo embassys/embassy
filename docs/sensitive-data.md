@@ -1,6 +1,6 @@
 # Sensitive answers from a device
 
-Status: current. Last reviewed: 2026-10-26.
+Status: current. Last reviewed: 2026-11-27.
 
 Some answers come from a device the owner carries and must never be readable where the server keeps its data: a location reading, the events a device calendar released. The server has no Redis (or other store that forgets on its own), and anything written to D1 or Postgres survives deletion in point-in-time restore and backups. So these answers are stored only as ciphertext, encrypted by the server as they arrive to a key the server never keeps. The key travels inside the `request_id` the assistant gets back, so the reading can be fetched later by the same conversation and by nobody else (decision D19). Location and the device calendar are built (`packages/core/src/devices.ts`, `apps/server/src/routes/devices.ts`, `packages/connector-device`); the push that wakes the phone is not.
 
@@ -41,7 +41,7 @@ Agents need no cryptography and no support from their platform: the `request_id`
 
 ### Encryption
 
-X25519 with a key pair made for each answer, HKDF-SHA256 (salt: both public keys) and AES-256-GCM, the same steps as HPKE's base mode (RFC 9180) without its framing, since only the server encrypts and decrypts. The `info` binds the ask id, owner and device, so an answer cannot be moved to another ask. Only the server encrypts and decrypts, with WebCrypto, which every target runtime has; the apps need no cryptography and keep Envoy's calls (decided 2026-10-20).
+X25519 with a key pair made for each answer, HKDF-SHA256 (salt: both public keys) and AES-256-GCM, the same steps as HPKE's base mode (RFC 9180) without its framing, since only the server encrypts and decrypts. The `info` binds the ask id, owner and device, so an answer cannot be moved to another ask. Only the server encrypts and decrypts, with WebCrypto, which every target runtime has; the apps need no cryptography and keep Envoy's calls.
 
 ### Retention
 
@@ -67,7 +67,6 @@ Envoy kept the ask and answer in Redis for 120 s and the released reading in pla
 ## Sources
 
 - Code: `packages/core/src/devices.ts`, `apps/server/src/devices-api.ts`, `packages/connector-device/src/index.ts`; `apps/server/src/calendar-answers.ts`; tests `packages/core/tests/devices.test.ts`, `apps/server/tests/location.test.ts`, `apps/server/tests/device-calendar.test.ts`
-- Project discussion, 2026-10-18 (Redis in Envoy and its replacement), and 2026-10-20 (the server encrypts)
 - [RFC 9180, HPKE](https://www.rfc-editor.org/rfc/rfc9180)
 - [Cloudflare D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)
 

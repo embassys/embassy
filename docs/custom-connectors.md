@@ -43,13 +43,13 @@ The design these follow, and what is not built yet:
 | M3        | `find_actions`, `get_action`, `run_action`; private for its developer   |
 | M4        | Developer portal and CLI                                                |
 | M5        | Review, official tools, versions, suspension (taken out again, D221)    |
-| M6        | Launch: docs, turned on for embassys.ai                                 |
+| M6        | Launch: docs                                                            |
 | M7        | Invited testers (taken out again, D221)                                 |
 
 ## Known limits and open questions
 
 - An `id_set` limit's value is taken to be a list of `{ value, label }`, as the reference file's guards read it; M3 fixes how the core stores limits.
-- The server checks where its own calls go, not the network around it: a deployment should also limit its tasks' outbound traffic (Embassys allows only HTTPS out, and its database and cache).
+- The server checks where its own calls go, not the network around it: a deployment should also limit its tasks' outbound traffic (for example, only HTTPS out, and its own database and cache).
 - The portal has no test console or CLI yet: a developer tries a tool from their own agent, through `find_actions` and `run_action`.
 - A tool cannot name a Todoist project by its name, or anything else that needs a lookup first: one call per tool.
 - Providers without OpenAPI (AWS publishes Smithy models) or without OAuth 2 and API keys (AWS signs with SigV4) need additions outside the first version.

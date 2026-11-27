@@ -1,6 +1,6 @@
 # Keys that lock connected accounts
 
-Status: partly built. Last reviewed: 2026-11-11.
+Status: partly built. Last reviewed: 2026-11-27.
 
 How a person's connected accounts get locked so that neither a copy of the database nor the deploy secret, nor both, opens a provider token: each token is locked with a key of its own account, which only the person's devices and the agents they approved can open (D198, D200, D201, D202, D203, D204, D205, D206, D207, D223, D231). This page is the plan and records what is built so far; the rest of the design is not built. Device answers already work this way ([Sensitive answers from a device](sensitive-data.md)); this page is about the tokens of connected accounts and the permissions that use them.
 
@@ -174,7 +174,6 @@ D231; `signInCode` in `@embassys/keys`, `askPhone` in `apps/web/app/keys.ts`, `a
 - `packages/auth/src/agent-key.ts`, `packages/auth/src/mcp-token.ts`
 - `apps/server/src/services.ts`, `apps/server/tests/agent-keys.test.ts`
 - `packages/storage/src/assistants.ts` (`AgentKeyStore`), `packages/storage/contract/assistants.ts`, migration `0032_agent_keys` on both backends
-- Project discussion, 2026-11-02 to 2026-11-06 (who holds the key)
 
 ## Related pages
 

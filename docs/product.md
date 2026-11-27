@@ -1,6 +1,6 @@
 # Product
 
-Status: current. Last reviewed: 2026-11-24.
+Status: current. Last reviewed: 2026-11-27.
 
 Embassy is Envoy's product, rewritten in TypeScript to run on a server anyone can deploy. One server holds many people. Each person has an account, connects their own accounts (Google today), and uses AI assistants such as Claude and ChatGPT through MCP. An assistant can ask **another person on the server** for their data or to act for them; that person approves, narrows or denies, and every use is logged for both sides. This page is the reference for what Embassy must do. Anything that behaves differently from Envoy needs a decision in [Decisions](decisions.md). How the code is laid out is in [Architecture](architecture.md).
 
@@ -32,7 +32,7 @@ All of it is reached through `@embassys/central` ([Central protocol](central-pro
 
 ### Parity with Envoy
 
-Status means: **built** (on `main`), **planned** (designed, with the pull request that brings it), **not started**, **dropped** (by the decision named), or **Embassys' own server only** (not open source, D51). Checked against Envoy `main` (31e1d2e) and Embassy `main` (0b6a340).
+Status means: **built** (on `main`), **planned** (designed, with the pull request that brings it), **not started**, **dropped** (by the decision named), or **Embassys' own server only** (not open source, D51).
 
 **Permissions and sharing**
 
@@ -137,7 +137,6 @@ Status means: **built** (on `main`), **planned** (designed, with the pull reques
 ## Sources
 
 - Embassy: `packages/core/src/access.ts`, `packages/mcp/src/server.ts`, `packages/central/src/federation.ts`
-- The project's direction, 2026-10-18: the product should look exactly like Envoy, with only the mobile apps, the push notification service (and perhaps parts such as rate limiting) kept separate.
 
 ## Related pages
 
