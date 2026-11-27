@@ -1,0 +1,29 @@
+{
+  "name": "@embassys/cloudflare",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Embassy on Cloudflare: a Worker with D1 storage and Worker secrets.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "deploy": "vp build && wrangler d1 migrations apply DB --remote --config dist/embassy/wrangler.json && wrangler deploy --config dist/embassy/wrangler.json",
+    "types": "wrangler types --include-runtime false --config ../../wrangler.jsonc",
+    "migrate:local": "wrangler d1 migrations apply DB --local --config ../../wrangler.jsonc --persist-to .wrangler/state"
+  },
+  "dependencies": {
+    "@embassys/auth": "workspace:*",
+    "@embassys/server": "workspace:*",
+    "@embassys/storage-d1": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "catalog:",
+    "@cloudflare/vitest-plugin": "catalog:",
+    "@cloudflare/workers-types": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

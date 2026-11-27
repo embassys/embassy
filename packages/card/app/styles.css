@@ -1,0 +1,455 @@
+/* Host first: every surface, text, border, radius and font comes from the
+   host's MCP style variables. Embassys adds its shapes (the person's squircle,
+   the agent's arch, the approval's ticket, the kind's tile), the wordmark and
+   two state colours, lime for "you are here" and red for a deadline (D217). */
+:root {
+  color-scheme: light dark;
+  --app-bg: var(--color-background-primary,light-dark(#ffffff,#202120));
+  --app-fg: var(--color-text-primary,light-dark(#202522,#eef1ee));
+  --app-muted: var(--color-text-secondary,color-mix(in srgb,var(--app-fg) 65%,var(--app-bg)));
+  --app-line: var(--color-border-tertiary,var(--color-border-primary,color-mix(in srgb,var(--app-fg) 13%,var(--app-bg))));
+  --app-surface: var(--color-background-secondary,color-mix(in srgb,var(--app-fg) 3.5%,var(--app-bg)));
+  --app-sunk: var(--color-background-tertiary,color-mix(in srgb,var(--app-fg) 7%,var(--app-bg)));
+  --app-action-bg: var(--color-background-inverse,var(--app-fg));
+  --app-action-fg: var(--color-text-inverse,var(--app-bg));
+  --app-focus: var(--color-ring-primary,var(--app-fg));
+  --app-danger: var(--color-text-danger,light-dark(#a03b28,#ffb4a4));
+  --app-accent: var(--color-text-info,light-dark(#2f5f7c,#9dc0e2));
+  --app-tint: var(--color-background-info,color-mix(in srgb,var(--app-accent) 10%,var(--app-bg)));
+  --app-green: var(--color-text-success,light-dark(#2f6b4a,#8fcba5));
+  --app-green-bg: var(--color-background-success,color-mix(in srgb,var(--app-green) 10%,var(--app-bg)));
+  --app-warn: var(--color-text-warning,light-dark(#7d5512,#e3c27a));
+  --app-warn-bg: var(--color-background-warning,color-mix(in srgb,var(--app-warn) 12%,var(--app-bg)));
+  --app-small: var(--font-text-xs-size,12px);
+  --app-small-line: var(--font-text-xs-line-height,1.5);
+  --app-body: var(--font-text-sm-size,13px);
+  --app-body-line: var(--font-text-sm-line-height,1.5);
+  --app-medium: var(--font-weight-medium,500);
+  --app-semibold: var(--font-weight-semibold,600);
+  --app-border-width: var(--border-width-regular,1px);
+  --app-radius: var(--border-radius-md,8px);
+  --app-radius-sm: var(--border-radius-sm,5px);
+  --app-pad: 20px;
+  /* Embassys: the pennant's red; agents are pink; people get a pastel each,
+     decoration only; lime marks where you are. */
+  --emb-flag: light-dark(#b84e36,#e0603f);
+  --emb-agent: #ffb8d2; --emb-asleep: light-dark(#e3e4ea,#3a3b42);
+  --emb-sky: #8fd8ff; --emb-mint: #b9e9cf; --emb-sand: #f3e1b5; --emb-lilac: #c9b8ff; --emb-stone: #dcdde3;
+  --emb-lime: #d7f37a;
+  --emb-ink: #111216;
+  /* Calendars on one page each get one, as a bar and a dot, never behind
+     text: strong enough against the card's surface in either scheme. */
+  --calendar-0: light-dark(#2f6fb0,#7fb2e5); --calendar-1: light-dark(#2e7d4f,#7fd1a1);
+  --calendar-2: light-dark(#c2410c,#f59e6b); --calendar-3: light-dark(#7c3aed,#b79cf7);
+  --calendar-4: light-dark(#b8326a,#f08ab4); --calendar-5: light-dark(#0f7f80,#6fd6d6);
+  --calendar-6: light-dark(#9a5b06,#e6c068); --calendar-7: light-dark(#4b5563,#b0b8c4);
+  font-family: var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif);
+  font-size: var(--app-body); line-height: var(--app-body-line); font-weight: var(--font-weight-normal,400);
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;color:var(--app-fg);background:var(--app-bg)}
+button {font:inherit;cursor:pointer;color:inherit}
+.icon {flex-shrink:0}
+button:focus-visible,a:focus-visible,[tabindex="0"]:focus-visible {outline:2px solid var(--app-focus);outline-offset:2px;z-index:3}
+h1,h2,h3,p {margin:0;overflow-wrap:anywhere}
+h1 {font-size:var(--font-heading-xs-size,16px);line-height:var(--font-heading-xs-line-height,1.35);font-weight:var(--app-semibold);letter-spacing:-.01em}
+h2 {font-size:var(--font-heading-xs-size,17px);font-weight:var(--app-semibold);letter-spacing:-.01em;line-height:1.3}
+h3 {font-size:var(--font-text-md-size,16px);font-weight:var(--app-semibold);line-height:1.35;letter-spacing:-.01em}
+strong {font-weight:var(--app-semibold)}
+.muted,#message {color:var(--app-muted)}
+.eyebrow {display:block;color:var(--app-muted);font-size:11.5px;font-weight:var(--app-medium);line-height:1.5}
+
+/* Card shell */
+#card {padding:16px var(--app-pad) 0}
+#results:empty {display:none}
+#results {margin-top:18px}
+[data-outcome="succeeded"] #results,[data-outcome="access"] #results {margin-top:0}
+[data-outcome="access"] #results {padding-top:2px}
+
+/* Brand: wordmark, pennant, agent */
+.wordmark {height:15px;width:auto;flex-shrink:0;color:var(--app-muted);display:block}
+.wordmark-text {font-weight:600;font-size:14px;line-height:15px;letter-spacing:-0.02em;white-space:nowrap}
+.flag {fill:var(--emb-flag)}
+.pennant {flex-shrink:0;color:var(--app-fg)}
+.agent {width:30px;height:30px;overflow:visible;flex-shrink:0}
+.agent .agent-body {fill:var(--emb-agent)}
+.agent rect {fill:var(--emb-ink)}
+.agent .agent-line {fill:none;stroke:var(--emb-ink);stroke-width:2.2;stroke-linecap:round}
+.agent-sleep .agent-body {fill:var(--emb-asleep)}
+.agent-sleep .agent-line {stroke:var(--app-muted)}
+.agent-blink {transform-box:fill-box;transform-origin:center}
+@keyframes bob {0%,100% {transform:translateY(0)} 50% {transform:translateY(-2px)}}
+@keyframes blink {0%,91%,100% {transform:scaleY(1)} 95% {transform:scaleY(.12)}}
+@keyframes spin {to {transform:rotate(360deg)}}
+@keyframes pulse {0%,100% {opacity:1} 50% {opacity:.35}}
+/* A person is a squircle, as in the apps. */
+.avatar {display:grid;place-items:center;flex-shrink:0;border-radius:40%;color:var(--emb-ink);font-size:11px;font-weight:700;letter-spacing:.02em;background:var(--emb-sky)}
+.tone-fjord {background:var(--emb-sky)}.tone-moss {background:var(--emb-mint)}.tone-ochre {background:var(--emb-sand)}
+.tone-heather {background:var(--emb-lilac)}.tone-clay {background:var(--emb-stone)}
+/* The approval: a ticket with a notch at each end. */
+.ticket {display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 12px;border-radius:6px;background:var(--app-sunk);color:var(--app-fg);font-size:var(--app-small);font-weight:var(--app-semibold);white-space:nowrap;
+  -webkit-mask:radial-gradient(circle 4px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 4px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
+/* The kind of record, in a neutral tile, as the apps draw a connector. */
+.kind-tile {display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:8px;background:var(--app-surface);border:var(--app-border-width) solid var(--app-line);color:var(--app-fg)}
+
+/* Who shared it, and the approval it carries */
+.provenance {display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:-16px calc(-1 * var(--app-pad)) 0;padding:12px 16px 0 var(--app-pad)}
+.provenance-copy {flex:1;min-width:0;overflow-wrap:anywhere;font-size:var(--app-body)}
+.provenance-copy strong {font-weight:var(--app-semibold)}
+.shared-badge {display:none}
+[data-outcome="succeeded"] .shared-badge {display:inline-flex}
+
+/* Status */
+.status-row {display:flex;gap:12px;align-items:flex-start}
+.status-copy {min-width:0}
+#status {margin:1px 0 3px}
+.state-icon {display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:var(--border-radius-full,50%)}
+.state-icon > svg {display:none}
+.state-icon > .icon {width:18px;height:18px}
+#loading-spinner {width:24px;height:24px;border:2.5px solid var(--app-line);border-top-color:var(--app-fg);border-radius:50%}
+[data-active="true"] #loading-spinner {animation:spin 1s linear infinite}
+[data-state="waiting"] #waiting-icon {display:block}
+[data-state="waiting"][data-active="true"] #waiting-icon {animation:bob 2.6s ease-in-out infinite}
+[data-state="waiting"][data-active="true"] #waiting-icon .agent-blink {animation:blink 4.5s infinite}
+[data-state="success"] #complete-icon {display:block}
+[data-state="expired"] #expired-icon {display:block}
+[data-state="closed"] #declined-icon {display:block}
+[data-state="error"] #error-icon,[data-state="uncertain"] #error-icon,[data-state="paused"] #error-icon {display:block}
+[data-state="stopped"] #stopped-icon {display:block}
+[data-state="choice"] #waiting-icon {display:block}
+[data-state="success"] .state-icon {color:var(--app-fg)}
+[data-state="error"] .state-icon {color:var(--app-danger);background:var(--color-background-danger,var(--app-surface))}
+[data-state="uncertain"] .state-icon,[data-state="paused"] .state-icon {color:var(--app-warn);background:var(--app-warn-bg)}
+[data-state="stopped"] .state-icon {color:var(--app-muted);background:var(--app-surface)}
+[data-outcome="succeeded"] .status-row,[data-outcome="access"] .status-row {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* Journey: asked, approved, reviewed, shared */
+.steps {list-style:none;margin:16px 0 2px;padding:0 0 0 48px;display:flex;align-items:center;gap:8px;font-size:var(--app-small);color:var(--app-muted);flex-wrap:wrap}
+.steps li {display:flex;align-items:center;gap:7px}
+.steps li:not(:last-child)::after {content:"";width:24px;height:var(--app-border-width);background:var(--app-line);margin-left:1px}
+.steps .done {color:var(--app-fg)}
+.steps .current {color:var(--app-fg);font-weight:var(--app-semibold)}
+.step-dot {width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--app-line)}
+.step-dot.step-ticket {width:28px;border-radius:5px;border:0;background:var(--app-sunk);
+  -webkit-mask:radial-gradient(circle 3.5px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 3.5px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 3.5px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 3.5px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
+.done .step-dot {border:0;background:var(--app-action-bg);color:var(--app-action-fg)}
+.current .step-dot {border:1.5px solid var(--app-fg)}
+.current .step-ticket {border:0;background:var(--app-sunk);box-shadow:inset 0 0 0 1.5px var(--app-fg)}
+.current .step-dot::after {content:"";width:8px;height:8px;border-radius:50%;background:var(--app-fg)}
+[data-active="true"] .current .step-dot::after {animation:pulse 1.8s ease-in-out infinite}
+
+/* Headings, empty states and notes */
+.view-heading {display:flex;flex-direction:column;gap:3px;margin:18px 0 14px}
+.view-heading.with-tile {flex-direction:row;align-items:center;gap:10px;margin:14px 0}
+.view-heading-text {display:flex;flex-direction:column;gap:1px;min-width:0}
+.view-heading h2 {display:flex;align-items:center;gap:8px}
+.view-heading p {font-size:var(--app-small)}
+.count {border:var(--app-border-width) solid var(--app-line);border-radius:var(--app-radius-sm);min-width:24px;text-align:center;padding:0 7px;font-size:var(--app-small);font-weight:var(--app-medium);letter-spacing:0;color:var(--app-muted)}
+.empty-state {text-align:center;padding:32px 22px;color:var(--app-muted)}
+.empty-state>svg {margin-bottom:10px;opacity:.75}
+.empty-state h3 {font-size:var(--app-body);color:var(--app-fg);margin-bottom:4px}
+.empty-state p {font-size:var(--app-small);line-height:1.6}
+.sharing-note {font-size:var(--app-small);color:var(--app-muted);line-height:1.6;margin-top:16px}
+.more {display:flex;gap:8px;align-items:center;padding:14px 0 2px;color:var(--app-muted);font-size:var(--app-small)}
+.quiet {display:inline-flex;align-items:center;justify-content:center;gap:6px;border:var(--app-border-width) solid var(--app-line);border-radius:var(--app-radius);background:var(--app-bg);font-size:var(--app-small);padding:7px 12px;min-height:34px;font-weight:var(--app-medium)}
+.quiet:hover:not(:disabled) {background:var(--app-surface)}
+.back-button {display:none!important}
+
+/* Email: list and reading pane, edge to edge inside the host frame */
+.mail-reader,.calendar-shell {display:grid;grid-template-columns:minmax(200px,.8fr) minmax(0,1.45fr);margin:0 calc(-1 * var(--app-pad));border-top:var(--app-border-width) solid var(--app-line)}
+.mail-list {background:var(--app-surface);border-right:var(--app-border-width) solid var(--app-line);padding:6px;max-height:620px;overflow-y:auto;min-width:0;scrollbar-width:thin;display:flex;flex-direction:column;gap:2px}
+.mail-item {display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;padding:10px 10px;background:transparent;border:var(--app-border-width) solid transparent;border-radius:var(--app-radius)}
+.mail-item-text {display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.mail-clip {display:inline-flex;vertical-align:-1px;margin-left:5px;color:var(--app-muted)}
+.mail-item:hover {background:var(--app-sunk)}
+.mail-item[aria-pressed="true"] {background:var(--app-bg);border-color:var(--app-line)}
+.mail-item-top {display:flex;align-items:center;gap:8px;width:100%}
+.sender {font-size:var(--app-small);font-weight:var(--app-semibold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.mail-date {flex-shrink:0;color:var(--app-muted);font-size:11.5px}
+.mail-subject {font-weight:var(--app-semibold);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mail-snippet {color:var(--app-muted);font-size:var(--app-small);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* The owner's account a record came from, when a page mixes several */
+.record-account {display:block;max-width:100%;font-size:11.5px;line-height:1.5;color:var(--app-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail-account {margin-bottom:2px}
+.account-notice {display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border:var(--app-border-width) solid var(--app-line);border-radius:var(--app-radius);color:var(--app-muted);font-size:var(--app-small);line-height:1.5}
+.account-notice .icon {flex-shrink:0;margin-top:2px}
+.mail-tag {display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-size:11.5px;color:var(--app-muted)}
+.mail-detail {padding:20px 22px 24px;min-width:0;max-height:620px;overflow:auto;scrollbar-width:thin}
+.email-subject {font-size:var(--font-heading-xs-size,18px);line-height:1.35;margin-bottom:14px}
+.sender-line {display:flex;align-items:center;gap:10px;min-width:0}
+.sender-copy {display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:1;min-width:0;overflow-wrap:anywhere;font-size:var(--app-small)}
+.sender-copy strong {font-size:var(--app-body)}
+.sender-date {flex-shrink:0;font-size:var(--app-small);align-self:flex-start;margin-top:2px}
+.to-line {display:inline-flex;align-items:center;gap:3px;padding:0;border:0;background:none;color:var(--app-muted);font-size:var(--app-small);text-align:left}
+.to-line[aria-expanded="true"] .icon {transform:rotate(180deg)}
+.addresses {display:grid;gap:3px;margin:12px 0 0;font-size:var(--app-small)}
+.addresses>div {display:flex;gap:10px}
+dt {color:var(--app-muted);min-width:22px} dd {margin:0;overflow-wrap:anywhere}
+.doc-dates {font-size:var(--app-small);margin:-8px 0 0}
+/* A Google Doc's text: parsed Markdown, drawn as text nodes */
+.doc-meta {display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:-6px}
+.doc-meta .doc-dates {margin:0}
+.open-doc {flex-shrink:0}
+.open-doc .icon {opacity:.75}
+/* In place of the link, when it would not open for the requester */
+.doc-access {display:flex;align-items:flex-start;gap:6px;margin:0;color:var(--app-muted);font-size:var(--app-small);line-height:var(--app-small-line)}
+.doc-access .icon {flex-shrink:0;margin-top:2px;opacity:.7}
+.doc-text {border-top:var(--app-border-width) solid var(--app-line);padding-top:14px;margin-top:16px;overflow-wrap:anywhere;line-height:1.65}
+.doc-text>* {margin:0 0 .8em}.doc-text>:last-child {margin-bottom:0}
+.doc-text h4,.doc-text h5,.doc-text h6 {margin:1.1em 0 .4em;line-height:1.35;font-weight:var(--app-semibold)}
+.doc-text>h4:first-child,.doc-text>h5:first-child,.doc-text>h6:first-child {margin-top:0}
+.doc-text .doc-h1 {font-size:17px}.doc-text .doc-h2 {font-size:15px}.doc-text .doc-h3,.doc-text .doc-h4 {font-size:var(--app-body)}
+.doc-text p,.doc-text blockquote {white-space:pre-wrap}
+.doc-text ul,.doc-text ol {padding-left:1.4em}
+.doc-text li+li {margin-top:2px}
+.doc-text blockquote {border-left:3px solid var(--app-line);padding-left:12px;color:var(--app-muted)}
+.doc-text code {font-family:var(--font-mono,ui-monospace,Menlo,monospace);font-size:.92em;background:var(--app-sunk);border-radius:4px;padding:0 4px}
+.doc-text pre {background:var(--app-surface);border-radius:var(--app-radius-sm);padding:10px 12px;overflow-x:auto;white-space:pre}
+.doc-text pre code {background:none;padding:0}
+.doc-text hr {border:0;border-top:var(--app-border-width) solid var(--app-line)}
+.doc-table {max-width:100%;overflow-x:auto}
+.doc-table table {border-collapse:collapse;font-size:var(--app-small);min-width:50%}
+.doc-table th,.doc-table td {border:var(--app-border-width) solid var(--app-line);padding:5px 9px;text-align:left;vertical-align:top}
+.doc-table th {background:var(--app-surface);font-weight:var(--app-semibold)}
+.doc-preview {max-height:320px;overflow:auto;scrollbar-width:thin}
+.doc-change {display:grid;gap:8px;margin-top:12px}
+.doc-change>div {border-radius:var(--app-radius-sm);padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.doc-change .eyebrow {margin-bottom:2px}
+.doc-change .was {background:var(--app-sunk)}.doc-change .was p {text-decoration:line-through;color:var(--app-muted)}
+.doc-change .now {background:var(--app-green-bg)}
+.doc-written {border-top:var(--app-border-width) solid var(--app-line);padding-top:12px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.action-record .open-doc,.receipt .open-doc,.action-record .doc-access,.receipt .doc-access {margin-top:14px}
+.email-body {margin-top:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.email-html {white-space:normal;max-width:100%;overflow-x:auto}
+.email-html p,.email-html blockquote,.email-html ul,.email-html ol,.email-html dl,.email-html pre,.email-html table {margin:0 0 1em}
+.email-html h1,.email-html h2,.email-html h3,.email-html h4,.email-html h5,.email-html h6 {margin:1em 0 .5em;line-height:1.4}
+.email-html > :first-child {margin-top:0}
+.email-html ul,.email-html ol {padding-left:1.6em}
+.email-html blockquote {padding-left:1em;border-left:3px solid var(--app-line);color:var(--app-muted)}
+.email-html pre {white-space:pre-wrap;font-family:var(--font-mono,monospace)}
+.email-html table {border-collapse:collapse;max-width:100%}
+.email-html td table,.email-html th table {margin:0}
+.email-html th,.email-html td {padding:0;text-align:start;vertical-align:top;overflow-wrap:anywhere}
+.email-html table[data-grid] > * > tr > th,.email-html table[data-grid] > * > tr > td {padding:6px 10px;border:1px solid var(--app-line)}
+.email-body a,.event-description a {color:var(--app-accent);text-decoration:underline;cursor:pointer}
+.attachments {display:grid;gap:8px;margin-top:22px}
+.attachment {display:flex;flex-wrap:wrap;gap:12px;align-items:center;border:var(--app-border-width) solid var(--app-line);border-radius:var(--app-radius);padding:10px 10px 10px 12px}
+.file-tile {display:grid;place-items:end center;flex:0 0 32px;width:32px;height:38px;padding-bottom:5px;border-radius:6px;background:var(--app-surface);border:var(--app-border-width) solid var(--app-line);color:var(--app-muted);font-size:9px;font-weight:800;letter-spacing:.02em}
+.file-tile .icon {align-self:center}
+.attachment > div {display:flex;flex-direction:column;flex:1;min-width:120px;font-size:var(--app-small);overflow-wrap:anywhere}
+.attachment-download {flex-shrink:0;max-width:100%;white-space:normal;text-align:center}
+.attachment-download[data-waiting="true"]::before {content:"";display:inline-block;width:11px;height:11px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin 1s linear infinite;margin-right:2px}
+.single {display:block}.single .mail-list {display:none}.single .mail-detail {max-height:none}
+.email-loading {display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:16px;border-top:var(--app-border-width) solid var(--app-line);color:var(--app-muted);font-size:var(--app-small);flex-wrap:wrap}
+.detail-spinner {width:15px;height:15px;flex:0 0 15px;border:1.5px solid var(--app-line);border-top-color:var(--app-muted);border-radius:50%;animation:spin 1.1s linear infinite}
+.detail-retry {min-height:44px}
+.review-note {display:flex;gap:12px;align-items:center;width:100%;padding:14px 16px;border-radius:var(--app-radius);background:var(--app-surface)}
+.review-note > div {display:flex;flex-direction:column;gap:1px}
+.review-note strong {color:var(--app-fg);font-size:var(--app-body)}
+.review-note .agent {animation:bob 2.6s ease-in-out infinite}
+
+/* Calendar: day strip, timeline and detail pane */
+.calendar-shell {grid-template-columns:minmax(0,1.55fr) minmax(220px,.85fr)}
+.calendar-panel {min-width:0;border-right:var(--app-border-width) solid var(--app-line)}
+.calendar-tools {display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px var(--app-pad);gap:10px}
+.calendar-nav {display:flex;gap:2px}
+.icon-button {width:34px;height:34px;padding:4px;border-color:transparent}
+.day-strip {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 12px 12px;border-bottom:var(--app-border-width) solid var(--app-line)}
+.day {border:0;background:transparent;border-radius:var(--app-radius);padding:7px 1px 5px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px;color:var(--app-muted)}
+.day strong {font-size:17px;font-weight:var(--app-semibold);line-height:1.3;color:var(--app-fg)}
+.day:hover {background:var(--app-surface)}
+.day[aria-pressed="true"] {background:var(--emb-lime);color:#3b4a12}
+.day[aria-pressed="true"] strong {color:var(--emb-ink)}
+.day-dot {height:8px;line-height:8px;font-size:9px;letter-spacing:2px;opacity:.75}
+.calendar-caption {padding:12px var(--app-pad) 4px;display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:space-between;align-items:center;font-size:var(--app-small)}
+.calendar-caption .muted {font-size:11.5px}
+.timeline-scroll {max-height:380px;overflow:auto;padding:10px 8px 14px;scrollbar-width:thin}
+.timeline {position:relative;margin:0 6px 8px 4px}
+.hour-line {position:absolute;left:0;right:0;display:flex;align-items:center;gap:6px;height:0;color:var(--app-muted);font-size:11px;pointer-events:none}
+.hour-line::after {content:"";flex:1;border-top:var(--app-border-width) solid var(--app-line)}
+.hour-line span {width:44px;flex-shrink:0;text-align:right}
+.calendar-event {position:absolute;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;padding:4px 8px;border:var(--app-border-width) solid var(--app-line);border-radius:var(--app-radius-sm);background:var(--app-sunk);box-shadow:inset 3px 0 0 var(--app-fg);color:var(--app-fg);font-size:var(--app-small);line-height:1.3;overflow:hidden;min-height:38px}
+.calendar-event.short {flex-direction:row;align-items:center;gap:8px}
+.calendar-event strong {max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calendar-event span {flex-shrink:0;font-size:11px;white-space:nowrap;opacity:.85}
+.calendar-event:hover {filter:brightness(.97)}
+.calendar-event[aria-pressed="true"] {background:var(--app-action-bg);color:var(--app-action-fg);border-color:var(--app-action-bg)}
+.calendar-event.cancelled strong {text-decoration:line-through}
+.calendar-event.busy {color:var(--app-muted);border-color:var(--app-line);background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--app-muted) 18%,transparent) 6px 7px),var(--app-surface)}
+.calendar-event.busy[aria-pressed="true"] {box-shadow:0 0 0 2px var(--app-muted);color:var(--app-fg)}
+.calendar-event.free {color:var(--app-green);background:var(--app-green-bg);border-color:color-mix(in srgb,var(--app-green) 30%,transparent)}
+.calendar-event.free[aria-pressed="true"] {background:var(--app-green);color:var(--app-bg);border-color:var(--app-green)}
+.calendar-legend {display:flex;gap:14px;padding:6px var(--app-pad) 0;font-size:11.5px;color:var(--app-muted)}
+.calendar-legend span {display:flex;align-items:center;gap:6px}
+.calendar-legend span::before {content:"";width:10px;height:10px;border-radius:3px}
+.calendar-legend .free-key::before {background:var(--app-green-bg);border:1px solid var(--app-green)}
+.calendar-legend .busy-key::before {background:repeating-linear-gradient(135deg,transparent 0 2px,var(--app-muted) 2px 3px)}
+.calendar-keys {flex-wrap:wrap;gap:4px 14px;margin:0;list-style:none}
+.calendar-key {display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calendar-key::before,.calendar-dot {content:"";flex-shrink:0;width:10px;height:10px;border-radius:50%;background:var(--calendar-color,var(--app-fg))}
+.calendar-row .calendar-dot {margin:4px 3px 0}
+.calendar-event.tagged,.all-day-event.tagged,.untimed-event.tagged {box-shadow:inset 4px 0 0 var(--calendar-color)}
+.calendar-event.tagged[aria-pressed="true"] {box-shadow:inset 4px 0 0 var(--calendar-color)}
+.all-day {padding:6px 14px 8px var(--app-pad);display:grid;gap:6px}
+.all-day-event,.untimed-event {text-align:left;border:var(--app-border-width) solid var(--app-line);border-radius:var(--app-radius-sm);padding:7px 10px;background:var(--app-sunk);box-shadow:inset 3px 0 0 var(--app-fg);color:var(--app-fg);font-size:var(--app-small);font-weight:var(--app-medium);overflow-wrap:anywhere}
+.all-day-event[aria-pressed="true"],.untimed-event[aria-pressed="true"] {background:var(--app-action-bg);color:var(--app-action-fg)}
+.untimed {display:grid;gap:6px;padding:12px 14px 8px var(--app-pad)}
+.untimed-event {display:flex;gap:8px;align-items:center}
+.calendar-footnote {display:flex;gap:8px;align-items:center;padding:12px var(--app-pad);border-top:var(--app-border-width) solid var(--app-line);color:var(--app-muted);font-size:11.5px;line-height:1.5}
+.event-detail {padding:20px 18px;background:var(--app-surface);min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.event-detail h3 {margin:4px 0 10px;font-size:var(--font-heading-xs-size,17px)}
+.status-pill {display:inline-block;font-size:11px;padding:1px 8px;background:var(--app-bg);border:var(--app-border-width) solid var(--app-line);border-radius:999px;text-transform:capitalize;margin-bottom:4px;color:var(--app-muted)}
+.detail-row {display:flex;gap:10px;margin-top:14px;min-width:0}
+.detail-row .icon {color:var(--app-muted);margin-top:2px}
+.detail-row p {white-space:pre-wrap;font-size:var(--app-small);line-height:1.6}
+.event-description {border-top:var(--app-border-width) solid var(--app-line);margin-top:18px;padding-top:14px;align-self:stretch}
+.event-description p {font-size:var(--app-small);white-space:pre-wrap;line-height:1.65;margin-top:3px}
+.meeting-link {margin-top:16px;min-height:40px}
+/* A location: an Apple Maps image with the accuracy circle, the time, and map links */
+.location-map {display:block;margin:4px 0 14px;border-radius:var(--app-radius);overflow:hidden;border:var(--app-border-width) solid var(--app-line);background:var(--app-surface)}
+.location-map img {display:block;width:100%;height:auto;aspect-ratio:2/1}
+.location-when {display:flex;gap:10px;align-items:flex-start;color:var(--app-muted);font-size:var(--app-body)}
+.location-when .icon {margin-top:2px;flex-shrink:0}
+.location-when strong {color:var(--app-fg);font-weight:var(--app-semibold)}
+.location-when small {display:block;font-size:var(--app-small);margin-top:2px}
+.location-refresh {margin-top:12px}
+/* Under the status, a button and the progress line start where its text does (icon 36px + gap 12px). */
+.page-link {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px;padding-left:48px}
+.page-link .muted {font-size:var(--app-small);color:var(--app-muted)}
+.page-link .primary-link {font:var(--app-semibold) var(--app-small)/var(--app-small-line) var(--font-sans,system-ui,sans-serif);color:var(--app-action-fg);background:var(--app-action-bg);border:var(--app-border-width) solid var(--color-border-inverse,var(--app-action-bg));border-radius:var(--app-radius);padding:8px 14px;min-height:36px}
+.location-refresh button {min-height:36px}
+.location-links {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
+.location-links-label {font-size:var(--app-small);color:var(--app-muted);margin-right:2px}
+.location-link {white-space:nowrap;font-size:var(--app-small);font-weight:var(--app-medium);padding:4px 10px;min-height:28px;border:var(--app-border-width) solid var(--app-line);border-radius:999px;background:var(--app-bg);color:var(--app-fg)}
+.location-link:hover {background:var(--app-surface)}
+.event-detail>.empty-state {padding:64px 0 40px;align-self:stretch}
+
+/* Tasks: grouped by project, a circle before each, red only when overdue */
+.task-group + .task-group {margin-top:10px}
+.task-project {display:flex;gap:6px;font-size:var(--app-small);font-weight:var(--app-semibold);color:var(--app-muted);margin:0 0 2px}
+.task-project span {font-weight:var(--font-weight-normal,400)}
+.task-list {list-style:none;margin:0;padding:0}
+.task-row {display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:var(--app-border-width) solid var(--app-line)}
+.task-row:last-child {border-bottom:0}
+.task-circle {flex:0 0 18px;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.6px solid var(--app-muted);opacity:.7}
+.task-copy {flex:1;min-width:0}
+.task-note {color:var(--app-muted);font-size:var(--app-small);margin-top:2px;white-space:pre-wrap}
+.task-due {flex-shrink:0;color:var(--app-muted);font-size:var(--app-small);white-space:nowrap}
+.task-due.overdue {color:var(--color-text-danger,#e5392a);font-weight:var(--app-semibold)}
+/* A record of any kind, and contact details: a small group, title on top */
+.field-group {border:var(--app-border-width) solid var(--app-line);border-radius:var(--app-radius);overflow:hidden}
+.field-group + .field-group {margin-top:10px}
+.field-title {padding:10px 14px;background:var(--app-surface);font-weight:var(--app-semibold);overflow-wrap:anywhere}
+.field-rows {margin:0}
+.field-row {display:flex;justify-content:space-between;gap:16px;padding:9px 14px;border-top:var(--app-border-width) solid var(--app-line)}
+.field-rows .field-row:first-child {border-top:0}
+.field-title + .field-rows .field-row:first-child {border-top:var(--app-border-width) solid var(--app-line)}
+.field-row dt {color:var(--app-muted);min-width:0;text-transform:capitalize}
+.field-row dd {text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+
+/* Access list */
+.access-group + .access-group {margin-top:18px}
+.access-heading {display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:var(--app-small);line-height:var(--app-small-line);font-weight:var(--app-medium);letter-spacing:0;color:var(--app-muted)}
+.access-count {font-weight:var(--font-weight-normal,400)}
+.access-list {list-style:none;margin:0 calc(-1 * var(--app-pad));padding:0}
+.access-row {display:flex;align-items:flex-start;gap:12px;padding:12px var(--app-pad);border-top:var(--app-border-width) solid var(--app-line)}
+.access-row .avatar {margin-top:1px}
+.access-copy {flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.access-name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.access-handle {color:var(--app-muted)}
+.access-line {color:var(--app-fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.access-accounts {font-size:var(--app-small);line-height:var(--app-small-line);color:var(--app-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-choices {margin-top:14px}
+.account-choice {align-items:center}
+.account-choice .access-name {flex:1;min-width:0}
+.account-icon {display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:var(--app-surface);border:var(--app-border-width) solid var(--app-line);color:var(--app-muted)}
+.access-status {font-size:var(--app-small);line-height:var(--app-small-line);color:var(--app-muted)}
+.access-status.attention {color:var(--app-warn)}
+.access-status.attention::first-letter {text-transform:uppercase}
+[data-outcome="access"] footer {margin-top:0}
+[data-outcome="access"] #activity {display:none}
+
+/* Action receipts */
+.receipt {display:flex;gap:14px;align-items:flex-start;padding:18px 0 4px}
+.receipt-icon {display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;background:var(--app-surface);border:var(--app-border-width) solid var(--app-line);color:var(--app-fg)}
+.receipt p {margin-top:4px;color:var(--app-muted);font-size:var(--app-small)}
+/* A completed action: a small receipt over the record it wrote */
+.action-receipt {display:flex;gap:10px;align-items:center;margin:16px 0 12px;font-size:var(--app-small);line-height:var(--app-small-line);color:var(--app-muted);overflow-wrap:anywhere}
+.action-receipt strong {color:var(--app-fg)}
+.action-receipt .receipt-icon {width:26px;height:26px}
+.action-record {border:var(--app-border-width) solid var(--app-line);border-radius:var(--app-radius);padding:16px 18px 18px;min-width:0;overflow-wrap:anywhere}
+.action-record .email-subject {margin-bottom:0}
+.action-record .addresses {margin-top:8px}
+.record-head {display:flex;gap:12px;align-items:center;min-width:0}
+.record-title {display:flex;flex-direction:column;gap:2px;min-width:0}
+.record-title p {font-size:var(--app-small);line-height:var(--app-small-line)}
+.date-tile {display:grid;place-items:center;align-content:center;flex:0 0 44px;width:44px;height:46px;border-radius:var(--app-radius);background:var(--app-surface);border:var(--app-border-width) solid var(--app-line)}
+.date-tile small {font-size:10px;line-height:1.3;font-weight:var(--app-semibold);letter-spacing:.05em;text-transform:uppercase;color:var(--emb-flag)}
+.date-tile b {font-size:18px;line-height:1.15;font-weight:var(--app-semibold)}
+
+/* Footer: the wordmark signs every result card */
+footer {display:flex;align-items:center;gap:12px;margin:16px calc(-1 * var(--app-pad)) 0;padding:10px 12px 10px var(--app-pad);border-top:var(--app-border-width) solid var(--app-line)}
+#activity {flex:1;min-width:0;font-size:var(--app-small);line-height:var(--app-small-line);color:var(--app-muted);padding-left:12px;border-left:var(--app-border-width) solid var(--app-line)}
+#action {flex-shrink:0;font:var(--app-semibold) var(--app-small)/var(--app-small-line) var(--font-sans,system-ui,sans-serif);color:var(--app-action-fg);background:var(--app-action-bg);border:var(--app-border-width) solid var(--color-border-inverse,var(--app-action-bg));border-radius:var(--app-radius);padding:8px 14px;min-height:36px}
+#action:hover:not(:disabled) {background:color-mix(in srgb,var(--app-action-bg) 88%,var(--app-action-fg))}
+button:disabled,#action:disabled {cursor:default;color:var(--color-text-disabled,var(--app-muted));background:var(--color-background-disabled,var(--app-surface));border-color:var(--color-border-disabled,var(--app-line));opacity:.8}
+#notice {color:var(--app-danger);font-size:var(--app-small);line-height:var(--app-small-line);padding:0 0 12px}
+#notice[data-tone="info"] {color:var(--app-muted)}
+#notice:empty {display:none}
+#app-update {grid-column:1 / -1;color:var(--app-muted);font-size:var(--app-small);line-height:var(--app-small-line);margin:0;padding:12px 0;border-bottom:1px solid var(--app-border)}
+footer[hidden] + #notice {padding-top:12px}
+
+/* Permission progress stays one compact row inside the host's tool frame.
+   Only the status and its button share that row; anything else (the accounts
+   to choose from, a notice) runs the card's full width under it. */
+#card[data-presentation="permission"] {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:12px 14px 12px 12px}
+#card[data-presentation="permission"] > * {grid-column:1 / -1}
+#card[data-presentation="permission"] > .status-row {grid-column:1}
+#card[data-presentation="permission"] > .page-link {grid-column:2;margin-top:0;padding-left:0}
+[data-presentation="permission"] .status-row {gap:12px;align-items:center;min-width:0}
+[data-presentation="permission"] .state-icon {flex-basis:30px;width:30px;height:30px;background:none}
+[data-presentation="permission"][data-state="paused"] .state-icon,[data-presentation="permission"][data-state="error"] .state-icon,[data-presentation="permission"][data-state="uncertain"] .state-icon {background:var(--app-warn-bg)}
+[data-presentation="permission"] h1 {font-size:var(--app-body);line-height:var(--app-body-line);letter-spacing:0;margin:0}
+[data-presentation="permission"] #message {font-size:var(--app-small);line-height:var(--app-small-line);margin-top:1px}
+#card[data-presentation="permission"] > footer {margin:0;padding:0;border:0;grid-column:2;grid-row:1}
+[data-presentation="permission"] footer .wordmark,[data-presentation="permission"] #activity {display:none}
+[data-presentation="permission"] #action {min-height:40px;padding:8px 12px;background:var(--app-bg);color:var(--app-fg);border-color:var(--app-line)}
+[data-presentation="permission"] #notice {grid-column:1 / -1;padding:8px 0 0}
+
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;scroll-behavior:auto!important}}
+
+@media(max-width:600px) {
+  #card {--app-pad:16px}
+  .mail-reader,.calendar-shell {display:block}
+  .mail-list {border-right:0;max-height:none;padding:0;background:var(--app-bg);gap:0}
+  .mail-item {padding:14px var(--app-pad);border-width:0 0 var(--app-border-width);border-color:var(--app-line);border-radius:0}
+  .mail-item[aria-pressed="true"] {background:var(--app-surface);border-color:var(--app-line)}
+  .mail-item:last-child {border-bottom:0}
+  .mail-detail {display:none;max-height:none;padding:8px var(--app-pad) 20px}.mail-reader.single .mail-detail {display:block;padding-top:18px}
+  .mail-reader[data-detail="true"] .mail-list {display:none}.mail-reader[data-detail="true"] .mail-detail {display:block}
+  .back-button {display:inline-flex!important;padding:8px 0;margin-bottom:10px;border:0;min-height:44px;background:transparent;color:var(--app-muted)}
+  .email-subject {font-size:17px}
+  .calendar-panel {border:0}.event-detail {display:none}
+  .calendar-shell[data-detail="true"] .calendar-panel {display:none}.calendar-shell[data-detail="true"] .event-detail {display:flex;background:var(--app-bg);padding-top:8px}
+  .calendar-event {padding:3px 6px}.calendar-event strong {font-size:11.5px}
+  .icon-button {width:40px;height:40px}.day-strip {padding:0 8px 10px;gap:2px}
+  .day {min-height:60px}.day strong {font-size:15px}
+    .action-record {padding:14px 14px 16px}
+  /* The approval ticket goes under the sentence, lined up with it. */
+  .provenance-copy {flex-basis:calc(100% - 36px)}
+  .provenance .shared-badge {margin-left:36px}
+  footer:has(#action:not([hidden])) #activity {display:none}
+  footer:has(#action:not([hidden])) #action {margin-left:auto}
+  /* One column on a phone: a button goes under what it belongs to, never
+     beside it, so the text keeps the card's width. */
+  #card[data-presentation="permission"] {grid-template-columns:minmax(0,1fr)}
+  /* Under the compact card's text: its icon is 30px, then the 12px gap. */
+  #card[data-presentation="permission"] > .page-link {grid-column:1;margin-top:12px;padding-left:42px}
+  #card[data-presentation="permission"] > footer {grid-column:1;grid-row:auto;margin-top:12px}
+  .doc-meta {flex-direction:column;align-items:flex-start}
+  .attachment-download {flex-basis:100%}
+}
+@media(max-width:360px) {#card {--app-pad:12px}footer {align-items:flex-start;flex-wrap:wrap}.shared-badge {font-size:11px}.day {font-size:10px}.calendar-caption {display:block}.calendar-caption span {display:block;margin-top:3px}.provenance {flex-wrap:wrap}}

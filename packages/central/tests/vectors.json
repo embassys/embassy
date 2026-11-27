@@ -1,0 +1,68 @@
+{
+  "source": "Produced on 2026-10-17 by envoy_federation, the Python implementation envoy-central runs. Both sides must reproduce these exactly; never regenerate them from this package.",
+  "tenant": "acme",
+  "private_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "public_key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+  "kid": "Vkdap1RjR0wC",
+  "calls": [
+    {
+      "method": "POST",
+      "target_uri": "https://central.embassys.ai/v1/tenants",
+      "body_utf8": "{\"name\": \"acme\", \"public_url\": \"https://acme.example.com\"}",
+      "now": 1800000000,
+      "nonce": "vector-nonce-0000-abcdef",
+      "headers": {
+        "Content-Digest": "sha-256=:1+8H6cGiy7HsElN0xxqdi0XaeB0wDrEcHLdiUEb+pzY=:",
+        "Signature-Input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1800000000;nonce=\"vector-nonce-0000-abcdef\";keyid=\"acme#Vkdap1RjR0wC\";alg=\"ed25519\"",
+        "Signature": "sig1=:tjMKVAwpShH2to3DMLjRTEYDa/inN+OR5y9uclUKQ55p+d64SKjed2cC+N4W/Pg2Lp0xCR83BSycbpC/5g14Bw==:"
+      }
+    },
+    {
+      "method": "GET",
+      "target_uri": "https://acme.example.com/federation/v1/requests?x=1",
+      "body_utf8": "",
+      "now": 1800000000,
+      "nonce": "vector-nonce-0001-abcdef",
+      "headers": {
+        "Content-Digest": "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:",
+        "Signature-Input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1800000000;nonce=\"vector-nonce-0001-abcdef\";keyid=\"acme#Vkdap1RjR0wC\";alg=\"ed25519\"",
+        "Signature": "sig1=:P7i1D8nVx8k/630cZgMzgp8pWpShLEtgGUb2XILJfflvxJCmcfoE5aze5JWkyjBXGyKlMhWeC+O5Ogg46ZxeDQ==:"
+      }
+    },
+    {
+      "method": "PATCH",
+      "target_uri": "https://central.embassys.ai/v1/tenants/acme",
+      "body_utf8": "{\"public_url\": \"https://acme.example.com\", \"note\": \"café\"}",
+      "now": 1800000000,
+      "nonce": "vector-nonce-0002-abcdef",
+      "headers": {
+        "Content-Digest": "sha-256=:C+fb+b6TM8+YXdEgmEeOQ4L1m01Xuolx2sXuHvpyZg4=:",
+        "Signature-Input": "sig1=(\"@method\" \"@target-uri\" \"content-digest\");created=1800000000;nonce=\"vector-nonce-0002-abcdef\";keyid=\"acme#Vkdap1RjR0wC\";alg=\"ed25519\"",
+        "Signature": "sig1=:seM2Nu7mxYXZNwdxHwml8KQW8Yhfmy87MCiunjGkrs8kunDqOKjHIsoxK5LWMG2jma94po0PtYOerCnF05rwAg==:"
+      }
+    }
+  ],
+  "handshake": {
+    "protocol": "embassys-tenant/1",
+    "name": "acme",
+    "display_name": "Acme",
+    "public_url": "https://acme.example.com",
+    "mcp_url": "https://acme.example.com/mcp",
+    "auth": {
+      "mobile_start": "/auth/mobile/start",
+      "web_login": "/auth/login"
+    },
+    "keys": [
+      {
+        "kid": "Vkdap1RjR0wC",
+        "alg": "ed25519",
+        "public_key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+      }
+    ],
+    "accepts_external": true,
+    "features": [
+      "handshake/1"
+    ],
+    "software_version": "1.2.3"
+  }
+}

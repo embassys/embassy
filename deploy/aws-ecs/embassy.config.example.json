@@ -1,0 +1,22 @@
+{
+  "name": "embassy",
+  "region": "eu-north-1",
+  "availabilityZones": ["eu-north-1a", "eu-north-1b"],
+  "domain": "embassy.example.com",
+  "imageTag": "v1",
+  "alarmEmail": "ops@example.com",
+  "network": { "cidr": "10.40.0.0/16", "natGateways": 0 },
+  "task": { "cpu": 512, "memoryMiB": 1024, "desiredCount": 2, "maxCount": 4 },
+  "database": {
+    "instanceType": "t4g.small",
+    "postgresVersion": "17",
+    "allocatedStorageGiB": 20,
+    "maxAllocatedStorageGiB": 100,
+    "multiAz": false,
+    "backupRetentionDays": 14,
+    "deletionProtection": true
+  },
+  "firewall": { "requestsPer5Minutes": 1500, "logDays": 0 },
+  "accessLogDays": 0,
+  "logRetentionDays": 30
+}

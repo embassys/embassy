@@ -1,0 +1,41 @@
+{
+  "name": "@embassys/connector-google",
+  "version": "0.50.0",
+  "description": "Google Calendar (and later Gmail and Docs) over Google's REST APIs with the tenant's own OAuth client.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/embassys/embassy.git",
+    "directory": "packages/connector-google"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "test": "vp test",
+    "pictures": "node scripts/pictures.ts",
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@embassys/connector-sdk": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

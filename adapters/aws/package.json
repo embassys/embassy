@@ -1,0 +1,22 @@
+{
+  "name": "@embassys/aws",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Embassy on AWS: a Lambda Web Function on an Aurora Serverless express cluster, signed in with IAM.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vp build",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@aws-sdk/rds-signer": "catalog:",
+    "@embassys/runtime-node": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

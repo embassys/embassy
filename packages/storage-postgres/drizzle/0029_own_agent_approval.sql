@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "require_own_agent_approval" boolean DEFAULT false;

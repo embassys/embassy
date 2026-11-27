@@ -1,0 +1,112 @@
+/* The pages before sign-in (D194): the brand's wordmark, one frosted card that
+   asks one thing at a time, and under it the way to make an account, the
+   server in use and the small links. No island, no drawing, no tagline. */
+.gate { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 40px 16px 32px; }
+.gate-mark { margin: 0 0 20px; color: var(--ink); }
+.gate-mark .wmark { font-size: 34px; }
+.gate-card { width: min(100%, 400px); padding: 26px 24px 22px; border-radius: 24px; text-align: left; display: grid; gap: 0; }
+.gate-card.wide { width: min(100%, 520px); }
+.gate-card > * + * { margin-top: 0; }
+.gate-card .gate-h { font: 600 22px/1.2 var(--f-disp); letter-spacing: -.01em; margin: 0 0 4px; color: var(--ink); text-wrap: balance; }
+.gate-card .gate-sub { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; }
+.gate-card .gate-sub b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.gate-card .gate-sub:last-child { margin-bottom: 0; }
+.gate-card.center { text-align: center; justify-items: center; }
+.gate-card.center .gate-sub { max-width: 34ch; }
+.gate-card > .notice { margin: 0 0 16px; }
+.gate-card > .b { width: 100%; justify-content: center; }
+.gate-well { width: 56px; height: 56px; border-radius: 50%; background: var(--lagoon-soft); color: var(--lagoon); display: grid; place-items: center; margin: 0 0 14px; }
+.gate-well svg { width: 26px; height: 26px; }
+.gate-card.center .gate-well { margin-inline: auto; }
+
+/* Buttons: full width, 48 pixels tall; one solid slate main action per step. */
+.gate-card .b, .gate-card .form .b { min-height: 48px; width: 100%; justify-content: center; font-weight: 600; }
+.gate-card .b.primary { box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--accent-solid) 75%, transparent); }
+.gate-card .b.soft { background: var(--lagoon-soft); border-color: transparent; color: var(--lagoon); }
+.gate-card .b.soft:hover { background: color-mix(in srgb, var(--lagoon-soft) 80%, var(--lagoon)); }
+.gate-card .b.soft svg { width: 18px; height: 18px; }
+.gate-card .b[data-provider] { min-width: 0; background: var(--surface); }
+.gate-stack { display: grid; gap: 10px; }
+.gate-stack + .gate-stack { margin-top: 10px; }
+.gate-or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; margin: 16px 0; }
+.gate-or::before, .gate-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* Fields: labels above, 48 pixels tall, the error under its field. */
+.gate-card .form { width: 100%; display: grid; gap: 12px; text-align: left; }
+.gate-card .fld { gap: 6px; }
+.gate-card .fld > span { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.gate-card .fld > span .lnk { font-size: 13px; font-weight: 600; }
+.gate-card .fld input { min-height: 48px; border-radius: 14px; padding: 12px 14px; font-size: 15.5px; background: var(--surface); }
+.gate-card .fld input:focus-visible { outline: none; border-color: var(--accent-solid); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-solid) 22%, transparent); }
+.gate-card .fld input[aria-invalid="true"] { border-color: var(--flag); }
+.gate-card .form .notice { margin: 0; }
+.gate-card .form .note, .gate-card .gate-note { margin: 0; color: var(--muted); font-size: 13px; }
+.gate-card .form-error { display: flex; gap: 6px; align-items: flex-start; color: var(--flag); font-size: 13.5px; margin: -4px 0 0; }
+.gate-card .form-error svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.fld-box { position: relative; display: block; }
+.fld-box > input { padding-right: 52px; }
+.fld-box > .fld-act { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 13px var(--f-ui); cursor: pointer; }
+.fld-box > .fld-act:hover { color: var(--ink); background: var(--soft); }
+.fld-box > .fld-act svg { width: 18px; height: 18px; }
+.fld-box > .fld-act.chip { background: var(--lagoon-soft); color: var(--lagoon); }
+.fld-box > .fld-act.chip svg { width: 16px; height: 16px; }
+.fld-box.has-chip > input { padding-right: 112px; }
+.pw-check { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; color: var(--muted); }
+.pw-check.ok { color: var(--ok); }
+.pw-check svg { width: 15px; height: 15px; }
+
+/* Who is signing in, with the way back to change it. */
+.gate-who { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 8px 6px 6px; margin: 4px 0 16px; font-size: 14.5px; min-width: 0; }
+.gate-who .av { width: 30px; height: 30px; border-radius: 50%; background: var(--a1); color: #FFFFFF; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.gate-who .e { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.gate-who .lnk { font-size: 13.5px; padding: 4px 8px; }
+
+/* A box per character of a code (six digits from an app, eight letters and
+   digits by email, D226): one real field over them, so paste and the phone's
+   one-time-code suggestion fill it at once. */
+.code-boxes { position: relative; display: block; }
+.code-boxes > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; font-size: 16px; letter-spacing: 1em; caret-color: transparent; z-index: 1; cursor: text; }
+.code-boxes > .boxes { display: flex; gap: 8px; align-items: center; }
+.code-boxes > .boxes > i { flex: 1; height: 56px; max-width: 54px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; font: 600 24px var(--f-disp); font-style: normal; color: var(--ink); }
+.code-boxes > .boxes > i.gap { flex: 0 0 4px; border: 0; background: none; }
+.code-boxes > input:focus-visible + .boxes > i.at { border-color: var(--accent-solid); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-solid) 22%, transparent); }
+.code-boxes > input[aria-invalid="true"] + .boxes > i { border-color: var(--flag); }
+.code-boxes.eight > .boxes { gap: 6px; }
+.code-boxes.eight > .boxes > i { height: 52px; max-width: 46px; border-radius: 12px; font-size: 21px; }
+
+/* Quiet ways out under a step's main button. */
+.gate-quiet { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+.gate-quiet .lnk { font-weight: 600; }
+.gate-quiet .lnk:disabled { color: var(--muted); font-weight: 500; cursor: default; }
+
+/* Under the card. */
+.gate-below { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 14.5px; }
+.gate-below .lnk, .gate-quiet .lnk, .gate-note .lnk { font-size: inherit; font-weight: 600; }
+.gate-server { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; margin: 22px 0 0; border-radius: 999px; background: var(--glass); box-shadow: var(--sh-card); color: var(--muted); font-size: 14px; text-decoration: none; max-width: 100%; }
+.gate-server b { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gate-server svg { width: 16px; height: 16px; flex: none; }
+.gate-server:hover { color: var(--ink); }
+.gate-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 14px 0 0; font-size: 13.5px; }
+.gate-foot a { color: var(--muted); text-decoration: none; }
+.gate-foot a:hover { color: var(--ink); }
+
+.gate-card .lnk { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--lagoon); cursor: pointer; text-decoration: none; }
+.gate-below .lnk { color: var(--lagoon); }
+
+@media (max-width: 500px) {
+  .gate { justify-content: flex-start; padding-top: 24px; }
+  .gate-card { padding: 22px 18px 18px; }
+  .gate-mark .wmark { font-size: 30px; }
+}
+@media (prefers-reduced-transparency: reduce) { .gate-server { background: var(--land); } }
+
+/* The privacy policy and terms, read before signing in, on the wide card. */
+.gate-card .legal { width: 100%; max-width: none; padding: 0; margin: 0; }
+.gate-card .legal-doc { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 8px 0 0; }
+
+/* A server without a brand of its own (D194): its address under the title,
+   and the software credited small at the foot, never as its identity. */
+.gate-card .gate-sub .gate-host { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.gate-host svg { width: 15px; height: 15px; flex: none; }
+.gate-runs { display: flex; align-items: center; gap: 7px; margin: 18px 0 0; color: var(--muted); font-size: 12.5px; }
+.gate-runs .wmark { font-size: 15px; color: var(--ink); opacity: .75; }

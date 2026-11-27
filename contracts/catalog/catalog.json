@@ -1,0 +1,1017 @@
+{
+  "version": "aba18c197c79199cbf558e42d230ed71b48ef88525b1b5c0b1b9015517e9dfb6",
+  "format": 1,
+  "kinds": [
+    {
+      "id": "calendar",
+      "display_name": "Calendar",
+      "symbol": "calendar",
+      "renderer": "events",
+      "noun": {
+        "one": "calendar event",
+        "other": "calendar events"
+      },
+      "order": 1,
+      "fields": {
+        "attendees": "Guests",
+        "description": "Description",
+        "id": "Event ID",
+        "location": "Location",
+        "meeting_url": "Meeting link",
+        "status": "Event status",
+        "time": "When",
+        "title": "Event title"
+      }
+    },
+    {
+      "id": "contact",
+      "display_name": "Contact details",
+      "symbol": "person",
+      "renderer": "contact",
+      "noun": {
+        "one": "contact details",
+        "other": "contact details"
+      },
+      "order": 4,
+      "fields": {
+        "display_name": "Name",
+        "email": "Email address",
+        "handle": "Sharing handle",
+        "phone_number": "Phone number"
+      }
+    },
+    {
+      "id": "document",
+      "display_name": "Documents",
+      "symbol": "doc",
+      "renderer": "documents",
+      "noun": {
+        "one": "document",
+        "other": "documents"
+      },
+      "order": 2,
+      "fields": {
+        "body_text": "Text",
+        "created_at": "Created",
+        "id": "Document ID",
+        "last_edited_at": "Last edited",
+        "modified_at": "Last edited",
+        "title": "Title",
+        "url": "Link"
+      }
+    },
+    {
+      "id": "email",
+      "display_name": "Email",
+      "symbol": "envelope",
+      "renderer": "email",
+      "noun": {
+        "one": "email",
+        "other": "emails"
+      },
+      "order": 0,
+      "fields": {
+        "attachments": "Attachments",
+        "body_html": "Formatted message (HTML)",
+        "body_text": "Message text",
+        "cc": "Copied",
+        "from": "Sender",
+        "id": "Message ID",
+        "received_at": "Date",
+        "snippet": "Preview",
+        "subject": "Subject",
+        "to": "Recipients"
+      }
+    },
+    {
+      "id": "location",
+      "display_name": "Location",
+      "symbol": "location",
+      "renderer": "location",
+      "noun": {
+        "one": "location",
+        "other": "locations"
+      },
+      "order": 5,
+      "fields": {
+        "accuracy_m": "Accuracy",
+        "captured_at": "When",
+        "latitude": "Latitude",
+        "longitude": "Longitude"
+      }
+    }
+  ],
+  "contracts": {
+    "email.from": "email.search",
+    "email.to": "email.search",
+    "email.search": "email.search",
+    "outlook.email_from": "email.search",
+    "notes.search": "notes.search",
+    "calendar.events": "calendar.events",
+    "calendar.availability": "calendar.availability",
+    "email.send": "email.send",
+    "calendar.create_event": "calendar.create_event",
+    "profile.email": "profile.read",
+    "email.query": "email.search",
+    "email.send_to": "email.send",
+    "calendar.read": "calendar.events",
+    "calendar.write": "calendar.create_event",
+    "location.read": "location.read",
+    "docs.search": "documents.search",
+    "docs.create": "documents.create",
+    "docs.append": "documents.append",
+    "docs.replace": "documents.replace",
+    "docs.comment": "documents.comment"
+  },
+  "served_by": {
+    "email.from": [
+      "google_gmail",
+      "microsoft_outlook"
+    ],
+    "email.to": [
+      "google_gmail",
+      "microsoft_outlook"
+    ],
+    "email.search": [
+      "google_gmail",
+      "microsoft_outlook"
+    ],
+    "outlook.email_from": [
+      "google_gmail",
+      "microsoft_outlook"
+    ],
+    "notes.search": [
+      "notion"
+    ],
+    "calendar.events": [
+      "envoy_calendar",
+      "google_calendar"
+    ],
+    "calendar.availability": [
+      "google_calendar"
+    ],
+    "email.send": [
+      "google_gmail"
+    ],
+    "calendar.create_event": [
+      "envoy_calendar",
+      "google_calendar"
+    ],
+    "profile.email": [
+      "envoy_profile"
+    ],
+    "email.query": [
+      "google_gmail"
+    ],
+    "email.send_to": [
+      "google_gmail"
+    ],
+    "calendar.read": [
+      "envoy_calendar",
+      "google_calendar"
+    ],
+    "calendar.write": [
+      "envoy_calendar",
+      "google_calendar"
+    ],
+    "location.read": [
+      "envoy_location"
+    ],
+    "docs.search": [
+      "google_docs"
+    ],
+    "docs.create": [
+      "google_docs"
+    ],
+    "docs.append": [
+      "google_docs"
+    ],
+    "docs.replace": [
+      "google_docs"
+    ],
+    "docs.comment": [
+      "google_docs"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "calendar.availability",
+      "kind": "calendar",
+      "title": "Read availability",
+      "effect": "read",
+      "pagination": false,
+      "connectors": [
+        "google_calendar"
+      ],
+      "renderer": "availability",
+      "present": {
+        "asks": "see when you’re busy",
+        "done": {
+          "none": "checked when you’re busy",
+          "one": "checked when you’re busy",
+          "other": "checked when you’re busy"
+        },
+        "done_theirs": {
+          "none": "checked when they’re busy",
+          "one": "checked when they’re busy",
+          "other": "checked when they’re busy"
+        },
+        "loading": {
+          "detail": "Permission approved. Checking the requested time window.",
+          "title": "Loading busy times"
+        },
+        "name": "When you’re busy",
+        "purpose": "See when you’re busy",
+        "shared": {
+          "one": "shared busy times",
+          "other": "shared busy times"
+        },
+        "short": "when you’re busy",
+        "short_theirs": "when they’re busy",
+        "theirs": "see when they’re busy"
+      },
+      "options": [
+        {
+          "connectors": [
+            "google_calendar"
+          ],
+          "default": [
+            "primary"
+          ],
+          "hint": "Calendar IDs, one per line",
+          "in": "bindings",
+          "invalid": "calendar_invalid",
+          "label": "Calendars",
+          "max": 10,
+          "name": "calendars",
+          "otherwise": [
+            "primary"
+          ],
+          "type": "list"
+        }
+      ]
+    },
+    {
+      "id": "calendar.create_event",
+      "kind": "calendar",
+      "title": "Add a calendar event",
+      "effect": "mutation",
+      "pagination": false,
+      "connectors": [
+        "envoy_calendar",
+        "google_calendar"
+      ],
+      "renderer": "events",
+      "mcp": {
+        "tool": "write_calendar"
+      },
+      "present": {
+        "asks": "add an event to your calendar",
+        "asks_detail": "add “{title}” to your calendar",
+        "contracts": {
+          "calendar.write": {
+            "asks": "add events to your calendar",
+            "name": "Add events",
+            "theirs": "add events to their calendar"
+          }
+        },
+        "done": {
+          "one": "added an event",
+          "other": "added an event"
+        },
+        "footer": "Approving adds this event straight away.",
+        "loading": {
+          "detail": "Permission approved. Waiting for confirmation that your event was added.",
+          "title": "Adding event"
+        },
+        "name": "Add an event",
+        "preparing": {
+          "detail": "Permission approved. Preparing your event.",
+          "title": "Preparing event"
+        },
+        "purpose": "Add an event to your calendar",
+        "review": "wants to add an event to your calendar",
+        "shared": {
+          "one": "added an event for you",
+          "other": "added an event for you"
+        },
+        "short": "adds events for you",
+        "short_theirs": "adds events for you",
+        "theirs": "add an event to their calendar"
+      },
+      "options": [
+        {
+          "connectors": [
+            "google_calendar"
+          ],
+          "default": [
+            "primary"
+          ],
+          "hint": "Calendar ID",
+          "in": "bindings",
+          "invalid": "calendar_invalid",
+          "label": "Calendar",
+          "max": 1,
+          "name": "calendars",
+          "otherwise": [
+            "primary"
+          ],
+          "type": "list"
+        },
+        {
+          "choices": [
+            {
+              "label": "Do not send",
+              "short": "Not sent",
+              "value": "none"
+            },
+            {
+              "label": "Send to guests",
+              "short": "Sent to guests",
+              "value": "all"
+            }
+          ],
+          "connectors": [
+            "google_calendar"
+          ],
+          "hint": "Invitation emails",
+          "in": "bindings",
+          "label": "Invitations",
+          "name": "send_updates",
+          "otherwise": "none",
+          "type": "choice"
+        }
+      ]
+    },
+    {
+      "id": "calendar.events",
+      "kind": "calendar",
+      "title": "Read calendar",
+      "effect": "read",
+      "pagination": true,
+      "connectors": [
+        "envoy_calendar",
+        "google_calendar"
+      ],
+      "renderer": "events",
+      "mcp": {
+        "tool": "read_calendar"
+      },
+      "present": {
+        "asks": "read your calendar events",
+        "contracts": {
+          "calendar.read": {
+            "asks": "see your calendar",
+            "name": "Your calendar",
+            "theirs": "see their calendar"
+          }
+        },
+        "done": {
+          "none": "found no calendar events",
+          "one": "read 1 calendar event",
+          "other": "read {count} calendar events"
+        },
+        "loading": {
+          "detail": "Permission approved. Fetching your calendar events.",
+          "title": "Loading events"
+        },
+        "name": "Your calendar events",
+        "purpose": "See your calendar",
+        "shared": {
+          "one": "shared 1 event",
+          "other": "shared {count} events"
+        },
+        "theirs": "read their calendar events"
+      }
+    },
+    {
+      "id": "documents.append",
+      "kind": "document",
+      "title": "Add text to a document",
+      "effect": "mutation",
+      "pagination": false,
+      "connectors": [
+        "google_docs"
+      ],
+      "renderer": "documents",
+      "mcp": {
+        "action": "append",
+        "tool": "write_doc"
+      },
+      "present": {
+        "approving": "this change",
+        "asks": "add text to one of your documents",
+        "contracts": {
+          "docs.append": {
+            "description": "Add the approved text at the end of one of the owner's documents."
+          }
+        },
+        "done": {
+          "one": "added text to a document",
+          "other": "added text to a document"
+        },
+        "footer": "Approving lets {requester}’s assistant add this text to the document now. Nothing else in your documents changes.",
+        "loading": {
+          "detail": "Permission approved. Waiting for confirmation that the document was changed.",
+          "title": "Changing document"
+        },
+        "name": "Add text to a document",
+        "preparing": {
+          "detail": "Permission approved. Preparing the change to the document.",
+          "title": "Preparing change"
+        },
+        "purpose": "Add text to one of your documents",
+        "review": "wants to add text to one of your documents",
+        "shared": {
+          "one": "added text to a document for you",
+          "other": "added text to a document for you"
+        },
+        "short": "edits documents for you",
+        "short_theirs": "edits documents for you",
+        "theirs": "add text to one of their documents"
+      }
+    },
+    {
+      "id": "documents.comment",
+      "kind": "document",
+      "title": "Comment on a document",
+      "effect": "mutation",
+      "pagination": false,
+      "connectors": [
+        "google_docs"
+      ],
+      "renderer": "documents",
+      "mcp": {
+        "action": "comment",
+        "tool": "write_doc"
+      },
+      "present": {
+        "approving": "this comment",
+        "asks": "comment on one of your documents",
+        "contracts": {
+          "docs.comment": {
+            "description": "Add the approved comment to one of the owner's documents."
+          }
+        },
+        "done": {
+          "one": "commented on a document",
+          "other": "commented on a document"
+        },
+        "footer": "Approving lets {requester}’s assistant add this comment to the document now. Nothing else in your documents changes.",
+        "loading": {
+          "detail": "Permission approved. Waiting for confirmation that the comment was added.",
+          "title": "Adding comment"
+        },
+        "name": "Comment on a document",
+        "preparing": {
+          "detail": "Permission approved. Preparing the comment.",
+          "title": "Preparing comment"
+        },
+        "purpose": "Comment on one of your documents",
+        "review": "wants to comment on one of your documents",
+        "shared": {
+          "one": "commented on a document for you",
+          "other": "commented on a document for you"
+        },
+        "short": "edits documents for you",
+        "short_theirs": "edits documents for you",
+        "theirs": "comment on one of their documents"
+      }
+    },
+    {
+      "id": "documents.create",
+      "kind": "document",
+      "title": "Create a document",
+      "effect": "mutation",
+      "pagination": false,
+      "connectors": [
+        "google_docs"
+      ],
+      "renderer": "documents",
+      "mcp": {
+        "action": "create",
+        "tool": "write_doc"
+      },
+      "present": {
+        "approving": "this new document",
+        "asks": "create a document for you",
+        "asks_detail": "create a document “{title}”",
+        "contracts": {
+          "docs.create": {
+            "description": "Create one new document with the approved title and content in the owner's connected documents account."
+          }
+        },
+        "done": {
+          "one": "created a document",
+          "other": "created a document"
+        },
+        "footer": "Approving lets {requester}’s assistant create this document now. Nothing else in your documents changes.",
+        "loading": {
+          "detail": "Permission approved. Waiting for confirmation that the document was created.",
+          "title": "Creating document"
+        },
+        "name": "Create a document",
+        "preparing": {
+          "detail": "Permission approved. Preparing the document.",
+          "title": "Preparing document"
+        },
+        "purpose": "Create a document for you",
+        "review": "wants to create a document for you",
+        "shared": {
+          "one": "created a document for you",
+          "other": "created a document for you"
+        },
+        "short": "edits documents for you",
+        "short_theirs": "edits documents for you",
+        "theirs": "create a document for them"
+      }
+    },
+    {
+      "id": "documents.replace",
+      "kind": "document",
+      "title": "Replace text in a document",
+      "effect": "mutation",
+      "pagination": false,
+      "connectors": [
+        "google_docs"
+      ],
+      "renderer": "documents",
+      "mcp": {
+        "action": "replace",
+        "tool": "write_doc"
+      },
+      "present": {
+        "approving": "this change",
+        "asks": "change text in one of your documents",
+        "asks_detail": "replace “{find}” with “{replace_with}” in a document",
+        "contracts": {
+          "docs.replace": {
+            "description": "Replace every occurrence of the approved text with the approved replacement in one of the owner's documents."
+          }
+        },
+        "done": {
+          "one": "replaced text in a document",
+          "other": "replaced text in a document"
+        },
+        "footer": "Approving lets {requester}’s assistant replace this text in the document now. Nothing else in your documents changes.",
+        "loading": {
+          "detail": "Permission approved. Waiting for confirmation that the document was changed.",
+          "title": "Changing document"
+        },
+        "name": "Replace text in a document",
+        "preparing": {
+          "detail": "Permission approved. Preparing the change to the document.",
+          "title": "Preparing change"
+        },
+        "purpose": "Change text in one of your documents",
+        "review": "wants to change text in one of your documents",
+        "shared": {
+          "one": "changed text in a document for you",
+          "other": "changed text in a document for you"
+        },
+        "short": "edits documents for you",
+        "short_theirs": "edits documents for you",
+        "theirs": "change text in one of their documents"
+      }
+    },
+    {
+      "id": "documents.search",
+      "kind": "document",
+      "title": "Find documents",
+      "effect": "read",
+      "pagination": true,
+      "connectors": [
+        "google_docs"
+      ],
+      "renderer": "documents",
+      "mcp": {
+        "tool": "read_doc"
+      },
+      "present": {
+        "approving": "this document search",
+        "asks": "find your documents matching a search",
+        "asks_detail": "find your documents matching “{query}”",
+        "contracts": {
+          "docs.search": {
+            "description": "Find documents matching one approved search of their titles and text, and read any document that search found. The approval covers this exact search."
+          }
+        },
+        "done": {
+          "none": "found no documents",
+          "one": "found 1 document",
+          "other": "found {count} documents"
+        },
+        "loading": {
+          "detail": "Permission approved. Fetching your documents.",
+          "title": "Loading documents"
+        },
+        "name": "Find documents",
+        "purpose": "Find your documents matching a search",
+        "shared": {
+          "one": "shared a document",
+          "other": "shared {count} documents"
+        },
+        "theirs": "find their documents matching a search"
+      }
+    },
+    {
+      "id": "email.search",
+      "kind": "email",
+      "title": "Read email",
+      "effect": "read",
+      "pagination": true,
+      "connectors": [
+        "google_gmail",
+        "microsoft_outlook"
+      ],
+      "renderer": "email",
+      "mcp": {
+        "tool": "read_email"
+      },
+      "present": {
+        "asks": "search your email",
+        "asks_detail": "search your email for “{subjects}”",
+        "contracts": {
+          "email.from": {
+            "asks": "read your emails from certain senders",
+            "asks_detail": "read your emails from {senders}",
+            "name": "Emails from certain senders",
+            "theirs": "read their emails from certain senders"
+          },
+          "email.query": {
+            "asks": "read your emails matching a search",
+            "asks_detail": "read your emails matching “{query}”",
+            "name": "Emails matching a search",
+            "purpose": "Read emails matching a search",
+            "theirs": "read their emails matching a search"
+          },
+          "email.to": {
+            "asks": "read your emails to certain addresses",
+            "asks_detail": "read your emails to {recipients}",
+            "name": "Emails to certain addresses",
+            "theirs": "read their emails to certain addresses"
+          },
+          "outlook.email_from": {
+            "asks": "read your emails from certain senders",
+            "asks_detail": "read your emails from {senders}",
+            "name": "Emails from certain senders",
+            "theirs": "read their emails from certain senders"
+          }
+        },
+        "done": {
+          "none": "found no emails",
+          "one": "read 1 email",
+          "other": "read {count} emails"
+        },
+        "loading": {
+          "detail": "Permission approved. Fetching your emails.",
+          "title": "Loading emails"
+        },
+        "name": "Emails mentioning a word",
+        "purpose": "Read your emails",
+        "shared": {
+          "one": "shared 1 email",
+          "other": "shared {count} emails"
+        },
+        "theirs": "search their email"
+      },
+      "options": [
+        {
+          "default": false,
+          "hint": "Let them download attachments",
+          "in": "approval",
+          "label": "Attachments",
+          "name": "attachment_downloads",
+          "off": "Not downloaded",
+          "on": "Can be downloaded",
+          "requires_field": "attachments",
+          "type": "switch"
+        }
+      ]
+    },
+    {
+      "id": "email.send",
+      "kind": "email",
+      "title": "Send email",
+      "effect": "mutation",
+      "pagination": false,
+      "connectors": [
+        "google_gmail"
+      ],
+      "renderer": "email",
+      "mcp": {
+        "tool": "send_email"
+      },
+      "present": {
+        "asks": "send an email for you",
+        "asks_detail": "send an email to {to}",
+        "contracts": {
+          "email.send": {
+            "description": "Send the exact approved plain-text email from the owner's connected email account. Requires a unique idempotency key."
+          },
+          "email.send_to": {
+            "asks": "send emails for you",
+            "asks_detail": "send emails to {to}",
+            "description": "Send plain-text emails from the owner's connected email account to the approved recipient. The owner confirms each message before it is sent.",
+            "name": "Send emails",
+            "theirs": "send emails for them"
+          }
+        },
+        "done": {
+          "one": "sent an email",
+          "other": "sent an email"
+        },
+        "footer": "Approving sends this email straight away.",
+        "loading": {
+          "detail": "Permission approved. Waiting for confirmation that your email was sent.",
+          "title": "Sending email"
+        },
+        "name": "Send an email",
+        "preparing": {
+          "detail": "Permission approved. Preparing your email.",
+          "title": "Preparing email"
+        },
+        "purpose": "Send an email for you",
+        "review": "wants to send an email as you",
+        "shared": {
+          "one": "sent an email for you",
+          "other": "sent an email for you"
+        },
+        "short": "sends email for you",
+        "short_theirs": "sends email for you",
+        "theirs": "send an email for them"
+      }
+    },
+    {
+      "id": "location.read",
+      "kind": "location",
+      "title": "Read location",
+      "effect": "read",
+      "pagination": false,
+      "connectors": [
+        "envoy_location"
+      ],
+      "renderer": "location",
+      "mcp": {
+        "tool": "read_location"
+      },
+      "present": {
+        "asks": "see where you are",
+        "done": {
+          "none": "found no location",
+          "one": "checked where you are",
+          "other": "checked where you are"
+        },
+        "done_theirs": {
+          "none": "found no location",
+          "one": "checked where they are",
+          "other": "checked where they are"
+        },
+        "loading": {
+          "detail": "Permission approved. Waiting for their device to answer.",
+          "title": "Asking for location"
+        },
+        "name": "Where you are",
+        "purpose": "See where you are now",
+        "shared": {
+          "one": "shared where they are",
+          "other": "shared where they are"
+        },
+        "short": "where you are",
+        "short_theirs": "where they are",
+        "theirs": "see where they are"
+      }
+    },
+    {
+      "id": "notes.search",
+      "kind": "document",
+      "title": "Find pages",
+      "effect": "read",
+      "pagination": true,
+      "connectors": [
+        "notion"
+      ],
+      "renderer": "documents",
+      "present": {
+        "asks": "find your documents",
+        "asks_detail": "find your documents about “{query}”",
+        "done": {
+          "none": "found no documents",
+          "one": "found 1 document",
+          "other": "found {count} documents"
+        },
+        "loading": {
+          "detail": "Permission approved. Fetching your documents.",
+          "title": "Loading documents"
+        },
+        "name": "Find documents",
+        "purpose": "Find your documents",
+        "shared": {
+          "one": "shared a document",
+          "other": "shared {count} documents"
+        },
+        "theirs": "find their documents"
+      }
+    },
+    {
+      "id": "profile.read",
+      "kind": "contact",
+      "title": "Read contact details",
+      "effect": "read",
+      "pagination": false,
+      "connectors": [
+        "envoy_profile"
+      ],
+      "renderer": "contact",
+      "present": {
+        "asks": "see your contact details",
+        "done": {
+          "none": "found no contact details",
+          "one": "read your contact details",
+          "other": "read your contact details"
+        },
+        "done_theirs": {
+          "none": "found no contact details",
+          "one": "read their contact details",
+          "other": "read their contact details"
+        },
+        "loading": {
+          "detail": "Permission approved. Fetching the shared contact details.",
+          "title": "Loading contact details"
+        },
+        "name": "Your contact details",
+        "purpose": "See your contact details",
+        "shared": {
+          "one": "shared contact details",
+          "other": "shared contact details"
+        },
+        "theirs": "see their contact details"
+      }
+    }
+  ],
+  "connectors": [
+    {
+      "platforms": [
+        "apple"
+      ],
+      "slug": "envoy_calendar",
+      "kind": "calendar",
+      "provider": "envoy",
+      "display_name": "Device calendar",
+      "availability": "enabled",
+      "connect": "device"
+    },
+    {
+      "platforms": [
+        "android",
+        "apple",
+        "web"
+      ],
+      "slug": "envoy_location",
+      "kind": "location",
+      "provider": "envoy",
+      "display_name": "Your location",
+      "availability": "enabled",
+      "connect": "device",
+      "field_labels": {
+        "accuracy_m": "Accuracy",
+        "captured_at": "When",
+        "latitude": "Latitude",
+        "longitude": "Longitude"
+      }
+    },
+    {
+      "platforms": [
+        "android",
+        "apple",
+        "web"
+      ],
+      "slug": "envoy_profile",
+      "kind": "contact",
+      "provider": "envoy",
+      "display_name": "Your Envoy profile",
+      "availability": "enabled",
+      "connect": "built_in",
+      "field_labels": {
+        "display_name": "Name",
+        "email": "Email address",
+        "handle": "Sharing handle",
+        "phone_number": "Phone number"
+      }
+    },
+    {
+      "platforms": [
+        "android",
+        "apple",
+        "web"
+      ],
+      "slug": "google_calendar",
+      "kind": "calendar",
+      "provider": "google",
+      "display_name": "Google Calendar",
+      "availability": "enabled",
+      "brand": {
+        "color": "#4285F4",
+        "mark": "G"
+      },
+      "connect": "oauth",
+      "field_labels": {
+        "attendees": "Guests",
+        "busy_intervals": "Busy times",
+        "end": "End time",
+        "html_link": "Event link",
+        "id": "Event ID",
+        "location": "Location",
+        "start": "Start time",
+        "status": "Event status",
+        "summary": "Event title"
+      }
+    },
+    {
+      "platforms": [
+        "android",
+        "apple",
+        "web"
+      ],
+      "slug": "google_docs",
+      "kind": "document",
+      "provider": "google",
+      "display_name": "Google Docs",
+      "availability": "beta",
+      "brand": {
+        "color": "#4285F4",
+        "mark": "G"
+      },
+      "open_label": "Open in Google Docs",
+      "link": "https://docs.google.com/document/d/{id}/edit",
+      "connect": "oauth"
+    },
+    {
+      "platforms": [
+        "android",
+        "apple",
+        "web"
+      ],
+      "slug": "google_gmail",
+      "kind": "email",
+      "provider": "google",
+      "display_name": "Gmail",
+      "availability": "beta",
+      "brand": {
+        "color": "#4285F4",
+        "mark": "G"
+      },
+      "connect": "oauth",
+      "field_labels": {
+        "body_html": "Formatted message (HTML)",
+        "body_text": "Message text",
+        "date": "Date",
+        "from": "Sender",
+        "id": "Message ID",
+        "snippet": "Preview",
+        "subject": "Subject",
+        "thread_id": "Conversation ID",
+        "to": "Recipients"
+      }
+    },
+    {
+      "platforms": [
+        "android",
+        "apple",
+        "web"
+      ],
+      "slug": "microsoft_outlook",
+      "kind": "email",
+      "provider": "microsoft",
+      "display_name": "Outlook",
+      "availability": "disabled",
+      "brand": {
+        "color": "#0F6CBD",
+        "mark": "O"
+      },
+      "connect": "oauth"
+    },
+    {
+      "platforms": [
+        "android",
+        "apple",
+        "web"
+      ],
+      "slug": "notion",
+      "kind": "document",
+      "provider": "notion",
+      "display_name": "Notion",
+      "availability": "disabled",
+      "brand": {
+        "color": "#1E2A31",
+        "mark": "N"
+      },
+      "connect": "oauth",
+      "field_labels": {
+        "id": "Page ID",
+        "title": "Page title",
+        "url": "Page link"
+      }
+    }
+  ]
+}

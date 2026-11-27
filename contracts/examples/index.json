@@ -1,0 +1,122 @@
+{
+  "access-log-owner": {
+    "kotlin": "List<AccessLogOut>",
+    "method": "GET",
+    "path": "/v1/access-log?role=owner&limit=50",
+    "swift": "[ServiceActivity]"
+  },
+  "access-owner": {
+    "kotlin": "AccessPageOut",
+    "method": "GET",
+    "path": "/v1/access?role=owner&limit=100",
+    "swift": "ServiceAccessPage"
+  },
+  "access-requester": {
+    "kotlin": "AccessPageOut",
+    "method": "GET",
+    "path": "/v1/access?role=requester&limit=100",
+    "swift": "ServiceAccessPage"
+  },
+  "approve-email": {
+    "kotlin": "GrantOut",
+    "method": "POST",
+    "path": "/v1/requests/{id}/approve",
+    "swift": null
+  },
+  "approve-location": {
+    "kotlin": "GrantOut",
+    "method": "POST",
+    "path": "/v1/requests/{id}/approve",
+    "swift": null
+  },
+  "calendar-device": {
+    "kotlin": "ConnectionOut",
+    "method": "POST",
+    "path": "/v1/calendar/devices",
+    "swift": "ServiceConnection"
+  },
+  "connections": {
+    "kotlin": "List<ConnectionOut>",
+    "method": "GET",
+    "path": "/v1/connections",
+    "swift": "[ServiceConnection]"
+  },
+  "credential-limits": {
+    "kotlin": "List<AssistantLimitOut>",
+    "method": "GET",
+    "path": "/v1/credentials/{id}/limits",
+    "swift": "[ServiceAssistantLimit]"
+  },
+  "credentials-requester": {
+    "kotlin": "List<CredentialOut>",
+    "method": "GET",
+    "path": "/v1/credentials?include_revoked=false",
+    "swift": "[ServiceCredential]"
+  },
+  "grant-assistant": {
+    "kotlin": "GrantOut",
+    "method": "PUT",
+    "path": "/v1/grants/{id}/assistants/{credential_id}",
+    "swift": "ServiceGrantAssistants"
+  },
+  "grant-location": {
+    "kotlin": "GrantOut",
+    "method": "GET",
+    "path": "/v1/grants/{id}",
+    "swift": null
+  },
+  "location-asks": {
+    "kotlin": "LocationAsksOut",
+    "method": "GET",
+    "path": "/v1/location/asks",
+    "swift": "LocationAsks"
+  },
+  "location-device": {
+    "kotlin": "ConnectionOut",
+    "method": "POST",
+    "path": "/v1/location/devices",
+    "swift": "ServiceConnection"
+  },
+  "me": {
+    "kotlin": "MeOut",
+    "method": "GET",
+    "path": "/v1/me",
+    "swift": "ServiceMe"
+  },
+  "push-device": {
+    "kotlin": "PushDeviceOut",
+    "method": "POST",
+    "path": "/v1/push-devices",
+    "swift": "PushNotifications.Registered"
+  },
+  "request-email": {
+    "kotlin": "RequestOut",
+    "method": "GET",
+    "path": "/v1/requests/{id}",
+    "swift": "ServiceRequest"
+  },
+  "request-location": {
+    "kotlin": "RequestOut",
+    "method": "GET",
+    "path": "/v1/requests/{id}",
+    "swift": "ServiceRequest"
+  },
+  "requests-owner-pending": {
+    "kotlin": "List<RequestOut>",
+    "method": "GET",
+    "path": "/v1/requests?role=owner&status=pending&limit=50",
+    "swift": "[ServiceRequest]"
+  },
+  "setup": {
+    "kotlin": "SetupOut",
+    "method": "GET",
+    "path": "/app/api/setup",
+    "swift": "ServiceSetup"
+  },
+  "template-location": {
+    "kotlin": "TemplateOut",
+    "method": "GET",
+    "path": "/v1/templates/location.read@1",
+    "swift": "ServiceTemplate"
+  }
+}

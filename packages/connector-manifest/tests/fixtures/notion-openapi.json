@@ -1,0 +1,272 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Notion (pages)",
+  "version": "2022-06-28"
+ },
+ "servers": [
+  {
+   "url": "https://api.notion.com/v1"
+  }
+ ],
+ "components": {
+  "parameters": {
+   "version": {
+    "name": "Notion-Version",
+    "in": "header",
+    "required": true,
+    "schema": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "paths": {
+  "/users/me": {
+   "get": {
+    "operationId": "get_self",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/version"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The integration's bot user",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "bot": {
+           "type": "object",
+           "properties": {
+            "workspace_name": {
+             "type": "string"
+            },
+            "owner": {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string"
+              },
+              "user": {
+               "type": "object",
+               "properties": {
+                "id": {
+                 "type": "string"
+                },
+                "name": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/search": {
+   "post": {
+    "operationId": "search",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/version"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string"
+         },
+         "page_size": {
+          "type": "integer"
+         },
+         "filter": {
+          "type": "object",
+          "properties": {
+           "property": {
+            "type": "string"
+           },
+           "value": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Pages and databases shared with the integration",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "results": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "object": {
+              "type": "string"
+             },
+             "url": {
+              "type": "string"
+             },
+             "last_edited_time": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/pages": {
+   "post": {
+    "operationId": "create_page",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/version"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "parent": {
+          "type": "object",
+          "properties": {
+           "page_id": {
+            "type": "string"
+           }
+          }
+         },
+         "properties": {
+          "type": "object"
+         },
+         "children": {
+          "type": "array",
+          "items": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The new page",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "url": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/blocks/{block_id}/children": {
+   "patch": {
+    "operationId": "append_blocks",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/version"
+     },
+     {
+      "name": "block_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "children": {
+          "type": "array",
+          "items": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The blocks added",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "results": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,210 @@
+
+/* ------------------------------------------------------------- refresh
+   The refresh (2026-10-27): the islands look with light in it. A bluer sea
+   lit in three corners, frosted white cards, crisper text, a quiet slate
+   accent and visible feedback on every tap. Slate is solid only on the one
+   main action of a view (Approve, Save, Copy); anything that repeats on a
+   page (the selected place, row buttons, chips) takes the soft tint. */
+:root {
+  --ink: #0F1D24; --muted: #52636A;
+  --land: #FFFFFF; --line: #DCE4E8;
+  --lagoon: #46617F; --lagoon-soft: #E1E8F0; --on-lagoon: #FFFFFF; --accent-solid: #46617F;
+  --a1: #6E8EF5; --a2: #86B07A; --a3: #F2B53A; --a4: #A98FC9; --a5: #E0957A;
+  --glass: rgba(255, 255, 255, .74); --glass-edge: rgba(255, 255, 255, .95);
+  --sh-card: 0 0 0 1px var(--glass-edge), 0 16px 40px -26px rgba(10, 60, 90, .45);
+  --sh-float: 0 0 0 1px rgba(15, 29, 36, .05), 0 22px 48px -24px rgba(10, 60, 90, .45);
+  --hover: color-mix(in srgb, var(--lagoon) 7%, transparent);
+  --press: color-mix(in srgb, var(--lagoon) 14%, transparent);
+  --bar: color-mix(in srgb, var(--lagoon) 24%, #FFFFFF); --bar-today: var(--lagoon);
+  --ground: #D7EDF7; --ground-deep: #C6E1EF;
+  --sea:
+    radial-gradient(900px 560px at 0% -6%, rgba(130, 210, 245, .5), transparent 70%),
+    radial-gradient(800px 520px at 100% 2%, rgba(160, 175, 250, .35), transparent 70%),
+    radial-gradient(900px 600px at 95% 100%, rgba(255, 205, 180, .4), transparent 70%),
+    linear-gradient(180deg, #D7EDF7 0%, #CBE4F1 50%, #C6E1EF 100%);
+}
+/* Night at sea: deep blue with the same three lights, cards of faint white. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #E7EEF0; --muted: #A3B4BC;
+    --land: #13283A; --surface: #183244; --line: #24394A;
+    --lagoon: #A9BDD6; --lagoon-soft: #1F3142; --on-lagoon: #0F1D24; --accent-solid: #4E6B8B;
+    --glass: rgba(255, 255, 255, .06); --glass-edge: rgba(255, 255, 255, .10);
+    --sh-card: 0 0 0 1px var(--glass-edge), 0 18px 40px -26px rgba(0, 0, 0, .6);
+    --sh-float: 0 0 0 1px var(--glass-edge), 0 22px 48px -24px rgba(0, 0, 0, .75);
+    --bar: color-mix(in srgb, var(--lagoon) 30%, #13283A);
+    --ground: #0B2838; --ground-deep: #071822;
+    --sea:
+      radial-gradient(900px 560px at 0% -6%, rgba(40, 200, 220, .25), transparent 70%),
+      radial-gradient(800px 520px at 100% 2%, rgba(90, 120, 255, .2), transparent 70%),
+      radial-gradient(900px 600px at 95% 100%, rgba(255, 140, 110, .11), transparent 70%),
+      linear-gradient(180deg, #0B2838 0%, #091F2D 50%, #071822 100%);
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #E7EEF0; --muted: #A3B4BC;
+  --land: #13283A; --surface: #183244; --line: #24394A;
+  --lagoon: #A9BDD6; --lagoon-soft: #1F3142; --on-lagoon: #0F1D24; --accent-solid: #4E6B8B;
+  --glass: rgba(255, 255, 255, .06); --glass-edge: rgba(255, 255, 255, .10);
+  --sh-card: 0 0 0 1px var(--glass-edge), 0 18px 40px -26px rgba(0, 0, 0, .6);
+  --sh-float: 0 0 0 1px var(--glass-edge), 0 22px 48px -24px rgba(0, 0, 0, .75);
+  --bar: color-mix(in srgb, var(--lagoon) 30%, #13283A);
+  --ground: #0B2838; --ground-deep: #071822;
+  --sea:
+    radial-gradient(900px 560px at 0% -6%, rgba(40, 200, 220, .25), transparent 70%),
+    radial-gradient(800px 520px at 100% 2%, rgba(90, 120, 255, .2), transparent 70%),
+    radial-gradient(900px 600px at 95% 100%, rgba(255, 140, 110, .11), transparent 70%),
+    linear-gradient(180deg, #0B2838 0%, #091F2D 50%, #071822 100%);
+}
+
+/* The sea is drawn as if the page were 2,700px tall, as on the landing page,
+   so a screen shows a gentle slice of the light rather than all of it at
+   once. Past that it continues in its deepest colour. No wave lines. */
+html { background: var(--sea) center top / 100% 2700px no-repeat var(--ground-deep); }
+.shell::before { display: none; }
+
+/* Frosted white cards over the sea: one level, rows inside stay flat. */
+.slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card, .req-head, .req-group, .xcard, .perm-purpose, .req-note,
+.topbar .nav {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: var(--sh-card), inset 0 1px 0 color-mix(in srgb, #FFFFFF 70%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card, .req-head, .req-group, .xcard, .perm-purpose, .req-note, .topbar .nav) { background: var(--glass); box-shadow: var(--sh-card); }
+}
+:root[data-theme="dark"] :is(.slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card, .req-head, .req-group, .xcard, .perm-purpose, .req-note, .topbar .nav) { background: var(--glass); box-shadow: var(--sh-card); }
+.callout.quiet { background: color-mix(in srgb, var(--lagoon-soft) 80%, transparent); }
+/* Cards inside a card are not glass again. */
+:is(.slist, .card, .pane) :is(.slist, .card) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+/* Readers who ask for less transparency get solid cards. */
+@media (prefers-reduced-transparency: reduce) {
+  .slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card, .req-head, .req-group, .xcard, .perm-purpose, .req-note, .topbar .nav { background: var(--land); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Bigger, tighter titles in Familjen Grotesk. */
+.vh h1 { font-size: clamp(32px, 4vw, 40px); letter-spacing: -.03em; }
+
+/* Slate, used quietly. */
+.b.primary { background: var(--accent-solid); border-color: var(--accent-solid); color: #FFFFFF; }
+.b.primary:hover { background: color-mix(in srgb, var(--accent-solid) 88%, #000000); border-color: transparent; }
+.b.tint { background: var(--lagoon-soft); border-color: transparent; color: var(--lagoon); font-weight: 600; }
+.b.tint:hover { background: color-mix(in srgb, var(--lagoon-soft) 86%, var(--lagoon)); border-color: transparent; }
+.nav a[aria-current="page"], .topbar .nav a[aria-current="page"] { background: var(--lagoon-soft); color: var(--ink); font-weight: 600; box-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .topbar .nav a[aria-current="page"] { background: var(--lagoon-soft); }
+}
+:root[data-theme="dark"] .topbar .nav a[aria-current="page"] { background: var(--lagoon-soft); }
+.req-bar .acts.pair > .b.primary { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-solid) 30%, transparent); }
+.lk-ic.link, .acct-tile .plug, .face-b { background: var(--accent-solid); color: #FFFFFF; }
+.av.isle-av.me { background: var(--accent-solid); color: #FFFFFF; }
+/* Avatars hold on glass with a thin white ring. */
+.av.isle-av { box-shadow: 0 0 0 2px var(--land); }
+
+/* Tap feedback: everything you can tap shows that you tapped it, within 50ms
+   and settling in under 300ms. Hover alone never fires on a phone. */
+.b, .chip, .seg button, .view-seg button, .iconbtn, .doc-open, .sw-pill, .nav a, .utabs button, .pp-tabs button {
+  transition: background var(--t-fast) ease, border-color var(--t-fast) ease, color var(--t-fast) ease, opacity var(--t-fast) ease, transform 240ms cubic-bezier(.3, 1.4, .5, 1), box-shadow var(--t-fast) ease;
+}
+.b:active:not(:disabled), .chip:active, .seg button:active, .view-seg button:active, .iconbtn:active, .doc-open:active, .sw-pill:active { transform: scale(.97); transition-duration: 40ms; }
+.b.primary:active:not(:disabled) { box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .16); }
+.b.tint:active:not(:disabled), .b.quiet:active:not(:disabled), .b:not(.primary):not(.tint):active:not(:disabled) { background: color-mix(in srgb, var(--lagoon-soft) 70%, var(--lagoon) 18%); }
+.nav a:active, .topbar .nav a:active { background: var(--press); transform: scale(.97); }
+/* Rows: the whole row tints, 7% on hover and 14% pressed. */
+.linked, .srow, .slist .srow.clickable, .acts li.clickable, .pd .item, .gc-h, .grp-more, .mi, .pp-tap, .pp-flow-tap, .pp-use, .add-row, .pslim { transition: background var(--t-fast) ease; }
+.linked:hover, .slist .srow.clickable:hover, .acts li.clickable:hover, .pd .item:hover, .gc-h:hover, .grp-more:hover, button.srow:hover, .add-row:hover, .pp-tap:hover, .pp-flow-tap:hover, .pp-use:hover { background: var(--hover); }
+.linked:active, .slist .srow.clickable:active, .acts li.clickable:active, .pd .item:active, .gc-h:active, .grp-more:active, button.srow:active, .add-row:active, .pp-tap:active, .pp-flow-tap:active, .pp-use:active, .mi:active, .pslim:active { background: var(--press); transition-duration: 40ms; }
+.ccard.add:active, .xcard.linked:active { transform: scale(.97); }
+/* A button on a row (Review, Reconnect) is pressed on its own, not the row. */
+.linked:has(.b:active) { background: var(--hover); }
+/* Links and text buttons dim while pressed. */
+.lnk:active, a.plain:active, .back-lnk:active, a.pp-eyebrow:active, .pp-link:active, .aa-lnk:active, .acrow .ac-line a:active, .facts dd a:active, .gnote a:active, .pnote a:active, .notice a:active, .pd-h .sub a:active, .acrow > .ac-people:active, .achip.more:active, .rc-all summary:active { opacity: .6; transition-duration: 40ms; }
+.srow.xrow:not(.linked):hover, .srow.xrow:not(.linked):active, .sk-list .srow.sk-row:active { background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .b:active, .chip:active, .nav a:active, .ccard.add:active, .xcard.linked:active { transform: none; }
+}
+.b.danger:active:not(:disabled) { background: var(--flag-soft); }
+/* The band behind the floating header frosts what scrolls under it rather
+   than painting a flat strip of sea over the light. */
+.shell > .top-band {
+  background: color-mix(in srgb, var(--ground) 35%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--cap-top) + var(--cap-h)), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(var(--cap-top) + var(--cap-h)), transparent);
+}
+
+/* The server in the header, when it has no wordmark: its initial on a slate
+   tile, its name and, smaller, its address. A long name ends in "…" and the
+   full name and address are in the link's title. */
+.brand-link .srv { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 260px; }
+.srv-tile { width: 36px; height: 36px; flex: none; border-radius: 999px; background: var(--accent-solid); color: #FFFFFF; display: grid; place-items: center; font: 600 15px/1 var(--f-disp); }
+.srv-text { display: grid; min-width: 0; text-align: left; }
+.srv-name { font: 600 16px/1.2 var(--f-disp); letter-spacing: -.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srv-addr { font: 400 12px/1.3 var(--f-ui); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appnav .brand-link:has(.srv) { min-width: 0; flex: 0 1 auto; border-radius: 999px; padding: 2px 12px 2px 2px; margin-left: -12px; }
+.appnav .brand-link:has(.srv):hover { background: var(--hover); }
+.appnav .brand-link:has(.srv):active { background: var(--press); }
+@media (max-width: 860px) {
+  .brand-link .srv { max-width: calc(100vw - 120px); }
+}
+
+/* Long names wrap to a second line before they end in "…", and nothing is
+   cut in the middle. A name that shares its line with a handle stays on one. */
+.srow .t > b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+
+/* Forms before sign-in: labels on the left over 320px fields, the button as
+   wide as they are. Setup's longer form sits on a card. */
+.foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
+
+/* Server admin's pages: a row of tabs under the title, links drawn as the
+   permission page's tabs. */
+.admin-tabs { margin: -4px 0 4px; }
+.pp-tabs a { flex: none; font: 500 15px var(--f-ui); color: var(--muted); padding: 10px 2px 12px; border-bottom: 2.5px solid transparent; margin-bottom: -1px; white-space: nowrap; text-decoration: none; }
+.pp-tabs a:hover { color: var(--ink); }
+.pp-tabs a[aria-current="page"] { color: var(--lagoon); font-weight: 600; border-bottom-color: var(--lagoon); }
+.pp-tabs a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 6px 6px 0 0; }
+@media (max-width: 560px) { .admin-tabs { gap: 20px; } }
+.admin .pane.form h3.ct { margin-top: 10px; }
+.admin .pane.form h4.ct { font-size: 14px; margin-top: 6px; }
+/* A switch is on in the quiet slate, and sits at the row's end. */
+.switch input:checked + .sw-ui { background: var(--accent-solid, var(--lagoon)); }
+.switch { display: inline-flex; align-items: center; }
+/* A row whose end is a switch or a status keeps it beside the text, centred. */
+.srow.xrow.acrow:has(> .xf > .switch:only-child), .srow.xrow.acrow:has(> .xf > .st:only-child) { grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-areas: "lead t f"; align-items: center; }
+.srow.xrow.acrow > .xf:has(> .switch:only-child) { align-self: center; }
+/* Limits two to a row, so the Server page's one form stays short. */
+.admin .limit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; align-items: end; }
+@media (max-width: 560px) { .admin .limit-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* One row per sign-in: its services as chips, each opening its own page above the row's link (D156). */
+.acrow .ac-services { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.acrow .ac-services .pp-chip { position: relative; z-index: 1; text-decoration: none; color: var(--ink); font-size: 12.5px; padding: 3px 9px; }
+.acrow .ac-services .pp-chip:hover { background: var(--lagoon-soft); }
+.acrow .ac-services .pp-chip.amb { background: var(--warn-soft); color: var(--warn); }
+.acct-services { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 20px; }
+.acct-services .pp-chip { text-decoration: none; color: var(--ink); }
+.acct-services .pp-chip[aria-current="page"] { background: var(--lagoon-soft); color: var(--lagoon); font-weight: 500; }
+
+/* The privacy policy and terms: a document in the app, or on the sea's card when signed out. */
+.legal-doc { padding: 24px 26px; text-align: left; }
+.legal-doc h1 { font-family: var(--f-disp); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 6px; }
+.legal-doc h2 { font-size: 17px; font-weight: 600; margin: 22px 0 8px; }
+.legal-doc p { margin: 0 0 12px; }
+.legal-doc ul { padding-left: 20px; margin: 0 0 12px; }
+.legal-doc li { margin: 4px 0; }
+.legal-doc a { color: var(--lagoon); }
+
+/* An admin's notices of changes central made to the settings, on Home (D161). */
+.settings-notices .notice p { margin: 0 0 10px; }
+
+/* A copy box fits its column on a phone: its value scrolls inside it. */
+.addr { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.addr code { width: 0; }
+/* A setup guide's step number, legible in both themes; its title wraps. */
+.guide-num { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--lagoon-soft); color: var(--ink); font: 700 16px/1 var(--f-ui); }
+.srow.guide-row .t > .nm, .srow.guide-row .t > .nm > h3 { white-space: normal; overflow: visible; text-overflow: clip; }
+/* A row's own links start under its title on a phone too, not in the middle. */
+.srow.xrow.acrow > .xf > .ac-acts:only-child { margin-left: 0; }
+/* A guide step is one line: its number, its title, then Open. */
+.srow.xrow.acrow.guide-row { grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-areas: "lead t f"; align-items: center; }
+.srow.xrow.acrow.guide-row > .xf { align-self: center; }

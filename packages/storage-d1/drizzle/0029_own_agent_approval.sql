@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `require_own_agent_approval` integer DEFAULT false;

@@ -1,0 +1,20 @@
+{
+  "project": {
+    "alt": "Cloud Shell with the gcloud command pasted at the prompt, ready to run, marked in red."
+  },
+  "api": {
+    "alt": "The Google Calendar API page in the Cloud Console, with API Enabled next to the Manage button marked in red."
+  },
+  "branding": {
+    "alt": "Google Auth Platform's Project configuration form, with the App name and User support email fields marked in red."
+  },
+  "scopes": {
+    "alt": "The Update selected scopes panel, with the Calendar scope pasted under Manually add scopes and the Add to table button marked in red."
+  },
+  "publish": {
+    "alt": "The Audience page under Google Auth Platform, with the status Testing and the Publish app button marked in red."
+  },
+  "client": {
+    "alt": "The Create OAuth client ID form, with Application type set to Web application and the redirect URI filled in, both marked in red."
+  }
+}

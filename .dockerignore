@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/dist
+.vercel
+.netlify
+**/.wrangler
+**/.netlify
+.env
+.env.*
+.dev.vars
+**/cdk.out
+**/cdk.out.full
+# The AWS ECS CDK app; the image needs only deploy/certs.
+deploy/aws-ecs

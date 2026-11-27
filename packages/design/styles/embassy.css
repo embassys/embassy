@@ -1,0 +1,22 @@
+/* Embassy's own additions (D40), kept apart from the shared stylesheets above:
+   the setup guide on the admin pages, which only Embassy has. */
+
+.guide-step { display: grid; gap: 12px; padding: 4px 18px 18px 68px; }
+.guide-step p { margin: 0; max-width: 68ch; }
+.guide-step .fld { margin: 0; }
+.guide-shot { margin: 0; }
+.guide-shot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+.guide-problems { margin: 0; display: grid; gap: 4px; }
+.guide-problems dt { font-weight: 600; }
+.guide-problems dd { margin: 0 0 8px; color: var(--muted); }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+@media (max-width: 560px) {
+  .guide-step { padding: 4px 14px 16px; }
+}
+
+/* The ⓘ beside a switch's label that opens what it means (D237). */
+.rq-kt { display: inline-flex; align-items: center; gap: 4px; }
+.rq-info { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.rq-info svg { width: 17px; height: 17px; }
+.rq-info:hover { color: var(--ink); background: var(--surface); }
+.rq-info:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }

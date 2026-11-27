@@ -1,0 +1,46 @@
+{
+  "name": "@embassys/card",
+  "version": "0.50.0",
+  "description": "Envoy's MCP App card: one Preact app, bundled into one HTML resource, that shows every tool's request and result.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/embassys/embassy.git",
+    "directory": "packages/card"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "test": "vp test",
+    "build": "node scripts/build.ts",
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@embassys/design": "workspace:*"
+  },
+  "devDependencies": {
+    "@embassys/card-host": "workspace:*",
+    "@embassys/people": "workspace:*",
+    "@modelcontextprotocol/ext-apps": "catalog:",
+    "@types/node": "catalog:",
+    "dompurify": "catalog:",
+    "preact": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "name": "@embassys/auth",
+  "version": "0.50.0",
+  "description": "Sign-in and the tenant's own OAuth 2.1 authorization server for MCP clients and the apps.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/embassys/embassy.git",
+    "directory": "packages/auth"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./schema": {
+        "types": "./dist/schema.d.ts",
+        "import": "./dist/schema.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "test": "vp test",
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "catalog:",
+    "@better-auth/core": "catalog:",
+    "@better-auth/mcp": "catalog:",
+    "@better-auth/oauth-provider": "catalog:",
+    "@better-auth/passkey": "catalog:",
+    "@embassys/storage": "workspace:*",
+    "@simplewebauthn/server": "catalog:",
+    "better-auth": "catalog:",
+    "jose": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

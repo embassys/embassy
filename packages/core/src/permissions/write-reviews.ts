@@ -1,0 +1,401 @@
+/**
+ * Writes on someone else's accounts, confirmed one by one: a
+ * write is held under a live permission for the owner to confirm (the holder
+ * first on Ask me), or with a new request that approval runs; the same write
+ * asked again is that write, so it never runs twice. The holder's own data
+ * runs at once.
+ */
+import type { Capability } from '@embassys/connector-sdk';
+import type { Action, Permission, Id } from '@embassys/storage';
+import { canonical, digest } from '../canonical.ts';
+import { mint } from '../grant.ts';
+import { AccessError } from '../errors.ts';
+import type { WritePayload } from '../sealed.ts';
+import { coversAnAccount, type Gate } from './gate.ts';
+import { callTerms, covers } from './policy/rules.ts';
+import {
+  accountsOf,
+  actionStatus,
+  inputDigest,
+  pick,
+  reviewedFirst,
+  statusOf,
+} from './policy/terms.ts';
+import type { Requests } from './requests.ts';
+import type { Clock } from './shared.ts';
+import {
+  WRITE_REVIEW_MINUTES,
+  type CallOutcome,
+  type CallRequest,
+  type Person,
+  type PermissionsOptions,
+  type WriteView,
+} from './types.ts';
+import type { Writes } from './writes.ts';
+
+type Needs = Pick<PermissionsOptions, 'store' | 'actions' | 'access' | 'writeReviewMinutes'>;
+
+export class WriteReviews {
+  private readonly options: Needs;
+  private readonly gate: Gate;
+  private readonly requests: Requests;
+  private readonly writes: Writes;
+  private readonly clock: Clock;
+
+  constructor(options: Needs, gate: Gate, requests: Requests, writes: Writes, clock: Clock) {
+    this.options = options;
+    this.gate = gate;
+    this.requests = requests;
+    this.writes = writes;
+    this.clock = clock;
+  }
+
+  private now(): Date {
+    return this.clock.now();
+  }
+
+  /**
+   * A write on someone else's accounts: the same write as before is reported
+   * as it stands; a new one is held under a live permission for the owner to
+   * confirm, or with a new request that approval runs.
+   */
+  async submit(
+    request: CallRequest,
+    capability: Capability<unknown>,
+    owner: Person,
+    again = false,
+  ): Promise<CallOutcome> {
+    const { store, actions } = this.options;
+    const { gate, requests, writes } = this;
+    const caller = request.caller;
+    const call = await callTerms(capability, request.input, this.now());
+    const payload: WritePayload = { input: call.input, account: request.account ?? null };
+    const key = await digest(`${capability.id}\n${canonical(payload)}`);
+    // The first write the owner read when approving runs on this call without asking again.
+    const reviewed = reviewedFirst(await inputDigest(capability.id, call.input));
+    const exact = capability.approval.rule.match === 'exact';
+    // A permission for one exact write is spent once it ran or failed;
+    // asking for that same write again answers how it went.
+    const consumed = async (permission: Permission): Promise<CallOutcome | null> => {
+      if (!exact || permission.uses === 0) return null;
+      const ran = (await actions.list({ permissionId: permission.id }))
+        .filter((a) => a.key === key && actionStatus(a, this.now()) !== 'expired')
+        .at(-1);
+      if (ran) return writes.outcome(ran, permission, owner, false);
+      throw new AccessError('action_permission_consumed', 'this permission was for one write');
+    };
+    const hold = async (permission: Permission, reviewExpiresAt: Date, holderCheck = false) => {
+      // Under an approved permission, a write names its account before anything
+      // is held, checked before dispatching: `account_required`.
+      if (statusOf(permission, this.now()) === 'approved')
+        await this.options.access.accounts(
+          mint({ kind: 'permission', permission, accounts: permission.connectionIds }),
+          { capability: capability.id, account: payload.account ?? undefined },
+        );
+      const held = await actions.hold(
+        {
+          holderCheck,
+          permissionId: permission.id,
+          ownerId: owner.id,
+          holderId: caller.userId,
+          capability: capability.id,
+          key,
+          sealed: await writes.inputs.seal(payload, { permissionId: permission.id, key }),
+          requestedBy: caller.clientId,
+          reviewExpiresAt,
+        },
+        this.now(),
+      );
+      if (held.created)
+        await this.options.access.events.write(held.action, 'created', {
+          input: payload.input,
+          connectionIds: accountsOf(payload, permission),
+        });
+      return held;
+    };
+    // As long as the admin lets a held write wait (D57), and never past the permission's end.
+    const reviewEnds = (permission: Permission) => {
+      const minutes = this.options.writeReviewMinutes ?? WRITE_REVIEW_MINUTES.default;
+      const ends = this.now().getTime() + minutes * 60_000;
+      return new Date(Math.min(ends, permission.validUntil?.getTime() ?? ends));
+    };
+    const rule = capability.approval.rule;
+    const usable = (p: Permission) =>
+      statusOf(p, this.now()) === 'approved' &&
+      (!p.validUntil || p.validUntil > this.now()) &&
+      !(p.once && p.uses > 0) &&
+      coversAnAccount(p) &&
+      covers(rule, p, call);
+
+    if (request.requestId) {
+      const followed = await requests.followed(request.requestId, caller, owner, capability);
+      const known = await actions.latest(followed.id, key);
+      if (known && !(actionStatus(known, this.now()) === 'expired' && reviewed(followed)))
+        return writes.outcome(known, followed, owner, false);
+      const status = statusOf(followed, this.now());
+      if (status === 'denied') return { status: 'declined', owner, request: followed };
+      if (status === 'withdrawn' || status === 'expired')
+        return { status, owner, request: followed };
+      // Only a write the request covers is held under it.
+      if (!covers(rule, followed, call))
+        return { status: 'permission_inactive', owner, request: followed };
+      if (status === 'pending') {
+        const { action } = await hold(followed, followed.requestExpiresAt);
+        return writes.outcome(action, followed, owner, false);
+      }
+      if (!usable(followed)) return { status: 'permission_inactive', owner, request: followed };
+      const spent = await consumed(followed);
+      if (spent) return spent;
+      const limit = (await gate.limits([followed], caller.clientId)).get(followed.id);
+      const allowed = await gate.accountsFor(followed, limit, request.account);
+      if (!allowed) {
+        const blocked = await gate.blocked(followed, limit);
+        return {
+          status: 'assistant_blocked',
+          owner,
+          request: followed,
+          ...(blocked.own ? { own: blocked.own } : {}),
+        };
+      }
+      return this.heldWrite(
+        await hold(followed, reviewEnds(followed), allowed.ask),
+        followed,
+        owner,
+        request,
+        reviewed(followed),
+      );
+    }
+
+    // The same write under any live permission is that write.
+    const live = pick(
+      (
+        await store.live(
+          { ownerId: owner.id, holderId: caller.userId, capability: capability.id },
+          this.now(),
+        )
+      ).filter((p) => covers(rule, p, call)),
+    );
+    for (const permission of live) {
+      const known = await actions.latest(permission.id, key);
+      if (
+        known &&
+        ['pending_review', 'running', 'succeeded'].includes(actionStatus(known, this.now()))
+      )
+        return writes.outcome(known, permission, owner, false);
+    }
+    // Not one the holder blocked this assistant on, nor on the account it
+    // names; one with no Ask me first.
+    const limits = await gate.limits(live, caller.clientId);
+    const open: Permission[] = [];
+    const asks = new Set<Id<'permission'>>();
+    for (const p of live) {
+      const allowed = await gate.accountsFor(p, limits.get(p.id), request.account);
+      if (!allowed) continue;
+      open.push(p);
+      if (allowed.ask) asks.add(p.id);
+    }
+    const permission = pick(open, asks).find(usable);
+    if (!permission && live.some(usable) && !open.some(usable)) {
+      const first = live.find(usable)!;
+      const blocked = await gate.blocked(first, limits.get(first.id));
+      return {
+        status: 'assistant_blocked',
+        owner,
+        request: first,
+        ...(blocked.own ? { own: blocked.own } : {}),
+      };
+    }
+    if (permission) {
+      const spent = await consumed(permission);
+      if (spent) return spent;
+      return this.heldWrite(
+        await hold(permission, reviewEnds(permission), asks.has(permission.id)),
+        permission,
+        owner,
+        request,
+        reviewed(permission),
+      );
+    }
+
+    // Nothing covers it: ask, holding this write with the request; approving runs it.
+    requests.connectable(capability);
+    const blocked = await gate.blockedOnSame(owner.id, caller, capability.id);
+    if (blocked)
+      return {
+        status: 'assistant_blocked',
+        owner,
+        request: blocked.permission,
+        ...(blocked.own ? { own: blocked.own } : {}),
+      };
+    const { permission: asked, created } = await requests.ask(request, capability, owner, call);
+    // Your own, approved at once: the write runs under it as under any live
+    // permission (D42), naming its account first.
+    if (!again && (await requests.approveOwn(asked, capability)))
+      return this.submit(request, capability, owner, true);
+    const held = await hold(asked, asked.requestExpiresAt);
+    const own = await requests.approveOwn(asked, capability);
+    // Approved and left for this call to run (an exact write, or over several accounts).
+    const ready = async (outcome: CallOutcome) =>
+      outcome.status === 'expired' && reviewed(await store.get(asked.id))
+        ? this.submit(request, capability, owner)
+        : outcome;
+    if (own)
+      return ready(
+        await writes.outcome(
+          (await actions.get(held.action.id)) ?? held.action,
+          own,
+          owner,
+          created,
+        ),
+      );
+    if (!created) return ready(await writes.outcome(held.action, asked, owner, false));
+    await requests.tell(asked, owner, caller.userId);
+    if (asked.ownerId === asked.holderId) return writes.outcome(held.action, asked, owner, true);
+    return ready(
+      await writes.waitFor(held.action, asked, owner, true, request.caller, request.signal),
+    );
+  }
+
+  /**
+   * A write just held under a live permission: on the holder's own data it
+   * runs at once, as there is no one else to confirm it, unless they check
+   * it first (Ask me); otherwise the call waits briefly for the confirmation.
+   */
+  private async heldWrite(
+    { action, created }: { action: Action; created: boolean },
+    permission: Permission,
+    owner: Person,
+    request: Pick<CallRequest, 'caller' | 'signal'>,
+    reviewed = false,
+  ): Promise<CallOutcome> {
+    const { writes } = this;
+    if (!created) return writes.outcome(action, permission, owner, false);
+    // The write the owner approved on the request page, or one on the holder's own data.
+    if ((reviewed || permission.ownerId === permission.holderId) && !action.holderCheck)
+      return writes.outcome(await writes.run(action, permission), permission, owner, true);
+    return writes.waitFor(action, permission, owner, true, request.caller, request.signal);
+  }
+
+  /**
+   * A write held for this person to confirm under an approved permission,
+   * with what it would do: the holder's while they check it first (Ask me),
+   * then the owner's. A held write under a request that
+   * still waits is the request's, not a review yet.
+   */
+  async review(
+    userId: Id<'user'>,
+    actionId: Id<'action'>,
+  ): Promise<WriteView & { permission: Permission }> {
+    const { actions, store } = this.options;
+    const held = await actions.get(actionId);
+    const theirs = held && (held.holderCheck ? held.holderId === userId : held.ownerId === userId);
+    const permission = theirs ? await store.get(held!.permissionId) : null;
+    const now = this.now();
+    if (!held || !permission || permission.status === 'pending')
+      throw new AccessError('not_found', 'no write waiting for you has that ID');
+    const status = actionStatus(held, now);
+    if (status === 'expired') throw new AccessError('review_expired', 'this write lapsed');
+    const payload = status === 'pending_review' ? await this.writes.payload(held) : null;
+    if (!payload) throw new AccessError('review_already_decided', `this write is ${status}`);
+    if (
+      statusOf(permission, now) !== 'approved' ||
+      (permission.validUntil && permission.validUntil <= now)
+    )
+      throw new AccessError('review_expired', 'the permission for this write ended');
+    // The assistant is authorized again: not one the holder since disconnected or blocked.
+    if (held.requestedBy) {
+      const gate = await this.gate.assistantOn(permission, {
+        userId: held.holderId,
+        clientId: held.requestedBy,
+      });
+      if ('refused' in gate)
+        throw new AccessError(gate.refused, 'the holder no longer lets this assistant use it');
+    }
+    return { action: held, status, input: payload.input, account: payload.account, permission };
+  }
+
+  /**
+   * Confirms a write held under a live permission: the holder's check passes
+   * it to the owner, or runs it on their own data; the owner's runs it now.
+   */
+  async confirm(userId: Id<'user'>, actionId: Id<'action'>): Promise<Action> {
+    const { action, permission, input, account } = await this.review(userId, actionId);
+    if (!action.holderCheck) return this.writes.run(action, permission, userId);
+    const passed = await this.options.actions.pass(actionId, userId, this.now());
+    if (!passed) throw new AccessError('review_already_decided', 'this write was already decided');
+    // On their own data the holder is the owner too: their check is the only one; and
+    // the first write the owner approved on the request page is not asked of them again.
+    if (
+      permission.ownerId === permission.holderId ||
+      (input !== null && reviewedFirst(await inputDigest(action.capability, input))(permission))
+    )
+      return this.writes.run(passed, permission, userId);
+    // `confirmed`: the holder's check passed it on to the owner.
+    await this.options.access.events.write(
+      passed,
+      'confirmed',
+      { input, connectionIds: accountsOf({ account }, permission) },
+      { actor: userId },
+    );
+    return passed;
+  }
+
+  /** Refuses a held write, as the holder while they check it or the owner after. */
+  async refuse(userId: Id<'user'>, actionId: Id<'action'>): Promise<Action> {
+    const { permission, input, account } = await this.review(userId, actionId);
+    const refused = await this.options.actions.reject(actionId, userId, this.now());
+    if (!refused) throw new AccessError('review_already_decided', 'this write was already decided');
+    await this.options.access.events.write(
+      refused,
+      'rejected',
+      { input, connectionIds: accountsOf({ account }, permission) },
+      { actor: userId },
+    );
+    return refused;
+  }
+
+  /** The writes under a permission, with what each would do while it is held, for either side. */
+  async writesOf(userId: Id<'user'>, permissionId: Id<'permission'>): Promise<WriteView[]> {
+    const { store, actions } = this.options;
+    const permission = await store.get(permissionId);
+    if (!permission || (permission.ownerId !== userId && permission.holderId !== userId)) return [];
+    const now = this.now();
+    return Promise.all(
+      (await actions.list({ permissionId })).map(async (action) => {
+        const status = actionStatus(action, now);
+        const payload = status === 'pending_review' ? await this.writes.payload(action) : null;
+        return { action, status, input: payload?.input ?? null, account: payload?.account ?? null };
+      }),
+    );
+  }
+
+  /**
+   * Writes waiting for this person to confirm under approved permissions,
+   * oldest first: as owner, and as holder where they check first (Ask me).
+   */
+  async reviews(userId: Id<'user'>): Promise<Action[]> {
+    const { store, actions } = this.options;
+    const now = this.now();
+    const [owned, checked] = await Promise.all([
+      actions.list({ ownerId: userId, status: 'pending_review' }),
+      actions.list({ holderId: userId, status: 'pending_review' }),
+    ]);
+    const held = [...owned.filter((a) => !a.holderCheck), ...checked.filter((a) => a.holderCheck)]
+      .filter((a) => actionStatus(a, now) === 'pending_review')
+      .sort(
+        (a, b) =>
+          a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      );
+    const approved = new Map<Id<'permission'>, Promise<boolean>>();
+    const isApproved = (id: Id<'permission'>) => {
+      if (!approved.has(id))
+        approved.set(
+          id,
+          store.get(id).then((p) => p !== null && statusOf(p, now) === 'approved'),
+        );
+      return approved.get(id)!;
+    };
+    const keep = await Promise.all(held.map((a) => isApproved(a.permissionId)));
+    return held.filter((_, i) => keep[i]);
+  }
+}

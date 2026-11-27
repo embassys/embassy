@@ -1,0 +1,210 @@
+{
+  "default_rate_limit": {
+    "records_per_day": 500,
+    "requests_per_hour": 30
+  },
+  "description": "Read the owner's current location, reported once by their phone each time. Fails as unavailable when the phone cannot answer.",
+  "effect": "read",
+  "guardrails": {
+    "before_release": "optional"
+  },
+  "id": "00000000-0000-4000-8000-000000000035",
+  "max_data_window_days": null,
+  "max_validity_days": 3650,
+  "name": "Read your location",
+  "narrowable_params": [],
+  "operation": "location.read",
+  "output_schema": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "approval_required"
+          },
+          "template": {
+            "const": "location.read@1"
+          }
+        },
+        "required": [
+          "status",
+          "template"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "review_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "const": "pending_review"
+          }
+        },
+        "required": [
+          "status",
+          "review_id"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "execution_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "const": "running"
+          }
+        },
+        "required": [
+          "status",
+          "execution_id"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "accuracy_m": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Horizontal accuracy in metres, when the phone reported one."
+              },
+              "captured_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "latitude": {
+                "type": "number"
+              },
+              "longitude": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "latitude",
+              "longitude",
+              "captured_at"
+            ],
+            "type": "object"
+          },
+          "execution_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "const": "succeeded"
+          }
+        },
+        "required": [
+          "status",
+          "execution_id",
+          "data"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "execution_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "const": "rejected"
+          }
+        },
+        "required": [
+          "status",
+          "execution_id"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "execution_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "const": "expired"
+          }
+        },
+        "required": [
+          "status",
+          "execution_id"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "execution_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "const": "unknown"
+          }
+        },
+        "required": [
+          "status",
+          "execution_id"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "execution_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "status",
+          "execution_id",
+          "code"
+        ],
+        "type": "object"
+      }
+    ],
+    "type": "object"
+  },
+  "param_schema": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  },
+  "ref": "location.read@1",
+  "returned_fields": [
+    "latitude",
+    "longitude",
+    "accuracy_m",
+    "captured_at"
+  ],
+  "slug": "location.read",
+  "tool": "location_read",
+  "version": 1
+}

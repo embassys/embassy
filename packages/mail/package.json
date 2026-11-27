@@ -1,0 +1,39 @@
+{
+  "name": "@embassys/mail",
+  "version": "0.50.0",
+  "description": "The email a tenant sends (invites, verification, password reset), through a pluggable sender.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/embassys/embassy.git",
+    "directory": "packages/mail"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "test": "vp test",
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

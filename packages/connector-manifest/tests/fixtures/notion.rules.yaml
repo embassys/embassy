@@ -1,0 +1,57 @@
+tools:
+  - name: search
+    title: Find pages
+    description: Finds the Notion pages shared with Embassy whose title has the words given.
+    effect: read
+    call: notion.search
+    input:
+      query: { type: string, maxLength: 200, optional: true, description: Words in the page's title }
+    with:
+      body: { query: input.query, page_size: 25, filter: { property: "'object'", value: "'page'" } }
+    items: response.results
+    output:
+      record:
+        id: { type: string, maxLength: 64 }
+        url: { type: string, maxLength: 2048, untrusted: true }
+        edited: { type: string, maxLength: 64 }
+      map: { id: item.id, url: item.url, edited: item.last_edited_time }
+    release: ['true']
+  - name: create_page
+    title: Create a page
+    description: Creates a page with a title and one paragraph inside a page shared with Embassy.
+    effect: write
+    call: notion.create_page
+    input:
+      parent_id: { type: string, maxLength: 64, description: "The id of the page to put it in, from search" }
+      title: { type: string, minLength: 1, maxLength: 200, description: The new page's title }
+      text: { type: string, maxLength: 2000, optional: true, description: Its first paragraph }
+    preview:
+      - { label: Title, value: input.title }
+      - { label: Text, value: input.text }
+    with:
+      body:
+        parent: { page_id: input.parent_id }
+        properties: { title: "[{'text': {'content': input.title}}]" }
+        children: "has(input.text) ? [{'object': 'block', 'type': 'paragraph', 'paragraph': {'rich_text': [{'type': 'text', 'text': {'content': input.text}}]}}] : []"
+    output:
+      record:
+        id: { type: string, maxLength: 64 }
+        url: { type: string, maxLength: 2048 }
+      map: { id: response.id, url: response.url }
+  - name: add_paragraph
+    title: Add a paragraph
+    description: Adds one paragraph to the end of a page.
+    effect: write
+    call: notion.append_blocks
+    input:
+      page_id: { type: string, maxLength: 64, description: "The page's id, from search" }
+      text: { type: string, minLength: 1, maxLength: 2000, description: The paragraph }
+    preview:
+      - { label: Text, value: input.text }
+    with:
+      block_id: input.page_id
+      body:
+        children: "[{'object': 'block', 'type': 'paragraph', 'paragraph': {'rich_text': [{'type': 'text', 'text': {'content': input.text}}]}}]"
+    output:
+      record: { count: { type: integer } }
+      map: { count: size(response.results) }

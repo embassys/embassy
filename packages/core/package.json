@@ -1,0 +1,43 @@
+{
+  "name": "@embassys/core",
+  "version": "0.50.0",
+  "description": "The permission engine: connections, access to data, audit.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/embassys/embassy.git",
+    "directory": "packages/core"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "test": "vp test",
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@embassys/connector-sdk": "workspace:*",
+    "@embassys/keys": "workspace:*",
+    "@embassys/storage": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@embassys/storage-postgres": "workspace:*",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

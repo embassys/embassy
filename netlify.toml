@@ -1,0 +1,33 @@
+# Embassy on Netlify: the function in adapters/netlify with Netlify Database.
+# It sits at the repository root because the Deploy to Netlify button reads it
+# here. Netlify creates the database because the root package.json lists
+# @netlify/database (it looks there, and in a package path if the site has one).
+# See docs/deploy-netlify.md.
+
+[build]
+# npm refuses to run in this folder (devEngines names pnpm), so pnpm is fetched from /tmp.
+command = "npm exec --prefix /tmp --yes pnpm@12.14.0 -- --filter @embassys/netlify run netlify-build"
+publish = "adapters/netlify/dist/public"
+# Builds only production: a branch or pull request would otherwise get a copy of the
+# production database, people and secrets included, at its own address.
+ignore = "[ \"$CONTEXT\" != production ]"
+
+[build.environment]
+# Netlify installs dependencies itself before the build, with this pnpm.
+PNPM_VERSION = "12.14.0"
+NODE_VERSION = "24"
+
+[functions]
+directory = "adapters/netlify/dist/functions"
+
+# Netlify applies these to Netlify Database just before a deploy goes live (and
+# to a preview's own database branch); its build copies the numbered .sql files
+# and skips meta/. They are the same migrations every Postgres host uses. The
+# netlify-build script also copies them to the repository root, where the deploy
+# looks, because the button gives the site a workspace package path.
+[database.migrations]
+path = "packages/storage-postgres/drizzle"
+
+# The deploy button asks for these. Everything else is set in the app after deploy.
+[template.environment]
+EMBASSY_SECRET = "The server's master key: a password of 32 or more characters. Generate it in your password manager and keep it there. You paste it again at /setup after the deploy."

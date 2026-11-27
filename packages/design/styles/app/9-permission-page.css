@@ -1,0 +1,241 @@
+/* ------------------------------------------------------- permission page
+   One layout for a permission in every state (2026-10-14,
+   docs/design/permission-page/spec.md; pages/PermLayout.tsx): the header
+   beside the person's island, underline tabs, what they get in one card, the
+   terms card, then the one main action. A request's decision floats on a
+   phone with no slab of its own (option A): the page fades into the sea
+   under it. Rows that open a control carry a chevron; read-only rows none. */
+.pp { display: grid; gap: 22px; padding: 6px 0 24px; min-width: 0; }
+.pp form, .pp-panel { display: grid; gap: 22px; min-width: 0; }
+.pp-card { background: var(--land); border-radius: 22px; box-shadow: 0 0 0 1px var(--card-edge); overflow: hidden; min-width: 0; }
+.pp-foot { margin: 0 4px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+/* Header: the island, then eyebrow, title and status; why they asked lines up with the title. */
+.pp-head { display: grid; gap: 14px; min-width: 0; }
+.pp-who { display: flex; gap: 14px; align-items: flex-start; min-width: 0; }
+.pp-isle { flex: none; display: block; text-decoration: none; border-radius: 50%; }
+.pp-isle .av.isle-av { width: 52px; height: 52px; font-size: 20px; }
+.pp-t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; flex: 1; }
+.pp-eyebrow { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; color: var(--muted); font-size: 14.5px; line-height: 1.35; text-decoration: none; }
+/* A long name ends in an ellipsis; the username gives way first, whole: it wraps onto a line that is never shown. */
+.pp-eb-w { display: flex; flex-wrap: wrap; column-gap: 4px; min-width: 0; height: 1.35em; overflow: hidden; }
+.pp-eb-n { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-eb-h { white-space: nowrap; }
+.pp-eb-c { width: 11px; height: 11px; flex: none; }
+/* Who asks as checked, beside the name they chose: never cut short. */
+.pp-checked { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 14px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.pp-checked .tag { font-size: 11px; font-weight: 600; color: var(--muted); background: var(--soft); border-radius: 999px; padding: 2px 8px; }
+a.pp-eyebrow:hover { color: var(--ink); }
+a.pp-eyebrow:focus-visible { outline: 2px solid var(--lagoon); outline-offset: 2px; border-radius: 4px; }
+.pp-title { margin: 0; font: 600 32px/1.13 var(--f-disp); letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; text-wrap: pretty; }
+.pp-status { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 14.5px; color: var(--muted); }
+.pp-status svg { width: 14px; height: 14px; flex: none; }
+.pp-status[data-tone="wait"] { color: var(--warn); font-weight: 600; }
+.pp-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--ok); }
+.pp-status[data-tone="ended"] .pp-dot { background: none; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.pp-t > .pnote, .pp-note { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.pp-why { display: flex; gap: 8px; align-items: flex-start; padding-left: 66px; min-width: 0; font-size: 15px; color: var(--ink); }
+.pp-why > svg.agent { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+.pp-why p { margin: 0; display: grid; gap: 1px; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.pp-why small { font-size: 13px; color: var(--muted); }
+/* Underline tabs, the tab kept in the address. */
+.pp-tabs { display: flex; gap: 28px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); overflow-x: auto; scrollbar-width: none; }
+.pp-tabs::-webkit-scrollbar { display: none; }
+.pp-tabs button { flex: none; font: 500 15px var(--f-ui); border: 0; background: transparent; color: var(--muted); padding: 10px 2px 12px; border-bottom: 2.5px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+.pp-tabs button:hover { color: var(--ink); }
+.pp-tabs button[aria-selected="true"] { color: var(--lagoon); font-weight: 600; border-bottom-color: var(--lagoon); }
+.pp-tabs button:focus-visible { outline: 2px solid var(--lagoon); outline-offset: -2px; border-radius: 6px 6px 0 0; }
+.pp-count { margin-left: 5px; font-weight: 500; color: var(--muted); }
+/* A section: heading left, hint or link right. */
+.pp-sec { display: grid; gap: 10px; min-width: 0; }
+.pp-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px; min-width: 0; }
+.pp-sh h2 { margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0; font: 600 19px/1.25 var(--f-disp); letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+.pp-sh h2 .tag, .pp-res-h .tag { font: 600 11px var(--f-ui); color: var(--muted); background: var(--sand); border-radius: 999px; padding: 2px 8px; letter-spacing: 0; }
+.pp-hint { flex: none; font-size: 13.5px; color: var(--muted); text-align: right; }
+.pp-link { flex: none; font-size: 15px; font-weight: 500; color: var(--lagoon); text-decoration: none; }
+/* What they get: the resource, its chips, then a row per part. */
+.pp-res-h { display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px; min-width: 0; }
+.pp-kind { width: 40px; height: 40px; border-radius: 11px; background: var(--sand); display: grid; place-items: center; flex: none; }
+.pp-kind svg { width: 20px; height: 20px; color: var(--ink); }
+.pp-res-h b { font-size: 16.5px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.pp-res-h .tag { margin-left: auto; }
+.pp-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 14px; min-width: 0; }
+.pp-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; background: var(--sand); border-radius: 999px; padding: 5px 11px; font-size: 14px; line-height: 19px; }
+.pp-chip i { flex: none; font-style: normal; color: var(--muted); }
+.pp-chip b { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.pp-chip svg { width: 13px; height: 13px; flex: none; color: var(--muted); }
+/* Which emails, folded into the card: its chips and Search as written, no card of its own. */
+.pp-chips > .which { flex: 1 1 100%; padding: 0; background: none; box-shadow: none; border-radius: 0; gap: 8px; min-width: 0; }
+.pp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; margin: 0; padding: 13px 16px; border: 0; border-top: 1px solid var(--card-edge); background: none; font: 15.5px/1.35 var(--f-ui); color: var(--ink); text-align: left; }
+.pp-res > .pp-row:first-child, .pp-terms > .pp-term:first-child > .pp-row { border-top: 0; }
+/* The shared parts, read-only: one wrapping flow of a check and a name each, no dividers. */
+.pp-flow { list-style: none; margin: 0; padding: 12px 16px; border-top: 1px solid var(--card-edge); display: flex; flex-wrap: wrap; gap: 6px 16px; min-width: 0; }
+.pp-flow li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 15.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.pp-chk { width: 16px; height: 16px; flex: none; color: var(--lagoon); stroke-width: 2.8; }
+.pp-flow .pp-chk { width: 14px; height: 14px; }
+.pp-not { margin: 0; padding: 12px 16px; border-top: 1px solid var(--card-edge); font-size: 14px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.pp-flow + .pp-not { border-top: 0; padding-top: 0; }
+.pp-line { color: var(--muted); font-size: 14px; }
+.pp-lims { list-style: none; margin: 0; padding: 10px 16px 12px; border-top: 1px solid var(--card-edge); display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+.pp-doc { padding: 0 16px 6px; }
+.pp-doc .doc-change > .dc-row:first-child { border-top: 1px solid var(--card-edge); }
+.pp-res > .rq-event { padding: 12px 16px; border-top: 1px solid var(--card-edge); }
+.pp-tap { cursor: pointer; }
+.pp-tap:hover { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.pp-tap:focus-visible { outline: 2px solid var(--lagoon); outline-offset: -2px; border-radius: 12px; }
+.pp-k { flex: none; color: var(--muted); }
+.pp-val, .pp-v { display: inline-flex; align-items: center; gap: 8px; min-width: 0; text-align: right; }
+.pp-v-t { min-width: 0; overflow-wrap: anywhere; }
+.pp-v.soon { color: var(--flag); font-weight: 600; }
+.pp-v.quiet { color: var(--muted); }
+.pp-v-ic { width: 15px; height: 15px; flex: none; color: var(--lagoon); }
+.pp-chev { width: 11px; height: 11px; flex: none; color: var(--muted); opacity: .8; transition: transform var(--t-fast) var(--ease); }
+.pp-term.open > .pp-row .pp-chev, .pp-accts[aria-expanded="true"] .pp-chev { transform: rotate(90deg); }
+.pp-val .pp-k { font-size: 14px; }
+/* Changing a permission (2026-10-14): the parts as one tappable block, Ask for longer in lagoon, and the editors' ticks. */
+.pp-flow-tap { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; margin: 0; padding: 0 16px 0 0; border: 0; border-top: 1px solid var(--card-edge); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pp-flow-tap .pp-flow { flex: 1; border-top: 0; }
+.pp-flow-tap:hover { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.pp-flow-tap:focus-visible { outline: 2px solid var(--lagoon); outline-offset: -2px; border-radius: 12px; }
+.pp-flow-tap + .pp-not { border-top: 0; padding-top: 0; }
+.pp-ask .pp-k, .pp-k.pp-ink { color: var(--lagoon); font-weight: 500; }
+.pp-k.pp-ink { color: var(--ink); font-weight: 400; }
+.pp-muted { color: var(--muted); }
+.pp-row:any-link { text-decoration: none; }
+.pc-choices { border: 0; margin: 0 0 4px; padding: 0; min-width: 0; }
+.pp-status .pp-ext { color: var(--muted); }
+.pc-ticks { border: 0; margin: 0 0 4px; padding: 0; display: grid; }
+.pc-tick { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--card-edge); cursor: pointer; font-size: 15.5px; }
+.pc-tick:first-of-type { border-top: 0; }
+.pc-tick input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--lagoon); cursor: pointer; }
+.pc-tick input:disabled { cursor: default; }
+.choice-row.pc-when { align-items: center; }
+.choice-row.pc-when .pc-date { margin-left: auto; color: var(--muted); font-size: 14px; }
+/* An opened term: the existing control, under its row. */
+.pp-open { padding: 0 16px 10px; min-width: 0; }
+.pp-open .choices { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pp-open .choice-row:first-of-type { padding-top: 4px; }
+.pp-open .req-opt { padding: 4px 0 6px; }
+.pp-open .req-opt textarea { width: min(100%, 320px); text-align: left; }
+.pp-open .req-note { box-shadow: 0 0 0 1px var(--card-edge); background: var(--surface); }
+.pp-acct-edit { border-top: 1px solid var(--card-edge); padding-top: 4px; }
+.pp-acct-edit .acct-card.bare { padding: 0; }
+.pp-acct-edit .perm-check { margin: 4px 0 0; font-size: 13px; }
+/* The accounts a permission reads: the tile (a stack for several), the address, and Accounts › to change them. */
+.pp-accts { padding: 12px 16px; }
+.pp-acct { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.pp-astack { display: inline-flex; flex: none; }
+.pp-astack .acct-tile + .acct-tile { margin-left: -8px; }
+.pp .acct-tile { width: 26px; height: 26px; border-radius: 8px; font-size: 13px; }
+.pp-aname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-amore { flex: none; font-size: 14px; color: var(--muted); }
+/* From your accounts, on a request: a round tick, the tile and the address each. */
+.pp-accounts { border-top: 1px solid var(--card-edge); padding: 10px 16px 8px; display: grid; gap: 2px; min-width: 0; }
+.pp-sub { margin: 0 0 2px; font-size: 13px; color: var(--muted); }
+.pp-accounts .acct-opt { grid-template-columns: 22px minmax(0, 1fr); padding: 8px 0; font-size: 15.5px; }
+.pp-accounts .acct-opt.tiled { grid-template-columns: 22px 26px minmax(0, 1fr); }
+.pp-accounts .acct-opt + .acct-opt { border-top: 0; }
+.pp-accounts .acct-opt .acct-t b { font-weight: 400; }
+.pp .acct-opt input { width: 22px; height: 22px; border: 1.6px solid color-mix(in srgb, var(--muted) 70%, transparent); opacity: 1; }
+.pp .acct-opt input:checked { background: var(--lagoon); border-color: var(--lagoon); }
+.pp .acct-opt input:checked::after { border-color: var(--on-lagoon); }
+.pp-acct-edit .acct-opt.tiled { grid-template-columns: 22px 26px minmax(0, 1fr); }
+.pp-one, .pp-pick { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 0; font-size: 15.5px; }
+.pp-pick select { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: transparent; border: 0; padding: 0; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; cursor: pointer; }
+.pp-pick .pp-chev { transform: rotate(90deg); }
+.pp-pick.one select { pointer-events: none; cursor: default; }
+.pp-accounts .acct-note { padding: 4px 0 4px; font-size: 13px; }
+.pp-accounts .req-warn { padding: 6px 0; }
+/* A part on a request: the round lagoon tick, the label muted above the value in ink. */
+.pp .part { display: grid; grid-template-columns: 22px minmax(0, 1fr); grid-template-areas: "tick label" "tick value"; column-gap: 12px; row-gap: 1px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--card-edge); min-width: 0; }
+.pp label.part { cursor: pointer; }
+.pp div.part { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "value"; }
+.pp .part .pc { grid-area: tick; display: flex; margin-top: 6px; }
+.pp .part .pl { grid-area: label; font-size: 13px; color: var(--muted); }
+.pp .part .pv { grid-area: value; display: grid; gap: 4px; min-width: 0; font-size: 15.5px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.pp .part .pv .long { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pp .part .pf { justify-self: start; font-size: 12.5px; color: var(--muted); }
+.pp .part .pn { display: none; }
+.pp .part.off .pv { color: var(--muted); }
+.pp .part input[type="checkbox"] { appearance: none; width: 22px; height: 22px; border-radius: 50%; border: 1.6px solid color-mix(in srgb, var(--muted) 70%, transparent); margin: 0; display: grid; place-items: center; background: transparent; cursor: pointer; }
+.pp .part input[type="checkbox"]:checked { background: var(--lagoon); border-color: var(--lagoon); }
+.pp .part input[type="checkbox"]:checked::after { content: ""; width: 5px; height: 10px; border: solid var(--on-lagoon); border-width: 0 2.2px 2.2px 0; transform: translateY(-1px) rotate(45deg); }
+.pp .part input[type="checkbox"]:focus-visible { outline: 2px solid var(--lagoon); outline-offset: 2px; }
+/* The preview: the owner's results as a column of cards with only the parts shared. */
+.pp .rq-now { background: none; border-radius: 0; padding: 0; gap: 10px; }
+.pp .req-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; overflow: visible; }
+.pp .req-results > * { flex: none; }
+.pp .rq-now .xcard { background: var(--surface); border-radius: 18px; box-shadow: 0 0 0 1px var(--card-edge); padding: 14px; gap: 5px; font-size: 14.5px; }
+.pp .rq-now .xcard .xt { font-size: 15.5px; }
+.pp .rq-now .xcard .xm b { font-size: 14.5px; }
+/* Terms and the request's other details. */
+.pp .req-details { margin: -8px 4px 0; }
+/* The main action: a full-width capsule in the flag colour, and what it does. */
+.pp-main { display: grid; gap: 10px; min-width: 0; }
+.pp-end { min-height: 48px; width: 100%; border: 0; border-radius: 999px; background: var(--land); box-shadow: 0 0 0 1px var(--card-edge); color: var(--flag); font: 600 17px var(--f-ui); cursor: pointer; }
+.pp-end:hover { background: color-mix(in srgb, var(--flag) 6%, var(--land)); }
+.pp-end:focus-visible { outline: 2px solid var(--flag); outline-offset: 2px; }
+.pp-main p { margin: 0 8px; text-align: center; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+/* Activity: the week's bars and count, then the recent uses, day on the left. */
+.pp-week-h { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 16px; font-size: 15.5px; min-width: 0; }
+.pp-week-h b { font-weight: 600; }
+.pp-amb { color: var(--warn); font-weight: 500; }
+.pp-week .spark { height: 28px; gap: 4px; align-items: flex-end; }
+.pp-week .spark i { width: 8px; border-radius: 3px; }
+.pp-week .spark .on { background: color-mix(in srgb, var(--a1) 80%, var(--land)); }
+.pp-week .spark .off { height: 3px; }
+.pp-uses { list-style: none; margin: 0; padding: 0; }
+.pp-use { position: relative; display: flex; gap: 12px; padding: 11px 16px; border-top: 1px solid var(--card-edge); font-size: 15px; line-height: 1.4; min-width: 0; }
+.pp-use:hover { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.pp-use:has(.stretch:focus-visible) { outline: 2px solid var(--lagoon); outline-offset: -2px; }
+.pp-use-d { width: 84px; flex: none; color: var(--muted); }
+.pp-use-t { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.pp-use-t b { font-weight: 600; }
+.pp-use.stopped .pp-use-t { color: var(--warn); }
+.pp-use-t small { font-size: 13px; color: var(--muted); }
+.pp-use.change { color: var(--muted); }
+.pp-none { margin: 0; color: var(--muted); }
+/* Assistants: one card; on a phone the choice fills a row under the name, its one line under that. */
+.pp-assist .aa-card { padding: 0; container: aa / inline-size; }
+.pp-assist .aa-row { grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "ic t seg" "x x x"; column-gap: 10px; row-gap: 8px; padding: 12px 12px 12px 16px; }
+.pp-assist .aa-row + .aa-row { border-top: 1px solid var(--card-edge); }
+.pp-assist .aa-row > .aa-ic { width: 26px; height: 26px; }
+.pp-assist .aa-t b { font-size: 15.5px; }
+.pp-assist .aa-t small { font-size: 12.5px; white-space: normal; }
+.pp-assist .aa-row > .aa-why { display: none; }
+.pp-assist .aa-accts { grid-column: 2 / -1; }
+.pp-assist .aa-none { padding: 14px 16px; }
+.pp-assist .aa-foot { margin: 0 4px; }
+.pp-assist .view-seg button { font-size: 12.5px; padding: 5px 9px; }
+@container aa (max-width: 540px) {
+  .pp-assist .aa-row { grid-template-columns: 26px minmax(0, 1fr); grid-template-areas: "ic t" "seg seg" "why why"; padding: 12px 16px; }
+  .pp-assist .aa-row > .seg.aa-seg { display: flex; justify-self: stretch; }
+  .pp-assist .aa-row > .seg.aa-seg button { flex: 1; min-height: 36px; font-size: 14px; }
+  .pp-assist .aa-row > .aa-why { display: block; font-size: 13.5px; }
+  .pp-assist .aa-why-in { display: none; }
+  .pp-assist .aa-accts { grid-column: 1 / -1; }
+}
+/* The decision, option A: Decline one part wide, Approve two, the deadline or what is still needed above. */
+.req-bar .acts.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+.req-bar .acts.pair > .b { justify-content: center; min-height: 50px; padding: 0 18px; border-radius: 999px; font: 600 17px var(--f-ui); }
+.req-bar .acts.pair > .b.quiet { border: 0; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--card-edge), 0 2px 10px rgba(15, 30, 38, .08); }
+.req-bar .acts.pair > .b.primary { box-shadow: 0 6px 18px color-mix(in srgb, var(--lagoon) 28%, transparent); }
+.req-bar .acts.pair > .b:disabled { box-shadow: none; }
+.look-a .rq-due { justify-content: center; font-size: 14px; font-weight: 400; color: var(--muted); }
+.look-a .hint { font-size: 13.5px; text-align: center; }
+.look-a .req-bar { gap: 10px; }
+@media (max-width: 860px) {
+  /* No capsule: the dock paints the sea under the pair, fading in over its upper part. */
+  /* Opaque from just above the deadline to the bottom; the fade is only the 64px above it. */
+  .req-dock.look-a { padding: 76px 16px calc(env(safe-area-inset-bottom, 0px) + 24px); background: linear-gradient(to bottom, color-mix(in srgb, var(--ground-deep) 0%, transparent), var(--ground-deep) 64px); }
+  .req-dock.look-a .req-bar { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .pp form { padding-bottom: calc(var(--req-bar-h, 0px) + env(safe-area-inset-bottom, 0px) + 40px); }
+}
+@media (max-width: 560px) {
+  .pp-title { font-size: 27px; }
+  .pp { gap: 20px; }
+  .pp-use-d { width: 84px; }
+}
+/* Who sees what a request gets (D142): the assistant's maker, and that ending access keeps copies. */
+.pp-who { padding: 14px 18px; display: grid; gap: 8px; }
+.pp-who p { margin: 0; line-height: 1.45; }
+.pp-who .pp-who-copies { font-size: 14px; color: var(--muted); }

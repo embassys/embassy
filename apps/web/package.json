@@ -1,0 +1,85 @@
+{
+  "name": "@embassys/web",
+  "version": "0.50.0",
+  "description": "The web app (React) at /app, on TanStack Start: built into the server bundle and served by the server's own handler. A deployment can build its own copy with its brand and pages of its own (D69, D89), from what `@embassys/web/app` exports.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/embassys/embassy.git",
+    "directory": "apps/web"
+  },
+  "files": [
+    "dist",
+    "app",
+    "start",
+    "src/app.ts"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./app": "./src/app.ts",
+    "./build": "./scripts/build.ts",
+    "./router": "./start/create-router.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./app": {
+        "types": "./dist/app.d.ts",
+        "import": "./src/app.ts"
+      },
+      "./build": {
+        "types": "./dist/build.d.ts",
+        "import": "./dist/build.js"
+      },
+      "./router": {
+        "types": "./dist/router.d.ts",
+        "import": "./start/create-router.ts"
+      },
+      "./package.json": "./package.json"
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "test": "vp test",
+    "build": "node scripts/build.ts",
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@embassys/contracts": "workspace:*",
+    "@embassys/design": "workspace:*",
+    "@embassys/keys": "workspace:*",
+    "@simplewebauthn/browser": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-router-ssr-query": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "@tanstack/router-generator": "catalog:",
+    "@tanstack/virtual-file-routes": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "uqr": "catalog:"
+  },
+  "devDependencies": {
+    "@embassys/people": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "hono": "catalog:",
+    "playwright-core": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "vite-plus": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "vite-plus": {
+      "optional": true
+    }
+  }
+}

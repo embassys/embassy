@@ -1,0 +1,25 @@
+{
+  "name": "@embassys/netlify",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Embassy on Netlify: one function with Netlify Database (Postgres).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vp build",
+    "test": "vp test",
+    "netlify-build": "node ../../scripts/secret-check.ts && vp build && node scripts/migrations.ts ../.."
+  },
+  "dependencies": {
+    "@embassys/runtime-node": "workspace:*",
+    "@embassys/server": "workspace:*"
+  },
+  "devDependencies": {
+    "@embassys/auth": "workspace:*",
+    "@embassys/storage-postgres": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

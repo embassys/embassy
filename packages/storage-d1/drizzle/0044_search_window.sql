@@ -1,0 +1,1 @@
+ALTER TABLE `connection_products` ADD `search_window` text;

@@ -1,0 +1,161 @@
+/* After real use (2026-10-31): a flat dark mode, rows whose status leads the
+   second line, one page width, and the small parts the page fixes need. */
+
+/* Dark: one flat colour, solid cards one step lighter, brighter grey text,
+   a clear amber. No gradient and no glow, so nothing looks muddy. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #E9EEF2; --muted: #93A3B1;
+    --land: #18222B; --surface: #1D2833; --line: #26333F; --soft: #1D2833;
+    --lagoon: #9DB5D0; --lagoon-soft: #22303D; --accent-solid: #4E6B8B;
+    --glass: #18222B; --glass-edge: #26333F; --card-edge: #26333F;
+    --sh-card: 0 0 0 1px var(--glass-edge); --sh-float: 0 0 0 1px var(--glass-edge), 0 18px 40px -24px rgba(0, 0, 0, .7);
+    --warn: #E8B65A; --warn-soft: rgba(232, 182, 90, .13);
+    --flag: #F08A74; --flag-soft: rgba(240, 138, 116, .13);
+    --ground: #0D1419; --ground-deep: #0D1419;
+    --sea: linear-gradient(#0D1419, #0D1419);
+  }
+  :root:not([data-theme="light"]) :is(.slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card, .req-head, .req-group, .xcard, .perm-purpose, .req-note, .topbar .nav) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+:root[data-theme="dark"] {
+  --ink: #E9EEF2; --muted: #93A3B1;
+  --land: #18222B; --surface: #1D2833; --line: #26333F; --soft: #1D2833;
+  --lagoon: #9DB5D0; --lagoon-soft: #22303D; --accent-solid: #4E6B8B;
+  --glass: #18222B; --glass-edge: #26333F; --card-edge: #26333F;
+  --sh-card: 0 0 0 1px var(--glass-edge); --sh-float: 0 0 0 1px var(--glass-edge), 0 18px 40px -24px rgba(0, 0, 0, .7);
+  --warn: #E8B65A; --warn-soft: rgba(232, 182, 90, .13);
+  --flag: #F08A74; --flag-soft: rgba(240, 138, 116, .13);
+  --ground: #0D1419; --ground-deep: #0D1419;
+  --sea: linear-gradient(#0D1419, #0D1419);
+}
+:root[data-theme="dark"] :is(.slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card, .req-head, .req-group, .xcard, .perm-purpose, .req-note, .topbar .nav) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* A row's status leads its second line: amber when it ends soon, red when it waits for you. */
+.hrow .t2 .st { color: var(--muted); }
+.hrow .t2 .st.soon, .hrow .t2 .st.amb { color: var(--warn); font-weight: 600; }
+.hrow .t2 .st.flag { color: var(--flag); font-weight: 600; }
+/* An address is never split across lines. */
+.hrow .t1 [data-search-title] b { overflow-wrap: anywhere; word-break: normal; hyphens: none; }
+.hrow .t1 { hyphens: none; }
+
+/* A person asking: their initial, with their agent as a small badge. */
+.hrow .face { position: relative; }
+.hrow .face > .face-b.agent { width: 20px; height: 20px; background: none; padding: 0; }
+.hrow .face > .face-b.agent > svg.agent { width: 20px; height: 20px; display: block; }
+
+/* Activity: the filter as one chip with ✕. The chips wrap beside Find a person on a wide screen; on a phone they are one row that scrolls, as wide as the page, with Find a person under them. */
+.act-filter { margin: 0 0 12px; }
+.act-filter .ychip { text-decoration: none; }
+.act-filter .ychip svg { width: 13px; height: 13px; }
+.act-chips .ychip { flex: none; }
+.act-chips .ysearch { flex: 1 1 280px; max-width: none; }
+@media (max-width: 520px) { .act-chips .ychips { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .act-chips > :not(.ychips) { flex: 1 1 100%; } }
+
+/* Updates an agent asked for, inside Details for support. */
+.support [data-assistant-events] { margin-top: 14px; }
+.support [data-assistant-events] h3 { font-size: 14px; margin: 0 0 8px; }
+
+/* One page width everywhere but Home. */
+.shell .narrow:not(.legal) { width: min(100%, 880px); }
+
+/* Claude and ChatGPT: the maker's own mark on a white disc, the size of an agent's face. */
+.agent-mark { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: #FFFFFF; box-shadow: 0 0 0 1px var(--card-edge, rgba(0, 0, 0, .08)); }
+.agent-mark svg { width: 62%; height: 62%; display: block; }
+/* OpenAI's file keeps clear space around the Blossom: the whole file fills the disc. */
+.agent-mark.chatgpt svg { width: 112%; height: 112%; }
+.face-b.agent > .agent-mark { width: 20px; height: 20px; }
+.rq-face .agent-mark { width: 100%; height: 100%; }
+/* An agent's page: the mark the size of its face there, beside the name. */
+.aa-page .pd-h > .aa-face.agent-mark { width: 56px; height: 56px; }
+
+/* A search drawn in a request or permission card: nothing clipped at its left edge. */
+.rq-chips .slist.which, .pp-chips > .which { overflow: visible; }
+.rq-chips .sw-raw, .pp-chips .sw-raw { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+
+/* On a phone a row's words get the full width: what sat at its right (a
+   deadline, a status, the agent's menu, a button) moves under them. */
+@container rows (max-width: 520px) {
+  .hrow:has(> .hdue, > .st, > .pg-state, > .b) { flex-wrap: wrap; row-gap: 6px; }
+  .hrow:has(> .hdue, > .st, > .pg-state, > .b) > .t { flex: 1 1 calc(100% - 80px); }
+  .hrow > .hdue, .hrow > .st, .hrow > .pg-state, .hrow > .b { order: 3; margin-left: 50px; }
+  .hrow > .pg-state select { min-height: 28px; padding-left: 10px; }
+  .hrow > .hchev { order: 2; }
+}
+
+/* An agent's page: what others share, one card a person under their name. */
+.aa-group + .aa-group { margin-top: 14px; }
+.aa-who { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 14.5px; font-weight: 600; }
+.aa-who .av { width: 26px; height: 26px; font-size: 12px; }
+@container rows (max-width: 520px) {
+  .hrow:not(:has(> .face, > .lead, > .agent, > .tile)) > :is(.hdue, .st, .pg-state, .b) { margin-left: 0; }
+}
+
+/* On a phone the bottom bar holds the places only; Server admin is in the avatar's menu. */
+.acct-menu .mi.narrow-only { display: none; }
+@media (max-width: 860px) {
+  .acct-menu .mi.narrow-only { display: flex; }
+}
+
+/* Home on a computer: Connectors and Agents start at the same height, whatever their length. */
+.hduo > section { align-self: start; align-content: start; }
+
+/* A week's bars: a day with uses is a bar at least a fifth high; an empty day a faint stub. */
+.wbar .wcol i.none { min-height: 2px; border-radius: 1px; opacity: .45; }
+
+/* Activity on a phone: the time leads a use's second line, so the sentence gets the width. */
+.hrow.use2 .tw { display: none; }
+@container rows (max-width: 520px) {
+  .hrow.use2 > .hwhen { display: none; }
+  .hrow.use2 .tw { display: inline; }
+}
+
+/* A permission's End access or Stop using: a red outline, like End all on a person's page, never a pale fill that reads as disabled. */
+.pg2 .pp-end { background: var(--land); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--flag) 45%, transparent); }
+.pg2 .pp-end:hover { background: color-mix(in srgb, var(--flag) 8%, var(--land)); }
+@container rows (max-width: 520px) {
+  /* A use's time is short: it stays at the right. */
+  .pp-recent .hrow { flex-wrap: nowrap; }
+  .pp-recent .hrow > .hdue { order: 0; margin-left: 0; }
+  /* What waits for you reads whole, in up to two lines. */
+  .hrow-li .hrow .t1, .ps-wait .hrow .t1 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+
+/* People (D184): one list, either way. A row is the person, then what they
+   see of yours (slate tiles) and what they share with you (sand tiles). */
+.people .pp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 4px 0 12px; }
+.people .pp-tools .ysearch { flex: 1 1 220px; max-width: none; margin-left: 0; }
+@media (max-width: 640px) { .people .pp-tools .view-seg { flex: 1 1 100%; } .people .pp-tools .view-seg button { flex: 1; } }
+.pp-sort { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.pp-sort select { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 0; padding: 4px 2px; cursor: pointer; }
+.pp-list .hrow.pp-row { position: relative; align-items: flex-start; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+.pp-row .face { margin-top: 1px; }
+.pp-row .face .av { width: 34px; height: 34px; font-size: 14px; }
+.pp-row .t { gap: 0; }
+.pp-row .pp-name { font-size: 15px; line-height: 20px; color: var(--ink); text-decoration: none; }
+/* The name's link covers the row; a dashed tile's link sits above it. */
+.pp-row .pp-name::after { content: ""; position: absolute; inset: 0; }
+.pp-row .pp-name:focus-visible { outline: none; }
+.pp-row:has(.pp-name:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+.pp-row .pp-handle { color: var(--muted); font-weight: 400; }
+.pp-row .pp-chev { align-self: center; width: 16px; height: 16px; flex: none; color: var(--muted); opacity: .6; }
+.pp-row .t2 { margin-top: 3px; }
+/* A side's line (2026-11-22): its words, then a tile per kind; a state's
+   word goes in a chip with the kind's icon (Asks, Asked, Ends Tue). */
+.pp-line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 5px; }
+.pp-w { width: 68px; flex: none; font-size: 12.5px; color: var(--muted); }
+.pp-tile { position: relative; display: inline-grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; border-radius: 6px; font-size: 11px; font-weight: 600; text-decoration: none; background: var(--soft); color: var(--ink); }
+.pp-tile > svg { width: 14px; height: 14px; }
+.pp-tile.more { width: auto; padding: 0 6px; }
+.pp-tile .pen, .pp-chip .pen { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); color: inherit; }
+.pp-tile .pen svg, .pp-chip .pen svg { width: 8px; height: 8px; stroke-width: 2.4; }
+.pp-chip { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box; height: 24px; padding: 0 8px 0 6px; border-radius: 7px; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none; }
+.pp-chip > svg { width: 14px; height: 14px; }
+.pp-chip.asks { background: color-mix(in srgb, var(--flag) 13%, transparent); color: var(--flag); }
+.pp-chip.asked { box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-weight: 500; }
+.pp-chip.soon { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+/* Who you no longer share with: one row at the foot, opening them below it. */
+.pp-gone { margin-top: 10px; }
+.pp-gone .pp-gone-btn { width: 100%; justify-content: space-between; align-items: center; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.pp-gone .pp-gone-btn .t1 { font-size: 14.5px; }
+.pp-gone .pp-chev.open { transform: rotate(90deg); }
+.pp-gone .pp-row .t2 { font-size: 12.5px; color: var(--muted); margin-top: 3px; }

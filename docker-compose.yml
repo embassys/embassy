@@ -1,0 +1,52 @@
+# Embassy on one machine (a VPS): the server, its Postgres, and Caddy in front
+# for HTTPS. Make a .env file next to this one with a generated secret and
+# your domain, and keep the secret in your password manager:
+#
+#   echo "EMBASSY_SECRET=$(head -c 36 /dev/urandom | base64 | tr '+/' '-_' | tr -d '\n=')" > .env
+#   echo "EMBASSY_DOMAIN=embassy.example.com" >> .env
+#
+# point the domain's DNS at the machine, then run `docker compose up -d`. The
+# server will not start with a secret shorter than 32 characters or typed by hand.
+# See docs/deploy-docker.md.
+services:
+  embassy:
+    build: .
+    restart: unless-stopped
+    environment:
+      EMBASSY_SECRET: ${EMBASSY_SECRET:?Set EMBASSY_SECRET in .env}
+      # Reachable only inside this file's network.
+      DATABASE_URL: postgres://embassy:embassy@db:5432/embassy
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: embassy
+      POSTGRES_PASSWORD: embassy
+      POSTGRES_DB: embassy
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'embassy']
+      interval: 5s
+      retries: 12
+
+  # Gets a certificate for EMBASSY_DOMAIN and passes requests on to the server.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${EMBASSY_DOMAIN:?Set EMBASSY_DOMAIN in .env} --to embassy:3000
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - caddy:/data
+    depends_on:
+      - embassy
+
+volumes:
+  db:
+  caddy:

@@ -1,0 +1,15 @@
+{
+  "avatar_url": null,
+  "created_at": "2026-01-01T12:00:00Z",
+  "display_name": "Synthetic owner_example",
+  "email": "owner_example@example.test",
+  "email_verified": true,
+  "guest": false,
+  "handle": "owner_example",
+  "handle_confirmed": true,
+  "id": "00000000-0000-4000-8000-000000000002",
+  "locale": "en-GB",
+  "public_profile": false,
+  "status": "active",
+  "timezone": "Europe/London"
+}

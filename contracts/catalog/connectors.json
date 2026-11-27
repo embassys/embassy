@@ -1,0 +1,87 @@
+[
+  {
+    "id": "b96808e6-2c57-5e9d-94b8-e8b1211332ba",
+    "slug": "google_gmail",
+    "provider": "google",
+    "display_name": "Gmail",
+    "category": "email",
+    "docs_url": "https://developers.google.com/gmail/api/auth/scopes",
+    "status": "beta",
+    "scope_sensitivity": "restricted",
+    "field_labels": {
+      "body_html": "Formatted message (HTML)",
+      "body_text": "Message text",
+      "date": "Date",
+      "from": "Sender",
+      "id": "Message ID",
+      "snippet": "Preview",
+      "subject": "Subject",
+      "thread_id": "Conversation ID",
+      "to": "Recipients"
+    }
+  },
+  {
+    "id": "9b374d1f-d283-51af-843d-e6f9e78c5479",
+    "slug": "google_calendar",
+    "provider": "google",
+    "display_name": "Google Calendar",
+    "category": "calendar",
+    "docs_url": "https://developers.google.com/calendar/api/guides/overview",
+    "status": "enabled",
+    "scope_sensitivity": "sensitive",
+    "field_labels": {
+      "attendees": "Guests",
+      "busy_intervals": "Busy times",
+      "end": "End time",
+      "html_link": "Event link",
+      "id": "Event ID",
+      "location": "Location",
+      "start": "Start time",
+      "status": "Event status",
+      "summary": "Event title"
+    }
+  },
+  {
+    "id": "ad323d5d-7d23-57a2-a180-9c2b63ba7b0a",
+    "slug": "google_docs",
+    "provider": "google",
+    "display_name": "Google Docs",
+    "category": "document",
+    "docs_url": "https://developers.google.com/docs/api/auth",
+    "status": "beta",
+    "scope_sensitivity": "restricted",
+    "field_labels": {}
+  },
+  {
+    "id": "84710104-a7cd-5919-8d27-8b09e3464209",
+    "slug": "envoy_profile",
+    "provider": "envoy",
+    "display_name": "Your Envoy profile",
+    "category": "contact",
+    "docs_url": null,
+    "status": "enabled",
+    "scope_sensitivity": "normal",
+    "field_labels": {
+      "display_name": "Name",
+      "email": "Email address",
+      "handle": "Sharing handle",
+      "phone_number": "Phone number"
+    }
+  },
+  {
+    "id": "ba744b8f-8f38-585b-a550-ae4ac6149185",
+    "slug": "envoy_location",
+    "provider": "envoy",
+    "display_name": "Your location",
+    "category": "location",
+    "docs_url": null,
+    "status": "enabled",
+    "scope_sensitivity": "sensitive",
+    "field_labels": {
+      "accuracy_m": "Accuracy",
+      "captured_at": "When",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
+    }
+  }
+]

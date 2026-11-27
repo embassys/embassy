@@ -1,0 +1,6 @@
+{
+  "app": "node src/main.ts",
+  "output": "cdk.out",
+  "cli-telemetry": false,
+  "watch": { "include": ["src/**"] }
+}

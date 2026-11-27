@@ -1,0 +1,4 @@
+cdk.out/
+cdk.out.full/
+embassy.config.json
+local/.work.*

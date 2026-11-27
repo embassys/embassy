@@ -1,0 +1,472 @@
+/** Asking for longer, and your own data as a permission you hold (own-agent access, D42). */
+import { ConnectorRegistry } from '@embassys/connector-sdk';
+import { idOf } from '@embassys/storage';
+import type { Id, Permission } from '@embassys/storage';
+import { describe, expect, test } from 'vite-plus/test';
+import { Access, Connections, Permissions, type CallRequest } from '../../src/index.ts';
+import {
+  sent,
+  posted,
+  fake,
+  people,
+  storage,
+  connections,
+  permissions,
+  vault,
+  now,
+  notified,
+  makePermissions,
+  connect,
+  call,
+  usePermissions,
+  clearNotified,
+} from './harness.ts';
+
+/** Other dates than the harness's `range`, for a call the first permission does not cover. */
+const range2 = { from: '2026-10-25T00:00:00.000Z', to: '2026-10-26T00:00:00.000Z' };
+
+describe('asking for longer', () => {
+  const searchBob = { capability: 'test.search', input: { query: 'bob' } };
+  const approvedSearch = async (decision = {}) => {
+    await connect('owner', 'acct-1');
+    const asked = (await permissions.call(call(searchBob))) as { request: Permission };
+    return permissions.approve(idOf('user', 'owner'), asked.request.id, decision);
+  };
+
+  test('asks the owner again with the same terms; approving replaces the old permission', async () => {
+    const grant = await approvedSearch();
+    clearNotified();
+    const until = new Date('2026-12-31T00:00:00Z');
+    const request = await permissions.extend(idOf('user', 'asker'), grant.id, until);
+    expect(request).toMatchObject({
+      status: 'pending',
+      ownerId: idOf('user', 'owner'),
+      holderId: idOf('user', 'asker'),
+      capability: 'test.search',
+      terms: { inputs: { query: 'bob' }, extends: grant.id },
+      purpose: grant.purpose,
+      requestedBy: null,
+      askedUntil: until,
+    });
+    expect(notified.map((n) => n.id)).toEqual([request.id]);
+    expect(await permissions.extensions(idOf('user', 'asker'))).toEqual(
+      new Map([[grant.id, request.id]]),
+    );
+    await expect(permissions.extend(idOf('user', 'asker'), grant.id, until)).rejects.toMatchObject({
+      reason: 'extension_pending',
+    });
+    // A call for the same thing still runs under the old permission meanwhile.
+    expect(await permissions.call(call(searchBob))).toMatchObject({
+      status: 'succeeded',
+      permission: { id: grant.id },
+    });
+
+    const longer = await permissions.approve(idOf('user', 'owner'), request.id);
+    expect(longer).toMatchObject({ status: 'approved', validUntil: until });
+    expect(await storage.system.permissions.get(grant.id)).toMatchObject({
+      status: 'revoked',
+      endedBy: idOf('user', 'owner'),
+    });
+    expect(await permissions.extensions(idOf('user', 'asker'))).toEqual(new Map());
+    // The new permission covers the same inputs.
+    expect(await permissions.call(call(searchBob))).toMatchObject({
+      status: 'succeeded',
+      permission: { id: request.id },
+    });
+  });
+
+  test('declining leaves the old permission as it was, and the holder can ask again', async () => {
+    const grant = await approvedSearch();
+    const until = new Date('2026-12-31T00:00:00Z');
+    const request = await permissions.extend(idOf('user', 'asker'), grant.id, until);
+    await permissions.deny(idOf('user', 'owner'), request.id);
+    expect(await storage.system.permissions.get(grant.id)).toMatchObject({ status: 'approved' });
+    expect(await permissions.extend(idOf('user', 'asker'), grant.id, until)).toMatchObject({
+      status: 'pending',
+    });
+  });
+
+  test("only the holder of someone else's live read with an end, not one-time", async () => {
+    const grant = await approvedSearch();
+    const until = new Date('2026-12-31T00:00:00Z');
+    await expect(permissions.extend(idOf('user', 'owner'), grant.id, until)).rejects.toMatchObject({
+      reason: 'not_found',
+    });
+    await permissions.revoke(idOf('user', 'owner'), grant.id);
+    await expect(permissions.extend(idOf('user', 'asker'), grant.id, until)).rejects.toMatchObject({
+      reason: 'grant_not_extendable',
+    });
+    for (const expiry of [{ mode: 'once' }, { mode: 'forever' }] as const) {
+      const asked = (await permissions.call(
+        call({ capability: 'test.search', input: { query: expiry.mode } }),
+      )) as { request: Permission };
+      await permissions.approve(idOf('user', 'owner'), asked.request.id, { expiry });
+      await expect(
+        permissions.extend(idOf('user', 'asker'), asked.request.id, until),
+      ).rejects.toMatchObject({
+        reason: 'grant_not_extendable',
+      });
+    }
+    // A write's request carries its first message, which approving would send again.
+    const write = (await permissions.call(
+      call({ capability: 'test.send', input: { to: 'bob@example.com', body: 'hi' } }),
+    )) as { request: Permission };
+    await permissions.approve(idOf('user', 'owner'), write.request.id);
+    await expect(
+      permissions.extend(idOf('user', 'asker'), write.request.id, until),
+    ).rejects.toMatchObject({
+      reason: 'grant_not_extendable',
+    });
+  });
+});
+
+describe('your own data, as a permission you hold (own-agent access)', () => {
+  const me = { userId: idOf('user', 'owner'), clientId: 'claude' };
+  const mine = (overrides: Partial<CallRequest> = {}) => call({ caller: me, ...overrides });
+
+  test('is approved at once over every account, and later calls use it', async () => {
+    const first = await connect('owner', 'acct-1');
+    const second = await connect('owner', 'acct-2');
+    const outcome = await permissions.call(mine());
+    expect(outcome).toMatchObject({ status: 'succeeded' });
+    const [own] = await storage.system.permissions.list({ ownerId: idOf('user', 'owner') });
+    expect(own).toMatchObject({
+      holderId: idOf('user', 'owner'),
+      status: 'approved',
+      requestedBy: 'claude',
+      validUntil: new Date('2026-11-16T12:00:00Z'),
+    });
+    expect(new Set(own!.connectionIds)).toEqual(new Set([first.id, second.id]));
+    // Nobody is told: it was the user asking.
+    expect(notified).toEqual([]);
+    // Another of the user's assistants uses the same permission.
+    expect(
+      await permissions.call(
+        mine({ caller: { userId: idOf('user', 'owner'), clientId: 'chatgpt' } }),
+      ),
+    ).toMatchObject({ status: 'succeeded', permission: { id: own!.id } });
+    expect(await storage.system.permissions.list({ ownerId: idOf('user', 'owner') })).toHaveLength(
+      1,
+    );
+    expect((await storage.system.accessLog.list(idOf('user', 'owner')))[0]).toMatchObject({
+      permissionId: own!.id,
+    });
+  });
+
+  /** Sets one of the owner's assistants on the calendar of one of their accounts (D187). */
+  const setOn = (
+    connectionId: Id<'connection'>,
+    state: 'allowed' | 'ask' | 'blocked',
+    clientId = 'claude',
+  ) =>
+    storage.system.permissions.setOwnAccess(
+      { userId: idOf('user', 'owner'), clientId, connectionId, kind: 'calendar' },
+      state,
+      now,
+    );
+  const read = (outcome: unknown) =>
+    (outcome as { result: { accounts: { id: string }[] } }).result.accounts.map((a) => a.id);
+
+  test('Blocked on an account leaves it out, names it, and a later account joins as Allowed', async () => {
+    const first = await connect('owner', 'acct-1');
+    const second = await connect('owner', 'acct-2');
+    await permissions.call(mine());
+    const [own] = await storage.system.permissions.list({ ownerId: idOf('user', 'owner') });
+    await setOn(first.id, 'blocked');
+    const limited = await permissions.call(mine());
+    expect(limited).toMatchObject({
+      status: 'succeeded',
+      permission: { id: own!.id },
+      leftOut: [{ id: first.id, label: 'acct-1@provider.example' }],
+    });
+    expect(read(limited)).toEqual([second.id]);
+    // Naming the blocked account is refused for this assistant, not for another.
+    expect(await permissions.call(mine({ account: 'acct-1@provider.example' }))).toMatchObject({
+      status: 'assistant_blocked',
+      own: { blocked: [{ id: first.id, label: 'acct-1@provider.example' }] },
+    });
+    const other = await permissions.call(
+      mine({
+        caller: { userId: idOf('user', 'owner'), clientId: 'chatgpt' },
+        account: 'acct-1@provider.example',
+      }),
+    );
+    expect(other).toMatchObject({ status: 'succeeded' });
+    expect(other).not.toHaveProperty('leftOut');
+    // Naming the other account reads it and leaves nothing unsaid.
+    const named = await permissions.call(mine({ account: 'acct-2@provider.example' }));
+    expect(read(named)).toEqual([second.id]);
+    expect(named).not.toHaveProperty('leftOut');
+    // An account connected later joins it, Allowed.
+    const later = await connect('owner', 'acct-3');
+    expect(await permissions.joinOwn(idOf('user', 'owner'), later.id)).toEqual([own!.id]);
+    expect((await storage.system.permissions.get(own!.id))!.connectionIds).toContain(later.id);
+    expect(await permissions.joinOwn(idOf('user', 'owner'), later.id)).toEqual([]);
+    expect(new Set(read(await permissions.call(mine())))).toEqual(new Set([second.id, later.id]));
+    // Allowed again, it reads everything.
+    await setOn(first.id, 'allowed');
+    expect(read(await permissions.call(mine()))).toHaveLength(3);
+  });
+
+  test('a write over several accounts names one before anything is held', async () => {
+    await connect('owner', 'acct-1');
+    await connect('owner', 'acct-2');
+    const post = mine({ capability: 'test.post', input: { text: 'hello' } });
+    const refused = await permissions.call(post).catch((error: unknown) => error);
+    expect(refused).toMatchObject({
+      reason: 'account_required',
+      accounts: [
+        { account_id: expect.any(String), account: 'acct-1@provider.example' },
+        { account_id: expect.any(String), account: 'acct-2@provider.example' },
+      ],
+    });
+    // Approved for the user's own assistant, and nothing was held or posted.
+    const [own] = await storage.system.permissions.list({ ownerId: idOf('user', 'owner') });
+    expect(own).toMatchObject({ status: 'approved' });
+    expect(await storage.system.actions.list({ permissionId: own!.id })).toEqual([]);
+    expect(posted).toEqual([]);
+    // Naming one runs it there.
+    expect(await permissions.call({ ...post, account: 'acct-2@provider.example' })).toMatchObject({
+      status: 'succeeded',
+      permission: { id: own!.id },
+    });
+    expect(posted).toEqual(['hello']);
+  });
+
+  test('Blocked on every account refuses it, under this permission or any later one', async () => {
+    const first = await connect('owner', 'acct-1');
+    await permissions.call(mine());
+    const [own] = await storage.system.permissions.list({ ownerId: idOf('user', 'owner') });
+    await setOn(first.id, 'blocked');
+    const blocked = { blocked: [{ id: first.id, label: 'acct-1@provider.example' }] };
+    expect(await permissions.call(mine())).toMatchObject({
+      status: 'assistant_blocked',
+      request: { id: own!.id },
+      own: blocked,
+    });
+    // Asking for other dates does not make a new request.
+    expect(await permissions.call(mine({ input: range2 }))).toMatchObject({
+      status: 'assistant_blocked',
+      request: { id: own!.id },
+      own: blocked,
+    });
+    expect(await storage.system.permissions.list({ ownerId: idOf('user', 'owner') })).toHaveLength(
+      1,
+    );
+    // Another capability of the same kind of data is approved at once as before, and refused.
+    const search = await permissions.call(
+      mine({ capability: 'test.search', input: { query: 'x' } }),
+    );
+    expect(search).toMatchObject({ status: 'assistant_blocked', own: blocked });
+    expect(
+      (await storage.system.permissions.list({ ownerId: idOf('user', 'owner') }))
+        .map((p) => p.capability)
+        .sort(),
+    ).toEqual(['test.search', 'test.window']);
+    expect(await permissions.forAssistant(own!, me)).toEqual({ usable: false, state: 'blocked' });
+    // Settings stored on the permission itself no longer apply to your own data.
+    await setOn(first.id, 'allowed');
+    await storage.system.permissions.setAssistant(own!.id, 'claude', 'blocked', null, now);
+    expect(await permissions.call(mine())).toMatchObject({ status: 'succeeded' });
+  });
+
+  test('waiting on you answers at once; with no connector set up, yours or anyone’s is not_connected', async () => {
+    usePermissions(makePermissions(60_000));
+    const started = now;
+    expect(await permissions.call(mine())).toMatchObject({ status: 'waiting', created: true });
+    expect(now).toEqual(started);
+    expect(notified).toHaveLength(1);
+    const offered = new ConnectorRegistry().offer(fake);
+    usePermissions(
+      new Permissions({
+        store: storage.system.permissions,
+        actions: storage.system.actions,
+        vault,
+        access: new Access({
+          log: storage.system.accessLog,
+          registry: offered,
+          connections,
+          fetch: () => Promise.reject(new Error('no network')),
+        }),
+        connections: new Connections({
+          store: storage.system.connections,
+          registry: offered,
+          vault,
+          publicUrl: 'https://tenant.example',
+          fetch: () => Promise.reject(new Error('no network')),
+        }),
+        people,
+      }),
+    );
+    await expect(
+      permissions.call(mine({ capability: 'test.search', input: { query: 'x' } })),
+    ).rejects.toMatchObject({ reason: 'not_connected' });
+    // Nobody could approve it, so someone else's assistant hears so at once too.
+    await expect(
+      permissions.call(call({ capability: 'test.search', input: { query: 'x' } })),
+    ).rejects.toMatchObject({ reason: 'not_connected' });
+  });
+
+  test('after you end one, asking again waits for you; with no account it waits too', async () => {
+    expect(await permissions.call(mine())).toMatchObject({ status: 'waiting', created: true });
+    await storage.system.permissions.withdraw(
+      (await storage.system.permissions.list({ ownerId: idOf('user', 'owner') }))[0]!.id,
+      idOf('user', 'owner'),
+      now,
+    );
+    await connect('owner', 'acct-1');
+    await permissions.call(mine());
+    const own = (await storage.system.permissions.list({ ownerId: idOf('user', 'owner') })).find(
+      (p) => p.status === 'approved',
+    )!;
+    await permissions.revoke(idOf('user', 'owner'), own.id);
+    const again = await permissions.call(mine());
+    expect(again).toMatchObject({ status: 'waiting', created: true });
+    await permissions.approve(idOf('user', 'owner'), (again as { request: Permission }).request.id);
+    expect(await permissions.call(mine())).toMatchObject({ status: 'succeeded' });
+  });
+
+  test('a write runs at once; with Ask me you confirm it first, and it runs then', async () => {
+    await connect('owner', 'acct-1');
+    const send = (body: string) =>
+      mine({ capability: 'test.send', input: { to: 'bob@example.com', body } });
+    expect(await permissions.call(send('one'))).toMatchObject({ status: 'succeeded' });
+    expect(await permissions.call(send('two'))).toMatchObject({ status: 'succeeded' });
+    expect(sent).toEqual(['bob@example.com:one', 'bob@example.com:two']);
+    const [account] = await storage.system.connections.list(idOf('user', 'owner'));
+    await setOn(account!.id, 'ask');
+    const held = await permissions.call(send('three'));
+    expect(held).toMatchObject({ status: 'pending_review' });
+    expect(sent).toHaveLength(2);
+    const action = (held as { action: { id: string } }).action;
+    expect(
+      await permissions.confirm(idOf('user', 'owner'), idOf('action', action.id)),
+    ).toMatchObject({
+      status: 'succeeded',
+    });
+    expect(sent).toEqual(['bob@example.com:one', 'bob@example.com:two', 'bob@example.com:three']);
+    // Held, then Blocked before you confirm it: it does not run.
+    const again = (await permissions.call(send('later'))) as { action: { id: string } };
+    expect(again).toMatchObject({ status: 'pending_review' });
+    await setOn(account!.id, 'blocked');
+    await expect(
+      permissions.confirm(idOf('user', 'owner'), idOf('action', again.action.id)),
+    ).rejects.toMatchObject({ reason: 'own_agent_blocked' });
+    // Blocked, a write on that account is refused and nothing is sent.
+    expect(await permissions.call(send('four'))).toMatchObject({
+      status: 'assistant_blocked',
+      own: { blocked: [{ id: account!.id }] },
+    });
+    expect(sent).toHaveLength(3);
+  });
+
+  test("carries each permission's old settings over, opening nothing up", async () => {
+    const first = await connect('owner', 'acct-1');
+    const second = await connect('owner', 'acct-2');
+    await permissions.call(mine());
+    await permissions.call(mine({ capability: 'test.search', input: { query: 'x' } }));
+    const own = await storage.system.permissions.list({ ownerId: idOf('user', 'owner') });
+    const windowed = own.find((p) => p.capability === 'test.window')!;
+    const search = own.find((p) => p.capability === 'test.search')!;
+    // Claude was allowed on the first account only of one, and asked first on the other.
+    await storage.system.permissions.setAssistant(
+      windowed.id,
+      'claude',
+      'allowed',
+      [first.id],
+      now,
+    );
+    await storage.system.permissions.setAssistant(search.id, 'claude', 'ask', null, now);
+    // ChatGPT was blocked on one; an ended permission's settings never count.
+    await storage.system.permissions.setAssistant(search.id, 'chatgpt', 'blocked', null, now);
+    const ended = await permissions.call(
+      mine({ capability: 'test.post', input: { text: 'x' }, account: 'acct-1@provider.example' }),
+    );
+    expect(ended).toMatchObject({ status: 'succeeded' });
+    const post = (await storage.system.permissions.list({ ownerId: idOf('user', 'owner') })).find(
+      (p) => p.capability === 'test.post',
+    )!;
+    await storage.system.permissions.setAssistant(post.id, 'gemini', 'blocked', null, now);
+    await permissions.revoke(idOf('user', 'owner'), post.id);
+    // Someone else's: Claude asked first on one of Olive's, blocked on another of the same kind.
+    await connect('owner', 'acct-9');
+    const theirs = async (query: string) => {
+      const asked = (await permissions.call(
+        call({ capability: 'test.search', input: { query } }),
+      )) as { request: Permission };
+      return permissions.approve(idOf('user', 'owner'), asked.request.id);
+    };
+    const one = await theirs('one');
+    const two = await theirs('two');
+    await storage.system.permissions.setAssistant(one.id, 'claude', 'ask', null, now);
+    await storage.system.permissions.setAssistant(two.id, 'claude', 'blocked', null, now);
+    expect(await permissions.carryLimits()).toBe(6);
+    expect(await storage.system.permissions.sharedAccess(idOf('user', 'asker'))).toEqual([
+      expect.objectContaining({
+        clientId: 'claude',
+        ownerId: idOf('user', 'owner'),
+        kind: 'calendar',
+        state: 'blocked',
+      }),
+    ]);
+    const settings = await storage.system.permissions.ownAccess(idOf('user', 'owner'));
+    const by = (clientId: string, id: string) =>
+      settings.find((s) => s.clientId === clientId && s.connectionId === id)?.state;
+    // The second account: blocked from the first permission beats ask from the other.
+    expect(by('claude', second.id)).toBe('blocked');
+    expect(by('claude', first.id)).toBe('ask');
+    expect(by('chatgpt', first.id)).toBe('blocked');
+    expect(by('chatgpt', second.id)).toBe('blocked');
+    expect(settings.filter((s) => s.clientId === 'gemini')).toEqual([]);
+    expect(settings.every((s) => s.kind === 'calendar')).toBe(true);
+    // Once only: a setting changed since is not undone by another start.
+    await setOn(second.id, 'allowed');
+    expect(await permissions.carryLimits()).toBe(0);
+    expect(by('claude', second.id)).toBe('blocked');
+    expect(
+      (await storage.system.permissions.ownAccess(idOf('user', 'owner'), 'claude')).find(
+        (s) => s.connectionId === second.id,
+      ),
+    ).toBeUndefined();
+  });
+});
+
+describe('checking an approval', () => {
+  const asked = async () => {
+    const account = await connect('owner', 'acct-1');
+    const call1 = await permissions.call(
+      call({ capability: 'test.search', input: { query: 'x' } }),
+    );
+    return { account, request: (call1 as { request: Permission }).request };
+  };
+  const refused = async (promise: Promise<unknown>) =>
+    promise.then(
+      () => null,
+      (error: { reason?: string }) => error.reason,
+    );
+
+  test('refuses what approving refuses, in order, before anything is decided', async () => {
+    const { account, request } = await asked();
+    const id = account.id;
+    const check = (choice: Parameters<typeof permissions.checkApproval>[2]) =>
+      refused(permissions.checkApproval(idOf('user', 'owner'), request, choice));
+    expect(await check({ connectionIds: null })).toBe('account_choice_required');
+    expect(await check({ connectionIds: ['nope'] })).toBe('connector_not_found');
+    expect(await check({ connectionIds: [id], narrowableParams: ['query'] })).toBe(
+      'exact_inputs_required',
+    );
+    expect(await check({ connectionIds: [id] })).toBe('guardrail_choice_required');
+    expect(await check({ connectionIds: [id], guardrails: { before_release: true } })).toBe(
+      'review_not_available',
+    );
+    expect(
+      await permissions.checkApproval(idOf('user', 'owner'), request, {
+        connectionIds: [id, id],
+        guardrails: { before_release: false },
+      }),
+    ).toEqual({ connectionIds: [id], checkEach: false, confirmWrite: false });
+    expect((await permissions.get(idOf('user', 'owner'), request.id))?.permission.status).toBe(
+      'pending',
+    );
+  });
+});

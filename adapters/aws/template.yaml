@@ -1,0 +1,413 @@
+# Embassy on AWS: a Lambda Web Function on an Aurora Serverless v2 express
+# cluster, reached with IAM tokens. The stack builds the code itself: a CodeBuild
+# project clones the repository, bundles adapters/aws and uploads the bundle;
+# the web function runs it and applies the migrations when it starts. The one
+# value to type is EMBASSY_SECRET. See docs/deploy-aws.md.
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Embassy, a self-hosted Embassys server (Lambda Web Function, Aurora Serverless v2 express cluster).
+
+Parameters:
+  EmbassySecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: >-
+      The server's master key: a password of 32 or more characters. Generate it in your
+      password manager and keep it there. You paste it again at /setup after the deploy.
+  EmbassySecretPrevious:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: >-
+      Only while rotating the deploy secret: the old value. Clear it once the admin page
+      says it is no longer needed.
+  Repository:
+    Type: String
+    Default: https://github.com/embassys/embassy
+    Description: The public Git repository to build. Change it only to run your own copy.
+  Branch:
+    Type: String
+    Default: release
+    Description: The branch to build. Embassy's release branch holds only the latest release.
+  Release:
+    Type: String
+    Default: '1'
+    Description: >-
+      Change this to any new value when you update the stack, so the code is built again
+      from the branch.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: Deploy secret }
+        Parameters: [EmbassySecret, EmbassySecretPrevious]
+      - Label: { default: Code }
+        Parameters: [Repository, Branch, Release]
+
+Conditions:
+  Rotating: !Not [!Equals [!Ref EmbassySecretPrevious, '']]
+
+Resources:
+  # The database: an Aurora Serverless v2 express cluster, paused when nobody
+  # uses it. Express clusters are the ones AWS's free plan allows. They sit in
+  # no VPC: the server reaches them through Aurora's internet access gateway,
+  # signing in with short-lived IAM tokens, so there is no password to keep.
+  # CloudFormation cannot create them yet, so a small function does.
+  DatabaseMakerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: database
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - rds:CreateDBCluster
+                  - rds:CreateDBInstance
+                  - rds:EnableInternetAccessGateway
+                  - rds:DescribeDBClusters
+                  - rds:DeleteDBCluster
+                  - rds:DeleteDBInstance
+                  - rds:CreateDBClusterSnapshot
+                  - rds:AddTagsToResource
+                  - ec2:DescribeAvailabilityZones
+                Resource: '*'
+              - Effect: Allow
+                Action: iam:CreateServiceLinkedRole
+                Resource: '*'
+                Condition:
+                  StringEquals: { iam:AWSServiceName: rds.amazonaws.com }
+
+  DatabaseMaker:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Timeout: 900
+      Role: !GetAtt DatabaseMakerRole.Arn
+      Code:
+        ZipFile: |
+          const rds = new (require('@aws-sdk/client-rds').RDSClient)();
+          const c = require('@aws-sdk/client-rds');
+          const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+          async function describe(id) {
+            const { DBClusters } = await rds.send(new c.DescribeDBClustersCommand({ DBClusterIdentifier: id }));
+            return DBClusters[0];
+          }
+
+          async function create(id) {
+            try {
+              await rds.send(new c.CreateDBClusterCommand({
+                DBClusterIdentifier: id,
+                Engine: 'aurora-postgresql',
+                WithExpressConfiguration: true,
+                ServerlessV2ScalingConfiguration: { MinCapacity: 0, MaxCapacity: 2, SecondsUntilAutoPause: 300 },
+              }));
+            } catch (error) {
+              if (error.name !== 'DBClusterAlreadyExistsFault') throw error;
+            }
+            for (;;) {
+              const cluster = await describe(id);
+              if (cluster.Status === 'available' && cluster.Endpoint) return cluster;
+              if (cluster.Status === 'deleting') throw new Error(`The database ${id} is still being deleted. Try again once it is gone.`);
+              await sleep(10000);
+            }
+          }
+
+          // Keeps a final snapshot, so deleting the stack never loses the data.
+          async function remove(id) {
+            let cluster;
+            try { cluster = await describe(id); } catch (error) {
+              if (error.name === 'DBClusterNotFoundFault') return;
+              throw error;
+            }
+            for (const member of cluster.DBClusterMembers ?? []) {
+              await rds.send(new c.DeleteDBInstanceCommand({ DBInstanceIdentifier: member.DBInstanceIdentifier })).catch((error) => {
+                if (error.name !== 'DBInstanceNotFoundFault' && error.name !== 'InvalidDBInstanceStateFault') throw error;
+              });
+            }
+            await rds.send(new c.DeleteDBClusterCommand({
+              DBClusterIdentifier: id,
+              FinalDBSnapshotIdentifier: `${id}-final-${Date.now()}`,
+            }));
+          }
+
+          exports.handler = async (event, context) => {
+            const id = event.ResourceProperties.Identifier.toLowerCase();
+            const response = {
+              Status: 'SUCCESS',
+              Reason: `Log: ${context.logStreamName}`,
+              PhysicalResourceId: id,
+              StackId: event.StackId,
+              RequestId: event.RequestId,
+              LogicalResourceId: event.LogicalResourceId,
+              Data: {},
+            };
+            try {
+              if (event.RequestType === 'Delete') {
+                if (event.PhysicalResourceId === id) await remove(id);
+              } else {
+                const cluster = await create(id);
+                response.Data = { Endpoint: cluster.Endpoint, ResourceId: cluster.DbClusterResourceId, Arn: cluster.DBClusterArn };
+              }
+            } catch (error) {
+              console.error(error);
+              response.Status = 'FAILED';
+              response.Reason = String(error?.message ?? error);
+            }
+            await fetch(event.ResponseURL, { method: 'PUT', body: JSON.stringify(response) });
+          };
+
+  Database:
+    Type: AWS::CloudFormation::CustomResource
+    Properties:
+      ServiceToken: !GetAtt DatabaseMaker.Arn
+      ServiceTimeout: 900
+      Identifier: !Sub ${AWS::StackName}-db
+
+  # Where the build puts the bundle. Web functions read code from a versioned
+  # bucket that lets Lambda read it.
+  CodeBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      VersioningConfiguration: { Status: Enabled }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  CodeBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref CodeBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: [s3:GetObject, s3:GetObjectVersion]
+            Resource: !Sub ${CodeBucket.Arn}/*
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+              ArnLike:
+                aws:SourceArn: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:web-function/*
+
+  BuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: codebuild.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: build
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: '*'
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub ${CodeBucket.Arn}/*
+
+  # Clones the repository, bundles the server and uploads the bundle as
+  # embassy.zip.
+  Build:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: !GetAtt BuildRole.Arn
+      TimeoutInMinutes: 20
+      Artifacts: { Type: NO_ARTIFACTS }
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_MEDIUM
+        Image: aws/codebuild/standard:7.0
+        EnvironmentVariables:
+          - { Name: REPOSITORY, Value: !Ref Repository }
+          - { Name: BRANCH, Value: !Ref Branch }
+          - { Name: BUCKET, Value: !Ref CodeBucket }
+      Source:
+        Type: NO_SOURCE
+        BuildSpec: |
+          version: 0.2
+          phases:
+            install:
+              commands:
+                - curl -fsSLO https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz
+                - echo "fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  node-v24.21.0-linux-x64.tar.xz" | sha256sum -c -
+                - mkdir -p /opt/node && tar -xJf node-v24.21.0-linux-x64.tar.xz -C /opt/node --strip-components=1
+                - /opt/node/bin/npm install --global pnpm@12.14.0
+            build:
+              commands:
+                - export PATH="/opt/node/bin:$PATH"
+                - git clone --depth 1 --branch "$BRANCH" "$REPOSITORY" /tmp/embassy
+                - cd /tmp/embassy
+                - git log -1 --format='Building %h %s'
+                - pnpm install --frozen-lockfile --filter '@embassys/aws...'
+                - pnpm --filter @embassys/aws build
+                - cd adapters/aws/dist && zip -qr /tmp/embassy.zip . && cd /tmp/embassy
+                - aws s3 cp /tmp/embassy.zip "s3://$BUCKET/embassy.zip"
+
+  DeployerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [codebuild:StartBuild, codebuild:BatchGetBuilds]
+                Resource: !GetAtt Build.Arn
+              - Effect: Allow
+                Action: [s3:GetObject, s3:GetObjectVersion, s3:DeleteObject, s3:DeleteObjectVersion]
+                Resource: !Sub ${CodeBucket.Arn}/*
+              - Effect: Allow
+                Action: s3:ListBucketVersions
+                Resource: !GetAtt CodeBucket.Arn
+
+  # Runs the build while the stack is created or updated and hands the
+  # bundle's version to the web function. On delete it empties the bucket.
+  Deployer:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Timeout: 900
+      Role: !GetAtt DeployerRole.Arn
+      Code:
+        ZipFile: |
+          const { CodeBuildClient, StartBuildCommand, BatchGetBuildsCommand } = require('@aws-sdk/client-codebuild');
+          const { S3Client, HeadObjectCommand, ListObjectVersionsCommand, DeleteObjectsCommand } = require('@aws-sdk/client-s3');
+          const codebuild = new CodeBuildClient();
+          const s3 = new S3Client();
+          const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+          async function build(project, bucket) {
+            const { build } = await codebuild.send(new StartBuildCommand({ projectName: project }));
+            for (;;) {
+              await sleep(10000);
+              const { builds } = await codebuild.send(new BatchGetBuildsCommand({ ids: [build.id] }));
+              const status = builds[0].buildStatus;
+              if (status === 'SUCCEEDED') break;
+              if (status !== 'IN_PROGRESS') throw new Error(`The build ended ${status}; its log is in CodeBuild, project ${project}.`);
+            }
+            const head = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: 'embassy.zip' }));
+            return head.VersionId;
+          }
+
+          async function empty(bucket) {
+            for (;;) {
+              const page = await s3.send(new ListObjectVersionsCommand({ Bucket: bucket }));
+              const objects = [...(page.Versions ?? []), ...(page.DeleteMarkers ?? [])];
+              if (objects.length === 0) return;
+              const Objects = objects.map(({ Key, VersionId }) => ({ Key, VersionId }));
+              await s3.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects } }));
+            }
+          }
+
+          exports.handler = async (event, context) => {
+            const { Project, Bucket } = event.ResourceProperties;
+            const response = {
+              Status: 'SUCCESS',
+              Reason: `Log: ${context.logStreamName}`,
+              PhysicalResourceId: event.PhysicalResourceId ?? `${Project}-bundle`,
+              StackId: event.StackId,
+              RequestId: event.RequestId,
+              LogicalResourceId: event.LogicalResourceId,
+              Data: {},
+            };
+            try {
+              if (event.RequestType === 'Delete') await empty(Bucket);
+              else response.Data.Version = await build(Project, Bucket);
+            } catch (error) {
+              console.error(error);
+              response.Status = 'FAILED';
+              response.Reason = String(error?.message ?? error);
+            }
+            await fetch(event.ResponseURL, { method: 'PUT', body: JSON.stringify(response) });
+          };
+
+  Bundle:
+    Type: AWS::CloudFormation::CustomResource
+    DependsOn: CodeBucketPolicy
+    Properties:
+      ServiceToken: !GetAtt Deployer.Arn
+      ServiceTimeout: 900
+      Project: !Ref Build
+      Bucket: !Ref CodeBucket
+      Repository: !Ref Repository
+      Branch: !Ref Branch
+      Release: !Ref Release
+
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: database
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: rds-db:connect
+                Resource: !Sub arn:${AWS::Partition}:rds-db:${AWS::Region}:${AWS::AccountId}:dbuser:${Database.ResourceId}/postgres
+
+  # The server. Its endpoint is public: Embassy does its own sign-in.
+  Embassy:
+    Type: AWS::Serverless::WebFunction
+    Properties:
+      Runtime: nodejs24.x
+      AuthType: ApplicationManaged
+      ExecutionRoleArn: !GetAtt FunctionRole.Arn
+      CodeUri:
+        Bucket: !Ref CodeBucket
+        Key: embassy.zip
+        Version: !GetAtt Bundle.Version
+      Timeout: 120
+      EnvironmentVariables:
+        EMBASSY_SECRET: !Ref EmbassySecret
+        EMBASSY_SECRET_PREVIOUS: !If [Rotating, !Ref EmbassySecretPrevious, !Ref AWS::NoValue]
+        DATABASE_HOST: !GetAtt Database.Endpoint
+        DATABASE_REGION: !Ref AWS::Region
+        # The admin page's Update now button opens this stack (D179).
+        EMBASSY_UPDATE_URL: !Sub https://${AWS::Region}.console.aws.amazon.com/cloudformation/home?region=${AWS::Region}#/stacks/stackinfo?stackId=${AWS::StackId}
+        EMBASSY_UPDATE_STEPS: >-
+          In CloudFormation, press Update, choose Replace existing template with the template.yaml
+          link in Embassy's README, and set Release to any new value, such as today's date. The
+          stack builds the latest release and switches to it in about ten minutes.
+
+Outputs:
+  Address:
+    Description: Open this address to set up the server.
+    Value: !Sub https://${EmbassyEndpoint.DomainName}/setup

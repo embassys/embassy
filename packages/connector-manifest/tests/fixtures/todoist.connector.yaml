@@ -1,0 +1,112 @@
+# Todoist as a connector file: the reference for the compiler. Each tool is
+# one call to the Todoist API v1, and its records are the shared task kind,
+# so an approval reads the same as for the built-in Todoist connector.
+manifest: embassy.connector/1
+name: '@embassys/todoist'
+version: 1.0.0
+title: Todoist
+links:
+  privacy: https://doist.com/privacy
+apis:
+  todoist:
+    openapi: tests/fixtures/todoist-openapi.json
+    sha256: 2a07a2e0f5f89ef08cea78c7c78d9226b7a78693593b429cafe171eae91f0d4a
+    operations:
+      - get_tasks_api_v1_tasks_get
+      - create_task_api_v1_tasks_post
+      - get_projects_api_v1_projects_get
+      - user_info_api_v1_user_get
+auth:
+  type: oauth2
+  authorizeUrl: https://app.todoist.com/oauth/authorize
+  tokenUrl: https://api.todoist.com/oauth/access_token
+  scopes: [data:read_write]
+  scopeSeparator: ','
+  clientAuth: body
+  # Todoist's user ID stays with the account; its address can change.
+  identify:
+    call: todoist.user_info_api_v1_user_get
+    subject: response.id
+    label: "has(response.email) && response.email != '' ? response.email : response.id"
+options:
+  projects:
+    call: todoist.get_projects_api_v1_projects_get
+    with: { limit: 200 }
+    items: response.results
+    value: item.id
+    label: item.name
+
+tools:
+  - name: list_tasks
+    title: List tasks
+    description: Lists the open tasks in one Todoist project, a page at a time.
+    effect: read
+    call: todoist.get_tasks_api_v1_tasks_get
+    input:
+      project_id: { type: string, format: id, maxLength: 64, description: "The project's id, one of the approved projects" }
+      label: { from: todoist.get_tasks_api_v1_tasks_get.label, maxLength: 100, optional: true }
+      limit: { type: integer, minimum: 1, maximum: 200, default: 50, description: How many tasks a page holds }
+      cursor: { type: string, maxLength: 200, optional: true, description: 'The next page, from the last result' }
+    limits:
+      projects: { type: id_set, options: projects, label: In these projects }
+      window: { type: date_range, label: Due between these dates }
+    guard:
+      - limits.projects.exists(p, p.value == input.project_id)
+    with:
+      project_id: input.project_id
+      label: input.label
+      limit: input.limit
+      cursor: input.cursor
+    items: response.results.filter(t, !t.checked && !t.is_deleted)
+    page: { input: cursor, next: response.next_cursor }
+    output:
+      record: embassy:task@1
+      id: id
+      map:
+        id: item.id
+        title: item.content
+        description: "item.description == null || item.description.trim() == '' ? null : dyn(item.description.trim())"
+        project: 'null'
+        due: 'item.due == null ? null : (has(item.due.datetime) && item.due.datetime != null ? item.due.datetime : item.due.date)'
+        due_text: "item.due == null || !has(item.due.string) || item.due.string == '' ? null : item.due.string"
+        priority: 5 - item.priority
+        labels: item.labels
+        url: "'https://app.todoist.com/app/task/' + encode(item.id)"
+        created_at: item.added_at
+    release:
+      - record.due == null || (record.due >= limits.window.start && record.due <= limits.window.end)
+
+  - name: add_task
+    title: Add a task
+    description: Adds a task to the owner's Todoist inbox, with an optional due date in plain words.
+    effect: write
+    call: todoist.create_task_api_v1_tasks_post
+    input:
+      title: { type: string, minLength: 1, maxLength: 500, description: What the task is }
+      description: { type: string, maxLength: 16000, optional: true, description: More about it }
+      due: { type: string, maxLength: 100, optional: true, description: "When it is due, in words: tomorrow at 5pm" }
+      priority: { type: integer, minimum: 1, maximum: 4, optional: true, description: '1 is the most urgent, 4 the least' }
+    preview:
+      - { label: Task, value: input.title }
+      - { label: Due, value: "input.due == null ? 'No date' : input.due" }
+    with:
+      body:
+        content: input.title
+        description: input.description
+        due_string: input.due
+        due_lang: "input.due == null ? null : dyn('en')"
+        priority: 'input.priority == null ? null : dyn(5 - input.priority)'
+    output:
+      record: embassy:task@1
+      id: id
+      map:
+        id: response.id
+        title: response.content
+        description: "response.description == null || response.description.trim() == '' ? null : dyn(response.description.trim())"
+        project: 'null'
+        due: 'response.due == null ? null : (has(response.due.datetime) && response.due.datetime != null ? response.due.datetime : response.due.date)'
+        due_text: "response.due == null || !has(response.due.string) || response.due.string == '' ? null : response.due.string"
+        priority: 5 - response.priority
+        labels: response.labels
+        url: "'https://app.todoist.com/app/task/' + encode(response.id)"
+        created_at: response.added_at

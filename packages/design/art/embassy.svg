@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 2 112 50">
+<style>.ln{fill:none;stroke:#35505E;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.thin{fill:none;stroke:#35505E;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}.flag{fill:#C0452F;stroke:#C0452F;stroke-linejoin:round;transform-box:fill-box;transform-origin:0 50%;animation:wave 2.8s ease-in-out infinite}.body{fill:#FEFDFB;stroke:#35505E;stroke-width:1.6}.eye{fill:#1E2A31}.stroll{animation:stroll 8s ease-in-out infinite}.step{animation:step .5s ease-in-out infinite alternate}.gaze{animation:gaze 8s ease-in-out infinite}.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}@keyframes wave{50%{transform:skewY(-8deg) scaleX(.9)}}@keyframes stroll{0%,8%{transform:none}38%,62%{transform:translateX(12px)}92%,100%{transform:none}}@keyframes step{to{transform:translateY(-.9px)}}@keyframes gaze{0%,40%{transform:none}46%,58%{transform:translate(.6px,-1.4px)}66%,92%{transform:translate(-3.2px,0)}100%{transform:none}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}@media (prefers-reduced-motion:reduce){.flag,.stroll,.step,.gaze,.eyes{animation:none}}</style>
+<defs><clipPath id="wall"><path clip-rule="evenodd" d="M39.5 28h41v17h-41z M55.8 35.3h8.4v10h-8.4z M54.8 30.3h10.4v4.2h-10.4z M42.8 28h2.4v17h-2.4z M49.8 28h2.4v17h-2.4z M67.8 28h2.4v17h-2.4z M74.8 28h2.4v17h-2.4z"/></clipPath></defs>
+<g clip-path="url(#wall)" fill="none" stroke="#35505E" stroke-opacity=".2" stroke-width=".8" stroke-linecap="round"><path d="M22.0 45 39.0 28 M25.2 45 42.2 28 M28.4 45 45.4 28 M31.6 45 48.6 28 M34.8 45 51.8 28 M38.0 45 55.0 28 M41.2 45 58.2 28 M44.4 45 61.4 28 M47.6 45 64.6 28 M50.8 45 67.8 28 M54.0 45 71.0 28 M57.2 45 74.2 28 M60.4 45 77.4 28 M63.6 45 80.6 28 M66.8 45 83.8 28 M70.0 45 87.0 28 M73.2 45 90.2 28 M76.4 45 93.4 28 M79.6 45 96.6 28"/></g>
+<path class="ln" d="M8 50H108"/>
+<path class="thin" d="M35 47.5H85M37 45H83M39.5 28H80.5M44 28V45M51 28V45M69 28V45M76 28V45"/>
+<rect class="thin" x="55.5" y="31" width="9" height="2.8" rx=".6"/>
+<rect class="thin" x="56.5" y="36" width="7" height="9" rx=".6"/>
+<circle cx="62" cy="41" r=".6" fill="#35505E"/>
+<rect x="37" y="22" width="46" height="3.6" rx="1.2" fill="#1E2A31"/>
+<path class="ln" d="M60 22V8"/>
+<g transform="translate(60.7 8)"><path class="flag" d="M0 0H9L6.9 3.3 9 6.6H0Z"/></g>
+<g transform="translate(16 44.2)"><g class="stroll"><g class="step"><circle class="body" r="6"/><g class="gaze"><g class="eyes"><rect class="eye" x="-.4" y="-2.6" width="1.7" height="3.4" rx=".85" transform="rotate(-6 .45 -.9)"/><rect class="eye" x="2.4" y="-2.8" width="1.7" height="3.4" rx=".85" transform="rotate(-6 3.25 -1.1)"/></g></g></g></g></g>
+</svg>

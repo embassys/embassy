@@ -1,0 +1,78 @@
+{
+  "name": "@embassys/server",
+  "version": "0.50.0",
+  "description": "Composes the server into one Hono app: /v1, /mcp, /api/auth, /.well-known.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/embassys/embassy.git",
+    "directory": "apps/server"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog": "./src/exports/catalog.ts",
+    "./client-contract": "./src/exports/client-contract.ts",
+    "./testing": "./testing/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./catalog": {
+        "types": "./dist/catalog.d.ts",
+        "import": "./dist/catalog.js"
+      },
+      "./client-contract": {
+        "types": "./dist/client-contract.d.ts",
+        "import": "./dist/client-contract.js"
+      },
+      "./testing": {
+        "types": "./dist/testing.d.ts",
+        "import": "./dist/testing.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "test": "vp test",
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@embassys/auth": "workspace:*",
+    "@embassys/central": "workspace:*",
+    "@embassys/connector-device": "workspace:*",
+    "@embassys/connector-google": "workspace:*",
+    "@embassys/connector-manifest": "workspace:*",
+    "@embassys/connector-microsoft": "workspace:*",
+    "@embassys/connector-sdk": "workspace:*",
+    "@embassys/connector-todoist": "workspace:*",
+    "@embassys/contracts": "workspace:*",
+    "@embassys/core": "workspace:*",
+    "@embassys/design": "workspace:*",
+    "@embassys/keys": "workspace:*",
+    "@embassys/mail": "workspace:*",
+    "@embassys/mcp": "workspace:*",
+    "@embassys/storage": "workspace:*",
+    "@embassys/web": "workspace:*",
+    "@modelcontextprotocol/hono": "catalog:",
+    "hono": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@embassys/people": "workspace:*",
+    "@embassys/storage-postgres": "workspace:*",
+    "ajv": "catalog:",
+    "ajv-formats": "catalog:",
+    "jose": "catalog:",
+    "playwright-core": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

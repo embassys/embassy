@@ -1,0 +1,158 @@
+[
+  {
+    "mail": {
+      "kind": "invite",
+      "to": "friend@example.org",
+      "url": "https://acme.example.com/i",
+      "invitedBy": "Kai"
+    },
+    "subject": "Kai invited you to Acme",
+    "text": "Kai invited you to Acme, where your AI assistants can ask for access to your calendar and other accounts, and you decide what they get.\n\nOpen this link to create your account:\n\nhttps://acme.example.com/i\n\nThe link works once. If you don't know Kai, ignore this email.\n"
+  },
+  {
+    "mail": {
+      "kind": "verify-email",
+      "to": "a@example.org",
+      "url": "https://acme.example.com/v"
+    },
+    "subject": "Confirm your email address",
+    "text": "Open this link to confirm your email address and finish creating your account on Acme:\n\nhttps://acme.example.com/v\n\nThe link works once and expires in one hour. If you did not create an account, ignore this email.\n"
+  },
+  {
+    "mail": {
+      "kind": "reset-password",
+      "to": "a@example.org",
+      "url": "https://acme.example.com/r"
+    },
+    "subject": "Reset your password",
+    "text": "Someone asked to reset the password of your account on Acme. Open this link to choose a new one:\n\nhttps://acme.example.com/r\n\nThe link works once and expires in one hour. Setting a new password signs out every other device. If you did not ask for this, ignore this email; your password stays the same.\n"
+  },
+  {
+    "mail": {
+      "kind": "existing-account",
+      "to": "a@example.org",
+      "url": "https://acme.example.com/l"
+    },
+    "subject": "You already have an account",
+    "text": "Someone tried to create an account on Acme with this email address, but it already has one. Sign in here, or use \"Forgot password?\" on that page:\n\nhttps://acme.example.com/l\n\nIf this was not you, ignore this email; nothing changed.\n"
+  },
+  {
+    "mail": {
+      "kind": "magic-link",
+      "to": "a@example.org",
+      "url": "https://acme.example.com/m"
+    },
+    "subject": "Sign in to Acme",
+    "text": "Open this link to sign in to Acme:\n\nhttps://acme.example.com/m\n\nThe link works once and expires soon. If you did not ask to sign in, ignore this email.\n"
+  },
+  {
+    "mail": {
+      "kind": "sign-in-code",
+      "to": "a@example.org",
+      "url": "https://acme.example.com/app/login",
+      "code": "042917",
+      "purpose": "sign-in"
+    },
+    "subject": "042917 is your code for Acme",
+    "text": "Enter this code to sign in to Acme:\n\n042917\n\nIt works once and expires in 10 minutes. Enter it on the page that asked for it, or here:\n\nhttps://acme.example.com/app/login\n\nIf you did not ask for it, ignore this email; nothing changes.\n"
+  },
+  {
+    "mail": {
+      "kind": "sign-in-code",
+      "to": "a@example.org",
+      "url": "https://acme.example.com/app/login",
+      "code": "042917",
+      "purpose": "verify"
+    },
+    "subject": "042917 is your code for Acme",
+    "text": "Enter this code to confirm your email address and finish creating your account on Acme:\n\n042917\n\nIt works once and expires in 10 minutes. Enter it on the page that asked for it, or here:\n\nhttps://acme.example.com/app/login\n\nIf you did not ask for it, ignore this email; nothing changes.\n"
+  },
+  {
+    "mail": {
+      "kind": "sign-in-code",
+      "to": "a@example.org",
+      "url": "https://acme.example.com/app/login",
+      "code": "042917",
+      "purpose": "reset"
+    },
+    "subject": "042917 is your code for Acme",
+    "text": "Enter this code to choose a new password for your account on Acme:\n\n042917\n\nIt works once and expires in 10 minutes. Enter it on the page that asked for it, or here:\n\nhttps://acme.example.com/app/login\n\nIf you did not ask for it, ignore this email; nothing changes.\n"
+  },
+  {
+    "mail": {
+      "kind": "request",
+      "to": "owner@example.org",
+      "url": "https://acme.example.com/requests/r1",
+      "requestedBy": "Max",
+      "asks": "wants to see your calendar events"
+    },
+    "subject": "Max's assistant wants to see your calendar events",
+    "text": "Max's assistant wants to see your calendar events on Acme.\n\nOpen the request to see what they asked for, and approve or decline it:\n\nhttps://acme.example.com/requests/r1\n\nNothing is shared until you approve. If you don't know Max, decline it.\n"
+  },
+  {
+    "mail": {
+      "kind": "request",
+      "to": "owner@example.org",
+      "url": "https://acme.example.com/requests/r1",
+      "requestedBy": "Max",
+      "asks": "wants to see your calendar events",
+      "askerAddress": "max@example.org"
+    },
+    "subject": "Max's assistant wants to see your calendar events (max@example.org)",
+    "text": "Max's assistant wants to see your calendar events on Acme.\n\nMax signs in to Acme as max@example.org.\n\nOpen the request to see what they asked for, and approve or decline it:\n\nhttps://acme.example.com/requests/r1\n\nNothing is shared until you approve. If you don't know Max, decline it.\n"
+  },
+  {
+    "mail": {
+      "kind": "request",
+      "to": "owner@example.org",
+      "url": "https://acme.example.com/requests/r1",
+      "requestedBy": "Max",
+      "asks": "wants to see your calendar events",
+      "askerAddress": "max@family",
+      "askerServer": "family"
+    },
+    "subject": "Max's assistant wants to see your calendar events (max@family)",
+    "text": "Max's assistant wants to see your calendar events on Acme.\n\nMax is max@family, from another server (family). The name is theirs to choose; the address is checked.\n\nOpen the request to see what they asked for, and approve or decline it:\n\nhttps://acme.example.com/requests/r1\n\nNothing is shared until you approve. If you don't know Max, decline it.\n"
+  },
+  {
+    "mail": {
+      "kind": "guest_request",
+      "to": "guest@example.org",
+      "url": "https://acme.example.com/api/auth/first-sign-in?token=t",
+      "askerName": "Max",
+      "askerEmail": "max@example.org",
+      "kindLabel": "see your calendar",
+      "declineUrl": "https://acme.example.com/requests/r1/decline?t=d",
+      "unsubscribeUrl": "https://acme.example.com/unsubscribe?t=u"
+    },
+    "subject": "Max wants to see your calendar",
+    "text": "Max (max@example.org) uses an AI assistant on Acme, and it wants to see your calendar.\n\nYou don't have an account on Acme. Open the request to see what they asked for, and approve or decline it:\n\nhttps://acme.example.com/api/auth/first-sign-in?token=t\n\nNothing is shared unless you approve. If you don't know Max, decline it here, without signing in:\n\nhttps://acme.example.com/requests/r1/decline?t=d\n\nTo stop requests from Max, or from anyone on Acme:\n\nhttps://acme.example.com/unsubscribe?t=u\n"
+  },
+  {
+    "mail": {
+      "kind": "guest_request",
+      "to": "guest@example.org",
+      "url": "https://acme.example.com/api/auth/first-sign-in?token=t",
+      "askerName": "Max",
+      "askerEmail": "max@example.org",
+      "kindLabel": "see your calendar",
+      "declineUrl": "https://acme.example.com/requests/r1/decline?t=d",
+      "unsubscribeUrl": "https://acme.example.com/unsubscribe?t=u",
+      "appStoreUrl": "https://apps.apple.com/app/id1",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=a"
+    },
+    "subject": "Max wants to see your calendar",
+    "text": "Max (max@example.org) uses an AI assistant on Acme, and it wants to see your calendar.\n\nYou don't have an account on Acme. Open the request to see what they asked for, and approve or decline it:\n\nhttps://acme.example.com/api/auth/first-sign-in?token=t\n\nNothing is shared unless you approve. If you don't know Max, decline it here, without signing in:\n\nhttps://acme.example.com/requests/r1/decline?t=d\n\nTo stop requests from Max, or from anyone on Acme:\n\nhttps://acme.example.com/unsubscribe?t=u\n\nTo answer from your phone, get the app:\niPhone: https://apps.apple.com/app/id1\nAndroid: https://play.google.com/store/apps/details?id=a\n"
+  },
+  {
+    "mail": {
+      "kind": "settings_changed",
+      "to": "admin@example.org",
+      "url": "https://acme.example.com/app/admin/server",
+      "acceptsExternal": true,
+      "signupApproval": "manual"
+    },
+    "subject": "Acme's settings were changed from the Embassys portal",
+    "text": "Acme's settings were just changed from the Embassys portal: people on other servers can ask people here, and new people wait for approval.\n\nIf you or another admin did this, there is nothing to do. If nobody did, tell Embassys, and check the server's settings:\n\nhttps://acme.example.com/app/admin/server\n\nEvery admin of Acme gets this email.\n"
+  }
+]

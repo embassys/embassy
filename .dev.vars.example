@@ -1,0 +1,9 @@
+# The Worker's secrets. The Deploy to Cloudflare button asks for each one listed here.
+# For `pnpm dev`, copy this file to .dev.vars and fill it in. Never commit .dev.vars.
+# EMBASSY_SECRET can come from https://embassys.github.io/embassy/deploy-secret.html, or from:
+#   node -e "console.log(crypto.getRandomValues(Buffer.alloc(32)).toString('base64url'))"
+
+# The server's master key: a random password of 32 or more characters from your password manager. Keep it there; you paste it again at /setup.
+EMBASSY_SECRET=
+# Only while rotating: the previous value of EMBASSY_SECRET.
+# EMBASSY_SECRET_PREVIOUS=

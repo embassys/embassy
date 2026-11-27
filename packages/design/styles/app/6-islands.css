@@ -1,0 +1,325 @@
+/* ------------------------------------------------------------- islands
+   The islands refresh (2026-10-09; docs/design/tokens.json): cards sit
+   straight on the sea in Shell, between white and sand, with a hairline edge
+   and no glow; lagoon marks actions and you; each kind of thing has one look
+   (src/ui/entities.tsx); rows carry one bold line and a quiet right side. */
+:root {
+  --ground: #E3F0F3; --ground-deep: #D6E9EE; --sea-top: #E3F0F3; --sea-bot: #D6E9EE;
+  --land: #FDFAF5; --surface: #FFFFFF; --soft: #EFE5D3; --sand: #EFE5D3; --line: #E1E6E4;
+  --ink: #1E2A31; --muted: #5E6A6F;
+  --lagoon: #1A7385; --lagoon-soft: #D3EAEE; --on-lagoon: #FFFFFF; --accent: var(--lagoon);
+  --card-edge: rgba(120, 95, 50, .10);
+  --a1: #7393D6; --a2: #86B07A; --a3: #E3B55A; --a4: #A98FC9; --a5: #E0957A;
+  --sh-card: 0 0 0 1px var(--card-edge);
+  --sh-float: 0 0 0 1px var(--card-edge), 0 14px 32px -20px rgba(15, 30, 38, .28);
+  --bar: color-mix(in srgb, var(--lagoon) 30%, var(--ground)); --bar-today: var(--lagoon);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0F1E26; --ground-deep: #0B171D; --sea-top: #0F1E26; --sea-bot: #0B171D;
+    --land: #1E2B30; --surface: #1E333D; --soft: #34352D; --sand: #34352D; --line: #263A44;
+    --ink: #E7EEF0; --muted: #9DB0B8;
+    --lagoon: #6CC3D1; --lagoon-soft: #173F4A; --on-lagoon: #0F1E26;
+    --card-edge: rgba(255, 255, 255, .06);
+    --sh-float: 0 0 0 1px var(--card-edge), 0 16px 36px -20px rgba(0, 0, 0, .7);
+    --bar: color-mix(in srgb, var(--lagoon) 35%, var(--ground)); --bar-today: var(--lagoon);
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0F1E26; --ground-deep: #0B171D; --sea-top: #0F1E26; --sea-bot: #0B171D;
+  --land: #1E2B30; --surface: #1E333D; --soft: #34352D; --sand: #34352D; --line: #263A44;
+  --ink: #E7EEF0; --muted: #9DB0B8;
+  --lagoon: #6CC3D1; --lagoon-soft: #173F4A; --on-lagoon: #0F1E26;
+  --card-edge: rgba(255, 255, 255, .06);
+  --sh-float: 0 0 0 1px var(--card-edge), 0 16px 36px -20px rgba(0, 0, 0, .7);
+  --bar: color-mix(in srgb, var(--lagoon) 35%, var(--ground)); --bar-today: var(--lagoon);
+}
+
+/* Flat cards: a hairline edge, no halo and no lift, in both modes. */
+.slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card, .req-head, .req-group, .xcard, .perm-purpose, .req-note { box-shadow: var(--sh-card); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card) { box-shadow: var(--sh-card); }
+}
+.callout { box-shadow: none; }
+
+/* Islands on the sea: a person's and a permission's pages have no panel of
+   their own; their cards sit on the sea. */
+.pd { background: none; box-shadow: none; padding: 6px 0 24px; }
+
+/* You are the lagoon island; kinds of data sit on sand tiles. */
+.av.isle-av.me { color: var(--on-lagoon); }
+.tile-av { background: var(--sand); }
+.lnk, .hsec-h .lnk { color: var(--lagoon); }
+.b.primary { background: var(--lagoon); border-color: var(--lagoon); color: var(--on-lagoon); }
+.b.primary:hover { background: color-mix(in srgb, var(--lagoon) 88%, var(--ink)); }
+.nav a[aria-current="page"], .topbar .nav a[aria-current="page"] { background: var(--lagoon-soft); color: var(--ink); box-shadow: none; }
+
+/* Your accounts: a white tile with the service's mark and a plug. */
+.acct-tile { position: relative; display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 26%; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(15, 30, 38, .14); font: 800 9px/1 var(--f-ui); }
+.acct-tile.lg { width: 36px; height: 36px; border-radius: 10px; font-size: 17px; }
+.acct-tile .plug { position: absolute; right: -22%; bottom: -22%; width: 55%; height: 55%; min-width: 9px; min-height: 9px; border-radius: 50%; background: var(--lagoon); color: #FFFFFF; display: grid; place-items: center; box-shadow: 0 0 0 1.5px var(--land); }
+.acct-tile .plug svg { width: 72%; height: 72%; stroke-width: 3; }
+.acct-tile.lg .plug { box-shadow: 0 0 0 2px var(--land); }
+/* An account's own page: its tile at the size of a person's island. */
+.acct-tile.xl { width: 56px; height: 56px; border-radius: 15px; font-size: 26px; }
+.acct-tile.xl .plug { box-shadow: 0 0 0 2.5px var(--land); }
+.pd-h > .acct-tile.xl { margin-right: 6px; }
+.acct-page .acct-state { display: block; }
+.acct-page .acct-state .st { margin-right: 4px; }
+.acct-page .acct-state .st.amb { color: var(--warn); }
+.acct-page .pd-h > .b { flex: none; align-self: center; }
+.acct-tile.warn .plug { background: var(--warn); }
+.acct-tile.p-google { color: #4285F4; } .acct-tile.p-microsoft { color: #0F6CBD; } .acct-tile.p-apple { color: #3693F3; } .acct-tile.p-notion { color: #1E2A31; } .acct-tile.p-other { color: #1E2A31; }
+.atok { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; }
+.atok .aname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.astack { display: inline-flex; align-items: center; flex: none; }
+.astack .acct-tile { box-shadow: inset 0 0 0 1px rgba(15, 30, 38, .14), 0 0 0 2px var(--land); }
+.astack .acct-tile + .acct-tile { margin-left: -5px; }
+.astack .acct-tile:not(:last-child) .plug { display: none; }
+.achips { display: flex; flex-wrap: wrap; gap: 6px; }
+.achip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 10px 4px 5px; border-radius: 9px; background: var(--surface); box-shadow: 0 0 0 1px var(--card-edge); font: 500 13px/1.3 var(--f-ui); color: var(--ink); border: 0; }
+.achip.more { padding: 4px 10px; color: var(--lagoon); cursor: pointer; }
+.achip .aname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A week of use in seven small bars. */
+.spark { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; flex: none; }
+.spark i { display: block; width: 3px; border-radius: 1px; }
+.spark .on { background: var(--lagoon); }
+.spark .off { height: 2px; background: color-mix(in srgb, var(--muted) 28%, transparent); }
+.spark .fut { opacity: .45; }
+
+/* Permission rows in three lines: one bold line, then quiet ones; on the
+   right, line by line, the end date, the week and the approval. */
+.slist .srow.prow3 { display: flex; align-items: center; gap: 14px; padding: 13px 18px 14px; }
+.srow.prow3 > .pbody { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 3px; align-items: center; }
+.srow.prow3 .pbody > * { display: flex; align-items: center; min-width: 0; min-height: 20px; }
+.srow.prow3 .pbody > .brk { display: none; }
+.srow.prow3 .c-nm { grid-area: 1 / 1; }
+.srow.prow3 .c-date { grid-area: 1 / 2; justify-self: end; }
+.srow.prow3 .c-shape { grid-area: 2 / 1; }
+.srow.prow3 .c-use { grid-area: 2 / 2; justify-self: end; }
+.srow.prow3 .c-acct { grid-area: 3 / 1; }
+.srow.prow3 .c-appr { grid-area: 3 / 2; justify-self: end; }
+.srow.prow3 .c-shape > .pshape { min-width: 0; }
+/* A narrow list: the date stays on the right, the rest runs left to right. */
+@container rows (max-width: 520px) {
+  .slist .srow.prow3 { gap: 12px; padding: 12px 14px 13px; }
+  .srow.prow3 > .pbody { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 4px; }
+  .srow.prow3 .pbody > .brk { display: block; flex-basis: 100%; height: 0; min-height: 0; }
+  .srow.prow3 .c-nm { flex: 1 1 0; }
+  .srow.prow3 .c-date { flex: none; }
+  .srow.prow3 .c-shape { flex: 0 1 auto; }
+  .srow.prow3 .c-acct { flex: 1 1 0; min-width: 96px; }
+  .srow.prow3 .c-use, .srow.prow3 .c-appr { flex: none; min-height: 18px; }
+}
+.srow.prow3 .nm { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; color: var(--ink); font-size: 15px; }
+.srow.prow3 .nm > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.srow.prow3 .nm > .h { flex: 0 10000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; color: var(--muted); }
+.srow.prow3 .nm .pre { color: var(--muted); font-weight: 400; }
+.srow.prow3 .glyph { width: 14px; height: 14px; flex: none; color: var(--muted); }
+.srow.prow3 .psub { font-size: 13.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srow.prow3 .psub .act-tag { margin-left: 8px; }
+.srow.prow3 .pdate, .srow.prow3 .puse, .srow.prow3 .appr { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.srow.prow3 .pdate svg, .srow.prow3 .appr svg { width: 13px; height: 13px; flex: none; }
+.srow.prow3 .pdate.soon { color: var(--flag); font-weight: 600; }
+.srow.prow3 .puse { gap: 7px; }
+.srow.prow3 > .av { align-self: flex-start; margin-top: 2px; }
+
+/* Permissions on a person's page, one card per kind of data. */
+.kcards { display: grid; gap: 14px; }
+.kc-h { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.kc-h .tile-av { width: 30px; height: 30px; border-radius: 9px; }
+.kc-h .tile-av svg { width: 16px; height: 16px; }
+.kc-h b { flex: 1; font-size: 15px; font-weight: 600; }
+.kc-h .c { font-size: 13px; color: var(--muted); }
+.kcard .srow.prow3:last-of-type { border-bottom: 0; }
+
+/* A person's standing, one quiet line under the name. */
+.hline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin-top: 6px; font-size: 13.5px; color: var(--muted); }
+.hline > * { display: inline-flex; align-items: center; gap: 5px; }
+.hline > * + *::before { content: ""; width: 3px; height: 3px; margin: 0 9px; border-radius: 50%; background: currentColor; opacity: .5; }
+.hline svg { width: 13px; height: 13px; flex: none; }
+.hline .soon { color: var(--flag); font-weight: 600; }
+
+/* A permission's page: a sentence, one status line, its accounts, then what
+   crosses and what stays behind. */
+.perm-title { align-items: flex-start; }
+.perm-title .t { display: grid; gap: 8px; }
+.kind-badge { position: relative; flex: none; }
+.kind-badge > .isle-av { position: absolute; right: -8px; bottom: -8px; width: 26px; height: 26px; font-size: 11px; }
+.perm-title .perm-head { gap: 6px; }
+.perm-title .perm-head .bdgs { margin: 0; }
+.inc-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.inc-col { padding: 16px 20px 18px; display: grid; align-content: start; gap: 10px; }
+.inc-col + .inc-col { border-left: 1px solid var(--line); }
+.inc-col > b { font-size: 14px; font-weight: 600; }
+.inc { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 14px; }
+.inc li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.inc .ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.inc .ic svg { width: 11px; height: 11px; stroke-width: 2.6; }
+.inc.yes .ic { background: var(--ok-soft); color: var(--ok); }
+.inc.no li { color: var(--muted); }
+.inc.no .ic { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); }
+@media (max-width: 560px) { .inc-col + .inc-col { border-left: 0; border-top: 1px solid var(--line); } }
+.inc .ic.cal { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); }
+.inc .ic.cal svg { stroke-width: 2.2; }
+/* Which emails, chips in groups (design C, 2026-10-12): one chip per field,
+   its label muted and its value ink at medium weight; "or" between
+   alternatives; a group is a pill (name, count, summary) that opens into a
+   box as wide as the card. Chips wrap; a long value wraps inside its chip. */
+:root { --sw-chip: #F1EBE1; --sw-pill: #F7F2EA; --sw-hair: #E3DBCC; --sw-box: rgba(241, 235, 225, .4); --sw-inner: #FFFFFF; --sw-inner-hair: #EAE3D7; --sw-warm: #5C4D33; --sw-warm-lead: #7D6B4C; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --sw-chip: color-mix(in srgb, var(--ink) 9%, var(--land)); --sw-pill: color-mix(in srgb, var(--ink) 5%, var(--land)); --sw-hair: color-mix(in srgb, var(--ink) 16%, var(--land)); --sw-box: color-mix(in srgb, var(--ink) 3%, var(--land)); --sw-inner: var(--surface); --sw-inner-hair: color-mix(in srgb, var(--ink) 14%, var(--surface)); --sw-warm: #E2CFA8; --sw-warm-lead: #D2BF98; }
+}
+:root[data-theme="dark"] { --sw-chip: color-mix(in srgb, var(--ink) 9%, var(--land)); --sw-pill: color-mix(in srgb, var(--ink) 5%, var(--land)); --sw-hair: color-mix(in srgb, var(--ink) 16%, var(--land)); --sw-box: color-mix(in srgb, var(--ink) 3%, var(--land)); --sw-inner: var(--surface); --sw-inner-hair: color-mix(in srgb, var(--ink) 14%, var(--surface)); --sw-warm: #E2CFA8; --sw-warm-lead: #D2BF98; }
+.which { padding: 14px 16px 16px; display: grid; gap: 10px; }
+.sw-lead { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sw-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.sw-or { font-size: 12px; color: var(--muted); }
+.sw-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; padding: 5px 11px 5px 8px; border: 1px solid transparent; border-radius: 999px; background: var(--sw-chip); font-size: 13.5px; line-height: 19px; }
+.sw-chip.words { padding-left: 11px; }
+.sw-chip > .k { flex: none; color: var(--muted); font-weight: 400; }
+.sw-chip > .v { min-width: 0; color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.sw-chip .j { color: var(--muted); font-weight: 400; }
+.sw-dot { width: 18px; height: 18px; flex: none; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; color: #1E2A31; }
+.sw-cal { width: 14px; height: 14px; flex: none; color: var(--muted); }
+.sw-pill { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; min-height: 32px; padding: 5px 9px 5px 12px; border: 1px solid var(--sw-hair); border-radius: 999px; background: var(--sw-pill); font: 13.5px var(--f-ui); color: var(--muted); text-align: left; cursor: pointer; }
+.sw-pill > b { flex: none; font-weight: 600; color: var(--sw-warm); }
+.sw-pill > .sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-pill > svg { width: 13px; height: 13px; flex: none; color: var(--muted); }
+.sw-pill:hover { border-color: color-mix(in srgb, var(--sw-warm) 35%, var(--sw-hair)); }
+.sw-box { flex: 1 0 100%; display: grid; gap: 6px; min-width: 0; padding: 4px 10px 10px; border: 1px solid var(--sw-hair); border-radius: 16px; background: var(--sw-box); }
+.sw-legend { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0; border: 0; background: none; font: 700 11px var(--f-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--sw-warm-lead); cursor: pointer; }
+.sw-legend > svg { width: 12px; height: 12px; transform: rotate(90deg); stroke-width: 2.4; }
+.sw-pill:focus-visible, .sw-legend:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* In a box, chips and pills stand off its tint on white; a box in a box is white, and its chips sand again. */
+.sw-box .sw-chip { padding-block: 4px; border-color: var(--sw-inner-hair); background: var(--sw-inner); }
+.sw-box .sw-pill, .sw-box .sw-box { background: var(--sw-inner); }
+.sw-box .sw-box { border-radius: 14px; }
+.sw-box .sw-box .sw-chip { padding-block: 5px; border-color: transparent; background: var(--sw-chip); }
+.sw-raw { margin: 4px -16px -16px; padding: 0 16px; border-top: 1px solid var(--line); }
+.sw-raw > summary { display: flex; align-items: center; gap: 4px; width: max-content; max-width: 100%; padding: 12px 0; list-style: none; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+.sw-raw > summary::-webkit-details-marker { display: none; }
+.sw-raw > summary svg { width: 13px; height: 13px; flex: none; transition: transform var(--t-fast) ease; }
+.sw-raw[open] > summary svg { transform: rotate(90deg); }
+.sw-raw > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.sw-raw > code { display: block; padding: 0 0 14px; font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+/* A request your assistant sent: when it was sent, and its expiry, red within two days. */
+.sentrow .pdate.soon { color: var(--flag); font-weight: 600; }
+.why { display: flex; align-items: flex-start; gap: 12px; }
+.why > svg.agent { width: 34px; height: 34px; flex: none; }
+.perm-purpose.bubble { border-radius: 4px 16px 16px 16px; display: grid; gap: 4px; }
+.perm-purpose.bubble small { font-size: 12.5px; color: var(--muted); }
+
+/* Home: the deadline with its calendar, the kind beside what is asked. */
+.srow.xrow > .xf .due { display: inline-flex; align-items: center; gap: 5px; }
+.srow.xrow > .xf .due svg { width: 13px; height: 13px; }
+.srow .t > .sen .ask { display: block; font-size: 13.5px; color: var(--muted); }
+.srow .t > .sen .ask svg { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; }
+.srow > .acct-tile.lg { margin: 0; }
+/* Inside a page header every span is muted by default; these keep their colour. */
+.pd-h .t .hline .soon, .pd-h .t .perm-head .soon { color: var(--flag); font-weight: 600; }
+.pd-h .t .achip .aname { color: var(--ink); }
+.pd-h .t .amb-t { color: var(--warn); }
+
+/* What a permission shares, drawn: a thumbnail of the whole item. */
+.ptw { position: relative; display: inline-flex; flex: none; line-height: 0; vertical-align: middle; }
+.pt { display: block; }
+.pt .frame { fill: var(--surface); stroke: color-mix(in srgb, var(--muted) 45%, transparent); stroke-width: 1; }
+.pt .on { fill: var(--ink); opacity: .62; }
+.pt .off { fill: var(--muted); opacity: .16; }
+.ptstack { padding: 3px 5px 0 0; }
+.ptstack .pt { position: relative; z-index: 1; }
+.ptback { position: absolute; left: 5px; top: 0; width: 24px; height: 17px; box-sizing: border-box; border-radius: 3px; border: 1px solid color-mix(in srgb, var(--muted) 45%, transparent); background: var(--surface); }
+.srow.prow3 .psub.pshape { display: flex; align-items: center; gap: 8px; }
+.srow.prow3 .psub.pshape > .tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* On a phone the standing line may wrap; spacing instead of dots keeps a wrapped line from starting with one. */
+@media (max-width: 560px) {
+  .hline { column-gap: 12px; }
+  .hline > * + *::before { display: none; }
+}
+
+/* A request on its own page, the twin of a permission's page: the sentence
+   and deadline sit on the sea, why they asked is their assistant's bubble,
+   and each part is a line with its name, a quiet value and a lagoon tick. */
+.req-head.perm-title { display: flex; align-items: flex-start; background: none; box-shadow: none; border-radius: 0; padding: 0 2px; }
+.req-head .nm { font-size: 24px; }
+.req-head .hline { margin-top: 2px; }
+.req-why { margin-top: -6px; }
+.req-acct { justify-content: space-between; }
+.req-acct .from { display: inline-flex; align-items: center; gap: 9px; min-width: 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+.req-acct .from.muted { color: var(--muted); font-weight: 400; }
+.req-acct .from .acct-tile { width: 22px; height: 22px; font-size: 11px; border-radius: 6px; }
+.req-acct select { font-weight: 600; text-overflow: ellipsis; min-width: 0; }
+.req-acct select.one { appearance: none; pointer-events: none; }
+.req-acct .ptw .pt { width: 36px; height: 26px; }
+.req-sec > h2 .tag { background: none; padding: 0; font-weight: 500; font-size: 12.5px; }
+.req .part { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 10px 0; }
+.req .part .pl { grid-column: 1; color: var(--ink); font-size: 14px; }
+.req .part .pv { grid-column: 1; gap: 2px; color: var(--muted); font-size: 13.5px; }
+.req .part .pv .strong { font-weight: 400; }
+.req .part .pf { background: none; border-radius: 0; padding: 0; font-size: 12.5px; color: color-mix(in srgb, var(--ink) 72%, var(--muted)); }
+.req .part .pc, .req .part .pn { grid-column: 2; grid-row: 1 / span 2; }
+.req .part input[type="checkbox"] { border-color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.req .part input[type="checkbox"]:checked { background: var(--lagoon); border-color: var(--lagoon); }
+.req .part input[type="checkbox"]:checked::after { border-color: var(--on-lagoon); }
+.req .part.off .pv > span:first-child { text-decoration: none; }
+.req-chips .chip { background: none; padding: 0; border-radius: 0; color: var(--muted); }
+.req-opt textarea { text-align: left; }
+.req input[type="radio"], .req input[type="checkbox"] { accent-color: var(--lagoon); }
+.acrow .ac-line a { color: var(--lagoon); }
+@media (max-width: 560px) {
+  .req .part { grid-template-columns: minmax(0, 1fr) auto; }
+  .req-head .nm { font-size: 21px; }
+}
+.choice-row input:checked { border-color: var(--lagoon); }
+.choice-row b { font-weight: 500; }
+/* An example event's place, guests and link, each after its icon. */
+.xcard .xi { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: 13.5px; }
+.xcard .xi li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.xcard .xi svg { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--muted); }
+.req-acct .ptw .pt { width: 30px; height: 21px; }
+/* A sender is an address: an @ on a quiet disc, never a person's island. */
+.xcard .ini { background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted); }
+.xcard .ini svg { width: 14px; height: 14px; }
+a.kind-badge { display: block; border-radius: 16px; }
+a.kind-badge:focus-visible { outline: 2px solid var(--lagoon); outline-offset: 3px; }
+/* Page headers mute every span; an account tile keeps its mark and plug. */
+.pd-h .t .acct-tile.p-google { color: #4285F4; } .pd-h .t .acct-tile.p-microsoft { color: #0F6CBD; } .pd-h .t .acct-tile.p-apple { color: #3693F3; }
+.pd-h .t .acct-tile.p-notion, .pd-h .t .acct-tile.p-other { color: #1E2A31; }
+.pd-h .t .acct-tile .plug { color: #FFFFFF; }
+.pd-h .t .acct-tile { font-size: 9px; }
+/* Sentence case everywhere: no all-caps labels. */
+.wk-t h2, .rc-count, .sec-t, .dc .kind { text-transform: none; letter-spacing: 0; }
+.wk-t h2 { font-size: 13.5px; font-weight: 500; }
+.meter > i, .meter > span { background: color-mix(in srgb, var(--lagoon) 55%, transparent); }
+/* A share link: the link icon in a lagoon circle. */
+.lk-ic.link { width: 36px; height: 36px; border-radius: 50%; background: var(--lagoon); color: var(--on-lagoon); }
+.lk-ic.link svg { width: 18px; height: 18px; }
+.srow .r .st svg { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; }
+/* Badges read as quiet words, never tinted pills. */
+.bdg, .bdg.red, .bdg.amb, .bdg.blue { background: none; padding: 0; height: auto; border-radius: 0; color: var(--muted); font-weight: 400; font-size: 13px; }
+.bdg.red { color: var(--flag); font-weight: 600; }
+.bdg.amb { color: var(--warn); }
+.bdg.red.strong { background: none; color: var(--flag); }
+.bdgs { column-gap: 12px; }
+/* Links, each with the link icon in a lagoon circle. */
+.item.noi.lnk-item, .pd .gcard .item.noi.lnk-item { grid-template-columns: 36px minmax(0, 1fr) auto auto; }
+@media (max-width: 860px) {
+  .flat-list .item.noi.lnk-item, .item.noi.lnk-item, .pd .gcard .item.noi.lnk-item { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .item.noi.lnk-item > .lk-ic { grid-row: 1 / span 2; }
+  .item.noi.lnk-item .rt { grid-area: 2 / 2; }
+  .item.noi.lnk-item > :last-child { grid-area: 1 / 3 / span 2; }
+}
+/* An account tile keeps its mark and plug inside muted lines. */
+.acct-tile.p-google .acct-l { color: #4285F4; } .acct-tile.p-microsoft .acct-l { color: #0F6CBD; } .acct-tile.p-apple .acct-l { color: #3693F3; }
+.acct-tile.p-notion .acct-l, .acct-tile.p-other .acct-l { color: #1E2A31; }
+/* A location device: a pin, not the first letter of its name. */
+.acct-tile.p-device .acct-l { color: var(--lagoon); display: grid; place-items: center; }
+.acct-tile.p-device .acct-l svg { width: 62%; height: 62%; }
+.acct-tile .plug svg { color: #FFFFFF; }
+.srow .t .d:has(> .atok), .srow .t .d:has(> .acct-from) { overflow: visible; }
+.acct-from .atok, .d > .atok { padding-bottom: 2px; }
+.st.pill, .st.red.pill, .st.amb.pill { background: none; padding: 0; border-radius: 0; }
+.st.red.pill { font-weight: 600; }
+

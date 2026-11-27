@@ -1,0 +1,23 @@
+{
+  "name": "@embassys/node",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Embassy's Docker image: the Node server and its one-off commands, built on @embassys/runtime-node.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vp build",
+    "test": "vp test",
+    "start": "node dist/server.mjs"
+  },
+  "dependencies": {
+    "@embassys/runtime-node": "workspace:*",
+    "@embassys/server": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

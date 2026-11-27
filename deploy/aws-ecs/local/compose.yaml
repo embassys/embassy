@@ -1,0 +1,77 @@
+# The ECS tasks on one machine, for deploy/aws-ecs/local/check.sh: the same
+# image, commands and settings as the task definitions (setup to completion
+# first, as the deploy runs it), against a Postgres
+# that, like RDS with rds.force_ssl, accepts only TLS connections, with a
+# certificate from a local certificate authority mounted where the image keeps
+# AWS's RDS bundle. check.sh creates the certificates and passwords.
+name: embassy-ecs-local
+
+x-image: &image
+  image: embassy-ecs-local:check
+  read_only: true
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: embassy_admin
+      POSTGRES_PASSWORD: ${ADMIN_PASSWORD:?run check.sh}
+      POSTGRES_DB: embassy
+    volumes:
+      - ${CERTS:?run check.sh}:/certs:ro
+    # Postgres wants its key owned by its own user; the mounted copy is not.
+    entrypoint:
+      - bash
+      - -c
+      - >-
+        install -o postgres -m 600 /certs/server.key /tmp/server.key &&
+        install -o postgres -m 644 /certs/server.crt /tmp/server.crt &&
+        install -o postgres -m 644 /certs/pg_hba.conf /tmp/pg_hba.conf &&
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt
+        -c ssl_key_file=/tmp/server.key -c hba_file=/tmp/pg_hba.conf
+        -c ssl_min_protocol_version=TLSv1.2 -c password_encryption=scram-sha-256
+    networks:
+      default:
+        # A second name the certificate does not cover.
+        aliases: [db-unnamed]
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'embassy_admin', '-d', 'embassy']
+      interval: 2s
+      retries: 30
+
+  setup:
+    <<: *image
+    command: ['node', 'server.mjs', 'setup-database']
+    environment:
+      DATABASE_ADMIN_URL: postgres://embassy_admin@${DB_HOST:-db}:5432/embassy?sslmode=verify-full&sslrootcert=/app/certs/rds-global-bundle.pem
+      EMBASSY_APP_ROLE: embassy_app
+      PGPASSWORD: ${ADMIN_PASSWORD}
+      EMBASSY_APP_ROLE_PASSWORD: ${APP_PASSWORD:?run check.sh}
+    volumes:
+      - ${CERTS}/${CA_FILE:-ca.crt}:/app/certs/rds-global-bundle.pem:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  server:
+    <<: *image
+    environment:
+      PORT: '3000'
+      DATABASE_URL: postgres://embassy_app@db:5432/embassy?sslmode=verify-full&sslrootcert=/app/certs/rds-global-bundle.pem
+      PGPASSWORD: ${APP_PASSWORD}
+      EMBASSY_SECRET: ${EMBASSY_SECRET:?run check.sh}
+    volumes:
+      - ${CERTS}/ca.crt:/app/certs/rds-global-bundle.pem:ro
+    ports:
+      - 127.0.0.1:${PORT:-38770}:3000
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  jobs:
+    <<: *image
+    profiles: [jobs]
+    command: ['node', 'server.mjs', 'run-jobs']
+    environment:
+      # Plain HTTP inside this network; on AWS it is the domain over HTTPS.
+      EMBASSY_JOBS_URL: http://server:3000/jobs/run

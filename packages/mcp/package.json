@@ -1,0 +1,51 @@
+{
+  "name": "@embassys/mcp",
+  "version": "0.50.0",
+  "description": "The MCP server: tools generated from connector capabilities, served statelessly.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/embassys/embassy.git",
+    "directory": "packages/mcp"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "test": "vp test",
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@embassys/card": "workspace:*",
+    "@embassys/connector-sdk": "workspace:*",
+    "@embassys/core": "workspace:*",
+    "@embassys/storage": "workspace:*",
+    "@modelcontextprotocol/server": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@embassys/card-host": "workspace:*",
+    "@embassys/connector-device": "catalog:",
+    "@embassys/connector-google": "catalog:",
+    "@embassys/people": "workspace:*",
+    "@embassys/storage-postgres": "workspace:*",
+    "@modelcontextprotocol/client": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

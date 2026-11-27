@@ -1,0 +1,54 @@
+# Format, lint, types and tests for pull requests and main. Uses no secrets,
+# so it is safe on pull requests from forks. While the repository is private
+# every job is skipped, so it costs no Actions minutes (D18, D85); the full
+# check, builds included, is still `bash scripts/check.sh` (docs/testing.md).
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: privacy
+        env:
+          PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
+          PRIVACY_WORDS: ${{ secrets.PRIVACY_WORDS }}
+        run: bash scripts/privacy-check.sh
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: install
+        run: pnpm install --frozen-lockfile
+      - name: browser
+        # The card and web app tests render in Chromium.
+        run: pnpm --filter @embassys/card-host exec playwright-core install --with-deps chromium
+      - name: format, lint, types
+        run: pnpm exec vp check
+      - name: tests
+        run: pnpm exec vp test
+      - name: aws-ecs
+        # The CDK app is outside the workspace, with its own lockfile.
+        run: |
+          pnpm --dir deploy/aws-ecs install --frozen-lockfile
+          pnpm --dir deploy/aws-ecs run check

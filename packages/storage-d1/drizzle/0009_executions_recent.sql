@@ -1,0 +1,1 @@
+CREATE INDEX `executions_recent` ON `executions` (`holder_id`,`client_id`,`owner_id`,`capability`,`created_at`);

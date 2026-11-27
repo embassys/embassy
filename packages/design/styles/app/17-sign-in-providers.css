@@ -1,0 +1,5 @@
+/* Sign-in with Google and with Apple (D190): each button shows its provider's
+   mark before "Continue with", as Google's and Apple's guidelines ask. */
+.b[data-provider="google"], .b[data-provider="apple"] { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 240px; }
+.b .provider-logo { width: 18px; height: 18px; flex: none; }
+.tile-av .provider-logo { width: 20px; height: 20px; }

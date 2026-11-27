@@ -1,0 +1,199 @@
+/* ------------------------------------------------------------ calm, round 2
+   One anatomy for every list row (2026-10-04): a lead (avatar, icon or time),
+   the text, then either a status and a chevron, or a footer with the row's
+   button at the bottom right. Long names stay on one line and end in an
+   ellipsis, a "· @username" gives way first, a description takes up to two
+   lines, and the status never squeezes the name. Lists are size containers:
+   when one is narrow, the status moves under the description in every row of
+   that list, so the rows still match. */
+.slist, .hlist { container: rows / inline-size; }
+ul.slist { list-style: none; margin: 0; padding: 0; }
+
+.srow { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 14px; grid-template-areas: "lead t r go"; column-gap: 14px; row-gap: 0; align-items: center; padding: 14px 18px; }
+.srow > .av, .srow > .tile-av, .srow > svg.agent, .srow > .lk-ic, .srow > .when { grid-area: lead; }
+.srow > svg.agent { width: 36px; height: 36px; }
+.srow > .t { grid-area: t; }
+.slist .srow > .r { grid-area: r; display: flex; flex-direction: column; align-items: flex-end; justify-items: end; gap: 3px; }
+.slist .srow > .r:empty { display: none; }
+.slist .srow > .go, .slist .srow > .chev { grid-area: go; }
+.srow > .meter { grid-area: m; }
+.srow.userow { grid-template-columns: 36px minmax(0, 1fr) auto auto 14px; grid-template-areas: "lead t m r go"; }
+.srow.use { grid-template-columns: 58px minmax(0, 1fr) auto 14px; }
+.srow > .when { align-self: start; padding-top: 1px; font-size: 13.5px; color: var(--muted); font-feature-settings: "tnum"; }
+
+/* Rows with a button: the footer holds what is left to say (when it was
+   sent, when to decide by, a status) and the button at the bottom right. */
+.srow.xrow { grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-areas: "lead t f"; align-items: start; column-gap: 14px; }
+.srow.xrow > .xf { grid-area: f; align-self: end; display: flex; align-items: center; justify-content: flex-end; gap: 8px 14px; flex-wrap: wrap; }
+.srow.xrow > .xf .b { white-space: nowrap; }
+.srow.xrow > .xf .b.sm { padding: 7px 14px; font-size: 13.5px; }
+.srow.xrow > .xf .due { font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+.srow.xrow > .xf .due.soon { color: var(--flag); font-weight: 500; }
+.srow.xrow:not(.linked):hover { background: transparent; }
+.linked .xf .b:not(.stretch), .linked .xf .lnk { position: relative; z-index: 1; }
+/* Accounts keep their actions and status under the text at every width. */
+.srow.xrow.acrow { grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: "lead t" ". f"; row-gap: 10px; }
+.srow.xrow.acrow > .xf { justify-content: flex-end; }
+
+/* The text: name line, description, purpose. */
+.srow .t { display: grid; gap: 2px; min-width: 0; line-height: 1.35; }
+.srow .t span { overflow: visible; white-space: normal; text-overflow: clip; }
+.srow .t > .nm { display: flex; align-items: baseline; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; color: var(--ink); font-size: 15px; }
+.srow .t > .nm > b, .srow .t > .nm > h3, .srow .t > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; color: var(--ink); }
+.srow .t > .nm > .h { flex: 0 10000 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 400; color: var(--muted); }
+.srow .t > .d, .srow .t > span:not([class]), .srow .t > .ac-line { font-size: 13.5px; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: break-word; }
+.srow .t > .d.full { display: block; -webkit-line-clamp: none; }
+/* Which of your accounts a permission reads from: one line, a long address ends in an ellipsis. */
+.srow .t > .d.acct-from { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.srow .t > .d.q { color: var(--muted); }
+.srow .t > .d code { font-size: 12px; overflow-wrap: anywhere; }
+/* A sentence that starts with who reads as a sentence: a long name wraps in
+   full, since cutting it mid-sentence ("Maximilian Feat… ’s assistant")
+   reads badly. Name-only rows shorten instead. */
+.srow .t > .sen { font-size: 15px; line-height: 1.4; color: var(--ink); overflow-wrap: break-word; }
+.srow .t .who { font-weight: 600; }
+.srow.use .t > .sen { font-size: 14.5px; }
+.srow.use .t .who { font-weight: 500; }
+
+/* Narrow lists: the status goes under the description in every row. */
+@container rows (max-width: 520px) {
+  .srow { grid-template-columns: 36px minmax(0, 1fr) 14px; grid-template-areas: "lead t go" "lead r go"; column-gap: 12px; padding: 12px 14px; }
+  .slist .srow > .r { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 10px; margin-top: 5px; }
+  .srow.userow { grid-template-columns: 36px minmax(0, 1fr) 14px; grid-template-areas: "lead t go" "lead r go"; }
+  .srow.userow > .meter { display: none; }
+  .srow.use { grid-template-columns: 50px minmax(0, 1fr) 14px; }
+  .srow.xrow { grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: "lead t" ". f"; row-gap: 10px; }
+  .srow.xrow > .xf { justify-content: space-between; }
+  .srow.xrow > .xf > :only-child { margin-left: auto; }
+  .slist > .pnote { margin-top: -6px; padding: 0 14px 12px 62px; }
+}
+
+/* "Show N more" rows, whether a button, a link or a list item's button. */
+.slist > a.grp-more, .grp-more-li > .grp-more { display: block; width: 100%; margin: 0; border-radius: 0; text-align: left; font: 500 14px var(--f-ui); color: var(--focus); background: none; border: 0; border-top: 1px solid var(--line); padding: 13px 18px; cursor: pointer; text-decoration: none; }
+.slist > .grp-more { color: var(--focus); font-weight: 500; }
+.grp-more-li { list-style: none; }
+
+/* Text links and selected accents take the brand sea blue, not underlined ink. */
+.lnk, .gnote a, .pnote a, .acrow .ac-line a, .facts dd a, .pd-h .sub a, .notice a, .hsec-h .lnk { color: var(--focus); text-decoration: none; }
+.lnk:hover, .gnote a:hover, .pnote a:hover, .acrow .ac-line a:hover, .facts dd a:hover, .pd-h .sub a:hover, .notice a:hover { color: var(--focus); text-decoration: underline; text-underline-offset: 3px; }
+.lnk.danger, .gh .lnk.danger { color: var(--ink); }
+.gnote a { white-space: nowrap; }
+
+/* Home: Needs you, This week, Accounts and assistants. */
+.hsec-h { display: flex; align-items: baseline; gap: 12px; margin: 0 2px; min-width: 0; }
+.hsec-h h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+.hsec-h .lnk { margin-left: auto; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.home .vh { margin-bottom: 6px; }
+.home .vh + .hsec { margin-top: 14px; }
+.home-week { margin-top: 0; align-items: center; padding: 18px 22px; gap: 14px 24px; }
+.home-week .wk-t b { font-size: 30px; }
+.home-week .wk-t span { font-size: 14.5px; }
+.home-week .amb-t { font-weight: 500; }
+.home-week .wbars.labelled { height: 72px; gap: 8px; }
+.home-week .wbars.labelled .wcol { width: 16px; }
+.wk-load { color: var(--muted); font-size: 14px; }
+@media (max-width: 600px) {
+  .home-week { padding: 16px 18px; }
+  .home-week .wbars.labelled { width: 100%; justify-content: space-between; }
+}
+
+/* Titles: the words, then their small drawing, on one line. */
+.vh h1 { flex-wrap: nowrap; }
+.vh h1 .tt { flex: 0 1 auto; min-width: 0; overflow-wrap: break-word; }
+@media (max-width: 560px) {
+}
+
+/* A permission's page: who and until when, then what it lets them see. */
+.perm-head { display: grid; gap: 10px; justify-items: start; }
+.perm-head > .pnote { margin: 0; }
+.sees-card { padding: 2px 20px; }
+.sees-card .facts { margin: 0; }
+.sees-card .facts > div { grid-template-columns: 104px minmax(0, 1fr); align-items: start; padding: 13px 0; min-height: 0; }
+.sees-card .facts dt { padding-top: 1px; font-size: 13.5px; }
+.sees-card .facts dd { font-size: 14.5px; display: block; overflow-wrap: break-word; }
+.lim-words { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.lim-words li { display: flex; align-items: flex-start; gap: 9px; min-width: 0; overflow-wrap: anywhere; }
+.lim-words svg { width: 15px; height: 15px; flex: none; margin-top: 3px; color: var(--muted); }
+.parts-dd { display: grid !important; gap: 6px; }
+.parts-dd .perm-scope { padding: 0; }
+.parts-words { font-size: 13.5px; color: var(--muted); }
+.perm-purpose { color: var(--ink); background: var(--land); border-radius: 16px; box-shadow: var(--sh-card); padding: 14px 18px; font-size: 15px; }
+.pd .perm-end { display: flex; }
+.perm-check { margin: 0; font-size: 14.5px; color: var(--ink); padding: 0 2px; }
+@media (max-width: 600px) {
+  .sees-card { padding: 2px 16px; }
+  .sees-card .facts > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+/* Activity digests: a stopped use keeps its sentence in ink; only the
+   Stopped label is amber. */
+.acts li.ref .m b { color: var(--ink); }
+.acts .flag { font-weight: 600; }
+.acts .m .acct-from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* An account added is a change you made, not a use: quieter than the uses around it. */
+.acts li.change .m b { font-weight: 400; overflow-wrap: anywhere; }
+.srow.use.change .sen { overflow-wrap: anywhere; }
+.dc-top .txt { min-width: 0; }
+.dc-top .txt .from-acct { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A callout's button sits at its bottom right. */
+.callout > .b { align-self: flex-end; }
+
+/* Each line of a row's text keeps to the column, so a long name shortens
+   instead of widening it; words inside a sentence keep the sentence's type. */
+.srow .t > * { min-width: 0; }
+.srow.use { grid-template-columns: 74px minmax(0, 1fr) auto 14px; }
+.srow.use > .when { align-self: center; padding: 0; white-space: nowrap; }
+@container rows (max-width: 520px) { .srow.use { grid-template-columns: 66px minmax(0, 1fr) 14px; column-gap: 10px; } }
+@container rows (max-width: 340px) { .srow.use { grid-template-columns: minmax(0, 1fr) 14px; grid-template-areas: "lead go" "t go" "r go"; } .srow.use > .when { padding-bottom: 2px; } }
+.srow .t > .sen span { font-size: inherit; color: inherit; }
+.st.amb { color: var(--warn); font-weight: 500; }
+/* What an account needs is said in full. */
+.srow .t > .ac-line { display: block; -webkit-line-clamp: none; }
+
+/* Stopped uses have the same anatomy as every other use: the time, the
+   sentence, then the amber Stopped at the start of the line under it, and
+   the chevron centred in its own column at the right, on a phone too. */
+.dg .acts li { grid-template-columns: 96px minmax(0, 1fr) 14px; }
+@media (max-width: 860px) { .dg .acts li { grid-template-columns: 70px minmax(0, 1fr) 14px; gap: 12px; } }
+.acts .go-col { align-self: center; display: grid; place-items: center; }
+.acts .stop-line .flag, .srow .t > .stop-line .st { padding: 0; margin-right: 4px; }
+.acts .m .stop-line .flag { color: var(--warn); font-size: 12.5px; }
+.srow .t > .stop-line .st.pill { font-size: 12.5px; vertical-align: 1px; }
+
+/* The band behind the floating header: the top of the sea, opaque under the
+   status bar and down to the capsule, fading out just below it, so content
+   scrolling up is never readable around the capsule. It takes no space and
+   no taps. */
+.shell > .top-band { position: fixed; top: 0; left: 0; right: 0; z-index: 15; pointer-events: none;
+  --cap-top: calc(env(safe-area-inset-top, 0px) + 10px); --cap-h: 58px;
+  height: calc(var(--cap-top) + var(--cap-h) + 32px);
+  background: linear-gradient(180deg, var(--ground) calc(var(--cap-top) + var(--cap-h)), color-mix(in srgb, var(--ground) 0%, transparent)); }
+@media (max-width: 860px) { .shell > .top-band { --cap-h: 50px; } }
+
+/* Grey shapes where content is on its way, light and dark. They shimmer
+   gently unless the reader prefers reduced motion. */
+:root { --sk: color-mix(in srgb, var(--ink) 8%, transparent); --sk-hi: color-mix(in srgb, var(--ink) 3%, transparent); }
+.sk { display: block; background: var(--sk); border-radius: 7px; }
+.sk-list .srow.sk-row { min-height: 66px; }
+.sk-list .srow.sk-row:hover { background: transparent; }
+.sk-av { width: 36px; height: 36px; border-radius: 48% 52% 45% 55% / 52% 48% 55% 45%; grid-area: lead; }
+.sk-av.tile { border-radius: 12px; }
+.sk-row .t { display: grid; gap: 8px; }
+.sk-l { height: 12px; }
+.sk-l.sm { height: 10px; }
+.w34 { width: 34%; } .w38 { width: 38%; } .w46 { width: 46%; } .w48 { width: 48%; } .w52 { width: 52%; }
+.w54 { width: 54%; } .w55 { width: 55%; } .w56 { width: 56%; } .w62 { width: 62%; } .w70 { width: 70%; }
+.sk-week { display: grid; gap: 10px; }
+.sk-fig { width: 112px; height: 22px; }
+.sk-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; height: 56px; align-items: end; margin-top: 6px; }
+.sk-bars .sk { height: 30%; border-radius: 5px 5px 3px 3px; }
+.sk-bars .sk:nth-child(2) { height: 55%; } .sk-bars .sk:nth-child(3) { height: 40%; } .sk-bars .sk:nth-child(4) { height: 75%; }
+.sk-bars .sk:nth-child(5) { height: 50%; } .sk-bars .sk:nth-child(6) { height: 65%; } .sk-bars .sk:nth-child(7) { height: 45%; }
+.sk-page { margin-top: 8px; }
+.av.sk-avatar { background: var(--sk); }
+@media (prefers-reduced-motion: no-preference) {
+  .sk { background: linear-gradient(90deg, var(--sk) 0 35%, var(--sk-hi) 50%, var(--sk) 65% 100%) 0 0 / 300% 100%; animation: sk-shimmer 1.6s linear infinite; }
+}
+@keyframes sk-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+

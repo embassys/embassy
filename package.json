@@ -1,0 +1,36 @@
+{
+  "name": "embassy",
+  "version": "0.50.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "check": "bash scripts/check.sh",
+    "dev": "vp run @embassys/cloudflare#dev",
+    "dev:init": "node scripts/dev-init.ts",
+    "deploy": "pnpm --filter @embassys/cloudflare run deploy",
+    "live": "pnpm --filter @embassys/live live"
+  },
+  "devDependencies": {
+    "@netlify/database": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.14.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "EMBASSY_SECRET": {
+        "description": "The server's master key: a random value of at least 32 characters. Make one at https://embassys.github.io/embassy/deploy-secret.html (or generate a password of 32 or more characters in your password manager), save it there, and paste it here. You need it once more, at `/setup` after the deploy. Keep it: without it the server's data cannot be opened."
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+DROP INDEX "template_executions_one_live";--> statement-breakpoint
+CREATE UNIQUE INDEX "template_executions_one_live" ON "template_executions" USING btree ("permission_id","idempotency_hash") WHERE effect = 'mutation' and status in ('pending_review', 'running', 'succeeded', 'unknown');

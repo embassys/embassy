@@ -1,0 +1,96 @@
+{
+  "accounts": [
+    {
+      "connection_id": "00000000-0000-4000-8000-000000000006",
+      "connector_display_name": "Gmail",
+      "connector_slug": "google_gmail",
+      "kind": "email",
+      "label": "owner@example.test",
+      "status": "connected"
+    }
+  ],
+  "assistants": null,
+  "attachment_downloads": false,
+  "can_change": true,
+  "can_extend": false,
+  "connection_id": "00000000-0000-4000-8000-000000000006",
+  "connection_ids": [
+    "00000000-0000-4000-8000-000000000006"
+  ],
+  "connector_display_name": "Gmail",
+  "connector_slug": "google_gmail",
+  "created_at": "2026-01-01T12:00:00Z",
+  "data_window": null,
+  "execution": null,
+  "extension_request_id": null,
+  "id": "00000000-0000-4000-8000-000000000005",
+  "last_used_at": null,
+  "narrowable_params": [],
+  "once": true,
+  "owner": {
+    "avatar_url": null,
+    "display_name": "Synthetic owner_example",
+    "handle": "owner_example",
+    "id": "00000000-0000-4000-8000-000000000002"
+  },
+  "params": {
+    "query": "from:billing@example.test"
+  },
+  "paused_reason": null,
+  "purpose": "Read emails matching a search",
+  "rate_limit": {
+    "records_per_day": 500,
+    "requests_per_hour": 30
+  },
+  "refused_7d": 0,
+  "remaining_records_today": null,
+  "requested_by_credential_id": "00000000-0000-4000-8000-000000000007",
+  "requester": {
+    "avatar_url": null,
+    "display_name": "Synthetic requester_example",
+    "handle": "user_example",
+    "id": "00000000-0000-4000-8000-000000000003"
+  },
+  "returned_fields": [
+    "attachments",
+    "body_html",
+    "body_text",
+    "cc",
+    "from",
+    "id",
+    "received_at",
+    "snippet",
+    "subject",
+    "to"
+  ],
+  "review_available": true,
+  "revoke_reason": null,
+  "revoked_at": null,
+  "revoked_by": null,
+  "scope": null,
+  "search": {
+    "join": "and",
+    "rows": [
+      {
+        "dates": null,
+        "join": "or",
+        "label": "From",
+        "rows": null,
+        "summary": null,
+        "values": [
+          {
+            "kind": "address",
+            "text": "billing@example.test"
+          }
+        ]
+      }
+    ],
+    "summary": "from billing@example.test"
+  },
+  "status": "active",
+  "template_name": "Read email matching a search",
+  "template_ref": "email.query@1",
+  "uses_7d": 0,
+  "valid_from": "2026-01-01T12:00:00Z",
+  "valid_until": "2026-01-01T12:00:00Z"
+}

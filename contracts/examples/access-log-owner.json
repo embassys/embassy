@@ -1,0 +1,34 @@
+[
+  {
+    "account": "Kai's iPhone",
+    "action": "query",
+    "bytes_returned": 100,
+    "caller_params": {},
+    "connection_id": "00000000-0000-4000-8000-000000000004",
+    "connector_slug": "envoy_location",
+    "credential_id": null,
+    "denial_reason": null,
+    "effective_query": "location.read",
+    "fields_returned": [
+      "accuracy_m",
+      "captured_at",
+      "latitude",
+      "longitude"
+    ],
+    "grant_id": "00000000-0000-4000-8000-000000000001",
+    "latency_ms": null,
+    "occurred_at": "2026-01-01T12:00:00Z",
+    "outcome": "ok",
+    "owner_user_id": "00000000-0000-4000-8000-000000000002",
+    "records_returned": 1,
+    "requester": {
+      "avatar_url": null,
+      "display_name": "Synthetic requester_example",
+      "handle": "user_example",
+      "id": "00000000-0000-4000-8000-000000000003"
+    },
+    "share_link_id": null,
+    "subject_kind": "user",
+    "trace_id": "<trace_id>"
+  }
+]

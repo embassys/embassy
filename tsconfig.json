@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": ["vite.config.ts", "scripts/**/*.ts"],
+  // A project outside the workspace, type-checked there against the packed packages (scripts/pack-check.ts).
+  "exclude": ["scripts/pack-check"]
+}

@@ -1,0 +1,154 @@
+{
+  "grants": [
+    {
+      "accounts": [
+        {
+          "connection_id": "00000000-0000-4000-8000-000000000006",
+          "connector_display_name": "Gmail",
+          "connector_slug": "google_gmail",
+          "kind": "email",
+          "label": "owner@example.test",
+          "status": "connected"
+        }
+      ],
+      "attachment_downloads": false,
+      "can_change": true,
+      "connection_id": "00000000-0000-4000-8000-000000000006",
+      "connection_ids": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "connector": "google_gmail",
+      "data_window": null,
+      "grant_id": "00000000-0000-4000-8000-000000000005",
+      "last_used_at": null,
+      "nickname": null,
+      "once": true,
+      "owner": {
+        "display_name": "Synthetic owner_example",
+        "handle": "owner_example",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "target": "user:00000000-0000-4000-8000-000000000002"
+      },
+      "params": {
+        "query": "from:billing@example.test"
+      },
+      "paused_reason": null,
+      "purpose": "Read emails matching a search",
+      "refused_7d": 0,
+      "remaining_records_today": 500,
+      "requester": {
+        "display_name": "Synthetic requester_example",
+        "handle": "user_example",
+        "id": "00000000-0000-4000-8000-000000000003",
+        "target": "user:00000000-0000-4000-8000-000000000003"
+      },
+      "returned_fields": [
+        "attachments",
+        "body_html",
+        "body_text",
+        "cc",
+        "from",
+        "id",
+        "received_at",
+        "snippet",
+        "subject",
+        "to"
+      ],
+      "review_available": true,
+      "review_requirements": {
+        "before_release": false
+      },
+      "revoke_reason": null,
+      "revoked_at": null,
+      "scope": null,
+      "search": {
+        "join": "and",
+        "rows": [
+          {
+            "join": "or",
+            "label": "From",
+            "values": [
+              {
+                "kind": "address",
+                "text": "billing@example.test"
+              }
+            ]
+          }
+        ],
+        "summary": "from billing@example.test"
+      },
+      "status": "active",
+      "template": "email.query@1",
+      "template_name": "Read email matching a search",
+      "usable_by_this_agent": false,
+      "uses_7d": 0,
+      "valid_from": "2026-01-01T12:00:00+00:00",
+      "valid_until": "2026-01-01T12:00:00+00:00"
+    },
+    {
+      "accounts": [
+        {
+          "connection_id": "00000000-0000-4000-8000-000000000004",
+          "connector_display_name": "Your location",
+          "connector_slug": "envoy_location",
+          "kind": "location",
+          "label": "Kai's iPhone",
+          "status": "connected"
+        }
+      ],
+      "attachment_downloads": false,
+      "can_change": true,
+      "connection_id": "00000000-0000-4000-8000-000000000004",
+      "connection_ids": [
+        "00000000-0000-4000-8000-000000000004"
+      ],
+      "connector": "envoy_location",
+      "data_window": null,
+      "grant_id": "00000000-0000-4000-8000-000000000001",
+      "last_used_at": "2026-01-01T12:00:00+00:00",
+      "nickname": null,
+      "once": false,
+      "owner": {
+        "display_name": "Synthetic owner_example",
+        "handle": "owner_example",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "target": "user:00000000-0000-4000-8000-000000000002"
+      },
+      "params": {},
+      "paused_reason": null,
+      "purpose": "See where you are now",
+      "refused_7d": 0,
+      "remaining_records_today": 499,
+      "requester": {
+        "display_name": "Synthetic requester_example",
+        "handle": "user_example",
+        "id": "00000000-0000-4000-8000-000000000003",
+        "target": "user:00000000-0000-4000-8000-000000000003"
+      },
+      "returned_fields": [
+        "accuracy_m",
+        "captured_at",
+        "latitude",
+        "longitude"
+      ],
+      "review_available": true,
+      "review_requirements": {
+        "before_release": false
+      },
+      "revoke_reason": null,
+      "revoked_at": null,
+      "scope": null,
+      "search": null,
+      "status": "active",
+      "template": "location.read@1",
+      "template_name": "Read your location",
+      "usable_by_this_agent": false,
+      "uses_7d": 1,
+      "valid_from": "2026-01-01T12:00:00+00:00",
+      "valid_until": null
+    }
+  ],
+  "next_cursor": null,
+  "role": "owner",
+  "saved_links": []
+}

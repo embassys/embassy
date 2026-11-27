@@ -1,0 +1,1 @@
+ALTER TABLE `oauth_consent` ADD `redirect_uri` text;

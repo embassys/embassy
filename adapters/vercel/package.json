@@ -1,0 +1,27 @@
+{
+  "name": "@embassys/vercel",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Embassy on Vercel: one Node function with Postgres storage (Neon from the deploy button).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vp build",
+    "test": "vp test",
+    "vercel-build": "node ../../scripts/secret-check.ts && vp build && node ../../packages/storage-postgres/scripts/migrate.ts"
+  },
+  "dependencies": {
+    "@embassys/runtime-node": "workspace:*",
+    "@vercel/functions": "catalog:"
+  },
+  "devDependencies": {
+    "@embassys/auth": "workspace:*",
+    "@embassys/server": "workspace:*",
+    "@embassys/storage-postgres": "workspace:*",
+    "@types/node": "catalog:",
+    "hono": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@embassys/example-custom-host",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An example host of one's own: Embassy on Node and Postgres with a rate limit, a cache, health events, a route and a connector of its own.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vp build",
+    "test": "vp test",
+    "start": "node dist/server.mjs"
+  },
+  "dependencies": {
+    "@embassys/connector-sdk": "workspace:*",
+    "@embassys/core": "workspace:*",
+    "@embassys/runtime-node": "workspace:*",
+    "@embassys/server": "workspace:*",
+    "@embassys/storage": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@embassys/storage-postgres": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

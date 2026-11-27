@@ -1,0 +1,96 @@
+[
+  {
+    "agent_client_id": "https://agent.example/client.json",
+    "agent_name": "Connected agent",
+    "connector_display_name": "Your location",
+    "connector_slug": "envoy_location",
+    "created_at": "2026-01-01T12:00:00Z",
+    "decided_at": null,
+    "decision_note": null,
+    "expires_at": "2026-01-01T12:00:00Z",
+    "extends": null,
+    "grant_id": null,
+    "id": "00000000-0000-4000-8000-000000000001",
+    "owner": {
+      "avatar_url": null,
+      "display_name": "Synthetic owner_example",
+      "handle": "owner_example",
+      "id": "00000000-0000-4000-8000-000000000002"
+    },
+    "owner_chooses_expiry": true,
+    "params": {},
+    "purpose": "See where you are now",
+    "requested_data_window": null,
+    "requested_expires_at": null,
+    "requested_validity_days": 30,
+    "requester": {
+      "avatar_url": null,
+      "display_name": "Synthetic requester_example",
+      "handle": "user_example",
+      "id": "00000000-0000-4000-8000-000000000003"
+    },
+    "scope": null,
+    "search": null,
+    "status": "pending",
+    "summary": "Read your location",
+    "template_name": "Read your location",
+    "template_ref": "location.read@1"
+  },
+  {
+    "agent_client_id": "https://agent.example/client.json",
+    "agent_name": "Connected agent",
+    "connector_display_name": "Gmail",
+    "connector_slug": "google_gmail",
+    "created_at": "2026-01-01T12:00:00Z",
+    "decided_at": null,
+    "decision_note": null,
+    "expires_at": "2026-01-01T12:00:00Z",
+    "extends": null,
+    "grant_id": null,
+    "id": "00000000-0000-4000-8000-000000000005",
+    "owner": {
+      "avatar_url": null,
+      "display_name": "Synthetic owner_example",
+      "handle": "owner_example",
+      "id": "00000000-0000-4000-8000-000000000002"
+    },
+    "owner_chooses_expiry": true,
+    "params": {
+      "query": "from:billing@example.test"
+    },
+    "purpose": "Read emails matching a search",
+    "requested_data_window": null,
+    "requested_expires_at": null,
+    "requested_validity_days": 30,
+    "requester": {
+      "avatar_url": null,
+      "display_name": "Synthetic requester_example",
+      "handle": "user_example",
+      "id": "00000000-0000-4000-8000-000000000003"
+    },
+    "scope": null,
+    "search": {
+      "join": "and",
+      "rows": [
+        {
+          "dates": null,
+          "join": "or",
+          "label": "From",
+          "rows": null,
+          "summary": null,
+          "values": [
+            {
+              "kind": "address",
+              "text": "billing@example.test"
+            }
+          ]
+        }
+      ],
+      "summary": "from billing@example.test"
+    },
+    "status": "pending",
+    "summary": "Read email matching a search (query=from:billing@example.test)",
+    "template_name": "Read email matching a search",
+    "template_ref": "email.query@1"
+  }
+]

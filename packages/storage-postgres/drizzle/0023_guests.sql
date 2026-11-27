@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "guest" boolean DEFAULT false;

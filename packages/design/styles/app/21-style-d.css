@@ -1,0 +1,246 @@
+/* ------------------------------------------------------------- style D (D219)
+   The design language of 2026-11-08: quiet, native, and the shapes say
+   what a thing is. Neutral grey ground and solid white groups, as the
+   phones' inset lists; ink for the one main action; the system's own
+   font. Shape is the kind (a person is a squircle, an agent an arch, a
+   connector a neutral tile, a permission a ticket, a server a circle) and
+   strong colour is a state only: red a deadline, lime where you are, amber
+   something to sign in to again. Pastels are only decoration on avatars,
+   and agents are pink. On a wide screen the places are in a sidebar, as in
+   the Mac app; on a phone they stay in the bar at the bottom. */
+:root {
+  --f-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  --f-disp: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  --f-label: var(--f-ui);
+  --ground: #EDEEF2; --ground-deep: #EDEEF2; --sea: none;
+  --land: #FFFFFF; --surface: #FFFFFF; --raised: #FFFFFF;
+  --ink: #111216; --muted: #6B6E78; --line: #E2E3E8; --soft: #EFF0F3; --sep: rgba(17, 18, 22, .12);
+  --lagoon: #111216; --lagoon-soft: #E8E9EE; --on-lagoon: #FFFFFF; --accent-solid: #111216; --accent: #111216; --focus: #3A3C45;
+  --flag: #E5392A; --flag-soft: #FDE8E5;
+  --warn: #9A5B00; --warn-soft: #FDF0D8;
+  --lime: #D7F37A; --here: #E4F5A8; --on-here: #111216;
+  --agent: #FFB8D2; --graphite: #3A3C45; --on-graphite: #FFFFFF;
+  --a1: #8FD8FF; --a2: #A9E5C2; --a3: #F7D58C; --a4: #C9B8FF; --a5: #D6D8DF;
+  --glass: #FFFFFF; --glass-edge: transparent;
+  --sh-card: none;
+  --sh-float: 0 0 0 .5px rgba(17, 18, 22, .1), 0 18px 40px -18px rgba(17, 18, 22, .28);
+  --hover: rgba(17, 18, 22, .045); --press: rgba(17, 18, 22, .09);
+  --bar: #C9B8FF; --bar-today: #111216;
+  --side-w: 248px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0E0F12; --ground-deep: #0E0F12;
+    --land: #1B1C21; --surface: #232429; --raised: #26272D;
+    --ink: #F3F3F6; --muted: #9C9EA8; --line: #2C2D34; --soft: #26272D; --sep: rgba(255, 255, 255, .1);
+    --lagoon: #F3F3F6; --lagoon-soft: #2B2C33; --on-lagoon: #111216; --accent-solid: #F3F3F6; --accent: #F3F3F6; --focus: #C9CBD3;
+    --flag: #FF5B4D; --flag-soft: #3A1E1B;
+    --warn: #F2C14E; --warn-soft: #33290F;
+    --here: rgba(215, 243, 122, .18); --on-here: #E3F59B;
+    --graphite: #C9CBD3; --on-graphite: #111216;
+    --a1: #7FC9F0; --a2: #93D4AE; --a3: #E9C57A; --a4: #B9A5FF; --a5: #A9ACB6;
+    --glass: #1B1C21;
+    --sh-float: 0 0 0 .5px rgba(255, 255, 255, .12), 0 22px 48px -20px rgba(0, 0, 0, .8);
+    --hover: rgba(255, 255, 255, .05); --press: rgba(255, 255, 255, .1);
+    --bar: #B9A5FF; --bar-today: #F3F3F6;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0E0F12; --ground-deep: #0E0F12;
+  --land: #1B1C21; --surface: #232429; --raised: #26272D;
+  --ink: #F3F3F6; --muted: #9C9EA8; --line: #2C2D34; --soft: #26272D; --sep: rgba(255, 255, 255, .1);
+  --lagoon: #F3F3F6; --lagoon-soft: #2B2C33; --on-lagoon: #111216; --accent-solid: #F3F3F6; --accent: #F3F3F6; --focus: #C9CBD3;
+  --flag: #FF5B4D; --flag-soft: #3A1E1B;
+  --warn: #F2C14E; --warn-soft: #33290F;
+  --here: rgba(215, 243, 122, .18); --on-here: #E3F59B;
+  --graphite: #C9CBD3; --on-graphite: #111216;
+  --a1: #7FC9F0; --a2: #93D4AE; --a3: #E9C57A; --a4: #B9A5FF; --a5: #A9ACB6;
+  --glass: #1B1C21;
+  --sh-float: 0 0 0 .5px rgba(255, 255, 255, .12), 0 22px 48px -20px rgba(0, 0, 0, .8);
+  --hover: rgba(255, 255, 255, .05); --press: rgba(255, 255, 255, .1);
+  --bar: #B9A5FF; --bar-today: #F3F3F6;
+}
+
+/* Ground and type. */
+html { background: var(--ground); }
+body, .vh h1, .rq-title, h1, h2, h3 { font-family: var(--f-ui); }
+.vh h1, .main .vh h1 { font-size: clamp(28px, 3.2vw, 34px); font-weight: 700; letter-spacing: -.025em; }
+.shell > .top-band { display: none; }
+
+/* Groups: solid, flat, no glass and no shadow, as an inset list. */
+.slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card, .req-head, .req-group, .xcard, .perm-purpose, .req-note {
+  background: var(--land); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card, .req-head, .req-group, .xcard, .perm-purpose, .req-note) { background: var(--land); box-shadow: none; }
+}
+:root[data-theme="dark"] :is(.slist, .gcard, .dc, .ccard, .pd .grp, .pd .dg, .pane, .callout, .card, .req-head, .req-group, .xcard, .perm-purpose, .req-note) { background: var(--land); box-shadow: none; }
+:is(.slist, .card, .pane) :is(.slist, .card) { background: none; }
+.empty.well { background: color-mix(in srgb, var(--land) 55%, transparent); box-shadow: none; }
+
+/* Ink for the one main action; the rest stays quiet. */
+.b.primary { background: var(--ink); border-color: var(--ink); color: var(--on-lagoon); }
+.b.primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--ground)); border-color: transparent; }
+.req-bar .acts.pair > .b.primary { box-shadow: none; }
+.b.tint { background: var(--lagoon-soft); color: var(--ink); }
+.b { border-color: var(--line); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-lagoon); }
+.seg button[aria-pressed="true"] { box-shadow: 0 0 0 .5px var(--sep), 0 1px 2px rgba(17, 18, 22, .08); }
+.sw { background: #34C759; }
+.sw[aria-pressed="false"] { background: color-mix(in srgb, var(--muted) 32%, var(--land)); }
+
+/* Counts: the places' badge is red (something waits), a section's count is ink. */
+.hsh .n { background: var(--ink); color: var(--on-lagoon); border-radius: 999px; padding: 1px 8px; font-size: 12.5px; font-weight: 700; line-height: 18px; }
+.hdue.soon, .rq-due.soon { color: var(--flag); }
+
+/* People: squircles, never islands. */
+.av, .av.isle-av { border-radius: 40% !important; box-shadow: none; color: #111216; }
+.av.isle-av.me { background: var(--ink) !important; color: var(--on-lagoon); }
+.face-b { background: none; }
+
+/* Agents: the arch, pink, with eyes that blink now and then. */
+svg.agent .body { fill: var(--agent); }
+svg.agent .look .eyes rect, svg.agent .look .happy path { fill: #111216; stroke: #111216; }
+svg.agent .look .happy path { fill: none; }
+@keyframes agent-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+svg.agent:not(.is-happy):not(.is-down) .look .eyes { transform-box: fill-box; transform-origin: center; animation: agent-blink 6s infinite; }
+@media (prefers-reduced-motion: reduce) { svg.agent .look .eyes { animation: none; } }
+.agent.agent-mark { position: relative; overflow: visible; }
+
+/* Connectors: neutral tiles, the service's mark inside. */
+.acct-tile, .tile, .rq-ic, .lead.soft, .eic { background: var(--soft); box-shadow: inset 0 0 0 .5px var(--sep); border-radius: 9px; color: var(--ink); }
+.acct-tile { background: var(--land); }
+.hadd .lead.dash, .lead.dash { border: 0; background: var(--ink); color: var(--on-lagoon); border-radius: 9px; }
+.hadd { color: var(--ink); font-weight: 600; }
+
+/* A week of use: lilac arch bars, today in ink. */
+.wbars .wcol i { background: var(--bar); border-radius: 6px 6px 2px 2px; }
+.wbars .wbar:last-child .wcol i:not(.none), .wbars .wcol i.today { background: var(--bar-today); }
+.wbars .wcol i.none { background: var(--soft); }
+
+/* A permission: a ticket, its kind's icon inside. */
+.pp-tile, .ps-row .lead, .perm-page .rq-head .rq-ic {
+  -webkit-mask: radial-gradient(circle 4px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 4px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 4px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 4px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+/* The server: a round mark in a graphite capsule. */
+.srv-btn { background: var(--graphite); color: var(--on-graphite); box-shadow: none; }
+.srv-btn .srv-name { font: 600 15px/1.2 var(--f-ui); letter-spacing: 0; color: inherit; }
+.srv-btn .srv-chev { color: currentColor; opacity: .7; }
+button.srv-btn:hover { background: color-mix(in srgb, var(--graphite) 88%, var(--ground)); }
+.srv-ic.own, .srv-ic.own:is(*) { background-image: url("/assets/app/art/server-chip.svg"); box-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .srv-btn { background: var(--graphite); box-shadow: none; } :root:not([data-theme="light"]) .srv-ic.own { background-image: url("/assets/app/art/app-icon.svg"); } }
+:root[data-theme="dark"] .srv-btn { background: var(--graphite); box-shadow: none; }
+:root[data-theme="dark"] .srv-ic.own { background-image: url("/assets/app/art/app-icon.svg"); }
+
+/* Where you are: lime. */
+.nav a[aria-current="page"], .topbar .nav a[aria-current="page"], .tabbar a[aria-current="page"] { background: var(--here); color: var(--on-here); box-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .topbar .nav a[aria-current="page"] { background: var(--here); color: var(--on-here); } }
+:root[data-theme="dark"] .topbar .nav a[aria-current="page"] { background: var(--here); color: var(--on-here); }
+.pp-list .hrow.pp-row.on { background: var(--here); }
+
+/* Chips of what a request asks for: neutral, not sand. */
+:root { --sw-chip: var(--soft); --sw-pill: var(--soft); --sw-hair: var(--line); --sw-box: transparent; --sw-inner: var(--land); --sw-inner-hair: var(--line); --sw-warm: var(--muted); --sw-warm-lead: var(--muted); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sw-chip: var(--soft); --sw-pill: var(--soft); --sw-hair: var(--line); --sw-box: transparent; --sw-inner: var(--surface); --sw-inner-hair: var(--line); --sw-warm: var(--muted); --sw-warm-lead: var(--muted); } }
+:root[data-theme="dark"] { --sw-chip: var(--soft); --sw-pill: var(--soft); --sw-hair: var(--line); --sw-box: transparent; --sw-inner: var(--surface); --sw-inner-hair: var(--line); --sw-warm: var(--muted); --sw-warm-lead: var(--muted); }
+
+/* Icons: one colour, the outline over a light fill of itself. */
+svg .duo { fill: currentColor; stroke: none; opacity: .2; }
+
+/* The header on a phone: no capsule, the server and you on the ground. */
+.topbar .nav { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.topnav .nav-ic, .acct .acct-who { display: none; }
+@media (max-width: 860px) {
+  .topbar { position: static; }
+  .appnav { padding: 6px 4px; }
+  .srvchip { margin: 0; }
+  .tabbar { background: color-mix(in srgb, var(--land) 80%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: 0 0 0 .5px var(--sep), 0 8px 24px -10px rgba(0, 0, 0, .25); border-radius: 999px; padding: 4px; }
+  .tabbar a { border-radius: 999px; }
+}
+
+/* A wide screen: the places in a sidebar, as in the Mac app. */
+@media (min-width: 861px) {
+  .shell { display: block; padding-left: var(--side-w); }
+  /* The pages before sign-in have no sidebar, so their card stays centred. */
+  .shell.sea-page { padding-left: 0; }
+  .shell > .topbar { position: fixed; z-index: 20; top: 0; bottom: 0; left: 0; width: var(--side-w); max-width: none; margin: 0; padding: 0; }
+  .topbar .nav.appnav { display: flex; flex-direction: column; align-items: stretch; gap: 0; height: 100%; padding: 14px 12px 12px; border-radius: 0; overflow: visible;
+    background: color-mix(in srgb, var(--land) 55%, var(--ground)); box-shadow: inset -.5px 0 0 var(--sep); }
+  .appnav > .srvchip { margin: 0 0 18px; justify-self: auto; }
+  .appnav > .srvchip .srv-btn { width: 100%; padding: 5px 12px 5px 5px; }
+  .appnav > .srvchip .srv-btn .srv-name { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .appnav > .brand-link { margin: 4px 8px 18px; }
+  .topnav { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin: 0; }
+  .topbar .nav .topnav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; font: 500 14.5px/1.2 var(--f-ui); color: var(--ink); }
+  .topbar .nav .topnav a .short { display: none; }
+  .topbar .nav .topnav a .long { display: inline; }
+  .topnav .nav-ic { display: block; width: 20px; height: 20px; flex: none; }
+  .topbar .nav .topnav a .n { margin-left: auto; }
+  .topbar .nav .topnav a:hover { background: var(--hover); }
+  .appnav > .acct { margin: auto 0 0; padding-top: 10px; box-shadow: inset 0 .5px 0 var(--sep); justify-self: auto; position: relative; }
+  .acct .avbtn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px; border-radius: 10px; text-align: left; }
+  .acct .avbtn:hover { background: var(--hover); }
+  .acct .avbtn .av { width: 30px; height: 30px; font-size: 13px; }
+  .acct .acct-who { display: grid; min-width: 0; line-height: 1.25; }
+  .acct .acct-who b { font-size: 13.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct .acct-who small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct .acct-menu { top: auto; bottom: calc(100% + 8px); left: 0; right: auto; }
+  .srvchip .srv-menu { top: calc(100% + 8px); }
+  .main { padding-top: 8px; }
+}
+
+/* An agent whose maker is known: the arch, its maker's mark small on the corner. */
+.agent.agent-mark { display: inline-block; position: relative; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+.agent.agent-mark > svg.agent { display: block; width: 100%; height: 100%; }
+.agent-mark .maker { position: absolute; right: -3px; bottom: -3px; width: 50%; height: 50%; border-radius: 999px; background: #FFFFFF; box-shadow: 0 0 0 2px var(--land); display: grid; place-items: center; overflow: hidden; }
+.agent-mark .maker svg { width: 66%; height: 66%; }
+.agent-mark.chatgpt .maker svg { width: 118%; height: 118%; }
+.face-b.agent > .agent-mark .maker { display: none; }
+
+/* A waiting request, laid out as a permission (D220): the kind's ticket by
+   the short title, the agent's words in a bubble beside its arch, and who
+   asks as the card's first row. */
+.rq-head .rq-kind .rq-ic {
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  width: 54px; height: 46px; border-radius: 10px; box-shadow: none; background: var(--land);
+}
+.rq-say { display: flex; align-items: flex-end; gap: 10px; margin: 14px 0 4px; }
+.rq-say .rq-face { width: 34px; height: 38px; flex: none; }
+.rq .rq-say .rq-face > .agent, .rq .rq-say .rq-face svg.agent { display: block; width: 34px; height: 38px; }
+.rq-bubble { margin: 0; padding: 9px 14px; background: var(--land); border-radius: 18px 18px 18px 5px; max-width: 60ch; }
+.rq-bubble p { margin: 0; font-size: 16px; line-height: 1.35; }
+.rq-bubble small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.rq-card .rq-asked { margin: -4px 0 12px; padding-bottom: 4px; box-shadow: inset 0 -.5px 0 var(--sep); }
+.rq-card .rq-asked .rq-row { border: 0; }
+.rq-who .rq-v { display: flex; align-items: center; gap: 10px; }
+.rq-who .rq-v .av { width: 30px; height: 30px; font-size: 13px; }
+.rq-who .rq-pn { display: grid; text-align: left; line-height: 1.2; }
+.rq-who .rq-pn small { font-size: 12.5px; color: var(--muted); }
+.rq-who .pp-checked { margin: 0; }
+
+/* At night too: the header is no capsule on a phone, and the sidebar keeps its own edge. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .topbar .nav { background: transparent; box-shadow: none; } }
+:root[data-theme="dark"] .topbar .nav { background: transparent; box-shadow: none; }
+@media (min-width: 861px) {
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .topbar .nav.appnav { background: color-mix(in srgb, var(--land) 55%, var(--ground)); box-shadow: inset -.5px 0 0 var(--sep); } }
+  :root[data-theme="dark"] .topbar .nav.appnav { background: color-mix(in srgb, var(--land) 55%, var(--ground)); box-shadow: inset -.5px 0 0 var(--sep); }
+}
+
+/* Marks drawn on the accent: its own text colour, so they keep their letter at
+   night, when the accent is light (the consent page's server, link and plug marks). */
+.lk-ic.link, .acct-tile .plug, .srv-tile, .cs-tile.srv { color: var(--on-lagoon); }
+
+/* What the earlier looks left (2026-11-21): their sand, slate and blue tints
+   are neutral, as every other tile and note, and the consent page draws the
+   agent and the server in their shapes. */
+:root { --sand: var(--soft); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sand: var(--soft); } }
+:root[data-theme="dark"] { --sand: var(--soft); }
+.notice.info { background: var(--land); color: var(--ink); box-shadow: inset 0 0 0 .5px var(--sep); }
+/* A page title's tile on the ground is the card's colour, as a permission's. */
+.tile-av.xl { background: var(--land); box-shadow: none; }
+.cs-tile.app { background: none; box-shadow: none; }
+.cs-tile.app > .agent, .cs-tile.app > svg.agent { display: block; width: 60px; height: 60px; }
+.cs-tile.srv.srv-ic { width: 60px; height: 60px; border-radius: 999px; }

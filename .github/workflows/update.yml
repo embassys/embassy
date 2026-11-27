@@ -1,0 +1,40 @@
+# Brings a copy of this repository made by a deploy button up to Embassy's
+# latest release (scripts/update.ts, D147): every day by itself, unless the
+# repository variable EMBASSY_AUTO_UPDATE is false (D179), or at once from the
+# Actions tab, where the admin page's Update now button opens it. The new
+# commit is pushed to the default branch, and the host (Cloudflare, Vercel,
+# Netlify, Render) deploys it as it deploys any push. It never runs in
+# embassys/embassy itself, or in embassys/embassy-dev, where it is made.
+name: Update Embassy
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-embassy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: ${{ github.repository != 'embassys/embassy' && github.repository != 'embassys/embassy-dev' && (github.event_name == 'workflow_dispatch' || vars.EMBASSY_AUTO_UPDATE != 'false') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Update
+        run: |
+          git config user.name 'Embassy update'
+          git config user.email 'update@users.noreply.github.com'
+          before=$(git rev-parse HEAD)
+          node scripts/update.ts
+          if [ "$(git rev-parse HEAD)" != "$before" ]; then git push origin HEAD; fi

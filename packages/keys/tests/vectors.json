@@ -1,0 +1,14 @@
+{
+  "secret": "TSBM1DPH8MBGKZRMMWFFVPHRGM4X4M7T",
+  "vouchPublicKey": "frdoB9Z6fsciE0D7AnpSzYBH-ouO4JAZFsFjB3OG8c0",
+  "lockPublicKey": "aaU_0sqfrNOCMcNvKPkkdPtk8kdUA2TXIBEVXkmxZXg",
+  "prfOutput": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "devicePublicKey": "OKsQm5sSv2AR2hHO9nAIvDrZ8niQKmbBq78IHKBSuw0",
+  "accountKey": "__79_Pv6-fj39vX08_Lx8O_u7ezr6uno5-bl5OPi4eA",
+  "rowD": "x1.kDe5hIxKdBzVPrcTzBgMKHWL4ilw4jVScR7KXX8_RHU.TP5AIJ0IY6Gl-u0b.rQzIxfvO2Q_iq2SRt0pjiKHxs7PFVwULSL-k32SPGp_iQd5GhvIdY05KkK9Q3m4w",
+  "rowK": "x1.VoORzo7YhIowcNrWlBjcXohsrQ0d8hPWVQXJO9cm_0E.fctAnoks0iBbg-8f.c0oqSFNu-X_QgKhABjhloKKBKz0rDlm1SKCpmycGxgLaZhrClCVDuIAdMoAMy9yv",
+  "rowA": "a1.A2usdI1yZIWRaUVZ.yTTLyZh4kRKucXBA3Rm201A26eejIciq0ro",
+  "deviceVouch": "hOpxNhBPISk2OAFKJTMPtmQV3XjN4fT189JOHhZqueQAO0w8wYWfsTYeaCVNZbQeXluVHChj1NHT0h3NmyBdDQ",
+  "joinCode": "442632",
+  "signInCode": "61"
+}

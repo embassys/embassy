@@ -1,0 +1,2977 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Todoist API",
+  "version": "1",
+  "description": "Four operations of the Todoist API v1 OpenAPI document (https://developer.todoist.com/api/v1/), trimmed for tests."
+ },
+ "servers": [
+  {
+   "url": "https://api.todoist.com/"
+  }
+ ],
+ "paths": {
+  "/api/v1/tasks": {
+   "get": {
+    "tags": [
+     "Tasks"
+    ],
+    "summary": "Get Tasks",
+    "description": "Get all active tasks for the user.\n\nAll provided parameters are used to narrow down the list of tasks.\n\nThis is a paginated endpoint. See the [Pagination guide](#tag/Pagination) for details on using cursor-based pagination.",
+    "operationId": "get_tasks_api_v1_tasks_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "String ID of the project to get tasks from",
+       "examples": [
+        "6XGgm6PHrGgMpCFX"
+       ],
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "section_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "String ID of the section to get tasks from",
+       "examples": [
+        "6fFPHV272WWh3gpW"
+       ],
+       "title": "Section Id"
+      }
+     },
+     {
+      "name": "parent_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "String ID of the parent task to get sub-tasks from",
+       "examples": [
+        "6fFPHRxcmVqm4C84"
+       ],
+       "title": "Parent Id"
+      }
+     },
+     {
+      "name": "label",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Filter tasks by label name.",
+       "examples": [
+        "next_action"
+       ],
+       "title": "Label"
+      }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "A list of the task IDs to retrieve, this should be a comma separated list",
+       "examples": [
+        "6XGgmFVcrG5RRjVr,6fFPHV272WWh3gpW"
+       ],
+       "title": "Ids"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$",
+         "description": "An opaque string used as the cursor for pagination. Must be used with the same parameters from the previous request",
+         "examples": [
+          "14540000435w8hj8pXXwPQJJch.X9DBH8ya2Xenok55"
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "exclusiveMinimum": 0,
+       "description": "The number of objects to return in a page",
+       "examples": [
+        50
+       ],
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedList_ItemSyncView_"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad Request"
+     },
+     "401": {
+      "description": "Unauthorized"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not Found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Tasks"
+    ],
+    "summary": "Create Task",
+    "description": "Create a new task.",
+    "operationId": "create_task_api_v1_tasks_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_37565102"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ItemSyncView"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad Request"
+     },
+     "401": {
+      "description": "Unauthorized"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not Found"
+     }
+    }
+   }
+  },
+  "/api/v1/projects": {
+   "get": {
+    "tags": [
+     "Projects"
+    ],
+    "summary": "Get Projects",
+    "description": "Get all active user projects, optionally filtered by folder or workspace.\n\nThis is a paginated endpoint. See the [Pagination guide](#tag/Pagination) for details on using cursor-based pagination.",
+    "operationId": "get_projects_api_v1_projects_get",
+    "parameters": [
+     {
+      "name": "folder_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "exclusiveMinimum": 0,
+         "description": "Numeric ID of the folder.",
+         "examples": [
+          1234
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Filter projects to only those in this folder. If provided, workspace_id is ignored.",
+       "title": "Folder Id"
+      }
+     },
+     {
+      "name": "workspace_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "exclusiveMinimum": 0,
+         "description": "Numeric ID of the workspace.",
+         "examples": [
+          123456
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Filter projects to only those in this workspace. Ignored if folder_id is also provided.",
+       "title": "Workspace Id"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "pattern": "^[0-9a-zA-Z_-]+\\.[0-9a-zA-Z_-]+$",
+         "description": "An opaque string used as the cursor for pagination. Must be used with the same parameters from the previous request",
+         "examples": [
+          "14540000435w8hj8pXXwPQJJch.X9DBH8ya2Xenok55"
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "exclusiveMinimum": 0,
+       "description": "The number of objects to return in a page",
+       "examples": [
+        50
+       ],
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedList_AnyProjectSyncViewResponse_"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad Request"
+     },
+     "401": {
+      "description": "Unauthorized"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not Found"
+     }
+    }
+   }
+  },
+  "/api/v1/user": {
+   "get": {
+    "tags": [
+     "User"
+    ],
+    "summary": "User Info",
+    "description": "Get information about the currently authenticated user.\n\nThis is the OIDC userinfo endpoint. OAuth tokens of any product audience\nare accepted as long as they carry the `user:read` scope (implied by\n`data:read`).",
+    "operationId": "user_info_api_v1_user_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserJSON"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad Request"
+     },
+     "401": {
+      "description": "Unauthorized"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not Found"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AnyProjectSyncViewResponse": {
+    "anyOf": [
+     {
+      "$ref": "#/components/schemas/PersonalProjectSyncView"
+     },
+     {
+      "$ref": "#/components/schemas/WorkspaceProjectSyncView"
+     }
+    ],
+    "title": "Project object",
+    "description": "Can be either a personal or a workspace project."
+   },
+   "Body_37565102": {
+    "properties": {
+     "content": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Content",
+      "description": "Task content.",
+      "examples": [
+       "Buy milk"
+      ]
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description",
+      "description": "Task description.",
+      "examples": [
+       "Pick up two liters of whole milk."
+      ]
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Project Id",
+      "description": "ID of the project to add the task to. If omitted or null, the task will be added to the user's Inbox.",
+      "examples": [
+       "6XGgm6PHrGgMpCFX"
+      ]
+     },
+     "section_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Section Id",
+      "description": "ID of the section to add the task to",
+      "examples": [
+       "6fFPHV272WWh3gpW"
+      ]
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id",
+      "description": "ID of the parent task",
+      "examples": [
+       "6XGgmFVcrG5RRjVr"
+      ]
+     },
+     "order": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 2147483647,
+        "minimum": -2147483648
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order",
+      "description": "Position of the task in the project or section",
+      "examples": [
+       12
+      ]
+     },
+     "labels": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labels",
+      "description": "List of label names.",
+      "examples": [
+       [
+        "errands",
+        "shopping"
+       ]
+      ]
+     },
+     "priority": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 4,
+        "minimum": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Priority",
+      "description": "Task priority (1-4, where 1 is highest)",
+      "examples": [
+       2
+      ]
+     },
+     "assignee_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assignee Id",
+      "description": "ID of the user to assign the task to. To find User IDs, use [Get user](#operation/user_info_api_v1_user_get) for your own ID or [Get all collaborators](#operation/get_project_collaborators_api_v1_projects__project_id__collaborators_get) for project members.",
+      "examples": [
+       123456789
+      ]
+     },
+     "due_string": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due String",
+      "description": "Human-readable representation of the due date. See the [Due dates](#tag/Due-dates) section for more details.",
+      "examples": [
+       "tomorrow at 12:00"
+      ]
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date",
+      "description": "Due date in RFC 3339 format or similar. See the [Due dates](#tag/Due-dates) section for more details.",
+      "examples": [
+       "2025-02-12"
+      ]
+     },
+     "due_datetime": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Datetime",
+      "description": "Due date and time. See the [Due dates](#tag/Due-dates) section for more details.",
+      "examples": [
+       "2025-02-12T12:00:00Z"
+      ]
+     },
+     "due_lang": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Lang",
+      "description": "Due date language code. See the [Due dates](#tag/Due-dates) section for more details.",
+      "examples": [
+       "en"
+      ]
+     },
+     "duration": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration",
+      "description": "Task duration, as a positive whole number of minutes or days. The API accepts durations longer than 24 hours, but the Todoist web and desktop date picker limits duration edits to 24 hours. Only used if `duration_unit` is also provided.",
+      "examples": [
+       30
+      ]
+     },
+     "duration_unit": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "minute",
+         "day"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Unit",
+      "description": "Unit of time for duration.",
+      "examples": [
+       "minute"
+      ]
+     },
+     "deadline_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "format": "date",
+      "title": "Deadline Date",
+      "description": "Deadline date in YYYY-MM-DD format",
+      "examples": [
+       "2025-02-12"
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "content"
+    ],
+    "title": "Body"
+   },
+   "EffectScope": {
+    "properties": {
+     "mode": {
+      "type": "string",
+      "const": "all",
+      "title": "Mode",
+      "description": "Where the effect applies. Always `all` for now.",
+      "default": "all"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "title": "EffectScope"
+   },
+   "ItemSyncView": {
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "title": "User Id",
+      "description": "String ID of the user who owns the task.",
+      "examples": [
+       "1234567"
+      ]
+     },
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "String ID of the task.",
+      "examples": [
+       "6XGgmFVcrG5RRjVr"
+      ]
+     },
+     "project_id": {
+      "type": "string",
+      "title": "Project Id",
+      "description": "String ID of the project that contains the task.",
+      "examples": [
+       "6XGgm6PHrGgMpCFX"
+      ]
+     },
+     "section_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Section Id",
+      "description": "String ID of the section that contains the task, or `null` if the task is not in a section.",
+      "examples": [
+       "6fFPHV272WWh3gpW"
+      ]
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id",
+      "description": "String ID of the parent task, or `null` if this is a top-level task.",
+      "examples": [
+       "6XGgmFVcrG5RRjVr"
+      ]
+     },
+     "added_by_uid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Added By Uid",
+      "description": "String ID of the user who created the task, or `null` if unknown.",
+      "examples": [
+       "1234567"
+      ]
+     },
+     "assigned_by_uid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assigned By Uid",
+      "description": "String ID of the user who assigned the task, or `null` if unassigned.",
+      "examples": [
+       "1234567"
+      ]
+     },
+     "responsible_uid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Responsible Uid",
+      "description": "String ID of the user responsible for the task, or `null` if unassigned.",
+      "examples": [
+       "1234567"
+      ]
+     },
+     "labels": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Labels",
+      "description": "Names of labels attached to the task.",
+      "examples": [
+       [
+        "priority"
+       ]
+      ]
+     },
+     "deadline": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deadline",
+      "description": "Deadline details for the task, or `null` when the task has no deadline.",
+      "examples": [
+       {
+        "date": "2025-02-12",
+        "lang": "en"
+       }
+      ]
+     },
+     "duration": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "string"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration",
+      "description": "Task duration details, or `null` when the task has no duration.",
+      "examples": [
+       {
+        "amount": 30,
+        "unit": "minute"
+       }
+      ]
+     },
+     "is_collapsed": {
+      "type": "boolean",
+      "title": "Is Collapsed",
+      "description": "Whether the task is collapsed in the user's view.",
+      "examples": [
+       false
+      ]
+     },
+     "checked": {
+      "type": "boolean",
+      "title": "Checked",
+      "description": "Whether the task is completed.",
+      "examples": [
+       false
+      ]
+     },
+     "is_deleted": {
+      "type": "boolean",
+      "title": "Is Deleted",
+      "description": "Whether the task is deleted.",
+      "examples": [
+       false
+      ]
+     },
+     "added_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "format": "date-time",
+      "title": "Added At",
+      "description": "Date and time when the task was created, or `null` if unknown.",
+      "examples": [
+       "2025-01-15T10:30:00Z"
+      ]
+     },
+     "completed_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "format": "date-time",
+      "title": "Completed At",
+      "description": "Date and time when the task was completed, or `null` if active.",
+      "examples": [
+       "2025-01-16T10:30:00Z"
+      ]
+     },
+     "completed_by_uid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completed By Uid",
+      "description": "String ID of the user who completed the task, or `null` if active.",
+      "examples": [
+       "1234567"
+      ]
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "format": "date-time",
+      "title": "Updated At",
+      "description": "Date and time when the task was last updated, or `null` if unknown.",
+      "examples": [
+       "2025-01-17T10:30:00Z"
+      ]
+     },
+     "due": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due",
+      "description": "Due date details for the task, or `null` when the task has no due date.",
+      "examples": [
+       {
+        "date": "2025-02-12",
+        "is_recurring": false,
+        "lang": "en",
+        "string": "tomorrow"
+       }
+      ]
+     },
+     "priority": {
+      "type": "integer",
+      "title": "Priority",
+      "description": "Task priority from 1 (normal) to 4 (urgent).",
+      "examples": [
+       1
+      ]
+     },
+     "child_order": {
+      "type": "integer",
+      "title": "Child Order",
+      "description": "Position of the task among sibling tasks.",
+      "examples": [
+       1
+      ]
+     },
+     "order_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order Key",
+      "description": "Fractional-indexing order key: tasks sort by comparing keys lexicographically among siblings sharing the same project, section and parent task. May be `null` for tasks not yet migrated.",
+      "examples": [
+       "a1V"
+      ]
+     },
+     "content": {
+      "type": "string",
+      "title": "Content",
+      "description": "Task content.",
+      "examples": [
+       "Buy milk"
+      ]
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Task description.",
+      "examples": [
+       "Pick up organic milk"
+      ]
+     },
+     "note_count": {
+      "type": "integer",
+      "title": "Note Count",
+      "description": "**Deprecated**: only returns 0 and is marked for removal.",
+      "examples": [
+       0
+      ]
+     },
+     "day_order": {
+      "type": "integer",
+      "title": "Day Order",
+      "description": "Task order for day-based views.",
+      "examples": [
+       1
+      ]
+     },
+     "completed_count": {
+      "type": "integer",
+      "title": "Completed Count",
+      "description": "Number of times the task has been marked as completed. Increments on every completion, including recurring occurrences and re-completions of a previously reopened task. Decremented when a recurring completion is undone.",
+      "examples": [
+       3
+      ]
+     },
+     "postponed_count": {
+      "type": "integer",
+      "title": "Postponed Count",
+      "description": "Number of times the task's due date has been rescheduled by the user. Increments on any due-date change between two set dates (forward or backward); recurring completions and undos are not counted.",
+      "examples": [
+       1
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "user_id",
+     "id",
+     "project_id",
+     "section_id",
+     "parent_id",
+     "added_by_uid",
+     "assigned_by_uid",
+     "responsible_uid",
+     "labels",
+     "deadline",
+     "duration",
+     "is_collapsed",
+     "checked",
+     "is_deleted",
+     "added_at",
+     "completed_at",
+     "completed_by_uid",
+     "updated_at",
+     "due",
+     "priority",
+     "child_order",
+     "order_key",
+     "content",
+     "description",
+     "note_count",
+     "day_order",
+     "completed_count",
+     "postponed_count"
+    ],
+    "title": "ItemSyncView",
+    "description": "A class with fields representing an ItemView which will be returned to\nclients in a sync (or sync-like) response."
+   },
+   "PaginatedList_AnyProjectSyncViewResponse_": {
+    "properties": {
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/AnyProjectSyncViewResponse"
+      },
+      "type": "array",
+      "title": "Results",
+      "description": "Objects in the current page of results."
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor",
+      "description": "Cursor for the next page of results, or `null` when there are no more results.",
+      "examples": [
+       "14540000435w8hj8pXXwPQJJch.X9DBH8ya2Xenok55"
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "results",
+     "next_cursor"
+    ],
+    "title": "PaginatedList"
+   },
+   "PaginatedList_ItemSyncView_": {
+    "properties": {
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/ItemSyncView"
+      },
+      "type": "array",
+      "title": "Results",
+      "description": "Objects in the current page of results."
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor",
+      "description": "Cursor for the next page of results, or `null` when there are no more results.",
+      "examples": [
+       "14540000435w8hj8pXXwPQJJch.X9DBH8ya2Xenok55"
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "results",
+     "next_cursor"
+    ],
+    "title": "PaginatedList"
+   },
+   "PauseActivityEffect": {
+    "properties": {
+     "scope": {
+      "$ref": "#/components/schemas/EffectScope",
+      "description": "May be omitted, which means `all`."
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "title": "PauseActivityEffect"
+   },
+   "PauseNotificationsEffect": {
+    "properties": {
+     "scope": {
+      "$ref": "#/components/schemas/EffectScope",
+      "description": "May be omitted, which means `all`."
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "title": "PauseNotificationsEffect"
+   },
+   "PersonalProjectSyncView": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "String ID of the project.",
+      "examples": [
+       "6XGgm6PHrGgMpCFX"
+      ]
+     },
+     "can_assign_tasks": {
+      "type": "boolean",
+      "title": "Can Assign Tasks",
+      "description": "Whether the current user can assign tasks in the project.",
+      "examples": [
+       true
+      ]
+     },
+     "can_comment": {
+      "type": "boolean",
+      "title": "Can Comment",
+      "description": "Whether the current user can comment in the project.",
+      "examples": [
+       true
+      ]
+     },
+     "child_order": {
+      "type": "integer",
+      "title": "Child Order",
+      "description": "Position of the project among sibling projects.",
+      "examples": [
+       1
+      ]
+     },
+     "order_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order Key",
+      "description": "Fractional-indexing order key among sibling projects, or `null` until assigned (backfill in progress). Always `null` for workspace projects, which are ordered via folders instead.",
+      "examples": [
+       "a0"
+      ]
+     },
+     "is_collapsed": {
+      "type": "boolean",
+      "title": "Is Collapsed",
+      "description": "Whether the project is collapsed in the user's view.",
+      "examples": [
+       false
+      ]
+     },
+     "color": {
+      "type": "string",
+      "title": "Color",
+      "description": "Project color name.",
+      "examples": [
+       "charcoal"
+      ]
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon",
+      "description": "Project icon name, or `null` for the default icon. More icons will be added over time, so clients should fall back to the default icon for names they don't recognize.",
+      "examples": [
+       "lightbulb"
+      ]
+     },
+     "creator_uid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Creator Uid",
+      "description": "String ID of the user who created the project.",
+      "examples": [
+       "1234567"
+      ]
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "format": "date-time",
+      "title": "Created At",
+      "description": "Date and time when the project was created, or `null` if unknown.",
+      "examples": [
+       "2025-01-15T10:30:00Z"
+      ]
+     },
+     "is_archived": {
+      "type": "boolean",
+      "title": "Is Archived",
+      "description": "Whether the project is archived.",
+      "examples": [
+       false
+      ]
+     },
+     "is_deleted": {
+      "type": "boolean",
+      "title": "Is Deleted",
+      "description": "Whether the project is deleted.",
+      "examples": [
+       false
+      ]
+     },
+     "is_favorite": {
+      "type": "boolean",
+      "title": "Is Favorite",
+      "description": "Whether the project is marked as a favorite.",
+      "examples": [
+       false
+      ]
+     },
+     "is_frozen": {
+      "type": "boolean",
+      "title": "Is Frozen",
+      "description": "Whether the project is frozen and cannot be modified.",
+      "examples": [
+       false
+      ]
+     },
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Project name.",
+      "examples": [
+       "Inbox"
+      ]
+     },
+     "is_shared": {
+      "type": "boolean",
+      "title": "Is Shared",
+      "description": "Whether the project is shared with other users.",
+      "examples": [
+       false
+      ]
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "format": "date-time",
+      "title": "Updated At",
+      "description": "Date and time when the project was last updated, or `null` if unknown.",
+      "examples": [
+       "2025-01-16T10:30:00Z"
+      ]
+     },
+     "view_style": {
+      "type": "string",
+      "title": "View Style",
+      "description": "Project view style.",
+      "examples": [
+       "list"
+      ]
+     },
+     "default_order": {
+      "type": "integer",
+      "title": "Default Order",
+      "description": "Default order of the project in team views.",
+      "examples": [
+       1
+      ]
+     },
+     "default_order_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Order Key",
+      "description": "Fractional-indexing key for the workspace's shared default-ordering scope (folders and workspace projects together). `null` for personal projects, and for workspace projects not yet assigned one (backfill pending).",
+      "examples": [
+       "a1V"
+      ]
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Project description.",
+      "examples": [
+       "Tasks for the launch plan"
+      ]
+     },
+     "public_key": {
+      "type": "string",
+      "title": "Public Key",
+      "description": "Public access key for the project, or an empty string when public access is disabled.",
+      "examples": [
+       "550e8400-e29b-41d4-a716-446655440000"
+      ]
+     },
+     "access": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ProjectAccessView"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Project access configuration.",
+      "examples": [
+       null
+      ]
+     },
+     "role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role",
+      "description": "Current user's role in the project.",
+      "examples": [
+       "admin"
+      ]
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id",
+      "description": "String ID of the parent project, or `null` for root projects.",
+      "examples": [
+       "6XGgm6PHrGgMpCFX"
+      ]
+     },
+     "inbox_project": {
+      "type": "boolean",
+      "title": "Inbox Project",
+      "description": "Whether this project is the user's Inbox project.",
+      "examples": [
+       false
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "can_assign_tasks",
+     "can_comment",
+     "child_order",
+     "order_key",
+     "is_collapsed",
+     "color",
+     "creator_uid",
+     "created_at",
+     "is_archived",
+     "is_deleted",
+     "is_favorite",
+     "is_frozen",
+     "name",
+     "is_shared",
+     "updated_at",
+     "view_style",
+     "default_order",
+     "default_order_key",
+     "description",
+     "public_key",
+     "access",
+     "role",
+     "parent_id",
+     "inbox_project"
+    ],
+    "title": "PersonalProjectSyncView",
+    "description": "A representation of a Personal Project Sync View, extending the base ProjectSync\nView, to be returned to clients in a sync (or sync-like) response."
+   },
+   "ProjectAccessView": {
+    "properties": {
+     "visibility": {
+      "$ref": "#/components/schemas/ProjectVisibility",
+      "description": "Project visibility level.",
+      "examples": [
+       "public"
+      ]
+     },
+     "configuration": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RestrictedProjectConfiguration"
+       },
+       {
+        "$ref": "#/components/schemas/TeamProjectConfiguration"
+       },
+       {
+        "$ref": "#/components/schemas/PublicProjectConfiguration"
+       }
+      ],
+      "title": "Configuration",
+      "description": "Configuration for the selected visibility level.",
+      "examples": [
+       {}
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "visibility",
+     "configuration"
+    ],
+    "title": "ProjectAccessView",
+    "description": "Contains the details on who can view a project."
+   },
+   "ProjectStatus": {
+    "type": "string",
+    "enum": [
+     "PLANNED",
+     "IN_PROGRESS",
+     "PAUSED",
+     "COMPLETED",
+     "CANCELED"
+    ],
+    "title": "ProjectStatus",
+    "description": "Project status.\n\nAt the moment, this is for workspace projects only.",
+    "x-enumDescriptions": {
+     "CANCELED": "Canceled",
+     "COMPLETED": "Completed",
+     "IN_PROGRESS": "In Progress",
+     "PAUSED": "Paused",
+     "PLANNED": "Planned"
+    }
+   },
+   "ProjectVisibility": {
+    "type": "string",
+    "enum": [
+     "restricted",
+     "team",
+     "public"
+    ],
+    "title": "ProjectVisibility",
+    "description": "Indicates who can see a project",
+    "x-enumDescriptions": {
+     "public": "Public",
+     "restricted": "Restricted",
+     "team": "Team"
+    }
+   },
+   "PublicProjectConfiguration": {
+    "properties": {
+     "hide_collaborator_details": {
+      "type": "boolean",
+      "title": "Hide Collaborator Details",
+      "description": "Whether collaborator details are hidden on the public project.",
+      "examples": [
+       true
+      ]
+     },
+     "disable_duplication": {
+      "type": "boolean",
+      "title": "Disable Duplication",
+      "description": "Whether public project duplication is disabled.",
+      "examples": [
+       true
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "hide_collaborator_details",
+     "disable_duplication"
+    ],
+    "title": "PublicProjectConfiguration",
+    "description": "Configuration specific to public projects."
+   },
+   "RestrictedProjectConfiguration": {
+    "properties": {},
+    "type": "object",
+    "title": "RestrictedProjectConfiguration",
+    "description": "Configuration specific to restricted projects."
+   },
+   "TeamProjectConfiguration": {
+    "properties": {},
+    "type": "object",
+    "title": "TeamProjectConfiguration",
+    "description": "Configuration specific to team projects."
+   },
+   "ThemeAppearance": {
+    "type": "string",
+    "enum": [
+     "light",
+     "dark",
+     "system"
+    ],
+    "title": "ThemeAppearance",
+    "x-enumDescriptions": {
+     "dark": "Dark",
+     "light": "Light",
+     "system": "System"
+    }
+   },
+   "UrgentReminderDeviceView": {
+    "properties": {
+     "device_platform": {
+      "type": "string",
+      "enum": [
+       "ios",
+       "android"
+      ],
+      "title": "Device Platform",
+      "description": "Registered device platform.",
+      "examples": [
+       "ios"
+      ]
+     },
+     "device_id": {
+      "type": "string",
+      "title": "Device Id",
+      "description": "Registered device ID.",
+      "examples": [
+       "device-123"
+      ]
+     },
+     "device_token": {
+      "type": "string",
+      "title": "Device Token",
+      "description": "Registered device token.",
+      "examples": [
+       "token-123"
+      ]
+     },
+     "device_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device Name",
+      "description": "Registered device name when available.",
+      "examples": [
+       "Maria's iPhone"
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "device_platform",
+     "device_id",
+     "device_token"
+    ],
+    "title": "UrgentReminderDeviceView"
+   },
+   "UserJSON": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "User ID",
+      "examples": [
+       "1234567"
+      ]
+     },
+     "email": {
+      "type": "string",
+      "title": "Email",
+      "description": "User's email address",
+      "examples": [
+       "user@example.com"
+      ]
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name",
+      "description": "The user's real name formatted as Firstname Lastname",
+      "examples": [
+       "Maria Garcia"
+      ]
+     },
+     "has_password": {
+      "type": "boolean",
+      "title": "Has Password",
+      "description": "Whether the user has a password set on the account. It will be false if they have only authenticated without a password (e.g. using Google, Facebook, etc.)",
+      "examples": [
+       true
+      ]
+     },
+     "verification_status": {
+      "type": "string",
+      "enum": [
+       "unverified",
+       "verified",
+       "blocked",
+       "legacy"
+      ],
+      "title": "Verification Status",
+      "description": "User's email verification status. unverified (just signed up), verified (verified email or social login), blocked (failed to verify in 7 days), legacy (signed up before August 2022)",
+      "examples": [
+       "verified"
+      ]
+     },
+     "mfa_enabled": {
+      "type": "boolean",
+      "title": "Mfa Enabled",
+      "description": "Whether multi-factor authentication is enabled",
+      "examples": [
+       false
+      ]
+     },
+     "token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Token",
+      "description": "The user's token that should be used to call the other API methods",
+      "examples": [
+       "0123456789abcdef0123456789abcdef01234567"
+      ]
+     },
+     "is_premium": {
+      "type": "boolean",
+      "title": "Is Premium",
+      "description": "Whether the user has a Todoist Pro subscription (a true or false value)",
+      "examples": [
+       true
+      ]
+     },
+     "premium_status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "not_premium",
+         "current_personal_plan",
+         "legacy_personal_plan",
+         "teams_business_member"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Premium Status",
+      "description": "Outlines why a user is premium, possible values are: not_premium, current_personal_plan, legacy_personal_plan or teams_business_member",
+      "examples": [
+       "current_personal_plan"
+      ]
+     },
+     "premium_until": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Premium Until",
+      "description": "The date when the user's Todoist Pro subscription ends (null if not a Todoist Pro user). This should be used for informational purposes only as this does not include the grace period upon expiration",
+      "examples": [
+       "2025-12-31T23:59:59Z"
+      ]
+     },
+     "free_trial_expires": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Trial Expires",
+      "description": "Date when free trial expires (ISO 8601 format)",
+      "examples": [
+       "2025-03-01T00:00:00Z"
+      ]
+     },
+     "has_started_a_trial": {
+      "type": "boolean",
+      "title": "Has Started A Trial",
+      "description": "Whether the user has ever started a free trial",
+      "examples": [
+       true
+      ]
+     },
+     "joined_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Joined At",
+      "description": "Date when user joined Todoist (ISO 8601 format)",
+      "examples": [
+       "2025-01-15T10:30:00Z"
+      ]
+     },
+     "is_deleted": {
+      "type": "boolean",
+      "title": "Is Deleted",
+      "description": "Whether the user is deleted",
+      "default": false,
+      "examples": [
+       false
+      ]
+     },
+     "deleted_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deleted At",
+      "description": "Date when user was deleted (ISO 8601 format)",
+      "examples": [
+       null
+      ]
+     },
+     "business_account_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Business Account Id",
+      "description": "The ID of the user's business account",
+      "examples": [
+       null
+      ]
+     },
+     "date_format": {
+      "type": "integer",
+      "enum": [
+       0,
+       1
+      ],
+      "title": "Date Format",
+      "description": "Whether to use the DD-MM-YYYY date format (if set to 0), or the MM-DD-YYYY format (if set to 1)",
+      "examples": [
+       1
+      ]
+     },
+     "time_format": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "enum": [
+         0,
+         1
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Time Format",
+      "description": "Whether to use a 24h format such as 13:00 (if set to 0) when displaying time, or a 12h format such as 1:00pm (if set to 1)",
+      "examples": [
+       0
+      ]
+     },
+     "sort_order": {
+      "type": "integer",
+      "enum": [
+       0,
+       1
+      ],
+      "title": "Sort Order",
+      "description": "Whether to show projects in an oldest dates first order (if set to 0), or a oldest dates last order (if set to 1)",
+      "examples": [
+       0
+      ]
+     },
+     "theme_id": {
+      "type": "string",
+      "title": "Theme Id",
+      "description": "The currently selected Todoist theme (a number between 0 and 13)",
+      "examples": [
+       "todoist"
+      ]
+     },
+     "theme_appearance": {
+      "$ref": "#/components/schemas/ThemeAppearance",
+      "description": "Whether Todoist uses a light theme, a dark theme, or follows the system appearance",
+      "examples": [
+       "system"
+      ]
+     },
+     "start_day": {
+      "type": "integer",
+      "maximum": 7,
+      "minimum": 1,
+      "title": "Start Day",
+      "description": "The first day of the week (between 1 and 7, where 1 is Monday and 7 is Sunday)",
+      "examples": [
+       1
+      ]
+     },
+     "weekend_start_day": {
+      "type": "integer",
+      "maximum": 7,
+      "minimum": 1,
+      "title": "Weekend Start Day",
+      "description": "The day used when a user chooses to schedule a task for the 'Weekend' (between 1 and 7, where 1 is Monday and 7 is Sunday)",
+      "examples": [
+       6
+      ]
+     },
+     "next_week": {
+      "type": "integer",
+      "maximum": 7,
+      "minimum": 1,
+      "title": "Next Week",
+      "description": "The day of the next week, that tasks will be postponed to (between 1 and 7, where 1 is Monday and 7 is Sunday)",
+      "examples": [
+       1
+      ]
+     },
+     "auto_reminder": {
+      "type": "integer",
+      "title": "Auto Reminder",
+      "description": "The default time in minutes for the automatic reminders set, whenever a due date has been specified for a task",
+      "examples": [
+       30
+      ]
+     },
+     "urgent_reminder_device": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/UrgentReminderDeviceView"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The device that should ring urgent reminders. Contains device_id, device_token, device_platform (ios or android), and optionally device_name.",
+      "examples": [
+       null
+      ]
+     },
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/UserStatus"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The user's status, shared across Todoist and Comms. `null` when the user has none or it has expired. Set or clear it with `user_update`.",
+      "examples": [
+       null
+      ]
+     },
+     "start_page": {
+      "type": "string",
+      "title": "Start Page",
+      "description": "The user's default view on Todoist. The start page can be one of the following: inbox, teaminbox, today, next7days, upcoming, assigned_to_me, project?id=1234 to open a project, label?name=abc to open a label, filter?id=1234 to open a filter, or workspace_filter?id=1234 to open a workspace filter",
+      "examples": [
+       "inbox"
+      ]
+     },
+     "inbox_project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inbox Project Id",
+      "description": "The ID of the user's Inbox project",
+      "examples": [
+       "6XGgm6PHrGgMpCFX"
+      ]
+     },
+     "lang": {
+      "type": "string",
+      "enum": [
+       "cs",
+       "da",
+       "de",
+       "en",
+       "es",
+       "fi",
+       "fr",
+       "it",
+       "ja",
+       "ko",
+       "nl",
+       "pl",
+       "pt_BR",
+       "ru",
+       "sv",
+       "tr",
+       "zh_CN",
+       "zh_TW"
+      ],
+      "title": "Lang",
+      "description": "The user's language",
+      "examples": [
+       "en"
+      ]
+     },
+     "tz_info": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Tz Info",
+      "description": "The user's timezone (a dictionary structure), which includes the following elements: the timezone as a string value, the hours and minutes difference from GMT, whether daylight saving time applies denoted by is_dst, and a string value of the time difference from GMT that is gmt_string",
+      "examples": [
+       {
+        "gmt_string": "+01:00",
+        "is_dst": false,
+        "timezone": "Europe/Madrid"
+       }
+      ]
+     },
+     "karma": {
+      "type": "number",
+      "title": "Karma",
+      "description": "The user's karma score",
+      "examples": [
+       1024
+      ]
+     },
+     "karma_trend": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "up",
+         "down",
+         "-"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Karma Trend",
+      "description": "The user's karma trend. Can be 'up', 'down', or '-' (no change)",
+      "examples": [
+       "up"
+      ]
+     },
+     "daily_goal": {
+      "type": "integer",
+      "title": "Daily Goal",
+      "description": "The daily goal number of completed tasks for karma",
+      "examples": [
+       5
+      ]
+     },
+     "weekly_goal": {
+      "type": "integer",
+      "title": "Weekly Goal",
+      "description": "The target number of tasks to complete per week",
+      "examples": [
+       25
+      ]
+     },
+     "days_off": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Days Off",
+      "description": "Array of integers representing user's days off (between 1 and 7, where 1 is Monday and 7 is Sunday)",
+      "examples": [
+       [
+        6,
+        7
+       ]
+      ]
+     },
+     "is_celebrations_enabled": {
+      "type": "boolean",
+      "title": "Is Celebrations Enabled",
+      "description": "Whether celebration animations are enabled",
+      "examples": [
+       true
+      ]
+     },
+     "completed_count": {
+      "type": "integer",
+      "title": "Completed Count",
+      "description": "Total number of tasks completed by user",
+      "examples": [
+       42
+      ]
+     },
+     "completed_today": {
+      "type": "integer",
+      "title": "Completed Today",
+      "description": "Number of tasks completed today by the user",
+      "examples": [
+       3
+      ]
+     },
+     "share_limit": {
+      "type": "integer",
+      "title": "Share Limit",
+      "description": "Maximum number of collaborators allowed in shared projects",
+      "examples": [
+       5
+      ]
+     },
+     "features": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Features",
+      "description": "Feature flags and settings for the user",
+      "examples": [
+       {
+        "webhooks": true
+       }
+      ]
+     },
+     "feature_identifier": {
+      "type": "string",
+      "title": "Feature Identifier",
+      "description": "Feature identifier for feature flag evaluations",
+      "examples": [
+       "1234567"
+      ]
+     },
+     "joinable_workspace": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Joinable Workspace",
+      "description": "Information about workspaces the user can join",
+      "examples": [
+       null
+      ]
+     },
+     "onboarding_completed": {
+      "type": "boolean",
+      "title": "Onboarding Completed",
+      "description": "Whether the user has completed onboarding",
+      "examples": [
+       true
+      ]
+     },
+     "onboarding_initiated": {
+      "type": "boolean",
+      "title": "Onboarding Initiated",
+      "description": "Whether the user has initiated onboarding",
+      "examples": [
+       true
+      ]
+     },
+     "onboarding_started": {
+      "type": "boolean",
+      "title": "Onboarding Started",
+      "description": "Whether the user has started onboarding",
+      "examples": [
+       true
+      ]
+     },
+     "onboarding_level": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "beginner",
+         "intermediate",
+         "pro"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarding Level",
+      "description": "User's self-reported skill level during onboarding",
+      "examples": [
+       "intermediate"
+      ]
+     },
+     "onboarding_persona": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "analog",
+         "tasks",
+         "calendar",
+         "organic"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarding Persona",
+      "description": "User's onboarding persona selection",
+      "examples": [
+       "tasks"
+      ]
+     },
+     "onboarding_role": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "leader",
+         "founder",
+         "ic"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarding Role",
+      "description": "User's role selection during onboarding",
+      "examples": [
+       "ic"
+      ]
+     },
+     "onboarding_team_mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarding Team Mode",
+      "description": "Whether user selected team mode during onboarding",
+      "examples": [
+       "solo"
+      ]
+     },
+     "onboarding_use_cases": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "enum": [
+          "personal",
+          "work",
+          "education",
+          "teamwork",
+          "solo",
+          "teamcreator",
+          "simple",
+          "teamjoiner"
+         ]
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarding Use Cases",
+      "description": "Use cases the user selected during onboarding",
+      "examples": [
+       [
+        "work"
+       ]
+      ]
+     },
+     "getting_started_guide_projects": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Getting Started Guide Projects",
+      "description": "List of project IDs for getting started guide",
+      "examples": [
+       [
+        "6XGgm6PHrGgMpCFX"
+       ]
+      ]
+     },
+     "onboarded_dated_tasks_created": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarded Dated Tasks Created",
+      "description": "True once the user has created at least 1 task with a due date that includes a time component (excluding auto-seeded getting-started-guide tasks).",
+      "examples": [
+       true
+      ]
+     },
+     "onboarded_tasks_completed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarded Tasks Completed",
+      "description": "True once the user has completed at least 3 tasks.",
+      "examples": [
+       true
+      ]
+     },
+     "onboarded_mobile_accessed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarded Mobile Accessed",
+      "description": "True once the user has synced from iOS or Android.",
+      "examples": [
+       true
+      ]
+     },
+     "onboarded_desktop_accessed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarded Desktop Accessed",
+      "description": "True once the user has synced from Web, macOS, or Windows.",
+      "examples": [
+       true
+      ]
+     },
+     "onboarded_desktop_skipped": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Onboarded Desktop Skipped",
+      "description": "True once the user skips Get Todoist on your computer.",
+      "examples": [
+       false
+      ]
+     },
+     "is_onboarded": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Onboarded",
+      "description": "True once the user completes the onboarding card: both task criteria are met, the user has accessed mobile, and has either accessed desktop or skipped the desktop step.",
+      "examples": [
+       true
+      ]
+     },
+     "activated_user": {
+      "type": "boolean",
+      "title": "Activated User",
+      "description": "Whether the user is considered activated (completed key onboarding actions)",
+      "examples": [
+       true
+      ]
+     },
+     "has_magic_number": {
+      "type": "boolean",
+      "title": "Has Magic Number",
+      "description": "Whether the user has reached a magic number milestone",
+      "examples": [
+       false
+      ]
+     },
+     "image_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Id",
+      "description": "The ID of the user's avatar",
+      "examples": [
+       "abc123"
+      ]
+     },
+     "avatar_big": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avatar Big",
+      "description": "The link to a 195x195 pixels image of the user's avatar",
+      "examples": [
+       "https://dcff1xvirvpfp.cloudfront.net/avatar_big.jpg"
+      ]
+     },
+     "avatar_medium": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avatar Medium",
+      "description": "The link to a 60x60 pixels image of the user's avatar",
+      "examples": [
+       "https://dcff1xvirvpfp.cloudfront.net/avatar_medium.jpg"
+      ]
+     },
+     "avatar_s640": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avatar S640",
+      "description": "The link to a 640x640 pixels image of the user's avatar",
+      "examples": [
+       "https://dcff1xvirvpfp.cloudfront.net/avatar_s640.jpg"
+      ]
+     },
+     "avatar_small": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avatar Small",
+      "description": "The link to a 35x35 pixels image of the user's avatar",
+      "examples": [
+       "https://dcff1xvirvpfp.cloudfront.net/avatar_small.jpg"
+      ]
+     },
+     "websocket_url": {
+      "type": "string",
+      "title": "Websocket Url",
+      "description": "WebSocket URL for real-time updates",
+      "examples": [
+       "wss://ws.todoist.com/ws?token=0123456789abcdef"
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "full_name",
+     "has_password",
+     "verification_status",
+     "mfa_enabled",
+     "is_premium",
+     "has_started_a_trial",
+     "date_format",
+     "sort_order",
+     "theme_id",
+     "theme_appearance",
+     "start_day",
+     "weekend_start_day",
+     "next_week",
+     "auto_reminder",
+     "start_page",
+     "lang",
+     "tz_info",
+     "karma",
+     "daily_goal",
+     "weekly_goal",
+     "days_off",
+     "is_celebrations_enabled",
+     "completed_count",
+     "completed_today",
+     "share_limit",
+     "features",
+     "feature_identifier",
+     "joinable_workspace",
+     "onboarding_completed",
+     "onboarding_initiated",
+     "onboarding_started",
+     "activated_user",
+     "has_magic_number",
+     "websocket_url"
+    ],
+    "title": "UserSyncView",
+    "description": "A model for the user objects returned by the sync/REST API.\n\nThis model is used purely for OpenAPI documentation generation and does not\nhandle actual serialization (which is handled by @todoist.models.json.user.generate)."
+   },
+   "UserStatus": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Message",
+      "description": "The status text. Surrounding whitespace is trimmed.",
+      "examples": [
+       "On holiday"
+      ]
+     },
+     "emoji": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Emoji",
+      "description": "An optional single emoji.",
+      "examples": [
+       "⛱️"
+      ]
+     },
+     "active_until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active Until",
+      "description": "When the status and its effects expire, in UTC. `null` or omitted means it stays until cleared.",
+      "examples": [
+       "2026-09-08T15:00:00Z"
+      ]
+     },
+     "effects": {
+      "$ref": "#/components/schemas/UserStatusEffects"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "UserStatus",
+    "description": "A complete stored status. Unknown stored fields survive partial updates."
+   },
+   "UserStatusEffects": {
+    "properties": {
+     "pause_notifications": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PauseNotificationsEffect"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Pauses the user's notifications, in products that support it, while the status is active."
+     },
+     "pause_activity": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PauseActivityEffect"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Pauses the user's productivity metrics (Karma and streaks) in Todoist while the status is active, as Vacation Mode does."
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "title": "UserStatusEffects",
+    "description": "The optional behaviors a status enables. Empty for an informational status.\nEach effect is independent: a status may carry either, both, or neither."
+   },
+   "WorkspaceProjectSyncView": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "String ID of the project.",
+      "examples": [
+       "6XGgm6PHrGgMpCFX"
+      ]
+     },
+     "can_assign_tasks": {
+      "type": "boolean",
+      "title": "Can Assign Tasks",
+      "description": "Whether the current user can assign tasks in the project.",
+      "examples": [
+       true
+      ]
+     },
+     "can_comment": {
+      "type": "boolean",
+      "title": "Can Comment",
+      "description": "Whether the current user can comment in the project.",
+      "examples": [
+       true
+      ]
+     },
+     "child_order": {
+      "type": "integer",
+      "title": "Child Order",
+      "description": "Position of the project among sibling projects.",
+      "examples": [
+       1
+      ]
+     },
+     "order_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order Key",
+      "description": "Fractional-indexing order key among sibling projects, or `null` until assigned (backfill in progress). Always `null` for workspace projects, which are ordered via folders instead.",
+      "examples": [
+       "a0"
+      ]
+     },
+     "is_collapsed": {
+      "type": "boolean",
+      "title": "Is Collapsed",
+      "description": "Whether the project is collapsed in the user's view.",
+      "examples": [
+       false
+      ]
+     },
+     "color": {
+      "type": "string",
+      "title": "Color",
+      "description": "Project color name.",
+      "examples": [
+       "charcoal"
+      ]
+     },
+     "icon": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon",
+      "description": "Project icon name, or `null` for the default icon. More icons will be added over time, so clients should fall back to the default icon for names they don't recognize.",
+      "examples": [
+       "lightbulb"
+      ]
+     },
+     "creator_uid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Creator Uid",
+      "description": "String ID of the user who created the project.",
+      "examples": [
+       "1234567"
+      ]
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "format": "date-time",
+      "title": "Created At",
+      "description": "Date and time when the project was created, or `null` if unknown.",
+      "examples": [
+       "2025-01-15T10:30:00Z"
+      ]
+     },
+     "is_archived": {
+      "type": "boolean",
+      "title": "Is Archived",
+      "description": "Whether the project is archived.",
+      "examples": [
+       false
+      ]
+     },
+     "is_deleted": {
+      "type": "boolean",
+      "title": "Is Deleted",
+      "description": "Whether the project is deleted.",
+      "examples": [
+       false
+      ]
+     },
+     "is_favorite": {
+      "type": "boolean",
+      "title": "Is Favorite",
+      "description": "Whether the project is marked as a favorite.",
+      "examples": [
+       false
+      ]
+     },
+     "is_frozen": {
+      "type": "boolean",
+      "title": "Is Frozen",
+      "description": "Whether the project is frozen and cannot be modified.",
+      "examples": [
+       false
+      ]
+     },
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Project name.",
+      "examples": [
+       "Inbox"
+      ]
+     },
+     "is_shared": {
+      "type": "boolean",
+      "title": "Is Shared",
+      "description": "Whether the project is shared with other users.",
+      "examples": [
+       false
+      ]
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "format": "date-time",
+      "title": "Updated At",
+      "description": "Date and time when the project was last updated, or `null` if unknown.",
+      "examples": [
+       "2025-01-16T10:30:00Z"
+      ]
+     },
+     "view_style": {
+      "type": "string",
+      "title": "View Style",
+      "description": "Project view style.",
+      "examples": [
+       "list"
+      ]
+     },
+     "default_order": {
+      "type": "integer",
+      "title": "Default Order",
+      "description": "Default order of the project in team views.",
+      "examples": [
+       1
+      ]
+     },
+     "default_order_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Order Key",
+      "description": "Fractional-indexing key for the workspace's shared default-ordering scope (folders and workspace projects together). `null` for personal projects, and for workspace projects not yet assigned one (backfill pending).",
+      "examples": [
+       "a1V"
+      ]
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Project description.",
+      "examples": [
+       "Tasks for the launch plan"
+      ]
+     },
+     "public_key": {
+      "type": "string",
+      "title": "Public Key",
+      "description": "Public access key for the project, or an empty string when public access is disabled.",
+      "examples": [
+       "550e8400-e29b-41d4-a716-446655440000"
+      ]
+     },
+     "access": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ProjectAccessView"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Project access configuration.",
+      "examples": [
+       null
+      ]
+     },
+     "role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role",
+      "description": "Current user's role in the project.",
+      "examples": [
+       "admin"
+      ]
+     },
+     "collaborator_role_default": {
+      "type": "string",
+      "title": "Collaborator Role Default",
+      "description": "Default collaborator role for the workspace project.",
+      "examples": [
+       "member"
+      ]
+     },
+     "folder_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Folder Id",
+      "description": "String ID of the folder that contains the project, or `null`.",
+      "examples": [
+       "1234"
+      ]
+     },
+     "is_invite_only": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Invite Only",
+      "description": "Whether joining the workspace project requires an invitation.",
+      "examples": [
+       false
+      ]
+     },
+     "is_link_sharing_enabled": {
+      "type": "boolean",
+      "title": "Is Link Sharing Enabled",
+      "description": "Whether invitation links are enabled for the project.",
+      "examples": [
+       false
+      ]
+     },
+     "status": {
+      "$ref": "#/components/schemas/ProjectStatus",
+      "description": "Project status.",
+      "examples": [
+       "in_progress"
+      ]
+     },
+     "workspace_id": {
+      "type": "string",
+      "title": "Workspace Id",
+      "description": "String ID of the workspace that contains the project.",
+      "examples": [
+       "123456"
+      ]
+     },
+     "is_pending_default_collaborator_invites": {
+      "type": "boolean",
+      "title": "Is Pending Default Collaborator Invites",
+      "description": "Whether default collaborator invitations are still being created in the background.",
+      "examples": [
+       false
+      ]
+     },
+     "is_project_insights_enabled": {
+      "type": "boolean",
+      "title": "Is Project Insights Enabled",
+      "description": "Whether project insights are enabled for the project.",
+      "examples": [
+       true
+      ]
+     },
+     "parent_id": {
+      "type": "null",
+      "title": "Parent Id",
+      "description": "Always null for workspace projects."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "can_assign_tasks",
+     "can_comment",
+     "child_order",
+     "order_key",
+     "is_collapsed",
+     "color",
+     "creator_uid",
+     "created_at",
+     "is_archived",
+     "is_deleted",
+     "is_favorite",
+     "is_frozen",
+     "name",
+     "is_shared",
+     "updated_at",
+     "view_style",
+     "default_order",
+     "default_order_key",
+     "description",
+     "public_key",
+     "access",
+     "role",
+     "collaborator_role_default",
+     "folder_id",
+     "is_invite_only",
+     "is_link_sharing_enabled",
+     "status",
+     "workspace_id",
+     "is_pending_default_collaborator_invites",
+     "is_project_insights_enabled"
+    ],
+    "title": "WorkspaceProjectSyncView",
+    "description": "A representation of a Workspace Project Sync View, extending the base ProjectSync\nView, to be returned to clients in a sync (or sync-like) response."
+   }
+  }
+ }
+}

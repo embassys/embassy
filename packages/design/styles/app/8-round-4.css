@@ -1,0 +1,270 @@
+/* ------------------------------------------------------------ round 4
+   A request, as approved on the mock-up (2026-10-10): the kind tile beside
+   what is asked, the account under the words; then who asks, their person
+   row the sender line of their assistant's bubble; what they would get as a
+   thumbnail and ticked parts, with what is not asked in one quiet line;
+   their results in a tinted box; and the deadline by the decision, the two
+   choices the same size. */
+.req.req4 { gap: 26px; }
+.rq-h { display: flex; align-items: flex-start; gap: 14px; padding: 0 2px; }
+.rq-h .rq-tile { width: 48px; height: 48px; border-radius: 14px; flex: none; }
+.rq-h .rq-tile svg { width: 24px; height: 24px; }
+.rq-t { display: grid; gap: 12px; min-width: 0; padding-top: 5px; justify-items: start; }
+.rq-t .nm { margin: 0; font: 650 25px/1.2 var(--f-ui); letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: balance; }
+.rq-t .req-acct { padding: 0; display: block; }
+.rq-t .achip.from { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 5px 12px 5px 6px; border-radius: 12px; background: var(--raised); box-shadow: 0 0 0 1px var(--line); font: 500 14.5px var(--f-ui); color: var(--ink); }
+.rq-t .achip.from .acct-tile { width: 22px; height: 22px; font-size: 11px; border-radius: 6px; }
+.rq-t .achip.from select { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; min-width: 0; text-overflow: ellipsis; appearance: none; -webkit-appearance: none; }
+.rq-t .achip.from select.one { appearance: none; pointer-events: none; }
+.rq-t .achip.from .sel-chev { width: 12px; height: 12px; color: var(--muted); transform: rotate(90deg); }
+.rq-who { display: grid; gap: 8px; justify-items: start; }
+.pslim { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 2px 4px 2px 2px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.pslim .isle-av { width: 24px; height: 24px; font-size: 11px; box-shadow: 0 0 0 1px var(--land), 0 0 0 2px var(--rim, #EADFC6); }
+.pslim b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pslim .h { color: var(--muted); white-space: nowrap; }
+.pslim .chev { width: 13px; height: 13px; flex: none; color: var(--muted); opacity: .7; }
+.pslim:hover b { color: var(--lagoon); }
+.pslim:focus-visible { outline: 2px solid var(--lagoon); outline-offset: 2px; }
+.rq-who .req-why { margin: 0; }
+.rq-who .why > svg.agent { width: 36px; height: 36px; }
+.rq-who .perm-purpose.bubble { padding: 12px 16px; font-size: 15.5px; border-radius: 4px 18px 18px 18px; }
+/* What they would get: the thumbnail and the read's name and window, then the parts. */
+.req4 .req-sec > h2 { font-size: 17px; font-weight: 650; }
+.req4 .req-group { padding: 0 16px; border-radius: 20px; }
+.rq-top { display: flex; align-items: center; gap: 14px; padding: 16px 0; }
+.rq-top .ptw .pt { width: 56px; height: 40px; }
+.rq-top-t { display: grid; gap: 3px; min-width: 0; }
+.rq-top-t b { font-size: 15.5px; font-weight: 600; }
+.qline { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13.5px; }
+.qline svg { width: 14px; height: 14px; flex: none; }
+.req4 .part { padding: 12px 0; }
+.req4 .part .pl { font-size: 15px; }
+.req4 .part .pv { font-size: 14px; }
+.rq-not { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 0 14px; font-size: 13.5px; color: var(--muted); }
+.rq-not svg { width: 13px; height: 13px; flex: none; }
+.rq-lims { list-style: none; margin: 0; padding: 10px 0 12px; display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.rq-lims li { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: anywhere; }
+.rq-lims svg { width: 13px; height: 13px; flex: none; margin-top: 3px; color: var(--lagoon); }
+/* If they asked now: their results in a tinted box of their own. */
+.rq-now { background: var(--lagoon-soft); border-radius: 22px; padding: 16px; gap: 12px; }
+.rq-now > h2 { margin: 0; font-size: 17px; }
+.rq-now .xcard { box-shadow: none; border-radius: 14px; }
+.rq-now .req-foot { margin: 0; }
+@media (max-width: 860px) { .rq-now .req-results { margin-inline: -16px; padding-inline: 16px; } }
+/* An event to add, as it would sit in its day. */
+.rq-event { padding: 14px 0 12px; display: grid; gap: 10px; }
+.rq-day { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rq-day b { font-size: 15.5px; font-weight: 600; }
+.rq-day span { font-size: 13px; color: var(--muted); }
+.rq-hours { position: relative; display: grid; grid-auto-rows: 44px; }
+.rq-hr { display: block; border-top: 1px solid var(--line); padding: 3px 0 0; font-size: 12px; color: var(--muted); font-feature-settings: "tnum"; }
+.rq-block { position: absolute; left: 58px; right: 0; display: grid; align-content: start; gap: 2px; padding: 7px 10px; border-radius: 10px; background: var(--lagoon-soft); border-left: 3px solid var(--lagoon); overflow: hidden; font-size: 13px; color: var(--muted); }
+.rq-block b { font-size: 14.5px; color: var(--ink); }
+.rq-block span { display: inline-flex; align-items: center; gap: 5px; }
+.rq-block svg { width: 12px; height: 12px; }
+.rq-ev-more { list-style: none; margin: 0; padding: 4px 0 0; display: grid; gap: 8px; font-size: 13.5px; }
+.rq-ev-more li { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: anywhere; }
+.rq-ev-more li.muted { color: var(--muted); }
+.rq-ev-more svg { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--muted); }
+.rq-ev-more .rq-guests { flex-wrap: wrap; gap: 6px; }
+.rq-at { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px; border-radius: 9px; background: var(--soft); }
+.rq-at svg { margin: 0; width: 12px; height: 12px; }
+/* The decision: the deadline above two choices of one size. */
+.rq-due { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: 13.5px; color: var(--muted); }
+.rq-due svg { width: 14px; height: 14px; }
+.rq-due.soon { color: var(--flag); font-weight: 600; }
+.req-bar .acts.even { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.req-bar .acts.even > .b { justify-content: center; padding: 13px 18px; font-weight: 600; }
+.req-bar .acts.even > .b.quiet { border-color: var(--line); background: var(--land); color: var(--ink); }
+@media (min-width: 861px) {
+  .req-bar .acts.even { width: min(100%, 420px); margin-left: auto; }
+  .req-bar .rq-due { justify-content: flex-end; }
+}
+@media (max-width: 560px) {
+  .rq-t .nm { font-size: 22px; }
+  .rq-h .rq-tile { width: 44px; height: 44px; }
+  .rq-t { padding-top: 3px; }
+}
+.req-head.rq-h { background: none; box-shadow: none; border-radius: 0; }
+.rq-hr { padding-left: 0; }
+.rq-block { left: 72px; min-height: 46px; }
+/* Results to check: the request's twin, its records each a framed item. */
+:root article.dc.rv4 { background: none; box-shadow: none; padding: 0; border-radius: 0; gap: 26px; display: grid; }
+.rv4 .rv-items { gap: 12px; }
+.rv4 .review-content { display: grid; gap: 12px; }
+.rv4 .rc-count { display: flex; justify-content: space-between; margin: 0 4px; font: 650 17px var(--f-ui); color: var(--ink); }
+.rv4 .rc-count .n { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rv-next { display: flex; align-items: flex-start; gap: 8px; margin: 2px 4px 0; font-size: 13.5px; color: var(--muted); }
+.rv-next svg { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+.req-bar .acts.even > .b.wide { grid-column: 1 / -1; }
+.dc.sail .req-dock, .dc.sink .req-dock { visibility: hidden; }
+@media (max-width: 860px) { .rv4 { padding-bottom: calc(var(--req-bar-h, 0px) + env(safe-area-inset-bottom, 0px) + 24px) !important; } }
+.rc-at { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted); }
+.rc-at svg { width: 15px; height: 15px; }
+.rthumb { display: block; flex: none; }
+.rthumb .rt-frame { fill: var(--raised); stroke: var(--line); stroke-width: 1; }
+.rthumb .rt-on { fill: var(--lagoon); }
+.rthumb .rt-off { fill: color-mix(in srgb, var(--muted) 22%, transparent); }
+.rthumb .rt-busy { fill: color-mix(in srgb, var(--muted) 45%, transparent); }
+/* The request's calendar page (since 2026-10-10): sand header, binder rings, hour lines, events. */
+.rthumb.cal .cal-frame { fill: var(--land); stroke: var(--card-edge); stroke-width: .5; }
+.rthumb.cal .cal-band { fill: var(--sand); }
+.rthumb.cal .cal-ring { fill: color-mix(in srgb, var(--ink) 35%, transparent); }
+.rthumb.cal .cal-tick { fill: color-mix(in srgb, var(--ink) 25%, transparent); }
+.rthumb.cal .cal-hour { stroke: color-mix(in srgb, var(--ink) 12%, transparent); stroke-width: .5; fill: none; }
+.rthumb.cal .cal-title { fill: var(--on-lagoon); }
+.rthumb.cal .cal-soft { fill: var(--lagoon-soft); }
+.rthumb.cal .cal-busy { fill: color-mix(in srgb, var(--ink) 18%, transparent); }
+.rthumb.cal .cal-plus { fill: var(--lagoon); stroke: var(--land); stroke-width: 1.5; }
+.rthumb.cal .cal-plus-sign { stroke: var(--on-lagoon); stroke-width: 1.5; stroke-linecap: round; fill: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rthumb.cal .cal-hour { stroke: rgba(255, 255, 255, .14); } }
+:root[data-theme="dark"] .rthumb.cal .cal-hour { stroke: rgba(255, 255, 255, .14); }
+/* Permission rows in two lines (approved 2026-10-10). Wide: the name and its
+   short limit | the date; the drawing, the account tile and address | the
+   approval tick, the week and the uses. Narrow (the rows container under
+   520px): the week, uses and tick follow the tile inline, without the
+   address, and only the date stays on the right. */
+.slist .srow.prow3 { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+.srow.prow3 > .pbody.pb2, .srow.prow3 > .pbody.pb2 { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 6px; flex: 1; min-width: 0; }
+.srow.prow3 .pbody.pb2 > .l1, .srow.prow3 .pbody.pb2 > .l2 { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 22px; }
+.srow.prow3 .pb2 .c-nm { flex: 1 1 auto; min-width: 0; display: flex; }
+.srow.prow3 .pb2 .c-date { flex: none; display: flex; }
+.srow.prow3 .pb2 .nm { display: flex; align-items: baseline; gap: 7px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 15.5px; }
+.srow.prow3 .pb2 .nm > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.srow.prow3 .pb2 .nm > .h { flex: 0 100 auto; }
+.pb2 .nm > .lim { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 14px; font-weight: 400; }
+.pb2 .nm > .glyph, .pb2 .nm > .pre { align-self: center; }
+.pb2 .nm > .act-tag { flex: none; margin-left: 2px; }
+.pb2 .c-thumb { flex: none; display: inline-flex; line-height: 0; }
+.srow.prow3 .pb2 .c-acct { flex: 0 1 auto; min-width: 0; display: flex; font-size: 13.5px; color: var(--muted); }
+.pb2 .c-acct .atok { gap: 7px; padding: 0; }
+.pb2 .c-acct .acct-tile { width: 20px; height: 20px; font-size: 10px; border-radius: 6px; }
+.pb2 .c-acct .acct-tile .plug { min-width: 10px; min-height: 10px; }
+.pb2 .atok.warnt .aname { color: var(--warn); font-weight: 600; }
+.srow.prow3 .pb2 .c-sp { flex: 1 1 0; min-width: 0; }
+.srow.prow3 .pb2 .c-appr, .srow.prow3 .pb2 .c-use { flex: none; display: inline-flex; align-items: center; min-height: 0; }
+.srow.prow3 .pb2 .puse { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); white-space: nowrap; font-feature-settings: "tnum"; }
+.srow.prow3 .pb2 .appr { display: inline-flex; color: var(--muted); }
+.srow.prow3 .pb2 .appr svg { width: 15px; height: 15px; }
+.srow.prow3 .pb2 .pdate { font-size: 13.5px; }
+.srow.prow3 > .av { align-self: center; margin: 0; width: 36px; height: 36px; font-size: 14px; }
+.pt .frame { fill: var(--raised); stroke: var(--line); stroke-width: 1; }
+.pt .on { fill: var(--lagoon); opacity: 1; }
+.pt .off { fill: color-mix(in srgb, var(--muted) 22%, transparent); opacity: 1; }
+.pt .busy { fill: var(--muted); opacity: .45; }
+.ptback { width: 24px; height: 20px; border-radius: 5px; }
+@container rows (max-width: 520px) {
+  .slist .srow.prow3 { gap: 12px; padding: 16px 14px; }
+  .srow.prow3 > .pbody.pb2 { display: grid; }
+  .srow.prow3 .pbody.pb2 > .l2 { gap: 8px; }
+  .srow.prow3 .pb2 .c-acct { flex: none; min-width: 0; }
+  .srow.prow3 .pb2 .c-acct .atok:not(.warnt) .aname { display: none; }
+  /* The tick joins the left; the week and uses sit right, under the date (owner, 2026-10-10). */
+  .srow.prow3 .pb2 .c-appr { order: 1; }
+  .srow.prow3 .pb2 .c-sp { order: 2; }
+  .srow.prow3 .pb2 .c-use { order: 3; }
+  .srow.prow3 .pb2 .c-use .amb-t { color: var(--muted); }
+}
+/* The name keeps its room; the limit after it gives way first. */
+.srow.prow3 .pb2 .nm > b { flex: 0 0 auto; max-width: 100%; }
+.srow.prow3 .pb2 .nm > .lim { flex: 0 1 auto; }
+/* A permission's page: the kind tile on its own, then the person row above the bubble. */
+.pd-h.perm-title > .rq-tile { width: 48px; height: 48px; border-radius: 14px; flex: none; }
+.pd-h.perm-title > .rq-tile svg { width: 24px; height: 24px; }
+.perm-page > .rq-who { margin-top: -4px; }
+.rq-block { min-height: 56px; padding: 6px 10px; }
+
+/* Activity ends with the latest uses and the way to every use (2026-10-10). */
+.recent-sec .see-every .sen { color: var(--lagoon); font-weight: 500; }
+.recent-sec .see-every { grid-template-areas: "t go"; grid-template-columns: 1fr auto; }
+
+/* How long a per-action permission lasts: Once, Until a date (with its date) or Forever (2026-10-10). */
+.choice-row input.exp-date { appearance: auto; width: auto; height: auto; border: 0; border-radius: 9px; margin: 6px 0 0; padding: 6px 10px; justify-self: start; font: 14px var(--f-ui); color: var(--ink); background: var(--soft); cursor: text; }
+.choice-row input.exp-date:checked { border: 0; }
+.rq-later { padding-top: 4px; }
+.rq-top-t .qline span { overflow-wrap: anywhere; }
+.rc-location .rc-who b { font-variant-numeric: tabular-nums; }
+
+/* Answering as a guest, through an invite email's link (pages/Guest.tsx): one
+   calm Shell card at the top of every page, never an alarm. */
+.guest-bar { display: flex; align-items: center; gap: 14px; margin: 0 auto 18px; width: min(100%, 880px); padding: 12px 14px 12px 16px; border-radius: 16px; background: var(--land); box-shadow: 0 0 0 1px var(--line); }
+.guest-ic { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--shoal); color: var(--focus); }
+.guest-ic svg { width: 20px; height: 20px; }
+.guest-t { flex: 1; min-width: 0; line-height: 1.35; }
+.guest-t p { margin: 0; font-size: 14.5px; }
+.guest-t b { font-weight: 600; overflow-wrap: anywhere; }
+.guest-t .d { margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.guest-bar .b { flex: 0 0 auto; }
+@media (max-width: 560px) {
+  .guest-bar { flex-wrap: wrap; }
+  .guest-ic { display: none; }
+  .guest-bar .b { width: 100%; justify-content: center; }
+}
+
+/* Your assistants on what you hold (2026-10-13): a quiet marker where one
+   asks you first or is blocked, the assistant's mark and a few words, on the
+   right of a person's or a permission's row. */
+.lim-mark { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.lim-mark > svg.agent { width: 14px; height: 14px; flex: none; }
+.lim-mark .lm-t { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.lim-mark .lm-more { flex: none; }
+.slist .srow > .r .lim-mark { max-width: 340px; }
+.srow.prow3 .c-appr { gap: 10px; }
+/* You use: its section headings all read alike, Your accounts included. */
+.shared .hsec { margin-top: 30px; }
+.shared .hsec-h h2 { font-size: 17px; }
+/* An account's page: who uses it, one card each, then how settings apply. */
+.acct-page .kcards + .acct-start, .acct-page .none + .acct-start { margin-top: 12px; max-width: 640px; }
+.acct-page .kc-h > .av { width: 30px; height: 30px; font-size: 12px; }
+.acct-page .kcards > .more-lnk { justify-self: start; margin: 0 2px; }
+/* A choice that follows other settings: the word, and where to change it. */
+.aa-fixed { color: var(--ink); font-weight: 500; }
+.aa-why a { white-space: nowrap; }
+/* Confirming one use by your own assistant: whose data, from which permission. */
+.rv-in { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.rv-in > .av { width: 22px; height: 22px; font-size: 10px; }
+.rv-in b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.rv-in a { color: var(--focus); }
+.rv-yours .rv-h { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.rv-yours > .rv-next a { color: var(--focus); }
+.acct-page .kc-h > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-page .kc-h > .c { flex: none; }
+.aa-foot a, .aa-why a { color: var(--focus); }
+/* On your own permission over several accounts, Allowed chooses which. */
+.aa-accts { grid-column: 2 / -1; display: grid; gap: 8px; justify-items: start; margin-top: 2px; }
+.aa-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; }
+.aa-checks label { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; color: var(--ink); cursor: pointer; }
+.aa-checks label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aa-checks input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--lagoon); }
+.aa-lnk { padding: 0; border: 0; background: none; font: 500 13.5px var(--f-ui); color: var(--focus); cursor: pointer; }
+.aa-lnk:hover { text-decoration: underline; }
+.aa-lnk:disabled { opacity: .6; cursor: default; }
+.aa-limit { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+@container aa (max-width: 520px) { .aa-accts { grid-column: 2 / -1; } }
+/* A document change (docs.create, append, replace, comment), drawn from its inputs, and a document search's note. */
+.sw-note { margin: 0; font-size: 12.5px; color: var(--muted); }
+.doc-change { display: grid; min-width: 0; }
+.doc-change > .dc-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 11px 0; font-size: 14px; min-width: 0; }
+.doc-change > .dc-row + .dc-row { border-top: 1px solid var(--line); }
+.doc-change .dc-l { color: var(--muted); font-size: 13.5px; }
+.doc-change .dc-v { min-width: 0; overflow-wrap: anywhere; }
+.doc-change .dc-v.strong { font-weight: 600; }
+/* "Open in Google Docs" (ui/OpenInDocs.tsx): one small control wherever a document can be opened. A thin rim and a soft lift; in dark mode only the rim. */
+.doc-open { display: inline-flex; align-items: center; gap: 7px; justify-self: start; align-self: start; padding: 7px 13px 7px 11px; border-radius: 999px; background: var(--surface); color: var(--lagoon); font: 500 13.5px/1.2 var(--f-ui); text-decoration: none; white-space: nowrap; box-shadow: 0 0 0 1px var(--card-edge), 0 1px 2px rgba(30, 42, 49, .06); transition: background var(--t-fast) ease, box-shadow var(--t-fast) ease; }
+.doc-open:hover { background: color-mix(in srgb, var(--lagoon) 7%, var(--surface)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--lagoon) 30%, transparent), 0 1px 3px rgba(30, 42, 49, .08); }
+.doc-open:active { transform: translateY(1px); }
+.doc-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.doc-open svg { width: 15px; height: 15px; flex: none; }
+.doc-open svg.doc-open-mark { width: 11px; height: 14px; }
+.doc-open svg:last-child { width: 13px; height: 13px; opacity: .8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .doc-open { box-shadow: 0 0 0 1px var(--line); } }
+:root[data-theme="dark"] .doc-open { box-shadow: 0 0 0 1px var(--line); }
+.rc-open { display: flex; }
+.xcard .xo { display: flex; margin-top: 4px; }
+.xcard .xo .doc-open { font-size: 13px; padding: 6px 12px 6px 10px; }
+.doc-change .dc-v > .doc-open { vertical-align: middle; }
+.slist > .doc-change { padding: 2px 16px; }
+@media (max-width: 480px) {
+  .doc-change > .dc-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+

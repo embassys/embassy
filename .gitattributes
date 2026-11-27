@@ -1,0 +1,6 @@
+# Generated files: collapsed in GitHub's diffs and left out of language stats.
+# Rebuild them instead of editing them by hand.
+apps/web/src/generated/** linguist-generated=true -diff
+packages/card/src/card.ts linguist-generated=true -diff
+packages/design/src/assets.ts linguist-generated=true -diff
+**/routeTree.gen.ts linguist-generated=true -diff

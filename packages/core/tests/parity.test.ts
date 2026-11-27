@@ -1,0 +1,416 @@
+/**
+ * Settings × paths, as a table: each row is a setting on a permission, the
+ * path an assistant takes, and the expected answer (the assistant authorized
+ * again, and the holder's or owner's check, on every path). A row Embassy does
+ * not match yet names the gap and what Embassy answers instead, so a new
+ * setting or path cannot land without a stated answer for each.
+ *
+ * Seeded from the behaviour review of 2026-10-20 (G7, G9, G10, G12). The account
+ * is a kept one (Gmail's shape: records open in full and carry attachments);
+ * the caller is someone else's assistant.
+ */
+import { setAgentOn } from './grants.ts';
+import { ConnectorRegistry, defineCapability, defineConnector } from '@embassys/connector-sdk';
+import { idOf } from '@embassys/storage';
+import type { Storage } from '@embassys/storage';
+import { testStorage } from '@embassys/storage-postgres/testing';
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vite-plus/test';
+import * as z from 'zod';
+import {
+  Access,
+  AccessError,
+  Connections,
+  Permissions,
+  Vault,
+  type CallOutcome,
+  type CallRequest,
+  type People,
+} from '../src/index.ts';
+
+interface Message {
+  id: string;
+  subject: string;
+  body: string;
+}
+const MAIL: Message[] = [
+  { id: 'm1', subject: 'trip plan', body: 'Body m1' },
+  { id: 'm2', subject: 'trip tickets', body: 'Body m2' },
+  { id: 'm3', subject: 'trip hotel', body: 'Body m3' },
+];
+/** The first two records come in full; the third opens with `details`. */
+const FULL = 2;
+
+const record = z.object({ id: z.string(), subject: z.string(), body: z.string().optional() });
+const output = z.object({ messages: z.array(record) });
+const listed = (m: Message, full: boolean) => ({
+  id: m.id,
+  subject: m.subject,
+  ...(full ? { body: m.body } : {}),
+});
+
+const mail = defineCapability({
+  id: 'test.mail',
+  toolName: 'test_mail',
+  kind: 'email',
+  effect: 'read',
+  title: 'Mail',
+  description: 'Searches mail',
+  input: z.object({ query: z.string() }),
+  output,
+  list: { records: 'messages' },
+  approval: { rule: { match: 'exact' }, asks: 'wants to search your email', purpose: 'Mail' },
+  run: async (_context, input: { query: string }) => ({
+    messages: MAIL.filter((m) => m.subject.includes(input.query)).map((m, i) =>
+      listed(m, i < FULL),
+    ),
+  }),
+  keep: {
+    recall: async (_context, _input, kept) => ({
+      messages: kept.ids.flatMap((id) => {
+        const m = MAIL.find((x) => x.id === id);
+        return m ? [listed(m, kept.full.includes(id))] : [];
+      }),
+    }),
+    full: (r) => typeof r.body === 'string',
+    details: {
+      fields: ['body'],
+      open: async (_context, _input, id) =>
+        listed(
+          MAIL.find((x) => x.id === id)!,
+          true,
+        ),
+    },
+    files: {
+      read: async (_context, _input, id) => {
+        const content = new TextEncoder().encode(`file of ${id}`);
+        return {
+          record: listed(
+            MAIL.find((x) => x.id === id)!,
+            true,
+          ),
+          file: {
+            filename: `${id}.txt`,
+            mimeType: 'text/plain',
+            size: content.length,
+            content: async () => new Uint8Array(content),
+          },
+        };
+      },
+    },
+  },
+});
+
+const fake = defineConnector({
+  id: 'fake',
+  displayName: 'Fake',
+  kinds: ['email'],
+  settings: z.object({ id: z.string() }),
+  auth: {
+    type: 'oauth2',
+    authorizeUrl: ({ state }) => `https://provider.example/auth?state=${state}`,
+    exchange: async () => ({
+      accessToken: 'a',
+      refreshToken: 'r',
+      expiresAt: new Date('2026-10-21T12:00:00Z'),
+      scopes: [],
+    }),
+    refresh: async () => ({ accessToken: 'a', refreshToken: null, expiresAt: null, scopes: [] }),
+    identify: async () => ({ subject: 'acct-1', label: 'owner@provider.example' }),
+  },
+  capabilities: [mail],
+});
+
+const PEOPLE = [
+  { id: idOf('user', 'owner'), email: 'owner@example.com', username: 'olive', name: 'Olive' },
+  { id: idOf('user', 'asker'), email: 'asker@example.com', username: 'riley', name: 'Riley' },
+];
+const people: People = {
+  find: async (t) => PEOPLE.find((p) => p.username === t) ?? null,
+  get: async (id) => PEOPLE.find((p) => p.id === id) ?? null,
+};
+
+/** A holder's setting, applied to the permission (or the assistant) before the path runs. */
+type Setting =
+  | 'allowed'
+  | 'ask'
+  | 'blocked'
+  | 'disconnected'
+  | 'owner checks'
+  | 'ask, owner checks';
+/** What the assistant does: a new call, or a follow-up of a read it already got. */
+type Path =
+  | 'call'
+  | 'follow'
+  | 'details'
+  | 'attachment'
+  | 'attachment confirmed'
+  | 'attachment refused'
+  | 'download'
+  | 'holder confirms'
+  | 'account removed';
+
+interface Row {
+  setting: Setting;
+  path: Path;
+  /** The expected answer: a status, a refusal reason, `pending_review:<who checks>`, or `file`. */
+  expected: string;
+  /** Where Embassy differs still: the gap and what Embassy answers now. */
+  gap?: { id: string; embassy: string };
+}
+
+const ROWS: Row[] = [
+  // A new call: it picks the permission, then the holder's or owner's check.
+  { setting: 'allowed', path: 'call', expected: 'succeeded' },
+  { setting: 'ask', path: 'call', expected: 'pending_review:holder' },
+  { setting: 'blocked', path: 'call', expected: 'assistant_blocked' },
+  { setting: 'disconnected', path: 'call', expected: 'credential_inactive' },
+  { setting: 'owner checks', path: 'call', expected: 'pending_review:owner' },
+  { setting: 'ask, owner checks', path: 'call', expected: 'pending_review:holder' },
+  // Following a read it got: `result` authorizes again, no new check.
+  { setting: 'allowed', path: 'follow', expected: 'succeeded' },
+  { setting: 'ask', path: 'follow', expected: 'succeeded' },
+  { setting: 'blocked', path: 'follow', expected: 'assistant_blocked' },
+  { setting: 'disconnected', path: 'follow', expected: 'credential_inactive' },
+  { setting: 'owner checks', path: 'follow', expected: 'succeeded' },
+  // Opening a record of it: `get_record_details`, a new execution, checked again.
+  { setting: 'allowed', path: 'details', expected: 'succeeded' },
+  { setting: 'ask', path: 'details', expected: 'pending_review:holder' },
+  { setting: 'blocked', path: 'details', expected: 'assistant_blocked' },
+  { setting: 'disconnected', path: 'details', expected: 'credential_inactive' },
+  { setting: 'owner checks', path: 'details', expected: 'pending_review:owner' },
+  { setting: 'ask, owner checks', path: 'details', expected: 'pending_review:holder' },
+  // An attachment's link: `get_attachment_download`, a new execution, checked again.
+  { setting: 'allowed', path: 'attachment', expected: 'succeeded' },
+  { setting: 'ask', path: 'attachment', expected: 'pending_review:holder' },
+  { setting: 'blocked', path: 'attachment', expected: 'assistant_blocked' },
+  { setting: 'disconnected', path: 'attachment', expected: 'credential_inactive' },
+  { setting: 'owner checks', path: 'attachment', expected: 'pending_review:owner' },
+  { setting: 'ask, owner checks', path: 'attachment', expected: 'pending_review:holder' },
+  // Asking again once the first checker said yes: the link, or on to the owner when they check too.
+  { setting: 'ask', path: 'attachment confirmed', expected: 'succeeded' },
+  { setting: 'owner checks', path: 'attachment confirmed', expected: 'succeeded' },
+  { setting: 'ask, owner checks', path: 'attachment confirmed', expected: 'pending_review:owner' },
+  { setting: 'ask', path: 'attachment refused', expected: 'rejected' },
+  { setting: 'owner checks', path: 'attachment refused', expected: 'rejected' },
+  // The file, from a link made before the change: `download` authorizes again.
+  { setting: 'allowed', path: 'download', expected: 'file' },
+  { setting: 'ask', path: 'download', expected: 'file' },
+  { setting: 'blocked', path: 'download', expected: 'assistant_blocked' },
+  { setting: 'disconnected', path: 'download', expected: 'credential_inactive' },
+  { setting: 'owner checks', path: 'download', expected: 'file' },
+  // The holder confirms a read held for them (Ask me), after the change: `review` authorizes again.
+  { setting: 'ask', path: 'holder confirms', expected: 'succeeded' },
+  { setting: 'blocked', path: 'holder confirms', expected: 'assistant_blocked' },
+  { setting: 'disconnected', path: 'holder confirms', expected: 'credential_inactive' },
+  // A held read whose account the owner took off the permission
+  // expired, so checking it answers as one already decided (`review`).
+  { setting: 'ask', path: 'account removed', expected: 'review_already_decided' },
+  { setting: 'owner checks', path: 'account removed', expected: 'review_already_decided' },
+];
+
+let harness: Awaited<ReturnType<typeof testStorage>>;
+let storage: Storage;
+let connections: Connections;
+let permissions: Permissions;
+let now: Date;
+let disconnected: boolean;
+
+beforeAll(async () => {
+  harness = await testStorage();
+  storage = harness.storage;
+});
+afterAll(() => harness.close());
+
+beforeEach(async () => {
+  await harness.reset();
+  for (const p of PEOPLE) await harness.addUser(p.id, p.email);
+  now = new Date('2026-10-20T12:00:00Z');
+  disconnected = false;
+  const registry = new ConnectorRegistry().add(fake, { id: 'x' });
+  const vault = await Vault.fromKey(Vault.generateKey());
+  connections = new Connections({
+    store: storage.system.connections,
+    registry,
+    vault,
+    publicUrl: 'https://tenant.example',
+    fetch: () => Promise.reject(new Error('no network')),
+    now: () => now,
+  });
+  const access = new Access({
+    log: storage.system.accessLog,
+    registry,
+    connections,
+    executions: storage.system.executions,
+    fetch: () => Promise.reject(new Error('no network')),
+    now: () => now,
+    audit: storage.system.audit,
+    templateOf: (capability) => `${capability}@1`,
+  });
+  permissions = new Permissions({
+    store: storage.system.permissions,
+    actions: storage.system.actions,
+    executions: storage.system.executions,
+    vault,
+    access,
+    connections,
+    people,
+    waitMs: 0,
+    now: () => now,
+    assistantActive: async (userId, clientId) =>
+      !(disconnected && userId === 'asker' && clientId === 'claude'),
+  });
+});
+
+const asker = { userId: idOf('user', 'asker'), clientId: 'claude' };
+const call = (overrides: Partial<CallRequest> = {}): CallRequest => ({
+  caller: asker,
+  target: 'olive',
+  capability: 'test.mail',
+  input: { query: 'trip' },
+  ...overrides,
+});
+
+/** A live permission from the owner to the asker for the read, attachments included. */
+async function granted(): Promise<string> {
+  const url = new URL(await connections.start(idOf('user', 'owner'), 'fake'));
+  await connections.complete(idOf('user', 'owner'), 'fake', url.searchParams.get('state')!, 'good');
+  const asked = (await permissions.call(call())) as { request: { id: string } };
+  await permissions.approve(idOf('user', 'owner'), idOf('permission', asked.request.id), {
+    attachmentDownloads: true,
+  });
+  return asked.request.id;
+}
+
+async function apply(setting: Setting, permissionId: string): Promise<void> {
+  if (setting === 'ask' || setting === 'ask, owner checks')
+    await setAgentOn(storage, permissionId, 'claude', 'ask', 'email', now);
+  if (setting === 'blocked')
+    await setAgentOn(storage, permissionId, 'claude', 'blocked', 'email', now);
+  if (setting === 'owner checks' || setting === 'ask, owner checks')
+    await storage.system.permissions.checkEach(
+      idOf('permission', permissionId),
+      idOf('user', 'owner'),
+      now,
+    );
+  if (setting === 'disconnected') disconnected = true;
+}
+
+/** An outcome as the table states it. */
+function stated(outcome: CallOutcome | { status: string }): string {
+  return outcome.status === 'pending_review' && 'checkedBy' in outcome
+    ? `pending_review:${outcome.checkedBy}`
+    : outcome.status;
+}
+
+async function answer(run: () => Promise<string>): Promise<string> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof AccessError) return error.reason;
+    throw error;
+  }
+}
+
+/** Runs one row from a live permission, and says what came back. */
+async function walk(row: Row): Promise<string> {
+  const permissionId = await granted();
+  if (row.path === 'call') {
+    await apply(row.setting, permissionId);
+    return answer(async () => stated(await permissions.call(call())));
+  }
+  if (row.path === 'holder confirms') {
+    await apply('ask', permissionId);
+    const held = await permissions.call(call());
+    const id = (held as { execution: { id: string } }).execution.id;
+    if (row.setting !== 'ask') await apply(row.setting, permissionId);
+    return answer(async () => {
+      const decided = await permissions.decideRead(
+        idOf('user', 'asker'),
+        idOf('execution', id),
+        true,
+      );
+      return decided.review === 'approved' ? 'succeeded' : String(decided.review);
+    });
+  }
+  if (row.path === 'account removed') {
+    await apply(row.setting, permissionId);
+    const held = await permissions.call(call());
+    const id = idOf('execution', (held as { execution: { id: string } }).execution.id);
+    const permission = (await storage.system.permissions.get(idOf('permission', permissionId)))!;
+    await permissions.dropped(permission, permission.connectionIds);
+    return answer(async () => {
+      await permissions.decideRead(
+        idOf('user', row.setting === 'ask' ? 'asker' : 'owner'),
+        id,
+        true,
+      );
+      return 'succeeded';
+    });
+  }
+  // Every other path follows a read the assistant already got.
+  const read = await permissions.call(call());
+  expect(read.status).toBe('succeeded');
+  const executionId = (read as { result: { execution: { id: string } } }).result.execution.id;
+  const link =
+    row.path === 'download'
+      ? (
+          (await permissions.attachment(asker, idOf('execution', executionId), 0, 0)) as {
+            token: string;
+          }
+        ).token
+      : null;
+  await apply(row.setting, permissionId);
+  return answer(async () => {
+    switch (row.path) {
+      case 'follow':
+        return stated(await permissions.call(call({ requestId: permissionId })));
+      case 'details':
+        return stated(
+          (await permissions.details(asker, idOf('execution', executionId), FULL)).outcome,
+        );
+      case 'attachment':
+        return stated(await permissions.attachment(asker, idOf('execution', executionId), 0, 0));
+      case 'attachment confirmed':
+      case 'attachment refused': {
+        const held = (await permissions.attachment(
+          asker,
+          idOf('execution', executionId),
+          0,
+          0,
+        )) as {
+          execution: { id: string };
+        };
+        const checker = row.setting.startsWith('ask') ? 'asker' : 'owner';
+        await permissions.decideRead(
+          idOf('user', checker),
+          idOf('execution', held.execution.id),
+          row.path === 'attachment confirmed',
+        );
+        return stated(await permissions.attachment(asker, idOf('execution', executionId), 0, 0));
+      }
+      default:
+        await permissions.download(idOf('execution', executionId), link!);
+        return 'file';
+    }
+  });
+}
+
+describe('parity: settings × paths', () => {
+  test.each(ROWS.map((row) => [`${row.setting} · ${row.path}`, row] as const))(
+    '%s',
+    async (_name, row) => {
+      expect(await walk(row)).toBe(row.gap?.embassy ?? row.expected);
+    },
+  );
+
+  test('every setting has an answer on every path it can take', () => {
+    const paths: Path[] = ['call', 'follow', 'details', 'attachment', 'download'];
+    const settings: Setting[] = ['allowed', 'ask', 'blocked', 'disconnected', 'owner checks'];
+    for (const path of paths)
+      for (const setting of settings)
+        expect(
+          ROWS.some((r) => r.path === path && r.setting === setting),
+          `${setting} · ${path}`,
+        ).toBe(true);
+  });
+});

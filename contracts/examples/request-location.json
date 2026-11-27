@@ -1,0 +1,37 @@
+{
+  "agent_client_id": "https://agent.example/client.json",
+  "agent_name": "Connected agent",
+  "connector_display_name": "Your location",
+  "connector_slug": "envoy_location",
+  "created_at": "2026-01-01T12:00:00Z",
+  "decided_at": null,
+  "decision_note": null,
+  "expires_at": "2026-01-01T12:00:00Z",
+  "extends": null,
+  "grant_id": null,
+  "id": "00000000-0000-4000-8000-000000000001",
+  "owner": {
+    "avatar_url": null,
+    "display_name": "Synthetic owner_example",
+    "handle": "owner_example",
+    "id": "00000000-0000-4000-8000-000000000002"
+  },
+  "owner_chooses_expiry": true,
+  "params": {},
+  "purpose": "See where you are now",
+  "requested_data_window": null,
+  "requested_expires_at": null,
+  "requested_validity_days": 30,
+  "requester": {
+    "avatar_url": null,
+    "display_name": "Synthetic requester_example",
+    "handle": "user_example",
+    "id": "00000000-0000-4000-8000-000000000003"
+  },
+  "scope": null,
+  "search": null,
+  "status": "pending",
+  "summary": "Read your location",
+  "template_name": "Read your location",
+  "template_ref": "location.read@1"
+}

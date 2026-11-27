@@ -1,0 +1,16 @@
+# Its own pnpm workspace, apart from the repository's, so installing the
+# server does not install the AWS CDK: `pnpm --dir deploy/aws-ecs install`.
+# Versions are exact; keep the shared ones (typescript, vite-plus, zod,
+# @types/node) the same as the root catalog's.
+
+overrides:
+  vite@*: 'npm:@voidzero-dev/vite-plus-core@1.3.0'
+
+peerDependencyRules:
+  allowAny:
+    - vite
+  allowedVersions:
+    vite: '*'
+
+allowBuilds:
+  esbuild: true

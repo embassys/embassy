@@ -1,0 +1,17 @@
+/* An agent's page (D187): a row of Your own data or Shared with you keeps its
+   menu at the right, on the row's line, at any width; it drops under the
+   words only when they cannot share the line. */
+.aa-access .hrow { flex-wrap: wrap; row-gap: 6px; }
+/* The words take what is left, and only their longest word forces the menu down. */
+.aa-access .hrow > .t { flex: 1 1 0%; min-width: min-content; }
+.aa-access .hrow > .pg-state { margin-left: auto; }
+.aa-access .hrow > .av { width: 36px; height: 36px; flex: none; }
+@container rows (max-width: 520px) {
+  .aa-access .hrow:has(> .pg-state) > .t { flex: 1 1 0%; }
+  .aa-access .hrow > .pg-state { order: 0; margin-left: auto; }
+}
+.aa-access .hrow .t1, .aa-access .hrow .t2 { white-space: normal; }
+.aa-access .hrow .t1.plain { color: inherit; text-decoration: none; }
+.aa-access .hrow .t1.plain:hover { text-decoration: underline; }
+.aa-access .hrow .t2.err { color: var(--flag); }
+.aa-access .hrow[aria-busy] .pg-state { opacity: .7; }
