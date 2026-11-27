@@ -2,6 +2,12 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.51.0 (2026-11-27)
+
+- On a screen 1100 pixels wide or more, Home and Activity sit beside what you chose from them, as People sits beside a person (D254). Home keeps its column with the chosen request or result marked, and opens the one that expires soonest when nothing is chosen; deciding returns to Home, so the next one opens. Activity keeps its list, filter and search in place while uses open beside it, the newest until you choose. Narrower screens are unchanged.
+- The pages before sign-in are centred on a wide screen; they sat to the right, in the room the sidebar takes on other pages.
+- No migration.
+
 ## 0.50.0 (2026-11-27)
 
 - An agent from Muse, Meta's personal agent, carries Muse's mark on its corner, as Claude's and ChatGPT's do (D252): picked from a host on `muse.ai`, in a request's `agent_maker` or the agent's client ID. `AgentBrand` in the web app adds `"muse"`.
