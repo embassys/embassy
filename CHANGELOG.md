@@ -2,6 +2,12 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.51.1 (2026-11-27)
+
+- A read held for someone to check (an agent set to Ask me first, or Check each result first), and a record opened from one, is in Activity once it is given, at the time it was given, instead of when it ran; one refused, lapsed or expired while it waited is not (D255). Following an approved read still adds nothing.
+- The MCP App card remembers how a call ended by the call itself, so a new call under the same permission no longer shows an earlier call's "Result unavailable" while a new read waits to be checked (D256). The note after Continue in chat is information, no longer shown as an error.
+- No migration.
+
 ## 0.51.0 (2026-11-27)
 
 - On a screen 1100 pixels wide or more, Home and Activity sit beside what you chose from them, as People sits beside a person (D254). Home keeps its column with the chosen request or result marked, and opens the one that expires soonest when nothing is chosen; deciding returns to Home, so the next one opens. Activity keeps its list, filter and search in place while uses open beside it, the newest until you choose. Narrower screens are unchanged.

@@ -1,6 +1,6 @@
 {
   "name": "@embassys/mcp",
-  "version": "0.51.0",
+  "version": "0.51.1",
   "description": "The MCP server: tools generated from connector capabilities, served statelessly.",
   "license": "Apache-2.0",
   "repository": {

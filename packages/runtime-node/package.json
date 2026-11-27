@@ -1,6 +1,6 @@
 {
   "name": "@embassys/runtime-node",
-  "version": "0.51.0",
+  "version": "0.51.1",
   "description": "Running Embassy on Node: the HTTP handler, Postgres start-up, client addresses, webhooks, the job worker and the one-off database commands.",
   "license": "Apache-2.0",
   "repository": {
