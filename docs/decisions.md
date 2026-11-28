@@ -1,6 +1,6 @@
 # Decisions
 
-Status: decision history. Last reviewed: 2026-11-27.
+Status: decision history. Last reviewed: 2026-11-28.
 
 Each entry records a choice and the technical reason for it. Mark superseded entries instead of rewriting them.
 
@@ -217,11 +217,12 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D249](#d249-a-connector-keeps-its-searches-to-a-time-its-owner-sets-2026-11-20): A connector keeps its searches to a time its owner sets. _current._
 - [D250](#d250-the-apps-own-sign-in-with-apple-2026-11-21): The apps' own Sign in with Apple. _current._
 - [D251](#d251-a-deployment-can-keep-tools-from-one-companys-assistants-2026-11-25): A deployment can keep tools from one company's assistants. _current._
-- [D252](#d252-muses-agents-carry-the-muse-mark-2026-11-27): Muse's agents carry the Muse mark. _current._
+- [D252](#d252-muses-agents-carry-the-muse-mark-2026-11-27): Muse's agents carry the Muse mark. _current; agent.meta.ai and your own registered agents added by D257._
 - [D253](#d253-embassy-is-developed-in-a-private-repository-and-published-by-an-export-2026-11-27): Embassy is developed in a private repository and published by an export. _current._
 - [D254](#d254-home-and-activity-beside-the-chosen-item-on-a-wide-screen-2026-11-24): Home and Activity beside the chosen item on a wide screen. _current._
 - [D255](#d255-a-read-held-for-a-check-is-a-use-once-it-is-given-2026-11-27): A read held for a check is a use once it is given. _current._
 - [D256](#d256-the-card-remembers-how-a-call-ended-by-the-call-itself-2026-11-27): The card remembers how a call ended by the call itself. _current._
+- [D257](#d257-your-own-agents-say-who-makes-them-2026-11-28): Your own agents say who makes them. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1542,3 +1543,7 @@ Envoy writes a read's row when its result is first released to the assistant (`a
 ## D256. The card remembers how a call ended by the call itself (2026-11-27)
 
 A card that a host shows again for the same tool result shows how that call ended, from the browser's storage, instead of calling the tool again, as Envoy's card does. It now files and finds that ending by the tool result it first showed (`endingKey` in `packages/card/app/result-cache.ts`): the ID of its read or review (`execution_id`, `review_id`), or, for a result with no read, its request ID with its status. Envoy's card files an ending under the request ID and the read's ID and finds it by either, so a new call under the same permission, whose `request_id` is the permission's ID, matched an earlier call's ending and showed "Result unavailable" while the server had held a new read for the person to check. Endings stored before this change are not found, so such a card checks with the server instead. After **Continue in chat**, the card's note that the host may ask before sending the message is shown as information rather than as an error.
+
+## D257. Your own agents say who makes them (2026-11-28)
+
+`GET /v1/credentials` gives each agent Embassy's own `agent_maker`, as a request and a review do (D142): from the address of the agent's metadata document, else from the addresses its sign-in goes back to, never from the name it gave itself. The web app picks your own agent's mark from it (`brandOfAgent`), and from the client ID's host when an older server sends none, so an agent that registers itself, whose client ID tells nothing, is drawn with its maker's mark too. Muse's agent registers from `agent.meta.ai` as well as signing in from `muse.ai`: the server names that host as Meta, and it picks Muse's mark (D252); the rest of `meta.ai` stays Meta AI's, with no mark. Envoy's `CredentialOut` has no such field; the apps read it where it is sent.

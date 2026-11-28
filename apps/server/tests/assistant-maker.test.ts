@@ -69,3 +69,16 @@ describe('assistantMaker', () => {
     });
   });
 });
+
+describe("Muse's agent at agent.meta.ai (D257)", () => {
+  test('is Meta at agent.meta.ai, apart from the rest of meta.ai', () => {
+    expect(
+      assistantMaker('opaque-id', ['https://agent.meta.ai/api/hatch/oauth/callback'], null),
+    ).toEqual({ kind: 'company', name: 'Meta', domain: 'agent.meta.ai' });
+    expect(assistantMaker('opaque-id', ['https://www.meta.ai/callback'], null)).toEqual({
+      kind: 'company',
+      name: 'Meta',
+      domain: 'meta.ai',
+    });
+  });
+});

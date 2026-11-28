@@ -1,9 +1,10 @@
 // An agent drawn with its maker's own mark: Claude for an agent from
 // claude.ai or Anthropic, ChatGPT for one from chatgpt.com or OpenAI, Muse for
-// one from muse.ai, Meta's. The mark is picked from who the agent is, never
-// from the name it chose, which anyone can set: a request's `agent_maker`, and
-// for your own agents the host of the client ID (the address of the agent's
-// metadata document). Any other agent keeps its face. In style D every agent is
+// one from muse.ai or agent.meta.ai, Meta's. The mark is picked from who the
+// agent is, never from the name it chose, which anyone can set: the server's
+// `agent_maker` on a request and on your own agents (D257), and else the host
+// of your agent's client ID (the address of its metadata document). Any other
+// agent keeps its face. In style D every agent is
 // the pink arch; a known maker's mark sits small on its corner (D219). The
 // Claude mark is the Claude Spark from Anthropic's press kit; the ChatGPT mark
 // is OpenAI's Blossom from the logo pack on its brand page
@@ -54,7 +55,7 @@ export function brandAt(host: string | null | undefined): AgentBrand | null {
   const on = (d: string) => h === d || h.endsWith("." + d);
   if (["claude.ai", "claude.com", "anthropic.com"].some(on)) return "claude";
   if (["chatgpt.com", "openai.com"].some(on)) return "chatgpt";
-  if (["muse.ai"].some(on)) return "muse";
+  if (["muse.ai", "agent.meta.ai"].some(on)) return "muse";
   return null;
 }
 
@@ -72,6 +73,15 @@ export function brandOfMaker(maker: AssistantMaker | null | undefined): AgentBra
   if (maker?.kind !== "company") return null;
   const name = maker.name?.toLowerCase();
   return brandAt(maker.domain) ?? (name === "anthropic" ? "claude" : name === "openai" ? "chatgpt" : null);
+}
+
+/**
+ * The brand of one of your own agents: from its `agent_maker`, which names an
+ * agent that registered itself by where its sign-in goes back to (D257), else
+ * from its client ID, for a server too old to send one.
+ */
+export function brandOfAgent(agent: { client_id?: string | null; agent_maker?: AssistantMaker | null } | null | undefined): AgentBrand | null {
+  return brandOfMaker(agent?.agent_maker) ?? brandOfClient(agent?.client_id);
 }
 
 /** The agent's arch, with its maker's mark small on the corner for Claude, ChatGPT and Muse. */

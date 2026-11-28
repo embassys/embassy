@@ -33,6 +33,7 @@ interface Listed {
   name: string;
   client_id: string;
   agent_id: string;
+  agent_maker: { kind: string; name: string | null; domain: string | null } | null;
   revoked_at: string | null;
   last_used_at: string | null;
   created_at: string;
@@ -401,5 +402,27 @@ describe('an agent added again (D239)', () => {
     expect((await listed()).filter((a) => a.name === 'Agent of a second')).toEqual([
       expect.objectContaining({ client_id: latest }),
     ]);
+  });
+});
+
+describe('who makes your own agent (D257)', () => {
+  test('a registered agent is named by where its sign-in goes back to, never by its name', async () => {
+    const museCallback = 'https://agent.meta.ai/api/hatch/oauth/callback';
+    const muse = await register('Muse', museCallback);
+    await signIn(owner, muse, museCallback);
+    const claimed = 'https://agents.example/callback';
+    const impostor = await register('ChatGPT', claimed);
+    await signIn(owner, impostor, claimed);
+    const rows = await listed();
+    expect(rows.find((c) => c.client_id === muse)?.agent_maker).toEqual({
+      kind: 'company',
+      name: 'Meta',
+      domain: 'agent.meta.ai',
+    });
+    expect(rows.find((c) => c.client_id === impostor)?.agent_maker).toEqual({
+      kind: 'company',
+      name: null,
+      domain: 'agents.example',
+    });
   });
 });

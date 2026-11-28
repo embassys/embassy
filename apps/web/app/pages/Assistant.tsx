@@ -7,7 +7,7 @@
 // server from before D187 has no such route; there the agent is set on each
 // permission, as before. Below them, what it asked to be told of, each with
 // Stop (D160), what it used, and Disconnect.
-import { AgentFace, brandOfClient } from "../ui/agentMark";
+import { AgentFace, brandOfAgent } from "../ui/agentMark";
 import { brand } from "../brand";
 import type { AgentAccessOut, OwnAccessOut, SharedAccessOut } from "@embassys/contracts";
 import { useMemo, useState } from "react";
@@ -103,7 +103,7 @@ export function AssistantPage({ id }: { id: string }) {
       <Back />
       <div className="pd aa-page aa2" data-assistant-page={c.id}>
         <div className="pd-h">
-          <AgentFace brand={brandOfClient(c.client_id)} color={colorFor(c.id)} className="aa-face" />
+          <AgentFace brand={brandOfAgent(c)} color={colorFor(c.id)} className="aa-face" />
           <div className="t">
             <h1 className="nm">{name}</h1>
             <span className="sub">
@@ -531,7 +531,7 @@ export function AllowAssistantPage({ id }: { id: string }) {
       <Back />
       <div className="pd aa-page aa-allow" data-allow-assistant={ended ? "ended" : "allowed"}>
         <div className="pd-h">
-          <AgentFace brand={brandOfClient(c.client_id)} color={colorFor(c.id)} className="aa-face" />
+          <AgentFace brand={brandOfAgent(c)} color={colorFor(c.id)} className="aa-face" />
           <div className="t">
             <h1 className="nm">{ended ? `Allow ${name} to use ${brand().name} again?` : `${name} can use ${brand().name} again`}</h1>
             {ended ? (

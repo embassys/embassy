@@ -38,6 +38,8 @@ const KNOWN: readonly [domain: string, name: string][] = [
   ['x.ai', 'xAI'],
   ['grok.com', 'xAI'],
   ['muse.ai', 'Meta'],
+  // Muse's agent registers from here as well as from muse.ai; the rest of meta.ai is Meta AI.
+  ['agent.meta.ai', 'Meta'],
   ['meta.ai', 'Meta'],
   ['cursor.com', 'Anysphere'],
   ['cursor.sh', 'Anysphere'],

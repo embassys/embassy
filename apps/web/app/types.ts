@@ -695,6 +695,8 @@ export interface Credential {
    * an agent added again is one agent. Missing from an older server.
    */
   agent_id?: string | null;
+  /** Embassy's own (D257): who makes the agent, as on a request (D142). Missing from an older server. */
+  agent_maker?: AssistantMaker | null;
 }
 
 /**

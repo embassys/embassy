@@ -3,7 +3,7 @@
 // they can do, which data, who it is with, how long, what it includes, the
 // accounts and whether results wait for approval; then your agents, its
 // recent use and ending it.
-import { AgentFace, brandOfClient } from "../ui/agentMark";
+import { AgentFace, brandOfAgent, brandOfClient, type AgentBrand } from "../ui/agentMark";
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { capital, DAY, day, fieldLabel, firstName, kindIcon, num, possessive, sameDay, templateSlug, when } from "../format";
@@ -202,7 +202,7 @@ export function PermissionPage({ dir, id }: { dir: Dir; id: string }) {
       ? { text: g.purpose, say: { id: other.id }, who: possessive(first) + " agent" + (g.valid_from ? " · " + day(g.valid_from) : "") }
       : {
           text: g.purpose,
-          say: { id: askedBy || me.id, brand: brandOfClient((credentials.data ?? []).find((c) => c.id === askedBy)?.client_id) },
+          say: { id: askedBy || me.id, brand: brandOfAgent((credentials.data ?? []).find((c) => c.id === askedBy)) },
           who: ((askedBy && names.get(askedBy)) || "Your agent") + " asked" + (g.valid_from ? " · " + day(g.valid_from) : ""),
         }
     : null;
@@ -361,7 +361,7 @@ export function PermissionPage({ dir, id }: { dir: Dir; id: string }) {
           </section>
         )}
         {dir === "in" && !ended && !perm.self && (
-          <YourAssistants grantId={g.grant_id} owner={first} thing={kindLower(g)} assistants={assistants} loading={terms.loading && !terms.data} />
+          <YourAssistants grantId={g.grant_id} owner={first} thing={kindLower(g)} assistants={assistants} brands={new Map((credentials.data ?? []).map((c) => [c.id, brandOfAgent(c)] as const))} loading={terms.loading && !terms.data} />
         )}
 
         <section className="pg-sec">
@@ -436,12 +436,15 @@ function YourAssistants({
   owner,
   thing,
   assistants,
+  brands,
   loading,
 }: {
   grantId: string;
   owner: string;
   thing: string;
   assistants: AssistantOnPermission[] | null;
+  /** Your agents' brands by credential ID, from their makers (D257). */
+  brands: Map<string, AgentBrand | null>;
   loading: boolean;
 }) {
   const { changed } = useSession();
@@ -481,7 +484,7 @@ function YourAssistants({
             return (
               <div className="hrow pg-agent" key={a.credential_id} data-state={a.state} aria-busy={saving === a.credential_id || undefined} data-perm-assistant={a.credential_id}>
                 <span className="face">
-                  <AgentFace brand={brandOfClient(a.client_id)} color={colorFor(a.credential_id)} />
+                  <AgentFace brand={brands.get(a.credential_id) ?? brandOfClient(a.client_id)} color={colorFor(a.credential_id)} />
                 </span>
                 <span className="t">
                   <span className="t1">

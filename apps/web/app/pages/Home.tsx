@@ -2,7 +2,7 @@
 // needs you, then your connectors and agents side by side. Each section shows
 // grey rows until its own data arrives, so Needs you never waits for the rest.
 // It replaces the header inbox and the Waiting tab.
-import { AgentFace, brandOfClient, brandOfMaker } from "../ui/agentMark";
+import { AgentFace, brandOfAgent, brandOfMaker } from "../ui/agentMark";
 import type { AdminData } from "@embassys/contracts";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { needsReconnect, useInbox, waitingItems } from "../App";
@@ -656,7 +656,7 @@ function Agents({ credentials }: { credentials: { data?: Credential[]; error: st
         <div className="slist hcard">
           {live.slice(0, SHOWN).map((c) => (
             <Link className="hrow" key={c.id} to={hasAccountAccess(c) ? paths.assistant(c.id) : paths.agents()} data-assistant={c.id}>
-              <AgentFace brand={brandOfClient(c.client_id)} color={colorFor(c.id)} />
+              <AgentFace brand={brandOfAgent(c)} color={colorFor(c.id)} />
               <span className="t">
                 <span className="t1">
                   <b>{assistantName(c)}</b>

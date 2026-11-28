@@ -7,6 +7,7 @@ import type { Context } from 'hono';
 import { csrf } from 'hono/csrf';
 import * as z from 'zod';
 import { ApiError, apiError } from '../api.ts';
+import { assistantMaker } from '../assistant-maker.ts';
 import { agentsOf, agentWith, credentialId, type Agent } from '../credentials.ts';
 import { parseBody, parseQuery } from '../errors.ts';
 import { requireUser, userOf, type Env } from '../principal.ts';
@@ -21,7 +22,8 @@ export const credentialRoutes: RouteModule = (app, { auth, storage, publicUrl })
   /**
    * The client API's `CredentialOut` for one agent, as its listed
    * registration (D239): its last use by any of them, and since when it
-   * was let in by any; `agent_id` is Embassy's own.
+   * was let in by any; `agent_id` and `agent_maker` (who makes it, as on a
+   * request, D142, D257) are Embassy's own.
    */
   async function render(agent: Agent, lastUses: Map<string, Date>) {
     const { listed } = agent;
@@ -40,6 +42,11 @@ export const credentialRoutes: RouteModule = (app, { auth, storage, publicUrl })
       revoked_at: listed.revokedAt?.toISOString() ?? null,
       created_at: agent.createdAt.toISOString(),
       agent_id: agent.agentId,
+      agent_maker: assistantMaker(
+        listed.clientId,
+        await auth.accounts.clientRedirects(listed.clientId).catch(() => null),
+        null,
+      ),
     };
   }
 

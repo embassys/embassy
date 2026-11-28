@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { test } from 'vite-plus/test';
-import { AgentFace, brandAt, brandOfClient, brandOfMaker } from '../app/ui/agentMark';
+import { AgentFace, brandAt, brandOfAgent, brandOfClient, brandOfMaker } from '../app/ui/agentMark';
 
 test('the brand comes from the host, a subdomain included', () => {
   assert.equal(brandAt('claude.ai'), 'claude');
@@ -12,6 +12,8 @@ test('the brand comes from the host, a subdomain included', () => {
   assert.equal(brandAt('chatgpt.com'), 'chatgpt');
   assert.equal(brandAt('muse.ai'), 'muse');
   assert.equal(brandAt('www.muse.ai'), 'muse');
+  assert.equal(brandAt('agent.meta.ai'), 'muse');
+  assert.equal(brandAt('www.meta.ai'), null);
   assert.equal(brandAt('meta.ai'), null);
   assert.equal(brandAt('notclaude.ai'), null);
   assert.equal(brandAt('claude.ai.example.com'), null);
@@ -56,4 +58,20 @@ test("Muse's gradient is each face's own, as ids are page-wide", () => {
   assert.equal(ids.length, 2);
   assert.notEqual(ids[0], ids[1]);
   for (const id of ids) assert.match(two, new RegExp(`fill="url\\(#${id}\\)"`));
+});
+
+test('your own agent by its maker, which names one that registered itself (D257)', () => {
+  const muse = { kind: 'company', name: 'Meta', domain: 'agent.meta.ai' } as const;
+  assert.equal(brandOfAgent({ client_id: 'b9c1f0e2-opaque', agent_maker: muse }), 'muse');
+  assert.equal(
+    brandOfAgent({
+      client_id: 'b9c1f0e2-opaque',
+      agent_maker: { kind: 'company', name: 'OpenAI', domain: 'chatgpt.com' },
+    }),
+    'chatgpt',
+  );
+  // An older server sends no maker: the client ID still tells.
+  assert.equal(brandOfAgent({ client_id: 'https://chatgpt.com/oauth/client.json' }), 'chatgpt');
+  assert.equal(brandOfAgent({ client_id: 'b9c1f0e2-opaque', agent_maker: null }), null);
+  assert.equal(brandOfAgent(null), null);
 });

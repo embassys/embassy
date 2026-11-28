@@ -3836,7 +3836,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/servers/return"
 			],
 			preloads: [
-				"/assets/app/js/index-CzUSeiHJ.js",
+				"/assets/app/js/index-Dkz1wAaM.js",
 				"/assets/app/js/jsx-runtime-DyZJNswf.js",
 				"/assets/app/js/useSelector-LDjDhh_w.js",
 				"/assets/app/js/router--GhLEccw.js",
@@ -3867,7 +3867,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			scripts: [{ attrs: {
 				type: "module",
 				async: !0,
-				src: "/assets/app/js/index-CzUSeiHJ.js"
+				src: "/assets/app/js/index-Dkz1wAaM.js"
 			} }]
 		},
 		"/$": {
@@ -3908,22 +3908,22 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/connections/assistants/$id/",
 				"/_workspace/developers/connectors/$id/"
 			],
-			preloads: ["/assets/app/js/_workspace-ZpUZYUU6.js"]
+			preloads: ["/assets/app/js/_workspace-DgpVOOsO.js"]
 		},
 		"/consent": {
 			filePath: "/start/routes/consent.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/consent-CFPW-Tpp.js"]
+			preloads: ["/assets/app/js/consent-CbgJY0c2.js"]
 		},
 		"/guest": {
 			filePath: "/start/routes/guest.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/guest-CaOgQKkV.js"]
+			preloads: ["/assets/app/js/guest-DYWSljlc.js"]
 		},
 		"/login": {
 			filePath: "/start/routes/login.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/login-BThrgK_r.js"]
+			preloads: ["/assets/app/js/login-UJdiESLW.js"]
 		},
 		"/recover": {
 			filePath: "/start/routes/recover.tsx",
@@ -3933,12 +3933,12 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/reset-password": {
 			filePath: "/start/routes/reset-password.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/reset-password-BhshLiio.js"]
+			preloads: ["/assets/app/js/reset-password-Gfc8PRFS.js"]
 		},
 		"/setup": {
 			filePath: "/start/routes/setup.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/setup-BpEweF3X.js"]
+			preloads: ["/assets/app/js/setup-BYq5f_tU.js"]
 		},
 		"/share": {
 			filePath: "/start/routes/share.tsx",
@@ -3953,7 +3953,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity": {
 			filePath: "/start/routes/_workspace/activity.tsx",
 			children: ["/_workspace/activity/$id", "/_workspace/activity/"],
-			preloads: ["/assets/app/js/activity-BAhUILcL.js"]
+			preloads: ["/assets/app/js/activity-6_popfm4.js"]
 		},
 		"/_workspace/admin": {
 			filePath: "/start/routes/_workspace/admin.tsx",
@@ -3967,52 +3967,52 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/admin/sign-in",
 				"/_workspace/admin/"
 			],
-			preloads: ["/assets/app/js/admin-BVQDfRCQ.js"]
+			preloads: ["/assets/app/js/admin-C7jYD445.js"]
 		},
 		"/_workspace/agents": {
 			filePath: "/start/routes/_workspace/agents.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/agents-DXnoy9mD.js"]
+			preloads: ["/assets/app/js/agents-Dvogrm-0.js"]
 		},
 		"/_workspace/home": {
 			filePath: "/start/routes/_workspace/home.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/home-Bd8xL85m.js",
-				"/assets/app/js/Home-BzXtqadT.js",
-				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/home-DowoBm1-.js",
+				"/assets/app/js/Home-PFuGL6fY.js",
+				"/assets/app/js/Person-CVYtkw4t.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/SentRequest-BowZfkgQ.js",
+				"/assets/app/js/SentRequest-BdTqFmpK.js",
 				"/assets/app/js/PermLayout-DjbyTyZX.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-YqWpJa_l.js",
+				"/assets/app/js/rows-DsfiujH8.js",
 				"/assets/app/js/accounts-AwT3Ohy3.js"
 			]
 		},
 		"/_workspace/people": {
 			filePath: "/start/routes/_workspace/people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/people-B2OFU5Ua.js"]
+			preloads: ["/assets/app/js/people-tIFZJrxB.js"]
 		},
 		"/_workspace/privacy": {
 			filePath: "/start/routes/_workspace/privacy.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/privacy-Dr0J4oQO.js"]
+			preloads: ["/assets/app/js/privacy-424HPOt7.js"]
 		},
 		"/_workspace/terms": {
 			filePath: "/start/routes/_workspace/terms.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/terms-DW4CzKRN.js"]
+			preloads: ["/assets/app/js/terms-Ej0B-H-3.js"]
 		},
 		"/connections/callback": {
 			filePath: "/start/routes/connections.callback.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.callback-BpzduxYE.js", "/assets/app/js/accounts-AwT3Ohy3.js"]
+			preloads: ["/assets/app/js/connections.callback-Clj9L4_s.js", "/assets/app/js/accounts-AwT3Ohy3.js"]
 		},
 		"/invite/$token": {
 			filePath: "/start/routes/invite.$token.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/invite._token-D3xDFs8F.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
+			preloads: ["/assets/app/js/invite._token-DjgZAzdl.js", "/assets/app/js/invite._token-DywWpsUd.js"]
 		},
 		"/servers/add": {
 			filePath: "/start/routes/servers.add.tsx",
@@ -4032,42 +4032,42 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity/$id": {
 			filePath: "/start/routes/_workspace/activity.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity._id-BjfTN5-K.js"]
+			preloads: ["/assets/app/js/activity._id-B7FpHUbm.js"]
 		},
 		"/_workspace/admin/$connector": {
 			filePath: "/start/routes/_workspace/admin.$connector.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._connector-BL9UQT0a.js"]
+			preloads: ["/assets/app/js/admin._connector-DsatuqQq.js"]
 		},
 		"/_workspace/admin/access": {
 			filePath: "/start/routes/_workspace/admin.access.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.access-BTI65KNU.js"]
+			preloads: ["/assets/app/js/admin.access-CCEqh35N.js"]
 		},
 		"/_workspace/admin/email": {
 			filePath: "/start/routes/_workspace/admin.email.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.email-KKKbZvJu.js"]
+			preloads: ["/assets/app/js/admin.email-AIQXFWbX.js"]
 		},
 		"/_workspace/admin/people": {
 			filePath: "/start/routes/_workspace/admin.people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.people-C_b9huKp.js"]
+			preloads: ["/assets/app/js/admin.people-Be8EImsm.js"]
 		},
 		"/_workspace/admin/server": {
 			filePath: "/start/routes/_workspace/admin.[server].tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._server_-ZnZiQtWh.js"]
+			preloads: ["/assets/app/js/admin._server_-BsWRXexF.js"]
 		},
 		"/_workspace/admin/services": {
 			filePath: "/start/routes/_workspace/admin.services.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.services-BXKL5LW5.js"]
+			preloads: ["/assets/app/js/admin.services-BQPjBGFn.js"]
 		},
 		"/_workspace/admin/sign-in": {
 			filePath: "/start/routes/_workspace/admin.sign-in.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.sign-in-BWKLONeC.js"]
+			preloads: ["/assets/app/js/admin.sign-in-FTOJbvUZ.js"]
 		},
 		"/_workspace/developers/new": {
 			filePath: "/start/routes/_workspace/developers.new.tsx",
@@ -4078,14 +4078,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/requests._id-DkH5_g6C.js",
-				"/assets/app/js/Home-BzXtqadT.js",
-				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/requests._id-BTF2arDp.js",
+				"/assets/app/js/Home-PFuGL6fY.js",
+				"/assets/app/js/Person-CVYtkw4t.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/SentRequest-BowZfkgQ.js",
+				"/assets/app/js/SentRequest-BdTqFmpK.js",
 				"/assets/app/js/PermLayout-DjbyTyZX.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-YqWpJa_l.js",
+				"/assets/app/js/rows-DsfiujH8.js",
 				"/assets/app/js/accounts-AwT3Ohy3.js"
 			]
 		},
@@ -4093,14 +4093,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/reviews.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/reviews._id-DSroAd4M.js",
-				"/assets/app/js/Home-BzXtqadT.js",
-				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/reviews._id-CdwaHJxm.js",
+				"/assets/app/js/Home-PFuGL6fY.js",
+				"/assets/app/js/Person-CVYtkw4t.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/SentRequest-BowZfkgQ.js",
+				"/assets/app/js/SentRequest-BdTqFmpK.js",
 				"/assets/app/js/PermLayout-DjbyTyZX.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-YqWpJa_l.js",
+				"/assets/app/js/rows-DsfiujH8.js",
 				"/assets/app/js/accounts-AwT3Ohy3.js"
 			]
 		},
@@ -4108,8 +4108,8 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.links-Djq89P13.js",
-				"/assets/app/js/Links-CPT71o_U.js",
+				"/assets/app/js/shared.links-DWE6fZut.js",
+				"/assets/app/js/Links-43Ma4pkv.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js"
 			]
 		},
@@ -4117,25 +4117,25 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.links-wDRnBfKA.js",
-				"/assets/app/js/Links-CPT71o_U.js",
+				"/assets/app/js/you-share.links-M1NJRQ_I.js",
+				"/assets/app/js/Links-43Ma4pkv.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js"
 			]
 		},
 		"/_workspace/activity/": {
 			filePath: "/start/routes/_workspace/activity.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity.index-BBvzJnx8.js"]
+			preloads: ["/assets/app/js/activity.index-B6mjLdvD.js"]
 		},
 		"/_workspace/admin/": {
 			filePath: "/start/routes/_workspace/admin.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.index-CIamJSjM.js"]
+			preloads: ["/assets/app/js/admin.index-BEaq2Y7f.js"]
 		},
 		"/_workspace/connections/": {
 			filePath: "/start/routes/_workspace/connections.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.index-C2plKK9A.js"]
+			preloads: ["/assets/app/js/connections.index-BzvCRnJR.js"]
 		},
 		"/_workspace/developers/": {
 			filePath: "/start/routes/_workspace/developers.index.tsx",
@@ -4145,14 +4145,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/connections/accounts/$id": {
 			filePath: "/start/routes/_workspace/connections.accounts.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.accounts._id-DLkiOzSw.js"]
+			preloads: ["/assets/app/js/connections.accounts._id-Co-KhBeQ.js"]
 		},
 		"/_workspace/shared/people/$id": {
 			filePath: "/start/routes/_workspace/shared.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.people._id-CcXsce5c.js",
-				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/shared.people._id-Wh-6s3SE.js",
+				"/assets/app/js/Person-CVYtkw4t.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js"
 			]
 		},
@@ -4160,13 +4160,13 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.permissions._id-DDxVn-i5.js",
-				"/assets/app/js/Permission-D4WjLJPQ.js",
-				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/shared.permissions._id-BqJCc0g0.js",
+				"/assets/app/js/Permission-C8s689kA.js",
+				"/assets/app/js/Person-CVYtkw4t.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js",
 				"/assets/app/js/PermLayout-DjbyTyZX.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-YqWpJa_l.js",
+				"/assets/app/js/rows-DsfiujH8.js",
 				"/assets/app/js/accounts-AwT3Ohy3.js"
 			]
 		},
@@ -4174,9 +4174,9 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.requests._id-Eq99m03f.js",
-				"/assets/app/js/SentRequest-BowZfkgQ.js",
-				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/shared.requests._id-DU48gdQx.js",
+				"/assets/app/js/SentRequest-BdTqFmpK.js",
+				"/assets/app/js/Person-CVYtkw4t.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js",
 				"/assets/app/js/PermLayout-DjbyTyZX.js",
 				"/assets/app/js/Records-DZObPwft.js"
@@ -4185,14 +4185,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/shared/templates/$id": {
 			filePath: "/start/routes/_workspace/shared.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/shared.templates._id-hCWQzdCh.js"]
+			preloads: ["/assets/app/js/shared.templates._id-Dz4cWAex.js"]
 		},
 		"/_workspace/you-share/people/$id": {
 			filePath: "/start/routes/_workspace/you-share.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.people._id-BZP-NRlU.js",
-				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/you-share.people._id-Dv_xHi5O.js",
+				"/assets/app/js/Person-CVYtkw4t.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js"
 			]
 		},
@@ -4200,40 +4200,40 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.permissions._id-Dg_eJiJc.js",
-				"/assets/app/js/Permission-D4WjLJPQ.js",
-				"/assets/app/js/Person-CHZKYaA-.js",
+				"/assets/app/js/you-share.permissions._id-DIBVXVee.js",
+				"/assets/app/js/Permission-C8s689kA.js",
+				"/assets/app/js/Person-CVYtkw4t.js",
 				"/assets/app/js/dialogs-xc-m8bHL.js",
 				"/assets/app/js/PermLayout-DjbyTyZX.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-YqWpJa_l.js",
+				"/assets/app/js/rows-DsfiujH8.js",
 				"/assets/app/js/accounts-AwT3Ohy3.js"
 			]
 		},
 		"/_workspace/you-share/templates/$id": {
 			filePath: "/start/routes/_workspace/you-share.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/you-share.templates._id-nlysaRdM.js"]
+			preloads: ["/assets/app/js/you-share.templates._id-C_NRB23k.js"]
 		},
 		"/_workspace/connections/assistants/$id/allow": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.allow.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.allow-eOsB2Y3M.js", "/assets/app/js/Assistant-DJFa_QJY.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.allow-B0F3GE_F.js", "/assets/app/js/Assistant-Du0mMhZD.js"]
 		},
 		"/_workspace/developers/connectors/$id/edit": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.edit.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.edit-CPaljKRi.js", "/assets/app/js/developers-DjG6U7SD.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.edit-DTFp-hEV.js", "/assets/app/js/developers-DjG6U7SD.js"]
 		},
 		"/_workspace/connections/assistants/$id/": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.index-DBhBW-Pn.js", "/assets/app/js/Assistant-DJFa_QJY.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.index-Blm5tOuP.js", "/assets/app/js/Assistant-Du0mMhZD.js"]
 		},
 		"/_workspace/developers/connectors/$id/": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.index-I56GX-NE.js", "/assets/app/js/developers-DjG6U7SD.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.index-C0i0C2iy.js", "/assets/app/js/developers-DjG6U7SD.js"]
 		}
 	} });
 }));
@@ -13476,7 +13476,7 @@ function brandAt(host) {
 		"anthropic.com"
 	].some(on)) return "claude";
 	if (["chatgpt.com", "openai.com"].some(on)) return "chatgpt";
-	if (["muse.ai"].some(on)) return "muse";
+	if (["muse.ai", "agent.meta.ai"].some(on)) return "muse";
 	return null;
 }
 /** The brand of one of your own agents, from its client ID's host; null for an opaque client ID. */
@@ -13492,6 +13492,14 @@ function brandOfMaker(maker) {
 	if (maker?.kind !== "company") return null;
 	const name = maker.name?.toLowerCase();
 	return brandAt(maker.domain) ?? (name === "anthropic" ? "claude" : name === "openai" ? "chatgpt" : null);
+}
+/**
+* The brand of one of your own agents: from its `agent_maker`, which names an
+* agent that registered itself by where its sign-in goes back to (D257), else
+* from its client ID, for a server too old to send one.
+*/
+function brandOfAgent(agent) {
+	return brandOfMaker(agent?.agent_maker) ?? brandOfClient(agent?.client_id);
 }
 /** The agent's arch, with its maker's mark small on the corner for Claude, ChatGPT and Muse. */
 function AgentFace({ brand, color, className = "" }) {
@@ -21706,7 +21714,7 @@ function AgentRow({ c, limits, onDisconnect, onReauthorize }) {
 	const t2 = site ? `${site} · ${used}` : used.replace(/^./, (x) => x.toUpperCase());
 	const pill = live && limits ? limitPill(limits) : "";
 	const face = /* @__PURE__ */ jsx(AgentFace, {
-		brand: brandOfClient(c.client_id),
+		brand: brandOfAgent(c),
 		color: colorFor(c.id)
 	});
 	const text = /* @__PURE__ */ jsxs("span", {
@@ -27127,7 +27135,7 @@ function Agents({ credentials }) {
 				to: hasAccountAccess(c) ? paths$1.assistant(c.id) : paths$1.agents(),
 				"data-assistant": c.id,
 				children: [/* @__PURE__ */ jsx(AgentFace, {
-					brand: brandOfClient(c.client_id),
+					brand: brandOfAgent(c),
 					color: colorFor(c.id)
 				}), /* @__PURE__ */ jsxs("span", {
 					className: "t",
@@ -33739,7 +33747,7 @@ function PermissionPage({ dir, id }) {
 		text: g.purpose,
 		say: {
 			id: askedBy || me.id,
-			brand: brandOfClient((credentials.data ?? []).find((c) => c.id === askedBy)?.client_id)
+			brand: brandOfAgent((credentials.data ?? []).find((c) => c.id === askedBy))
 		},
 		who: (askedBy && names.get(askedBy) || "Your agent") + " asked" + (g.valid_from ? " · " + day$1(g.valid_from) : "")
 	} : null;
@@ -33977,6 +33985,7 @@ function PermissionPage({ dir, id }) {
 						owner: first,
 						thing: kindLower(g),
 						assistants,
+						brands: new Map((credentials.data ?? []).map((c) => [c.id, brandOfAgent(c)])),
 						loading: terms.loading && !terms.data
 					}),
 					/* @__PURE__ */ jsxs("section", {
@@ -34068,7 +34077,7 @@ function whyOf(state, owner) {
 * kind of data, so it covers every permission of it they give you, now and
 * later (the older `PUT /v1/grants/{id}/assistants/{credential}` sets that).
 */
-function YourAssistants({ grantId, owner, thing, assistants, loading }) {
+function YourAssistants({ grantId, owner, thing, assistants, brands, loading }) {
 	const { changed } = useSession();
 	const toast = useToast();
 	const submit = useSubmit();
@@ -34121,7 +34130,7 @@ function YourAssistants({ grantId, owner, thing, assistants, loading }) {
 							/* @__PURE__ */ jsx("span", {
 								className: "face",
 								children: /* @__PURE__ */ jsx(AgentFace, {
-									brand: brandOfClient(a.client_id),
+									brand: brands.get(a.credential_id) ?? brandOfClient(a.client_id),
 									color: colorFor(a.credential_id)
 								})
 							}),
@@ -34411,7 +34420,7 @@ function AssistantPage({ id }) {
 					/* @__PURE__ */ jsxs("div", {
 						className: "pd-h",
 						children: [/* @__PURE__ */ jsx(AgentFace, {
-							brand: brandOfClient(c.client_id),
+							brand: brandOfAgent(c),
 							color: colorFor(c.id),
 							className: "aa-face"
 						}), /* @__PURE__ */ jsxs("div", {
@@ -35002,7 +35011,7 @@ function AllowAssistantPage({ id }) {
 				/* @__PURE__ */ jsxs("div", {
 					className: "pd-h",
 					children: [/* @__PURE__ */ jsx(AgentFace, {
-						brand: brandOfClient(c.client_id),
+						brand: brandOfAgent(c),
 						color: colorFor(c.id),
 						className: "aa-face"
 					}), /* @__PURE__ */ jsxs("div", {

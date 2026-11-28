@@ -2,7 +2,7 @@
 // Connectors: one row per sign-in (D156), one to sign in to again first, each
 // opening its own page, then Add a connector. Agents: the agents you connected,
 // each opening its own page, then the address for another one.
-import { AgentFace, brandOfClient } from "../ui/agentMark";
+import { AgentFace, brandOfAgent } from "../ui/agentMark";
 import { brand } from "../brand";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { api } from "../api";
@@ -344,7 +344,7 @@ function AgentRow({
   const used = usedLine(c);
   const t2 = site ? `${site} · ${used}` : used.replace(/^./, (x) => x.toUpperCase());
   const pill = live && limits ? limitPill(limits) : "";
-  const face = <AgentFace brand={brandOfClient(c.client_id)} color={colorFor(c.id)} />;
+  const face = <AgentFace brand={brandOfAgent(c)} color={colorFor(c.id)} />;
   const text = (
     <span className="t">
       <span className="t1">
