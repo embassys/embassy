@@ -2,6 +2,13 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.51.2 (2026-11-28)
+
+- `GET /v1/credentials` gives each agent Embassy's own `agent_maker`, worked out as for a request: from its metadata document's address, else from where its sign-in goes back to (D257). The web app picks your own agent's mark from it, else from the client ID's host, so an agent that registers itself, such as Muse, has its maker's mark on Home, Agents, its page and a permission's agents.
+- The server names `agent.meta.ai`, where Muse's agent registers from, as Meta, apart from the rest of `meta.ai`, and the web app draws Muse's mark for it as for `muse.ai` (D252).
+- Packing builds each package's declarations from its entries, so no `.d.ts` is left beside the sources.
+- No migration.
+
 ## 0.51.1 (2026-11-27)
 
 - A read held for someone to check (an agent set to Ask me first, or Check each result first), and a record opened from one, is in Activity once it is given, at the time it was given, instead of when it ran; one refused, lapsed or expired while it waited is not (D255). Following an approved read still adds nothing.
