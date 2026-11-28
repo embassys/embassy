@@ -19,3 +19,5 @@ apps/web/.test-*/
 .claude/settings.local.json
 # Tarballs scripts/pack.sh writes.
 packed/
+# The build config scripts/build-package.ts writes for a package and deletes after.
+tsconfig.pack.json

@@ -16,7 +16,7 @@
  * package import stays an import, and one the manifest does not depend on
  * fails the build. See docs/tooling.md, "Packages outside the workspace".
  */
-import { copyFile, readdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { builtinModules } from 'node:module';
 import { join, resolve } from 'node:path';
 import { build } from 'vite-plus/pack';
@@ -85,17 +85,32 @@ const common = {
   deps: { neverBundle: true, onlyImport: allowed },
 } as const;
 
+// Declarations are made from the entries and what they import, not from every
+// file the package's tsconfig includes: TypeScript 7 writes a declaration
+// beside any file outside the package that one of its tests imports by a
+// relative path, which would leave the working tree changed. The config sits
+// in the package's folder, which sets the declarations' root, for the build only.
+const tsconfig = join(dir, 'tsconfig.pack.json');
+const entries = [...Object.values(code), ...Object.values(typesOnly)];
+await writeFile(
+  tsconfig,
+  JSON.stringify({ extends: './tsconfig.json', files: entries, include: [] }),
+);
 await rm(join(dir, 'dist'), { recursive: true, force: true });
-if (Object.keys(code).length)
-  await build({ ...common, entry: code, outDir: 'dist', dts: true, clean: false });
-if (Object.keys(typesOnly).length)
-  await build({
-    ...common,
-    entry: typesOnly,
-    outDir: 'dist',
-    dts: { emitDtsOnly: true },
-    clean: false,
-  });
+try {
+  if (Object.keys(code).length)
+    await build({ ...common, entry: code, outDir: 'dist', dts: { tsconfig }, clean: false });
+  if (Object.keys(typesOnly).length)
+    await build({
+      ...common,
+      entry: typesOnly,
+      outDir: 'dist',
+      dts: { emitDtsOnly: true, tsconfig },
+      clean: false,
+    });
+} finally {
+  await rm(tsconfig, { force: true });
+}
 // The build checks the code's imports (`onlyImport`); the declarations' are checked here.
 const packageOf = (specifier: string) =>
   specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]!;
