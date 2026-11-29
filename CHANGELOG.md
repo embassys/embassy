@@ -2,6 +2,11 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.51.3 (2026-11-29)
+
+- A request to add calendar events on a Google account starts **Invitations** at **Send to guests**, so Approve no longer waits for the choice and the event's guests are invited unless the owner picks **Do not send** (D258). The binding's own default stays `none`, so the owner's own permission and a run without a choice still invite nobody.
+- No migration.
+
 ## 0.51.2 (2026-11-28)
 
 - `GET /v1/credentials` gives each agent Embassy's own `agent_maker`, worked out as for a request: from its metadata document's address, else from where its sign-in goes back to (D257). The web app picks your own agent's mark from it, else from the client ID's host, so an agent that registers itself, such as Muse, has its maker's mark on Home, Agents, its page and a permission's agents.
