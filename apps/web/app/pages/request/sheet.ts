@@ -86,7 +86,8 @@ export function useSheet(r: PermissionRequest) {
   const longest = Math.max(1, r.requested_validity_days);
   const [picked, setPicked] = useState<"" | "true" | "false">("");
   const [calendars, setCalendars] = useState("primary");
-  const [invites, setInvites] = useState("");
+  // Invitations go to every guest to start with (D258); the owner can choose not to send them.
+  const [invites, setInvites] = useState("all");
   // Embassy's difference (D237): attachment downloads start on; the owner turns them off.
   const [downloads, setDownloads] = useState(true);
   const [note, setNote] = useState("");

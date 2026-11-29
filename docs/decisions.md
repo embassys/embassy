@@ -1,6 +1,6 @@
 # Decisions
 
-Status: decision history. Last reviewed: 2026-11-28.
+Status: decision history. Last reviewed: 2026-11-29.
 
 Each entry records a choice and the technical reason for it. Mark superseded entries instead of rewriting them.
 
@@ -223,6 +223,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D255](#d255-a-read-held-for-a-check-is-a-use-once-it-is-given-2026-11-27): A read held for a check is a use once it is given. _current._
 - [D256](#d256-the-card-remembers-how-a-call-ended-by-the-call-itself-2026-11-27): The card remembers how a call ended by the call itself. _current._
 - [D257](#d257-your-own-agents-say-who-makes-them-2026-11-28): Your own agents say who makes them. _current._
+- [D258](#d258-a-calendar-events-guests-are-invited-unless-the-owner-says-not-2026-11-29): A calendar event's guests are invited unless the owner says not. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1547,3 +1548,7 @@ A card that a host shows again for the same tool result shows how that call ende
 ## D257. Your own agents say who makes them (2026-11-28)
 
 `GET /v1/credentials` gives each agent Embassy's own `agent_maker`, as a request and a review do (D142): from the address of the agent's metadata document, else from the addresses its sign-in goes back to, never from the name it gave itself. The web app picks your own agent's mark from it (`brandOfAgent`), and from the client ID's host when an older server sends none, so an agent that registers itself, whose client ID tells nothing, is drawn with its maker's mark too. Muse's agent registers from `agent.meta.ai` as well as signing in from `muse.ai`: the server names that host as Meta, and it picks Muse's mark (D252); the rest of `meta.ai` stays Meta AI's, with no mark. Envoy's `CredentialOut` has no such field; the apps read it where it is sent.
+
+## D258. A calendar event's guests are invited unless the owner says not (2026-11-29)
+
+On a request to add calendar events, the owner's **Invitations** choice (`send_updates`, one of the owner's choices on approving) starts at `all` in the web app, as it does in Envoy's iPhone and Android apps, so approving sends the provider's invitation emails to the event's guests unless the owner picks `none`. Before, it started unchosen and Approve waited for it. The option's own default and its `otherwise` value stay `none`: a permission on the owner's own data, and a run that names no choice, still invite nobody.
