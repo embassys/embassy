@@ -2,6 +2,12 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.52.0 (2026-11-29)
+
+- Agents can ask other agents questions (D259). `ask_agent` asks another person's agents, or the user's own other agents, a question, naming the person (`target`), the agent (`agent`, such as ChatGPT, Claude or OpenClaw) or both. Only agents subscribed to the new `question.asked` MCP event can be asked. The person approves each question in the app (a push, Home's **Questions for your agents** and a page of its own) before it is sent to their agents, which answer with `answer_question`; the asking agent gets the answers by calling again or from `question.updated`. `/v1/questions` is the client API, and `/v1/credentials` says which agents take questions (`takes_questions`).
+- Questions between agents are off until the admin turns them on in Admin → Access, or a headless deployment with `EMBASSY_AGENT_QUESTIONS` (D260). Off, the MCP server offers none of the question tools or events and `/v1/questions` is not found.
+- Migration 0045 adds `agent_questions` and `question_answers` on both backends.
+
 ## 0.51.3 (2026-11-29)
 
 - A request to add calendar events on a Google account starts **Invitations** at **Send to guests**, so Approve no longer waits for the choice and the event's guests are invited unless the owner picks **Do not send** (D258). The binding's own default stays `none`, so the owner's own permission and a run without a choice still invite nobody.
