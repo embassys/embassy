@@ -278,6 +278,18 @@ export const signInAdminRoutes: RouteModule = (app, s) => {
     );
   });
 
+  // Questions between agents (D259), off until the admin turns them on (D260).
+  app.post('/v1/admin/agent-questions/:change{on|off}', async (c) => {
+    const on = c.req.param('change') === 'on';
+    return save(
+      c,
+      (current) => ({ ...current, agentQuestions: on }),
+      on
+        ? 'Agents can now ask other agents questions, which each person approves first.'
+        : 'Questions between agents are off. No agent is offered them.',
+    );
+  });
+
   app.post('/v1/admin/assistants/trusted', async (c) => {
     const form = await adminForm(c, 'hosts');
     const hosts = [

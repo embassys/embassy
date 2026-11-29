@@ -12,6 +12,7 @@ import type { Tool } from './tool.ts';
 
 export { actionTools, MAX_FOUND, type CustomAction, type CustomActions } from './actions.ts';
 export { capabilitySchema, capabilityTool, runCapability } from './capability.ts';
+export { QUESTION_TOOLS } from './questions.ts';
 export {
   defineTool,
   type AccessQuery,

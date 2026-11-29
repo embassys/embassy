@@ -45,6 +45,7 @@ import { Route as WorkspaceAdminSignInRouteImport } from './routes/_workspace/ad
 import { Route as WorkspaceConnectionsIndexRouteImport } from './routes/_workspace/connections.index'
 import { Route as WorkspaceDevelopersIndexRouteImport } from './routes/_workspace/developers.index'
 import { Route as WorkspaceDevelopersNewRouteImport } from './routes/_workspace/developers.new'
+import { Route as WorkspaceQuestionsIdRouteImport } from './routes/_workspace/questions.$id'
 import { Route as WorkspaceRequestsIdRouteImport } from './routes/_workspace/requests.$id'
 import { Route as WorkspaceReviewsIdRouteImport } from './routes/_workspace/reviews.$id'
 import { Route as WorkspaceSharedIndexRouteImport } from './routes/_workspace/shared.index'
@@ -246,6 +247,11 @@ const WorkspaceDevelopersNewRoute = WorkspaceDevelopersNewRouteImport.update({
   path: '/developers/new',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const WorkspaceQuestionsIdRoute = WorkspaceQuestionsIdRouteImport.update({
+  id: '/questions/$id',
+  path: '/questions/$id',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 const WorkspaceRequestsIdRoute = WorkspaceRequestsIdRouteImport.update({
   id: '/requests/$id',
   path: '/requests/$id',
@@ -380,6 +386,7 @@ export interface FileRoutesByFullPath {
   '/admin/services': typeof WorkspaceAdminServicesRoute
   '/admin/sign-in': typeof WorkspaceAdminSignInRoute
   '/developers/new': typeof WorkspaceDevelopersNewRoute
+  '/questions/$id': typeof WorkspaceQuestionsIdRoute
   '/requests/$id': typeof WorkspaceRequestsIdRoute
   '/reviews/$id': typeof WorkspaceReviewsIdRoute
   '/shared/links': typeof WorkspaceSharedLinksRoute
@@ -433,6 +440,7 @@ export interface FileRoutesByTo {
   '/admin/services': typeof WorkspaceAdminServicesRoute
   '/admin/sign-in': typeof WorkspaceAdminSignInRoute
   '/developers/new': typeof WorkspaceDevelopersNewRoute
+  '/questions/$id': typeof WorkspaceQuestionsIdRoute
   '/requests/$id': typeof WorkspaceRequestsIdRoute
   '/reviews/$id': typeof WorkspaceReviewsIdRoute
   '/shared/links': typeof WorkspaceSharedLinksRoute
@@ -490,6 +498,7 @@ export interface FileRoutesById {
   '/_workspace/admin/services': typeof WorkspaceAdminServicesRoute
   '/_workspace/admin/sign-in': typeof WorkspaceAdminSignInRoute
   '/_workspace/developers/new': typeof WorkspaceDevelopersNewRoute
+  '/_workspace/questions/$id': typeof WorkspaceQuestionsIdRoute
   '/_workspace/requests/$id': typeof WorkspaceRequestsIdRoute
   '/_workspace/reviews/$id': typeof WorkspaceReviewsIdRoute
   '/_workspace/shared/links': typeof WorkspaceSharedLinksRoute
@@ -547,6 +556,7 @@ export interface FileRouteTypes {
     | '/admin/services'
     | '/admin/sign-in'
     | '/developers/new'
+    | '/questions/$id'
     | '/requests/$id'
     | '/reviews/$id'
     | '/shared/links'
@@ -600,6 +610,7 @@ export interface FileRouteTypes {
     | '/admin/services'
     | '/admin/sign-in'
     | '/developers/new'
+    | '/questions/$id'
     | '/requests/$id'
     | '/reviews/$id'
     | '/shared/links'
@@ -656,6 +667,7 @@ export interface FileRouteTypes {
     | '/_workspace/admin/services'
     | '/_workspace/admin/sign-in'
     | '/_workspace/developers/new'
+    | '/_workspace/questions/$id'
     | '/_workspace/requests/$id'
     | '/_workspace/reviews/$id'
     | '/_workspace/shared/links'
@@ -952,6 +964,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceDevelopersNewRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/_workspace/questions/$id': {
+      id: '/_workspace/questions/$id'
+      path: '/questions/$id'
+      fullPath: '/questions/$id'
+      preLoaderRoute: typeof WorkspaceQuestionsIdRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/_workspace/requests/$id': {
       id: '/_workspace/requests/$id'
       path: '/requests/$id'
@@ -1130,6 +1149,7 @@ interface WorkspaceRouteChildren {
   WorkspacePrivacyRoute: typeof WorkspacePrivacyRoute
   WorkspaceTermsRoute: typeof WorkspaceTermsRoute
   WorkspaceDevelopersNewRoute: typeof WorkspaceDevelopersNewRoute
+  WorkspaceQuestionsIdRoute: typeof WorkspaceQuestionsIdRoute
   WorkspaceRequestsIdRoute: typeof WorkspaceRequestsIdRoute
   WorkspaceReviewsIdRoute: typeof WorkspaceReviewsIdRoute
   WorkspaceSharedLinksRoute: typeof WorkspaceSharedLinksRoute
@@ -1162,6 +1182,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspacePrivacyRoute: WorkspacePrivacyRoute,
   WorkspaceTermsRoute: WorkspaceTermsRoute,
   WorkspaceDevelopersNewRoute: WorkspaceDevelopersNewRoute,
+  WorkspaceQuestionsIdRoute: WorkspaceQuestionsIdRoute,
   WorkspaceRequestsIdRoute: WorkspaceRequestsIdRoute,
   WorkspaceReviewsIdRoute: WorkspaceReviewsIdRoute,
   WorkspaceSharedLinksRoute: WorkspaceSharedLinksRoute,

@@ -20,7 +20,9 @@ export type NotificationKind =
   /** A browser or phone asks to be one of the person's devices, told to their phones (D230). */
   | 'device_join'
   /** An agent's sign-in asks the person's phone to unlock their accounts for it (D231). */
-  | 'agent_sign_in';
+  | 'agent_sign_in'
+  /** Someone's agent asks the person's agents a question, which waits for them to approve it (D259). */
+  | 'question_received';
 
 /**
  * Something one person is told once: a request

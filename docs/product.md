@@ -1,6 +1,6 @@
 # Product
 
-Status: current. Last reviewed: 2026-11-27.
+Status: current. Last reviewed: 2026-11-29.
 
 Embassy is Envoy's product, rewritten in TypeScript to run on a server anyone can deploy. One server holds many people. Each person has an account, connects their own accounts (Google today), and uses AI assistants such as Claude and ChatGPT through MCP. An assistant can ask **another person on the server** for their data or to act for them; that person approves, narrows or denies, and every use is logged for both sides. This page is the reference for what Embassy must do. Anything that behaves differently from Envoy needs a decision in [Decisions](decisions.md). How the code is laid out is in [Architecture](architecture.md).
 
@@ -66,6 +66,7 @@ Status means: **built** (on `main`), **planned** (designed, with the pull reques
 | Public profiles, profile connector                                                                               | Not started; open (D51)                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Asking an email address with no account (guest link)                                                             | Embassys' own server only (D51). Open source has the generic hook it plugs into: `createEmbassy`'s `hooks.onUnknownEmail` may add the person, and the call then asks them as anyone here, and the request email signs them in to it with a first sign-in link (D72), with links to decline it and to stop such emails without signing in, and a guest nobody needs goes after 30 days (D129); without it the call is refused with `target_not_found`   |
 | Asking someone on another server (`username@server`)                                                             | Built (D50): Envoy's signed server-to-server calls and refusals; the owner's server decides and keeps the request; the owner sees them as `username@server`, from another server (D139)                                                                                                                                                                                                                                                                |
+| (none)                                                                                                           | Embassy's own (D259): an agent asks another person's agents, or the user's own, a question with `ask_agent`; the person approves each in the app, it is sent to their agents subscribed to `question.asked`, which answer with `answer_question` ([Questions between agents](agent-questions.md))                                                                                                                                                      |
 
 **Connectors**
 

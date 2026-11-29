@@ -32,6 +32,7 @@ import {
   type PushGroup,
   type Role,
   type ShareLink,
+  type StoredQuestionStatus,
 } from '@embassys/storage';
 import { bigint, boolean, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { uuidv7 } from './ids.ts';
@@ -443,6 +444,29 @@ export const mcpDeliveries = pgTable('mcp_deliveries', {
   nextAttemptAt: time('next_attempt_at').notNull(),
   finishedAt: time('finished_at'),
   createdAt: time('created_at').notNull(),
+});
+
+export const agentQuestions = pgTable('agent_questions', {
+  id: ref('question', 'id').primaryKey(),
+  askerId: ref('user', 'asker_id').notNull(),
+  askerClientId: text('asker_client_id').notNull(),
+  ownerId: ref('user', 'owner_id').notNull(),
+  agent: text('agent'),
+  question: text('question').notNull(),
+  digest: text('digest').notNull(),
+  recipients: list('recipients').notNull(),
+  status: text('status').$type<StoredQuestionStatus>().notNull(),
+  expiresAt: time('expires_at').notNull(),
+  decidedAt: time('decided_at'),
+  answeredAt: time('answered_at'),
+  createdAt: time('created_at').notNull(),
+});
+
+export const questionAnswers = pgTable('question_answers', {
+  questionId: ref('question', 'question_id').notNull(),
+  clientId: text('client_id').notNull(),
+  answer: text('answer').notNull(),
+  answeredAt: time('answered_at').notNull(),
 });
 
 export const deviceAsks = pgTable('device_asks', {

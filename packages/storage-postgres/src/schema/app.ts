@@ -21,6 +21,7 @@ import type {
   ExecutionEffect,
   ExecutionStatus,
   McpEventName,
+  StoredQuestionStatus,
   NotificationKind,
   PushDevice,
   PushGroup,
@@ -917,6 +918,53 @@ export const mcpSubscriptions = pgTable(
     index('mcp_subscriptions_permission').on(t.permissionId),
     index('mcp_subscriptions_checked').on(t.checkedAt),
   ],
+);
+
+/**
+ * Questions one person's agent asks another person's agents (D259): the
+ * question sealed by the vault, waiting for its owner, then sent to their
+ * agents that take questions.
+ */
+export const agentQuestions = pgTable(
+  'agent_questions',
+  {
+    id: uuid('id').primaryKey(),
+    askerId: text('asker_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    askerClientId: text('asker_client_id').notNull(),
+    ownerId: text('owner_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    agent: text('agent'),
+    question: text('question').notNull(),
+    digest: text('digest').notNull(),
+    recipients: text('recipients').array().notNull(),
+    status: text('status').$type<StoredQuestionStatus>().notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    answeredAt: timestamp('answered_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    index('agent_questions_owner').on(t.ownerId, t.status),
+    index('agent_questions_asker').on(t.askerId, t.digest),
+    index('agent_questions_expires').on(t.expiresAt),
+  ],
+);
+
+/** Each of the owner's agents' answer to a question sent to it, sealed by the vault. */
+export const questionAnswers = pgTable(
+  'question_answers',
+  {
+    questionId: uuid('question_id')
+      .notNull()
+      .references(() => agentQuestions.id, { onDelete: 'cascade' }),
+    clientId: text('client_id').notNull(),
+    answer: text('answer').notNull(),
+    answeredAt: timestamp('answered_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.questionId, t.clientId] })],
 );
 
 /** Events waiting to reach a subscription's webhook. */

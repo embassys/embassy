@@ -61,8 +61,9 @@ ajv.addSchema({ $id: 'contract', components: openapi.components });
 /**
  * Embassy's own fields beside Envoy's, which Envoy's contract does not have:
  * a waiting request's invited owner (D129), who makes the asking assistant (D142),
- * whether one's own assistants wait for approval (D150) and which agent an
- * assistant is across its registrations (D239).
+ * whether one's own assistants wait for approval (D150), which agent an
+ * assistant is across its registrations (D239) and whether it takes
+ * questions from other agents (D259).
  */
 const EMBASSY_FIELDS = [
   'owner_status',
@@ -73,6 +74,7 @@ const EMBASSY_FIELDS = [
   'search_window',
   'outside_search_window',
   'asked_dates',
+  'takes_questions',
 ];
 
 /** A body without Embassy's own fields, at any depth. */

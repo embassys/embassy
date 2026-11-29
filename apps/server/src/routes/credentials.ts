@@ -18,14 +18,18 @@ const delegationBody = z.strictObject({
   name: z.string().min(1).max(120),
 });
 
-export const credentialRoutes: RouteModule = (app, { auth, storage, publicUrl }) => {
+export const credentialRoutes: RouteModule = (
+  app,
+  { auth, storage, publicUrl, questions, events },
+) => {
   /**
    * The client API's `CredentialOut` for one agent, as its listed
    * registration (D239): its last use by any of them, and since when it
-   * was let in by any; `agent_id` and `agent_maker` (who makes it, as on a
-   * request, D142, D257) are Embassy's own.
+   * was let in by any; `agent_id`, `agent_maker` (who makes it, as on a
+   * request, D142, D257) and `takes_questions` (any registration subscribed
+   * to `question.asked`, D259) are Embassy's own.
    */
-  async function render(agent: Agent, lastUses: Map<string, Date>) {
+  async function render(agent: Agent, lastUses: Map<string, Date>, listening: Set<string>) {
     const { listed } = agent;
     const lastUsedAt = agent.registrations
       .map((r) => lastUses.get(r.clientId))
@@ -47,6 +51,7 @@ export const credentialRoutes: RouteModule = (app, { auth, storage, publicUrl })
         await auth.accounts.clientRedirects(listed.clientId).catch(() => null),
         null,
       ),
+      takes_questions: agent.registrations.some((r) => !r.revokedAt && listening.has(r.clientId)),
     };
   }
 
@@ -68,14 +73,15 @@ export const credentialRoutes: RouteModule = (app, { auth, storage, publicUrl })
   app.get('/v1/credentials', async (c) => {
     const user = userOf(c);
     const query = parseQuery(c, listQuery);
-    const [agents, lastUses] = await Promise.all([
+    const [agents, lastUses, listening] = await Promise.all([
       agentsOf(auth, storage, user.userId),
       storage.as(user.userId).accessLog.lastUses(),
+      questions.listening(user.userId),
     ]);
     // Disconnected ones are listed unless left out, as installed apps expect.
     const listed =
       query.include_revoked === 'false' ? agents.filter((a) => !a.listed.revokedAt) : agents;
-    return c.json(await Promise.all(listed.map((agent) => render(agent, lastUses))));
+    return c.json(await Promise.all(listed.map((agent) => render(agent, lastUses, listening))));
   });
 
   // Disconnecting keeps the consent, so the access log and permissions still
@@ -103,14 +109,17 @@ export const credentialRoutes: RouteModule = (app, { auth, storage, publicUrl })
       new Date(),
     );
     return c.json(
-      subscriptions.map((s) => ({
-        id: s.id,
-        event: s.eventName,
-        resource_id: s.resourceId,
-        callback_host: new URL(s.callbackUrl).host,
-        created_at: s.createdAt.toISOString(),
-        expires_at: s.expiresAt.toISOString(),
-      })),
+      // Subscriptions to the question events only while questions are on (D260).
+      subscriptions
+        .filter((s) => events.offers(s.eventName))
+        .map((s) => ({
+          id: s.id,
+          event: s.eventName,
+          resource_id: s.resourceId,
+          callback_host: new URL(s.callbackUrl).host,
+          created_at: s.createdAt.toISOString(),
+          expires_at: s.expiresAt.toISOString(),
+        })),
     );
   });
 
@@ -135,11 +144,14 @@ export const credentialRoutes: RouteModule = (app, { auth, storage, publicUrl })
     // A local agent's installs all work again; a remote one's replaced ones stay off.
     for (const r of agent.local ? agent.registrations : [agent.listed])
       await mine.assistantCredentials.allow(r.clientId);
-    const [agents, lastUses] = await Promise.all([
+    const [agents, lastUses, listening] = await Promise.all([
       agentsOf(auth, storage, user.userId),
       mine.accessLog.lastUses(),
+      questions.listening(user.userId),
     ]);
-    return c.json(await render(agentWith(agents, { clientId: consent.clientId })!, lastUses));
+    return c.json(
+      await render(agentWith(agents, { clientId: consent.clientId })!, lastUses, listening),
+    );
   });
 
   // The apps allow an assistant again here. An assistant gets in by

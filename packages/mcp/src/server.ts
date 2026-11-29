@@ -29,6 +29,7 @@ import {
 import { cardResourceMeta, MCP_APP_MIME } from './cards.ts';
 import { disconnectedText, instructions } from './copy.ts';
 import { registerEvents, type McpEventsPort } from './events.ts';
+import type { QuestionsPort } from './questions.ts';
 import {
   CARD_HASH,
   CARD_URI,
@@ -41,6 +42,7 @@ import { disconnectedResult, failure, refused } from './results.ts';
 import { registerSkills, skillText } from './skills.ts';
 import {
   capabilitySchema,
+  QUESTION_TOOLS,
   runCapability,
   toolsFor,
   type AccessQuery,
@@ -51,6 +53,12 @@ import {
 } from './tools/index.ts';
 
 export type { AccessQuery, CallToolResult, McpCaller };
+
+/** What the instructions add where questions between agents are served (D259). */
+const QUESTIONS_INSTRUCTIONS =
+  " To ask another person's agent, or another of the user's own agents, a question, use ask_agent: " +
+  'the person approves it in Embassys first, and the answer comes back by calling ask_agent again with question_id. ' +
+  'An agent that takes questions answers them with answer_question; read_questions lists those waiting for it.';
 
 export interface EmbassyMcpOptions {
   registry: ConnectorRegistry;
@@ -105,6 +113,11 @@ export interface EmbassyMcpOptions {
   mayHold?: MayHold;
   /** MCP events (`events/subscribe`); without them the methods are not served. */
   events?: McpEventsPort;
+  /**
+   * Questions between agents (D259): `ask_agent`, `read_questions` and
+   * `answer_question`; without them the tools are not offered.
+   */
+  questions?: QuestionsPort;
   /** A limiter asked before each tool call and event method (`mcp.tool`, `mcp.events`); left out, nothing is limited. */
   shouldThrottle?: ShouldThrottle;
   /** Custom actions (D208): which capabilities are not tools of their own, and who may find and run each. */
@@ -139,6 +152,7 @@ export class EmbassyMcp {
       decisions: options.decisions ?? pollingDecisions,
       mayHold: options.mayHold ?? (async () => true),
       shouldThrottle: options.shouldThrottle,
+      questions: options.questions,
     };
   }
 
@@ -154,7 +168,8 @@ export class EmbassyMcp {
           instructions(you, opensRecords(registry)) +
           (this.options.actions
             ? ' For a service without a tool of its own, use find_actions, then get_action, then run_action.'
-            : ''),
+            : '') +
+          (this.options.questions ? QUESTIONS_INSTRUCTIONS : ''),
       },
     );
     this.registerCard(server, caller.maker);
@@ -164,7 +179,10 @@ export class EmbassyMcp {
         ? hiddenFrom[caller.maker]
         : [],
     );
-    for (const tool of toolsFor(registry, this.options.actions))
+    for (const tool of [
+      ...toolsFor(registry, this.options.actions),
+      ...(this.options.questions ? QUESTION_TOOLS : []),
+    ])
       if (!hidden.has(tool.name)) this.registerTool(server, tool, caller);
     if (this.options.events)
       registerEvents(server, caller, this.options.events, (method) =>

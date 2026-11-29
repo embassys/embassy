@@ -21,6 +21,7 @@ import { SkRows, SkWeek } from "../ui/Skeleton";
 import { PageTitle } from "../ui/title";
 import { Split, useWide } from "../ui/split";
 import { RequestPage } from "./Request";
+import { QuestionsForAgents } from "./Question";
 import { ReviewPage } from "./ResultCard";
 import { liveAssistants, reviewAssistant, thingOf } from "./assistants";
 import { directionLoad, manyAccountKinds, throughLinks, weekBars, weekLoad, weekTotals, type DirectionData, type Week } from "./model";
@@ -276,6 +277,7 @@ export function HomePage({ chosen }: { chosen?: string } = {}) {
       {/* The week waits for its daily counts too, so the total never changes under the bars. */}
       <ThisWeek out={out.data} error={out.error} week={week.data ?? (week.loading ? undefined : null)} />
       {reconnects.length > 0 && <Reconnects reconnects={reconnects} />}
+      <QuestionsForAgents chosen={chosen} />
       {/* Only when something waits: with nothing to decide, Home goes from the week to your connectors and agents. */}
       {!(inbox.loaded && items.length === 0 && !joining.length) && (
         <section className="hsec" aria-labelledby="h-needs">
@@ -661,7 +663,10 @@ function Agents({ credentials }: { credentials: { data?: Credential[]; error: st
                 <span className="t1">
                   <b>{assistantName(c)}</b>
                 </span>
-                <span className="t2">{c.last_used_at ? "Last used " + ago(c.last_used_at) : "Never used"}</span>
+                <span className="t2">
+                  {c.last_used_at ? "Last used " + ago(c.last_used_at) : "Never used"}
+                  {c.takes_questions && " · Takes questions"}
+                </span>
               </span>
             </Link>
           ))}

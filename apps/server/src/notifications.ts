@@ -33,7 +33,7 @@ import type {
   Storage,
   Id,
 } from '@embassys/storage';
-import { idOf, parseId } from '@embassys/storage';
+import { idOf, parseId, questionStatus } from '@embassys/storage';
 import type { PushChannel, PushResult } from './push/index.ts';
 import { isPermissionNews, type DomainEvent } from './events.ts';
 import type { Asker } from './asker.ts';
@@ -103,6 +103,8 @@ const EVENTS: Record<NotificationKind, { group: PushGroup | null; show: string; 
   device_join: { group: 'needs_you', show: 'device_join', level: 'time-sensitive' },
   // An agent's sign-in waits five minutes for a phone to unlock the accounts (D231).
   agent_sign_in: { group: 'needs_you', show: 'agent_sign_in', level: 'time-sensitive' },
+  // A question for the person's agents waits for them to approve it (D259); shown as a request.
+  question_received: { group: 'needs_you', show: 'request', level: 'time-sensitive' },
 };
 
 /** What the app opens for each kind. */
@@ -118,12 +120,13 @@ const TARGETS: Record<NotificationKind, string> = {
   server_settings_changed: 'server_settings',
   device_join: 'advanced_protection',
   agent_sign_in: 'agent_sign_in',
+  question_received: 'question',
 };
 
 const ASKS: NotificationKind[] = ['location_request', 'calendar_request'];
 /** Settings notices shown at once on the admin's Home. */
 const NOTICES = 5;
-const THROTTLED: NotificationKind[] = ['request_received', 'review_waiting'];
+const THROTTLED: NotificationKind[] = ['request_received', 'review_waiting', 'question_received'];
 /** What can stop waiting; answers never do. */
 const WAITS: NotificationKind[] = [
   'request_received',
@@ -131,6 +134,7 @@ const WAITS: NotificationKind[] = [
   'connection_needs_reauth',
   'device_join',
   'agent_sign_in',
+  'question_received',
   ...ASKS,
 ];
 
@@ -206,6 +210,10 @@ export function pushText(kind: NotificationKind, payload: Record<string, unknown
       return `${text(payload.name) || 'A new device'} asks to be one of your devices. Approve it with the code it shows`;
     case 'agent_sign_in':
       return `${text(payload.name) || 'An agent'} wants to connect. Approve it with the number on your screen`;
+    case 'question_received':
+      return own
+        ? `Your ${text(payload.agent) || 'assistant'} has a question for your other agents`
+        : `${whose} assistant${checked} has a question for your agents`;
     default:
       throw new Error(`no push wording for ${kind}`);
   }
@@ -230,6 +238,8 @@ export interface NotifierOptions {
   tenant: string | null;
   /** The brand's name, in what the phone shows when it cannot open a notification (D113). */
   brandName: string;
+  /** The name an assistant registered, for a question's push (D259). */
+  clientName?: (clientId: string) => Promise<string | null>;
   /** A person's name as the apps show it. */
   nameOf: (userId: Id<'user'>) => Promise<string | null>;
   /**
@@ -389,7 +399,28 @@ export class Notifier {
         return this.ask(event.ask);
       case 'deviceAsk.settled':
         return this.settle(event.askId);
+      case 'question.changed':
+        return this.question(event.questionId);
     }
+  }
+
+  /** A question for someone's agents was asked, or stopped waiting for them (D259). */
+  async question(id: Id<'question'>): Promise<void> {
+    const question = await this.options.storage.system.questions.get(id);
+    if (!question || questionStatus(question, this.now()) !== 'pending') return this.settle(id);
+    await this.record({
+      userId: question.ownerId,
+      kind: 'question_received',
+      subjectType: 'agent_question',
+      subjectId: question.id,
+      aboutId: question.askerId,
+      payload: {
+        requester_id: question.askerId,
+        ...(await this.asker(question.askerId)),
+        self: question.askerId === question.ownerId,
+        agent: (await this.options.clientName?.(question.askerClientId)) ?? null,
+      },
+    });
   }
 
   /** A request was made or decided. */
@@ -742,6 +773,10 @@ export class Notifier {
       case 'agent_sign_in': {
         const ask = await storage.system.keys.signInAsk(note.userId, now);
         return ask?.answer === null && ask.publicKey === note.subjectId;
+      }
+      case 'question_received': {
+        const question = await storage.system.questions.get(idOf('question', note.subjectId));
+        return !!question && questionStatus(question, now) === 'pending';
       }
       case 'location_request':
       case 'calendar_request': {

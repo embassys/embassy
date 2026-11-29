@@ -163,6 +163,8 @@ const stored = z.object({
     .optional(),
   /** Stored only where they differ from the defaults (D136). */
   limits: z.partialRecord(z.enum(LIMIT_NAMES), limit).optional(),
+  /** Stored only when on: agents asking other agents questions (D259, D260). */
+  agentQuestions: z.literal(true).optional(),
 });
 type Stored = z.infer<typeof stored>;
 
@@ -261,6 +263,13 @@ export interface ServerSettings {
    * `DEFAULT_LIMITS` until the admin changes them; 0 is none.
    */
   limits: LimitSettings;
+  /**
+   * Whether agents can ask other agents questions (D259): off until the
+   * admin or the deployment turns it on (D260). Off, the server offers none
+   * of it: no question tools or events over MCP, no `/v1/questions`, and no
+   * agent takes questions.
+   */
+  agentQuestions: boolean;
 }
 
 /** The values of the custom connectors switch (D208), off first. */
@@ -379,6 +388,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
     check: z.array(z.string().regex(ASSISTANT_HOST)).max(50),
   },
   { path: 'assistants.trustedOnly', env: 'EMBASSY_TRUSTED_ASSISTANTS_ONLY' },
+  { path: 'agentQuestions', env: 'EMBASSY_AGENT_QUESTIONS' },
   // `limits.toolCallsPerMinute` as `EMBASSY_LIMIT_TOOL_CALLS_PER_MINUTE`, and so on (D136).
   ...LIMIT_NAMES.map((name) => ({
     path: `limits.${name}`,
@@ -591,6 +601,7 @@ async function open(
       trustedOnly: row.assistants?.trustedOnly ?? false,
     },
     limits: { ...DEFAULT_LIMITS, ...row.limits },
+    agentQuestions: row.agentQuestions ?? false,
   };
 }
 
@@ -684,6 +695,7 @@ async function seal(
     ...(value.customReviewers.length ? { customReviewers: value.customReviewers } : {}),
     ...(assistants ? { assistants } : {}),
     ...(limits ? { limits } : {}),
+    ...(value.agentQuestions ? { agentQuestions: true as const } : {}),
   };
   await eachSecret(row, (plain, field) =>
     vault.seal(field.json ? JSON.stringify(plain) : (plain as string), context(field)),
@@ -832,6 +844,7 @@ export function initialSettings(url: string): ServerSettings {
       trustedOnly: false,
     },
     limits: { ...DEFAULT_LIMITS },
+    agentQuestions: false,
   };
 }
 

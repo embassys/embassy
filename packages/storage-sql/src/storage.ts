@@ -44,6 +44,8 @@ import type {
   PushDeliveryStore,
   McpDeliveryStore,
   McpSubscriptionStore,
+  AgentQuestionStore,
+  QuestionStatus,
   ReservedUsernameStore,
   Permission,
   PermissionStore,
@@ -3111,6 +3113,160 @@ export function createSqlStorage(
     },
   };
 
+  const qs = schema.agentQuestions;
+  const qa = schema.questionAnswers;
+  /** Questions with status `status` at `at`: a waiting or sent one past its time has lapsed. */
+  const questionIs = (status: QuestionStatus, at: Date): SQL | undefined => {
+    switch (status) {
+      case 'pending':
+      case 'sent':
+        return and(eq(qs.status, status), gt(qs.expiresAt, at));
+      case 'expired':
+        return and(inArray(qs.status, ['pending', 'sent']), lte(qs.expiresAt, at));
+      default:
+        return eq(qs.status, status);
+    }
+  };
+  const questions: AgentQuestionStore = {
+    async add(row, at) {
+      const [added] = await db
+        .insert(qs)
+        .values({
+          ...row,
+          status: 'pending',
+          decidedAt: null,
+          answeredAt: null,
+          createdAt: at,
+        })
+        .returning();
+      return added!;
+    },
+    async get(id) {
+      const [row] = await db.select().from(qs).where(eq(qs.id, id));
+      return row ?? null;
+    },
+    async open(askerId, digest, at) {
+      const [row] = await db
+        .select()
+        .from(qs)
+        .where(
+          and(
+            eq(qs.askerId, askerId),
+            eq(qs.digest, digest),
+            inArray(qs.status, ['pending', 'sent', 'answered']),
+            gt(qs.expiresAt, at),
+          ),
+        )
+        .orderBy(desc(qs.createdAt), desc(qs.id))
+        .limit(1);
+      return row ?? null;
+    },
+    async pendingCount(askerId, ownerId, at) {
+      const [row] = await db
+        .select({ n: count() })
+        .from(qs)
+        .where(and(eq(qs.askerId, askerId), eq(qs.ownerId, ownerId), questionIs('pending', at)));
+      return row?.n ?? 0;
+    },
+    async list({ role, userId, status, limit }, at) {
+      return db
+        .select()
+        .from(qs)
+        .where(
+          and(
+            role === 'owner' ? eq(qs.ownerId, userId) : eq(qs.askerId, userId),
+            status ? questionIs(status, at) : undefined,
+          ),
+        )
+        .orderBy(
+          ...(status === 'pending'
+            ? [asc(qs.expiresAt), asc(qs.id)]
+            : [desc(qs.createdAt), desc(qs.id)]),
+        )
+        .limit(limit);
+    },
+    async decide(id, ownerId, status, at, expiresAt) {
+      const [row] = await db
+        .update(qs)
+        .set({ status, decidedAt: at, ...(expiresAt ? { expiresAt } : {}) })
+        .where(and(eq(qs.id, id), eq(qs.ownerId, ownerId), questionIs('pending', at)))
+        .returning();
+      return row ?? null;
+    },
+    async answer(id, ownerId, clientId, sealed, at) {
+      const [question] = await db
+        .select()
+        .from(qs)
+        .where(
+          and(
+            eq(qs.id, id),
+            eq(qs.ownerId, ownerId),
+            inArray(qs.status, ['sent', 'answered']),
+            gt(qs.expiresAt, at),
+          ),
+        );
+      if (!question || !question.recipients.includes(clientId)) return null;
+      // One answer from each agent: a second finds the first and adds nothing.
+      const added = await db
+        .insert(qa)
+        .values({ questionId: id, clientId, answer: sealed, answeredAt: at })
+        .onConflictDoNothing()
+        .returning({ clientId: qa.clientId });
+      if (!added.length) return null;
+      const [row] = await db
+        .update(qs)
+        .set({ status: 'answered', answeredAt: question.answeredAt ?? at })
+        .where(and(eq(qs.id, id), inArray(qs.status, ['sent', 'answered'])))
+        .returning();
+      return row ?? null;
+    },
+    async answers(id) {
+      return db
+        .select()
+        .from(qa)
+        .where(eq(qa.questionId, id))
+        .orderBy(asc(qa.answeredAt), asc(qa.clientId));
+    },
+    async waitingFor(ownerId, clientIds, at, limit) {
+      if (!clientIds.length) return [];
+      const rows = await db
+        .select()
+        .from(qs)
+        .where(
+          and(
+            eq(qs.ownerId, ownerId),
+            inArray(qs.status, ['sent', 'answered']),
+            gt(qs.expiresAt, at),
+          ),
+        )
+        .orderBy(asc(qs.createdAt), asc(qs.id))
+        .limit(200);
+      const mine = rows.filter((row) => row.recipients.some((id) => clientIds.includes(id)));
+      if (!mine.length) return [];
+      const done = await db
+        .select({ questionId: qa.questionId, clientId: qa.clientId })
+        .from(qa)
+        .where(
+          and(
+            inArray(
+              qa.questionId,
+              mine.map((row) => row.id),
+            ),
+            inArray(qa.clientId, [...clientIds]),
+          ),
+        );
+      return mine
+        .filter((row) =>
+          row.recipients.some(
+            (id) =>
+              clientIds.includes(id) &&
+              !done.some((d) => d.questionId === row.id && d.clientId === id),
+          ),
+        )
+        .slice(0, limit);
+    },
+  };
+
   const sends = schema.pushDeliveries;
   const pushQueue = leaseQueue(db, sends);
   const pushDeliveries: PushDeliveryStore = {
@@ -3558,6 +3714,19 @@ export function createSqlStorage(
           mcpSends.id,
           lt(mcpSends.finishedAt, new Date(at.getTime() - 7 * DAY_MS)),
         ),
+        // A question goes a week after it lapsed, or after it was denied or
+        // could not be sent, with its answers (D259).
+        questions: await remove(
+          qs,
+          qs.id,
+          or(
+            lt(qs.expiresAt, new Date(at.getTime() - 7 * DAY_MS)),
+            and(
+              inArray(qs.status, ['denied', 'undeliverable']),
+              lt(qs.decidedAt, new Date(at.getTime() - 7 * DAY_MS)),
+            ),
+          ),
+        ),
         sessions: await remove(schema.session, schema.session.id, lt(schema.session.expiresAt, at)),
         verifications: await remove(
           schema.verification,
@@ -3641,6 +3810,7 @@ export function createSqlStorage(
       pushDeliveries,
       mcpSubscriptions,
       mcpDeliveries,
+      questions,
       nicknames,
       shareLinks,
       settings,

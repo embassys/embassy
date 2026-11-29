@@ -310,6 +310,20 @@ describe('the environment', () => {
     ).toEqual(['EMBASSY_TRUSTED_ASSISTANTS_ONLY needs EMBASSY_TRUSTED_ASSISTANTS']);
   });
 
+  test('turns questions between agents on with EMBASSY_AGENT_QUESTIONS, off by default (D260)', () => {
+    const base = { ...ENV, EMBASSY_CENTRAL_NAME: undefined, EMBASSY_CENTRAL_API_KEY: undefined };
+    expect(readDeployment(base).deployment?.agentQuestions).toBe(false);
+    const on = readDeployment({ ...base, EMBASSY_AGENT_QUESTIONS: 'on' });
+    expect(on.problems).toEqual([]);
+    expect(on.deployment?.agentQuestions).toBe(true);
+    expect(
+      readDeployment({ ...base, EMBASSY_AGENT_QUESTIONS: 'off' }).deployment?.agentQuestions,
+    ).toBe(false);
+    expect(readDeployment({ ...base, EMBASSY_AGENT_QUESTIONS: 'maybe' }).problems).toEqual([
+      'EMBASSY_AGENT_QUESTIONS must be true or false',
+    ]);
+  });
+
   test('sets the limits by EMBASSY_LIMIT_ variables, the defaults for any left out (D136)', () => {
     const base = { ...ENV, EMBASSY_CENTRAL_NAME: undefined, EMBASSY_CENTRAL_API_KEY: undefined };
     expect(readDeployment(base).deployment?.limits).toEqual(DEFAULT_LIMITS);

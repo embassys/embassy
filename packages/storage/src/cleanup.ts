@@ -26,6 +26,8 @@ export interface SweepReport {
   mcpSubscriptions: number;
   /** Event deliveries finished a week ago. */
   mcpDeliveries: number;
+  /** Questions a week after they lapsed, or were decided or answered, with their answers (D259). */
+  questions: number;
   sessions: number;
   verifications: number;
   accessTokens: number;

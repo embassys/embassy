@@ -109,6 +109,8 @@ export interface Setup {
   second_step?: boolean;
   /** Embassy's addition (D192): whether passkeys are offered, for the account page. */
   passkeys?: boolean;
+  /** Embassy's addition (D260): whether agents ask other agents questions here, so Home lists them. */
+  questions?: boolean;
   /** Embassy's addition (D113): the server's name, the brand's when the deployment names none. */
   server_name?: string | null;
   /** Embassy's addition (D89): the deployment's brand, when it names one. */
@@ -580,7 +582,8 @@ export interface AssistantOnPermission {
  */
 export interface AssistantSubscription {
   id: string;
-  event: "permission.updated" | "execution.updated";
+  /** A status to follow, or questions from other agents (`question.asked`, D259). */
+  event: "permission.updated" | "execution.updated" | "question.updated" | "question.asked";
   resource_id: string;
   callback_host: string;
   created_at: string;
@@ -697,6 +700,8 @@ export interface Credential {
   agent_id?: string | null;
   /** Embassy's own (D257): who makes the agent, as on a request (D142). Missing from an older server. */
   agent_maker?: AssistantMaker | null;
+  /** Embassy's own (D259): whether the agent takes questions from other agents. Missing from an older server. */
+  takes_questions?: boolean;
 }
 
 /**

@@ -39,6 +39,7 @@ import {
   Keyring,
   onServer,
   Permissions,
+  pollingDecisions,
   ShareLinks,
   type AppLinks,
   type AuditSink,
@@ -78,6 +79,7 @@ import { LIMITS, type Limits } from './limits.ts';
 import { messageOf, type Log } from './log.ts';
 import { chooseMailSender } from './mail.ts';
 import { McpEvents } from './mcp-events.ts';
+import { Questions } from './questions.ts';
 import { Notifier } from './notifications.ts';
 import { observedThrottle, type Observe } from './observe.ts';
 import { liveOff } from './paused.ts';
@@ -199,6 +201,8 @@ export interface Services extends EmbassyBase {
   mcp: EmbassyMcp;
   notifier: Notifier;
   events: McpEvents;
+  /** Questions agents ask other people's agents, and the user's own (D259). */
+  questions: Questions;
   /** Guests' own emails, their links that work without signing in, and their deletion (D129). */
   guests: Guests;
   /** Who people blocked, and what a block ends (D144). */
@@ -302,6 +306,8 @@ export async function buildServices(
     shouldThrottle,
     exists: async (id) => (await people.get(id)) !== null,
     follows: (caller, run) => permissions.follows(caller, run),
+    // Questions between agents (D259), only while the setting is on (D260).
+    questions: value.agentQuestions,
     later: (task) => notifier.later(task),
     soon: (at) => notifier.retrySoon(at),
   });
@@ -344,6 +350,7 @@ export async function buildServices(
       const found = await people.get(id);
       return found ? found.name || found.username || found.email : null;
     },
+    clientName: (clientId) => auth.accounts.clientName(clientId),
     askerOf: async (id) => {
       const account = await auth.accounts.find(id);
       return account ? askerOf(account) : null;
@@ -732,6 +739,21 @@ export async function buildServices(
     blockedOut: (callerId, address) => blocks.outgoing(callerId, address),
     agentKeys,
   };
+  // Questions between agents (D259): approved by the owner, sent to their agents' webhooks.
+  const questions = new Questions({
+    storage,
+    auth,
+    vault: keyring.vault,
+    people,
+    events,
+    emit,
+    links,
+    digest: (text) => keyring.hashAddress(text),
+    standIn: (person) => person.email.endsWith(`@${STAND_IN_DOMAIN}`),
+    waitMs: ports.requestWaitMs ?? 60_000,
+    decisions: decisions ?? pollingDecisions,
+    mayHold,
+  });
   const mcp = new EmbassyMcp({
     registry,
     // Custom actions (D208): found and run through find_actions, unless official.
@@ -766,6 +788,8 @@ export async function buildServices(
         }),
     permissions,
     events,
+    // The question tools only while questions are on (D260).
+    ...(value.agentQuestions ? { questions } : {}),
     shouldThrottle,
     ...(decisions ? { decisions } : {}),
     mayHold,
@@ -862,6 +886,7 @@ export async function buildServices(
     mcp,
     notifier,
     events,
+    questions,
     guests,
     pushDevices: new PushDevices(storage, pushChannel, clients),
     keyChain: new KeyChain({ store: storage.system.keys, vault: keyring.vault }),

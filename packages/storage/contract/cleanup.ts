@@ -27,6 +27,7 @@ export function cleanup(suite: Suite): void {
       pushDeliveries: 0,
       mcpSubscriptions: 0,
       mcpDeliveries: 0,
+      questions: 0,
       sessions: 0,
       verifications: 0,
       accessTokens: 0,

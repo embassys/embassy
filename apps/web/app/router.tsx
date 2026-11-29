@@ -17,6 +17,8 @@ export type Route =
   | { page: "sent"; dir: "in"; id: string }
   | { page: "request"; id: string }
   | { page: "review"; id: string }
+  /** A question for your agents (D259), which you approve before any of them sees it. */
+  | { page: "question"; id: string }
   | { page: "links"; dir: "out" | "in" }
   | { page: "connections" }
   | { page: "connection"; id: string }
@@ -56,6 +58,7 @@ export function parse(path: string): Route {
   if (section === "people") return { page: "people" };
   if (section === "requests" && kind) return { page: "request", id: decodeURIComponent(kind) };
   if (section === "reviews" && kind) return { page: "review", id: decodeURIComponent(kind) };
+  if (section === "questions" && kind) return { page: "question", id: decodeURIComponent(kind) };
   if (section === "you-share" || section === "shared") {
     const dir = section === "you-share" ? "out" : "in";
     if (kind === "people" && id) return { page: "person", dir, id: decodeURIComponent(id) };
@@ -96,6 +99,7 @@ export const paths = {
   /** A request your assistant sent, still waiting for the other person. */
   sent: (id: string) => `${listPath.in}/requests/${encodeURIComponent(id)}`,
   review: (id: string) => `/app/reviews/${encodeURIComponent(id)}`,
+  question: (id: string) => `/app/questions/${encodeURIComponent(id)}`,
   /** One use from Activity, found again by its permission, time and trace. */
   entry: (role: "owner" | "requester", e: { trace_id: string; grant_id: string; occurred_at: string }) =>
     `/app/activity/${encodeURIComponent(e.trace_id)}?` + new URLSearchParams({ role, grant: e.grant_id, at: e.occurred_at }).toString(),
@@ -125,6 +129,7 @@ export function returnPath(path: string) {
       return r.dir === "out" ? listPath.out + "/links" : listPath.in;
     case "request":
     case "review":
+    case "question":
     case "share":
       return HOME;
     case "legal":

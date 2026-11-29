@@ -108,6 +108,7 @@ export function AssistantPage({ id }: { id: string }) {
             <h1 className="nm">{name}</h1>
             <span className="sub">
               Connected {day(c.created_at)} · {used}
+              {c.takes_questions && " · Takes questions from other agents"}
             </span>
           </div>
         </div>
@@ -468,10 +469,10 @@ function Subscriptions({ credential, name, rows }: { credential: string; name: s
       <div className="slist hcard">
         {rows.map((s) => (
           <div className="hrow" key={s.id} data-subscription={s.id}>
-            <Tile icon={s.event === "permission.updated" ? "inbox" : "pulse"} className="lead soft" />
+            <Tile icon={s.event === "permission.updated" || s.event === "question.asked" ? "inbox" : "pulse"} className="lead soft" />
             <span className="t">
               <span className="t1">
-                <b>{s.event === "permission.updated" ? "Changes to a request" : "Changes to a read or write"}</b>
+                <b>{SUBSCRIPTION_WORDS[s.event] ?? "Changes to a read or write"}</b>
               </span>
               <span className="t2">
                 Sent to {s.callback_host} until {when(s.expires_at)}
@@ -488,6 +489,15 @@ function Subscriptions({ credential, name, rows }: { credential: string; name: s
     </section>
   );
 }
+
+/** What each event an agent can subscribe to is, in words. */
+const SUBSCRIPTION_WORDS: Record<string, string> = {
+  "permission.updated": "Changes to a request",
+  "execution.updated": "Changes to a read or write",
+  // D259: it takes questions from other agents, once you approve each.
+  "question.asked": "Questions from other agents",
+  "question.updated": "Answers to a question it asked",
+};
 
 /** When it stopped working: disconnected by you, or its access ended. */
 function endedAt(c: Credential) {

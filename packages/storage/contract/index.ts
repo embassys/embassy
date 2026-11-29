@@ -16,6 +16,7 @@ import { shareLinks } from './share-links.ts';
 import { pushDevices, deviceAsks } from './devices.ts';
 import { notifications, pushDeliveries } from './notifications.ts';
 import { mcpEvents } from './mcp-events.ts';
+import { questions } from './questions.ts';
 import { permissions } from './permissions.ts';
 import { actions, executions } from './executions.ts';
 import { audit } from './audit.ts';
@@ -48,6 +49,7 @@ const parts = {
   pushDevices,
   notifications,
   mcpEvents,
+  questions,
   pushDeliveries,
   deviceAsks,
   remoteAssistants,

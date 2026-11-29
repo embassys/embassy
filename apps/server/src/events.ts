@@ -43,7 +43,9 @@ export type DomainEvent =
   /** The owner's phone was asked something. */
   | { type: 'deviceAsk.added'; ask: DeviceAsk }
   /** A phone's ask was answered or withdrawn. */
-  | { type: 'deviceAsk.settled'; askId: Id<'deviceAsk'> };
+  | { type: 'deviceAsk.settled'; askId: Id<'deviceAsk'> }
+  /** A question to someone's agents was asked, decided, sent or answered (D259). */
+  | { type: 'question.changed'; questionId: Id<'question'> };
 
 export type Emit = (event: DomainEvent) => void;
 
@@ -56,8 +58,9 @@ export function isPermissionNews(
 
 /**
  * The id a held call may wait on that `event` decides (D135): a request
- * answered, withdrawn or revoked, a held read or write that changed, or a
- * phone's ask that was answered or withdrawn. Null for the rest.
+ * answered, withdrawn or revoked, a held read or write that changed, a
+ * phone's ask that was answered or withdrawn, or a question decided or
+ * answered (D259). Null for the rest.
  */
 export function decidedId(event: DomainEvent): string | null {
   switch (event.type) {
@@ -70,6 +73,8 @@ export function decidedId(event: DomainEvent): string | null {
       return event.executionId;
     case 'deviceAsk.settled':
       return event.askId;
+    case 'question.changed':
+      return event.questionId;
     default:
       return null;
   }

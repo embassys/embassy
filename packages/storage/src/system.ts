@@ -17,6 +17,7 @@ import type { KeyStore } from './keys.ts';
 import type { PushDeviceStore, DeviceAskStore } from './devices.ts';
 import type { NotificationStore, PushDeliveryStore } from './notifications.ts';
 import type { McpSubscriptionStore, McpDeliveryStore } from './mcp-events.ts';
+import type { AgentQuestionStore } from './questions.ts';
 import type { ShareLinkStore } from './share-links.ts';
 import type { PermissionStore } from './permissions.ts';
 import type { ActionStore, ExecutionStore } from './executions.ts';
@@ -42,6 +43,8 @@ export interface SystemStorage {
   readonly pushDeliveries: PushDeliveryStore;
   readonly mcpSubscriptions: McpSubscriptionStore;
   readonly mcpDeliveries: McpDeliveryStore;
+  /** Questions agents ask other people's agents, and their answers (D259). */
+  readonly questions: AgentQuestionStore;
   readonly nicknames: NicknameStore;
   readonly shareLinks: ShareLinkStore;
   readonly settings: SettingsStore;

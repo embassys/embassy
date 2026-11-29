@@ -61,6 +61,7 @@ import { catalogRoutes } from './routes/catalog.ts';
 import { connectionRoutes } from './routes/connections.ts';
 import { developerRoutes } from './routes/developers.ts';
 import { credentialRoutes } from './routes/credentials.ts';
+import { questionRoutes } from './routes/questions.ts';
 import { deviceRoutes } from './routes/devices.ts';
 import { discoveryRoutes } from './routes/discovery.ts';
 import { federationRoutes } from './routes/federation.ts';
@@ -124,6 +125,7 @@ const ROUTES: RouteModule[] = [
   dataAccessRoutes,
   accessRoutes,
   reviewRoutes,
+  questionRoutes,
   connectionRoutes,
   developerRoutes,
   serverAdminRoutes,

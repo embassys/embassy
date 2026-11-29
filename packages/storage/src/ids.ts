@@ -31,6 +31,8 @@ export type IdKind =
   | 'deviceAsk'
   | 'mcpSubscription'
   | 'mcpDelivery'
+  /** A question one person's agent asked another person's agents (D259). */
+  | 'question'
   | 'remoteAssistant'
   /** An assistant's key pair for one sign-in (D198), of which only the public half is kept. */
   | 'agentKey'

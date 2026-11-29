@@ -192,6 +192,7 @@ function placeOf(route: Route): Place {
     case "home":
     case "request":
     case "review":
+    case "question":
       return "home";
     case "activity":
     case "entry":
@@ -592,6 +593,7 @@ export function pageTitle(route: Route, guest = false) {
     home: "Home",
     request: "Home",
     review: "Home",
+    question: "Home",
     connections: "Connectors",
     connection: "Connectors",
     agents: "Agents",

@@ -14,6 +14,7 @@ import type {
   ToolAnnotations,
 } from '@modelcontextprotocol/server';
 import type * as z from 'zod';
+import type { QuestionsPort } from '../questions.ts';
 import type { Presenter } from '../results.ts';
 
 /** Who the request acts for, from the verified access token. */
@@ -69,6 +70,8 @@ export interface McpDeps {
   decisions: Decisions;
   mayHold: MayHold;
   shouldThrottle?: ShouldThrottle | undefined;
+  /** Questions between agents (D259); without them the question tools are not offered. */
+  questions?: QuestionsPort | undefined;
 }
 
 /** One call: the server, who it acts for, and the MCP request (its signal, the client's answers). */

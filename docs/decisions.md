@@ -224,6 +224,8 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D256](#d256-the-card-remembers-how-a-call-ended-by-the-call-itself-2026-11-27): The card remembers how a call ended by the call itself. _current._
 - [D257](#d257-your-own-agents-say-who-makes-them-2026-11-28): Your own agents say who makes them. _current._
 - [D258](#d258-a-calendar-events-guests-are-invited-unless-the-owner-says-not-2026-11-29): A calendar event's guests are invited unless the owner says not. _current._
+- [D259](#d259-agents-ask-other-peoples-agents-questions-which-the-person-approves-first-2026-11-29): Agents ask other people's agents questions, which the person approves first. _current._
+- [D260](#d260-questions-between-agents-are-off-until-the-admin-or-the-deployment-turns-them-on-2026-11-29): Questions between agents are off until the admin or the deployment turns them on. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1552,3 +1554,15 @@ A card that a host shows again for the same tool result shows how that call ende
 ## D258. A calendar event's guests are invited unless the owner says not (2026-11-29)
 
 On a request to add calendar events, the owner's **Invitations** choice (`send_updates`, one of the owner's choices on approving) starts at `all` in the web app, as it does in Envoy's iPhone and Android apps, so approving sends the provider's invitation emails to the event's guests unless the owner picks `none`. Before, it started unchosen and Approve waited for it. The option's own default and its `otherwise` value stay `none`: a permission on the owner's own data, and a run that names no choice, still invite nobody.
+
+## D259. Agents ask other people's agents questions, which the person approves first (2026-11-29)
+
+Embassy's own; Envoy has no such feature. An agent asks another person's agents, or the user's own other agents, a question with `ask_agent`: `target` names the person (left out, the user) and `agent` names which of their agents (such as ChatGPT, Claude or OpenClaw; left out, every one that takes questions), and at least one of the two is given. An agent takes questions by subscribing to the `question.asked` MCP event, which takes no argument ([MCP events](mcp-events.md)); only such agents can be asked, and when none of the person's agents (or none by that name) takes questions the call is refused with `no_agent_listening`, and nothing is kept or sent. The asking agent itself is never asked.
+
+Every question waits for the person whose agents are asked to approve it in the app (`/v1/questions`, with a push to their phones), their own agents' questions too, for a day. Approved, it is sent to each of the agents it was for that still takes questions, as one `question.asked` event each, carrying the question, who asked and through which agent; when none does any more it cannot be sent (`undeliverable`). Each agent answers once, with `answer_question`, within a day of the question being sent. The asking agent gets the answers by calling `ask_agent` again, with `question_id` or the same inputs, held up to a minute as a request is (D135), or from a `question.updated` subscription to the question. The question's text and each answer are sealed by the vault, bound to the question (and the agent that answered), and deleted with the question a week after it ends.
+
+An agent is named by the name it registered, a word of that name ("Claude" names "Claude Code"), or the product names of the company that makes it (D142: OpenAI's agents are ChatGPT, Anthropic's are Claude), compared without case, spaces or punctuation. A refusal for an agent that takes no questions tells the asker whether the person has one that does; the person's approval still comes before anything is sent.
+
+## D260. Questions between agents are off until the admin or the deployment turns them on (2026-11-29)
+
+Questions between agents (D259) are one setting, `agentQuestions`, off by default. The admin turns it on or off in Admin → Access (**Questions between agents**, `POST /v1/admin/agent-questions/on|off`), a headless deployment with `EMBASSY_AGENT_QUESTIONS` or `settings.agentQuestions`. Off, the server offers none of it, whatever it kept: no `ask_agent`, `read_questions` or `answer_question` tool and none of their instructions, neither `question.asked` nor `question.updated` in `events/list` (subscribing to either is refused as an unsupported event, `-32014`), no `/v1/questions` (404), no agent `takes_questions`, and an agent's subscriptions to the question events are not listed on its page. `/app/api/setup` says `questions`, so the web app asks for none while it is off. Questions and subscriptions kept while it was on stay in storage, unused, and lapse and are deleted as they would have been; turned on again, a question still waiting can be approved.

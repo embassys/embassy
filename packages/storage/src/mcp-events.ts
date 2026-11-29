@@ -1,11 +1,22 @@
 /** Assistants' webhook subscriptions to MCP events, and the events to send. */
 import type { Id } from './ids.ts';
 
-/** The two MCP events an assistant can subscribe to (the `ai.embassys/events` extension). */
-export type McpEventName = 'permission.updated' | 'execution.updated';
+/**
+ * The MCP events an assistant can subscribe to (the `ai.embassys/events`
+ * extension): a status (`permission.updated`, `execution.updated`,
+ * `question.updated`), or questions sent to it (`question.asked`, D259).
+ */
+export type McpEventName =
+  | 'permission.updated'
+  | 'execution.updated'
+  | 'question.updated'
+  | 'question.asked';
 
-/** What a subscription watches: a request, or a held read or write. */
-export type McpResourceId = Id<'permission' | 'execution' | 'action'>;
+/**
+ * What a subscription watches: a request, a held read or write, or a
+ * question; for `question.asked`, the person whose agent takes questions.
+ */
+export type McpResourceId = Id<'permission' | 'execution' | 'action' | 'question' | 'user'>;
 
 /**
  * One assistant's webhook subscription to the status of one request or

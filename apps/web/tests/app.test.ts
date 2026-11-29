@@ -117,6 +117,7 @@ const ADMIN: AdminData = {
   emailSignUp: 'invite',
   writeReviewMinutes: 1440,
   customConnectors: 'off',
+  agentQuestions: false,
   limits: {
     values: {
       toolCallsPerMinute: 300,
@@ -416,6 +417,9 @@ async function serve(route: Route, asked: string[], session: { signedOut: boolea
       });
     if (url.pathname === '/v1/connections/key')
       return route.fulfill({ json: { id: 'conn-7', label: 'Cloudflare token 7' } });
+    // A question decided: the test's own answer for it (D259).
+    if (url.pathname.startsWith('/v1/questions/') && API[url.pathname] !== undefined)
+      return route.fulfill({ json: API[url.pathname] });
     if (url.pathname === '/v1/dev/form/save')
       return route.fulfill({ json: { id: '@olive/notes', version: '1.0.0' } });
     if (url.pathname === '/v1/connections/%40olive%2Ftasks/start')
@@ -1146,6 +1150,74 @@ describe('the app at /app', () => {
     } finally {
       delete API['/v1/reviews'];
       delete API['/v1/reviews/rv1'];
+      await app.close();
+    }
+  });
+
+  test('lists a question for your agents on Home, and sends it once approved (D259)', async () => {
+    const noor = people.noor;
+    const maker = { kind: 'company', name: 'OpenAI', domain: 'chatgpt.com' };
+    const question = {
+      id: 'q1',
+      status: 'pending',
+      question: 'Is Olive free on Friday afternoon?',
+      agent: 'chatgpt',
+      self: false,
+      asker: { id: 'u3', handle: noor.handle, display_name: noor.name, avatar_url: null },
+      asker_agent: {
+        name: 'Claude',
+        agent_maker: { kind: 'company', name: 'Anthropic', domain: 'claude.ai' },
+      },
+      owner: { id: 'u1', handle: 'olive', display_name: 'Olive Park', avatar_url: null },
+      recipients: [{ credential_id: 'c1', name: 'ChatGPT', agent_maker: maker, answered: false }],
+      answers: [],
+      created_at: new Date(Date.now() - 60_000).toISOString(),
+      expires_at: new Date(Date.now() + 23 * 3600_000).toISOString(),
+      decided_at: null,
+      answered_at: null,
+    };
+    const setup = API['/app/api/setup'];
+    API['/app/api/setup'] = { ...(setup as object), questions: true };
+    API['/v1/questions'] = [question];
+    API['/v1/questions/q1'] = question;
+    API['/v1/questions/q1/approve'] = {
+      ...question,
+      status: 'sent',
+      decided_at: new Date().toISOString(),
+    };
+    const app = await open('/app/home', 'light');
+    try {
+      await app.page.getByRole('heading', { name: 'Questions for your agents' }).waitFor();
+      await app.page.getByRole('link', { name: /Noor Aziz’s Claude asks your ChatGPT/ }).click();
+      await app.page.getByText('“Is Olive free on Friday afternoon?”').first().waitFor();
+      await app.page.getByRole('button', { name: 'Send to ChatGPT' }).click();
+      await expect
+        .poll(() => posted.at(-1))
+        .toEqual({ path: '/v1/questions/q1/approve', body: {} });
+      await app.page.getByText('Waiting for an answer.', { exact: false }).waitFor();
+      expect(app.errors).toEqual([]);
+    } finally {
+      API['/app/api/setup'] = setup;
+      delete API['/v1/questions'];
+      delete API['/v1/questions/q1'];
+      delete API['/v1/questions/q1/approve'];
+      await app.close();
+    }
+  });
+
+  test('asks for no questions while the server has them off (D260)', async () => {
+    const setup = API['/app/api/setup'];
+    API['/app/api/setup'] = { ...(setup as object), questions: false };
+    const app = await open('/app/home', 'light');
+    try {
+      await app.page.getByRole('heading', { name: 'Agents', exact: true }).waitFor();
+      await app.page.waitForLoadState('networkidle');
+      expect(app.asked.filter((call) => call.includes('/v1/questions'))).toEqual([]);
+      expect(
+        await app.page.getByRole('heading', { name: 'Questions for your agents' }).count(),
+      ).toBe(0);
+    } finally {
+      API['/app/api/setup'] = setup;
       await app.close();
     }
   });

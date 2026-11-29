@@ -246,6 +246,8 @@ export const appPageRoutes: RouteModule = (app, s) => {
         // Embassy's additions (D192): the account page's two-step sign-in and passkeys.
         second_step: secondStepOffered(s),
         passkeys: onlyProvider(s) === null,
+        // Embassy's addition (D260): Home lists questions for your agents only while they are on.
+        questions: value.agentQuestions,
         server_name: value.serverName,
         ...(s.brandNamed ? { brand: s.brand } : {}),
       },

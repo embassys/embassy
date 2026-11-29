@@ -1,5 +1,6 @@
 export {
   accessLog,
+  agentQuestions,
   accountCopies,
   accountHandoffs,
   accountKeys,
@@ -29,6 +30,7 @@ export {
   personBlocks,
   pushDeliveries,
   pushDevices,
+  questionAnswers,
   rateLimits,
   remoteAssistants,
   reservedUsernames,

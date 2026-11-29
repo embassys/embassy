@@ -10,6 +10,7 @@ export function Access({ data }: { data: AdminData }) {
     <>
       <SignIn data={data} />
       <Assistants access={data.signIn.assistants} />
+      <AgentQuestions on={data.agentQuestions} />
     </>
   );
 }
@@ -100,6 +101,41 @@ function SignIn({ data }: { data: AdminData }) {
         </article>
       </div>
       <FormError error={rows.error} />
+    </Section>
+  );
+}
+
+/** Whether agents can ask other agents questions (D259), off until the admin turns it on (D260). */
+function AgentQuestions({ on }: { on: boolean }) {
+  const change = useAdminAction();
+  return (
+    <Section id="agent-questions" title="Questions between agents">
+      <div className="slist">
+        <article className="srow xrow acrow">
+          <Tile icon="bot" className="av tile-av" />
+          <div className="t">
+            <div className="nm ac-name">
+              <h3 className="ct">Agents ask other agents</h3>
+            </div>
+            <span className="ac-line">
+              {on
+                ? 'On: an agent can ask another person’s agents, or its person’s own, a question. Each person approves a question before their agents see it.'
+                : 'Off: no agent is offered questions to ask or answer.'}
+            </span>
+          </div>
+          <span className="xf">
+            <Switch
+              label="Agents ask other agents"
+              on={on}
+              disabled={change.busy}
+              onChange={(next) =>
+                void change.run(`/v1/admin/agent-questions/${next ? 'on' : 'off'}`)
+              }
+            />
+          </span>
+        </article>
+      </div>
+      <FormError error={change.error} />
     </Section>
   );
 }

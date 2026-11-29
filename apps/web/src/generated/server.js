@@ -3836,30 +3836,30 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/servers/return"
 			],
 			preloads: [
-				"/assets/app/js/index-BG7A55b3.js",
+				"/assets/app/js/index-4bkszAaT.js",
 				"/assets/app/js/jsx-runtime-DyZJNswf.js",
 				"/assets/app/js/useSelector-LDjDhh_w.js",
-				"/assets/app/js/router--GhLEccw.js",
+				"/assets/app/js/router-VxH1h2VP.js",
 				"/assets/app/js/useMatch-nDmYwdIY.js",
 				"/assets/app/js/bits-TJlA35jp.js",
-				"/assets/app/js/App-DcniAELA.js",
+				"/assets/app/js/App-CxXAqL50.js",
 				"/assets/app/js/SeaPage-DdGLBepm.js",
-				"/assets/app/js/session-DLKRkQPD.js",
+				"/assets/app/js/session-BMY911YY.js",
 				"/assets/app/js/catalog-C5jKjVhE.js",
 				"/assets/app/js/browser-storage-Cvw_UYhq.js",
-				"/assets/app/js/Account-Ci-AwkW2.js",
+				"/assets/app/js/Account-CFHqBqpn.js",
 				"/assets/app/js/signin-Q6FYvRx_.js",
 				"/assets/app/js/queryOptions-Dfvzj6n2.js",
 				"/assets/app/js/keys-ReY1iyxx.js",
 				"/assets/app/js/esm-DOcbvtBj.js",
-				"/assets/app/js/session-CZxt0OST.js",
+				"/assets/app/js/session-CH2i741u.js",
 				"/assets/app/js/format-B3tpqWqh.js",
 				"/assets/app/js/Search-RDw2sXSx.js",
 				"/assets/app/js/types-DvJ8Dpmg.js",
-				"/assets/app/js/queries-Bkf4ZCqX.js",
+				"/assets/app/js/queries-BrhV8Zi8.js",
 				"/assets/app/js/entities-OCYUjZyW.js",
 				"/assets/app/js/title-CcwLwIGD.js",
-				"/assets/app/js/searchWindow-B3plrgIN.js",
+				"/assets/app/js/searchWindow-30w9fpMa.js",
 				"/assets/app/js/model-Dd_RCgYi.js",
 				"/assets/app/js/preview-C74-yBJ4.js",
 				"/assets/app/js/lists-DyfrlHG1.js"
@@ -3867,7 +3867,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			scripts: [{ attrs: {
 				type: "module",
 				async: !0,
-				src: "/assets/app/js/index-BG7A55b3.js"
+				src: "/assets/app/js/index-4bkszAaT.js"
 			} }]
 		},
 		"/$": {
@@ -3887,6 +3887,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/privacy",
 				"/_workspace/terms",
 				"/_workspace/developers/new",
+				"/_workspace/questions/$id",
 				"/_workspace/requests/$id",
 				"/_workspace/reviews/$id",
 				"/_workspace/shared/links",
@@ -3908,22 +3909,22 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/connections/assistants/$id/",
 				"/_workspace/developers/connectors/$id/"
 			],
-			preloads: ["/assets/app/js/_workspace-D2BKEs6R.js"]
+			preloads: ["/assets/app/js/_workspace-C84zXtfk.js"]
 		},
 		"/consent": {
 			filePath: "/start/routes/consent.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/consent-DHNpB5jj.js"]
+			preloads: ["/assets/app/js/consent-CFtGiwgU.js"]
 		},
 		"/guest": {
 			filePath: "/start/routes/guest.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/guest-CzlwU-Nk.js"]
+			preloads: ["/assets/app/js/guest-CmKNBs-7.js"]
 		},
 		"/login": {
 			filePath: "/start/routes/login.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/login-DQQW7d89.js"]
+			preloads: ["/assets/app/js/login-DTvXdEVR.js"]
 		},
 		"/recover": {
 			filePath: "/start/routes/recover.tsx",
@@ -3933,12 +3934,12 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/reset-password": {
 			filePath: "/start/routes/reset-password.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/reset-password-CWedf8pd.js"]
+			preloads: ["/assets/app/js/reset-password-BFr3sSyQ.js"]
 		},
 		"/setup": {
 			filePath: "/start/routes/setup.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/setup-KDsIlWLi.js"]
+			preloads: ["/assets/app/js/setup-pPTszVfH.js"]
 		},
 		"/share": {
 			filePath: "/start/routes/share.tsx",
@@ -3948,12 +3949,12 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/account": {
 			filePath: "/start/routes/_workspace/account.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/account-CT1GuG4y.js"]
+			preloads: ["/assets/app/js/account-Dg9y61FW.js"]
 		},
 		"/_workspace/activity": {
 			filePath: "/start/routes/_workspace/activity.tsx",
 			children: ["/_workspace/activity/$id", "/_workspace/activity/"],
-			preloads: ["/assets/app/js/activity-Cu7dKCM2.js"]
+			preloads: ["/assets/app/js/activity-CM2Fibwg.js"]
 		},
 		"/_workspace/admin": {
 			filePath: "/start/routes/_workspace/admin.tsx",
@@ -3967,52 +3968,52 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/admin/sign-in",
 				"/_workspace/admin/"
 			],
-			preloads: ["/assets/app/js/admin-CX0skJB3.js"]
+			preloads: ["/assets/app/js/admin-B9kkHlRN.js"]
 		},
 		"/_workspace/agents": {
 			filePath: "/start/routes/_workspace/agents.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/agents-Bzh27xxf.js"]
+			preloads: ["/assets/app/js/agents-h1XUz8XZ.js"]
 		},
 		"/_workspace/home": {
 			filePath: "/start/routes/_workspace/home.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/home-vzWbMgX8.js",
-				"/assets/app/js/Home-Xx2SOY93.js",
-				"/assets/app/js/Person-ZRzuD6Yy.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/SentRequest-XjSnE8M9.js",
-				"/assets/app/js/PermLayout-DjbyTyZX.js",
+				"/assets/app/js/home-Cyn_OFWs.js",
+				"/assets/app/js/Home-B6ebi9my.js",
+				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js",
+				"/assets/app/js/SentRequest-CvqXf4lD.js",
+				"/assets/app/js/PermLayout-DlvBUv91.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-v9wk1ceY.js",
-				"/assets/app/js/accounts-AwT3Ohy3.js"
+				"/assets/app/js/rows-jqxSuiDH.js",
+				"/assets/app/js/accounts-Dzy4vZNc.js"
 			]
 		},
 		"/_workspace/people": {
 			filePath: "/start/routes/_workspace/people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/people-B7IvBCZB.js"]
+			preloads: ["/assets/app/js/people-DjSMSUxf.js"]
 		},
 		"/_workspace/privacy": {
 			filePath: "/start/routes/_workspace/privacy.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/privacy-D20wEYrh.js"]
+			preloads: ["/assets/app/js/privacy-B3hUK9oV.js"]
 		},
 		"/_workspace/terms": {
 			filePath: "/start/routes/_workspace/terms.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/terms-B6H8XfNj.js"]
+			preloads: ["/assets/app/js/terms-CGFAtIyp.js"]
 		},
 		"/connections/callback": {
 			filePath: "/start/routes/connections.callback.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.callback-X94-v3H1.js", "/assets/app/js/accounts-AwT3Ohy3.js"]
+			preloads: ["/assets/app/js/connections.callback-C4v1Nd-H.js", "/assets/app/js/accounts-Dzy4vZNc.js"]
 		},
 		"/invite/$token": {
 			filePath: "/start/routes/invite.$token.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/invite._token-CePTH7l4.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
+			preloads: ["/assets/app/js/invite._token-BnKzO7Xl.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
 		},
 		"/servers/add": {
 			filePath: "/start/routes/servers.add.tsx",
@@ -4032,208 +4033,223 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity/$id": {
 			filePath: "/start/routes/_workspace/activity.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity._id-CKmQHpYN.js"]
+			preloads: ["/assets/app/js/activity._id-ChAdBHg5.js"]
 		},
 		"/_workspace/admin/$connector": {
 			filePath: "/start/routes/_workspace/admin.$connector.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._connector-0IaQjWcv.js"]
+			preloads: ["/assets/app/js/admin._connector-CnAHvotb.js"]
 		},
 		"/_workspace/admin/access": {
 			filePath: "/start/routes/_workspace/admin.access.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.access-BrwJAZlx.js"]
+			preloads: ["/assets/app/js/admin.access-aXUzpZln.js"]
 		},
 		"/_workspace/admin/email": {
 			filePath: "/start/routes/_workspace/admin.email.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.email-DkDs6iwz.js"]
+			preloads: ["/assets/app/js/admin.email-Ct5fBadt.js"]
 		},
 		"/_workspace/admin/people": {
 			filePath: "/start/routes/_workspace/admin.people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.people-IZ50t5x7.js"]
+			preloads: ["/assets/app/js/admin.people-DMBRzAuN.js"]
 		},
 		"/_workspace/admin/server": {
 			filePath: "/start/routes/_workspace/admin.[server].tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._server_-CILsrc1y.js"]
+			preloads: ["/assets/app/js/admin._server_-DnZT1A1N.js"]
 		},
 		"/_workspace/admin/services": {
 			filePath: "/start/routes/_workspace/admin.services.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.services-DVcJpA2-.js"]
+			preloads: ["/assets/app/js/admin.services-D7zK-SXc.js"]
 		},
 		"/_workspace/admin/sign-in": {
 			filePath: "/start/routes/_workspace/admin.sign-in.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.sign-in-BIXxESTw.js"]
+			preloads: ["/assets/app/js/admin.sign-in-D5n-fK9I.js"]
 		},
 		"/_workspace/developers/new": {
 			filePath: "/start/routes/_workspace/developers.new.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.new-CxrfyUVD.js", "/assets/app/js/developers-DjG6U7SD.js"]
+			preloads: ["/assets/app/js/developers.new-CpL_VDTR.js", "/assets/app/js/developers-B68BH_pt.js"]
+		},
+		"/_workspace/questions/$id": {
+			filePath: "/start/routes/_workspace/questions.$id.tsx",
+			children: void 0,
+			preloads: [
+				"/assets/app/js/questions._id-DPs5DNYx.js",
+				"/assets/app/js/Home-B6ebi9my.js",
+				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js",
+				"/assets/app/js/SentRequest-CvqXf4lD.js",
+				"/assets/app/js/PermLayout-DlvBUv91.js",
+				"/assets/app/js/Records-DZObPwft.js",
+				"/assets/app/js/rows-jqxSuiDH.js",
+				"/assets/app/js/accounts-Dzy4vZNc.js"
+			]
 		},
 		"/_workspace/requests/$id": {
 			filePath: "/start/routes/_workspace/requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/requests._id-CdbypKWD.js",
-				"/assets/app/js/Home-Xx2SOY93.js",
-				"/assets/app/js/Person-ZRzuD6Yy.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/SentRequest-XjSnE8M9.js",
-				"/assets/app/js/PermLayout-DjbyTyZX.js",
+				"/assets/app/js/requests._id-5NYAm1nj.js",
+				"/assets/app/js/Home-B6ebi9my.js",
+				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js",
+				"/assets/app/js/SentRequest-CvqXf4lD.js",
+				"/assets/app/js/PermLayout-DlvBUv91.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-v9wk1ceY.js",
-				"/assets/app/js/accounts-AwT3Ohy3.js"
+				"/assets/app/js/rows-jqxSuiDH.js",
+				"/assets/app/js/accounts-Dzy4vZNc.js"
 			]
 		},
 		"/_workspace/reviews/$id": {
 			filePath: "/start/routes/_workspace/reviews.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/reviews._id-zI82fiuc.js",
-				"/assets/app/js/Home-Xx2SOY93.js",
-				"/assets/app/js/Person-ZRzuD6Yy.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/SentRequest-XjSnE8M9.js",
-				"/assets/app/js/PermLayout-DjbyTyZX.js",
+				"/assets/app/js/reviews._id-BXsPnti9.js",
+				"/assets/app/js/Home-B6ebi9my.js",
+				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js",
+				"/assets/app/js/SentRequest-CvqXf4lD.js",
+				"/assets/app/js/PermLayout-DlvBUv91.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-v9wk1ceY.js",
-				"/assets/app/js/accounts-AwT3Ohy3.js"
+				"/assets/app/js/rows-jqxSuiDH.js",
+				"/assets/app/js/accounts-Dzy4vZNc.js"
 			]
 		},
 		"/_workspace/shared/links": {
 			filePath: "/start/routes/_workspace/shared.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.links-BblHlXZR.js",
-				"/assets/app/js/Links-CD1fm1Q4.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js"
+				"/assets/app/js/shared.links-93Jsumrd.js",
+				"/assets/app/js/Links-BxOkQP6q.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
 		"/_workspace/you-share/links": {
 			filePath: "/start/routes/_workspace/you-share.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.links-CJz8lYAF.js",
-				"/assets/app/js/Links-CD1fm1Q4.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js"
+				"/assets/app/js/you-share.links-CNMWNAVw.js",
+				"/assets/app/js/Links-BxOkQP6q.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
 		"/_workspace/activity/": {
 			filePath: "/start/routes/_workspace/activity.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity.index-XF6acSKY.js"]
+			preloads: ["/assets/app/js/activity.index-Bra-l7qi.js"]
 		},
 		"/_workspace/admin/": {
 			filePath: "/start/routes/_workspace/admin.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.index-Be5UCswx.js"]
+			preloads: ["/assets/app/js/admin.index-DtNNh2wj.js"]
 		},
 		"/_workspace/connections/": {
 			filePath: "/start/routes/_workspace/connections.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.index-D1vcr665.js"]
+			preloads: ["/assets/app/js/connections.index-DRDY3N19.js"]
 		},
 		"/_workspace/developers/": {
 			filePath: "/start/routes/_workspace/developers.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.index-S1Bj6Yxr.js", "/assets/app/js/developers-DjG6U7SD.js"]
+			preloads: ["/assets/app/js/developers.index-1uaxoDyr.js", "/assets/app/js/developers-B68BH_pt.js"]
 		},
 		"/_workspace/connections/accounts/$id": {
 			filePath: "/start/routes/_workspace/connections.accounts.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.accounts._id-CEptfBtV.js"]
+			preloads: ["/assets/app/js/connections.accounts._id-DuVZRo82.js"]
 		},
 		"/_workspace/shared/people/$id": {
 			filePath: "/start/routes/_workspace/shared.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.people._id-C_8I4PkD.js",
-				"/assets/app/js/Person-ZRzuD6Yy.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js"
+				"/assets/app/js/shared.people._id-Cc-gatdM.js",
+				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
 		"/_workspace/shared/permissions/$id": {
 			filePath: "/start/routes/_workspace/shared.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.permissions._id-CCUv1Lrm.js",
-				"/assets/app/js/Permission-BoL2h3VU.js",
-				"/assets/app/js/Person-ZRzuD6Yy.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/PermLayout-DjbyTyZX.js",
+				"/assets/app/js/shared.permissions._id-B1nZDGhh.js",
+				"/assets/app/js/Permission-DJ1hhOzl.js",
+				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js",
+				"/assets/app/js/PermLayout-DlvBUv91.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-v9wk1ceY.js",
-				"/assets/app/js/accounts-AwT3Ohy3.js"
+				"/assets/app/js/rows-jqxSuiDH.js",
+				"/assets/app/js/accounts-Dzy4vZNc.js"
 			]
 		},
 		"/_workspace/shared/requests/$id": {
 			filePath: "/start/routes/_workspace/shared.requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.requests._id-Cn4tW0bg.js",
-				"/assets/app/js/SentRequest-XjSnE8M9.js",
-				"/assets/app/js/Person-ZRzuD6Yy.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/PermLayout-DjbyTyZX.js",
+				"/assets/app/js/shared.requests._id-B-YgZOMT.js",
+				"/assets/app/js/SentRequest-CvqXf4lD.js",
+				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js",
+				"/assets/app/js/PermLayout-DlvBUv91.js",
 				"/assets/app/js/Records-DZObPwft.js"
 			]
 		},
 		"/_workspace/shared/templates/$id": {
 			filePath: "/start/routes/_workspace/shared.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/shared.templates._id-DJu-TTy9.js"]
+			preloads: ["/assets/app/js/shared.templates._id-Ch00_TS1.js"]
 		},
 		"/_workspace/you-share/people/$id": {
 			filePath: "/start/routes/_workspace/you-share.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.people._id-Bmxvul2Q.js",
-				"/assets/app/js/Person-ZRzuD6Yy.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js"
+				"/assets/app/js/you-share.people._id-DM2nDWBQ.js",
+				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
 		"/_workspace/you-share/permissions/$id": {
 			filePath: "/start/routes/_workspace/you-share.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.permissions._id-BrzYZyye.js",
-				"/assets/app/js/Permission-BoL2h3VU.js",
-				"/assets/app/js/Person-ZRzuD6Yy.js",
-				"/assets/app/js/dialogs-xc-m8bHL.js",
-				"/assets/app/js/PermLayout-DjbyTyZX.js",
+				"/assets/app/js/you-share.permissions._id-C5Xpr7eX.js",
+				"/assets/app/js/Permission-DJ1hhOzl.js",
+				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/dialogs-YHPxIW0X.js",
+				"/assets/app/js/PermLayout-DlvBUv91.js",
 				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-v9wk1ceY.js",
-				"/assets/app/js/accounts-AwT3Ohy3.js"
+				"/assets/app/js/rows-jqxSuiDH.js",
+				"/assets/app/js/accounts-Dzy4vZNc.js"
 			]
 		},
 		"/_workspace/you-share/templates/$id": {
 			filePath: "/start/routes/_workspace/you-share.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/you-share.templates._id-DL_S-qzL.js"]
+			preloads: ["/assets/app/js/you-share.templates._id-DKZzG3p_.js"]
 		},
 		"/_workspace/connections/assistants/$id/allow": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.allow.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.allow-Bcy_KaB6.js", "/assets/app/js/Assistant-CFb2aU3y.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.allow-CxxxcCNr.js", "/assets/app/js/Assistant-Ba3c2wPY.js"]
 		},
 		"/_workspace/developers/connectors/$id/edit": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.edit.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.edit-O5HvfBz6.js", "/assets/app/js/developers-DjG6U7SD.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.edit-DFkpsI3-.js", "/assets/app/js/developers-B68BH_pt.js"]
 		},
 		"/_workspace/connections/assistants/$id/": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.index-CYBf_q6-.js", "/assets/app/js/Assistant-CFb2aU3y.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.index-Da4eCUKg.js", "/assets/app/js/Assistant-Ba3c2wPY.js"]
 		},
 		"/_workspace/developers/connectors/$id/": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.index-DvzLn5-N.js", "/assets/app/js/developers-DjG6U7SD.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.index-CsHVGssf.js", "/assets/app/js/developers-B68BH_pt.js"]
 		}
 	} });
 }));
@@ -6986,6 +7002,10 @@ function parse(path) {
 		page: "review",
 		id: decodeURIComponent(kind)
 	};
+	if (section === "questions" && kind) return {
+		page: "question",
+		id: decodeURIComponent(kind)
+	};
 	if (section === "you-share" || section === "shared") {
 		const dir = section === "you-share" ? "out" : "in";
 		if (kind === "people" && id) return {
@@ -7058,6 +7078,7 @@ function returnPath(path) {
 		case "links": return r.dir === "out" ? listPath.out + "/links" : listPath.in;
 		case "request":
 		case "review":
+		case "question":
 		case "share": return HOME;
 		case "legal": return "/app/" + r.doc;
 		case "entry": return "/app/activity";
@@ -7171,6 +7192,7 @@ var init_router$1 = __esmMin((() => {
 		/** A request your assistant sent, still waiting for the other person. */
 		sent: (id) => `${listPath.in}/requests/${encodeURIComponent(id)}`,
 		review: (id) => `/app/reviews/${encodeURIComponent(id)}`,
+		question: (id) => `/app/questions/${encodeURIComponent(id)}`,
 		/** One use from Activity, found again by its permission, time and trace. */
 		entry: (role, e) => `/app/activity/${encodeURIComponent(e.trace_id)}?` + new URLSearchParams({
 			role,
@@ -7584,7 +7606,7 @@ async function startSignIn(origin, next, screenHint = "sign-in") {
 	}).catch(() => null);
 	const body = await response?.json().catch(() => null);
 	if (!response?.ok || typeof body?.authorization_url !== "string") throw new Error(body?.reason === "unsupported_platform" ? "That server doesn’t let this web app sign in. Open the server’s own address instead." : "That server didn’t answer. Check the address and try again.");
-	sessionStorage.setItem(PENDING, JSON.stringify({
+	sessionStorage.setItem(PENDING$1, JSON.stringify({
 		origin,
 		state,
 		verifier,
@@ -7600,8 +7622,8 @@ async function startSignIn(origin, next, screenHint = "sign-in") {
 async function finishSignIn(query) {
 	let pending = null;
 	try {
-		pending = JSON.parse(sessionStorage.getItem(PENDING) || "null");
-		sessionStorage.removeItem(PENDING);
+		pending = JSON.parse(sessionStorage.getItem(PENDING$1) || "null");
+		sessionStorage.removeItem(PENDING$1);
 	} catch {
 		pending = null;
 	}
@@ -7644,7 +7666,7 @@ async function signOutEverywhere(signOut) {
 	for (const origin of otherServers()) await signOutOf(origin);
 	await signOut();
 }
-var setServers, otherServers, activeServer, serverLabel, onServerInUse, local, addServer, chooseServer, forgetServer, SESSION, sessionFor, opened, PENDING, b64url$1, random, signInPath;
+var setServers, otherServers, activeServer, serverLabel, onServerInUse, local, addServer, chooseServer, forgetServer, SESSION, sessionFor, opened, PENDING$1, b64url$1, random, signInPath;
 var init_servers = __esmMin((() => {
 	init_context();
 	setServers = (servers) => {
@@ -7673,7 +7695,7 @@ var init_servers = __esmMin((() => {
 	forgetServer = (origin) => local("/app/api/servers/remove", { origin });
 	SESSION = "embassy.server-session:";
 	sessionFor = (origin) => read$1(origin)?.token ?? null;
-	PENDING = "embassy.server-sign-in";
+	PENDING$1 = "embassy.server-sign-in";
 	b64url$1 = (bytes) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 	random = (size) => b64url$1(crypto.getRandomValues(new Uint8Array(size)));
 	signInPath = (origin, next = "/app/home") => "/app/servers/connect?" + new URLSearchParams({
@@ -9888,7 +9910,7 @@ function Document({ children }) {
 		] })]
 	});
 }
-var Route$54;
+var Route$55;
 var init___root = __esmMin((() => {
 	init_src$1();
 	init_brand$2();
@@ -9902,7 +9924,7 @@ var init___root = __esmMin((() => {
 	init_signin();
 	init_session();
 	init_servers();
-	Route$54 = createRootRouteWithContext()({
+	Route$55 = createRootRouteWithContext()({
 		head: () => ({
 			meta: [
 				{ charSet: "utf-8" },
@@ -9958,9 +9980,9 @@ var init___root = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/index.tsx
-var Route$53;
+var Route$54;
 var init_routes = __esmMin((() => {
-	Route$53 = createFileRoute("/")({ beforeLoad: () => {
+	Route$54 = createFileRoute("/")({ beforeLoad: () => {
 		throw redirect({
 			to: "/home",
 			replace: true
@@ -9976,11 +9998,11 @@ var init_$$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/$.tsx
-var $$splitComponentImporter$50, Route$52;
+var $$splitComponentImporter$51, Route$53;
 var init_$ = __esmMin((() => {
 	init_router$1();
-	$$splitComponentImporter$50 = () => Promise.resolve().then(() => (init_$$1(), $_exports));
-	Route$52 = createFileRoute("/$")({
+	$$splitComponentImporter$51 = () => Promise.resolve().then(() => (init_$$1(), $_exports));
+	Route$53 = createFileRoute("/$")({
 		beforeLoad: ({ location }) => {
 			const path = "/app" + location.pathname;
 			const target = modernPath(path, location.searchStr) ?? returnPath(path);
@@ -9990,7 +10012,7 @@ var init_$ = __esmMin((() => {
 				replace: true
 			});
 		},
-		component: lazyRouteComponent($$splitComponentImporter$50, "component")
+		component: lazyRouteComponent($$splitComponentImporter$51, "component")
 	});
 }));
 //#endregion
@@ -12764,7 +12786,8 @@ function placeOf(route) {
 	switch (route.page) {
 		case "home":
 		case "request":
-		case "review": return "home";
+		case "review":
+		case "question": return "home";
 		case "activity":
 		case "entry": return "activity";
 		case "people": return "people";
@@ -13284,6 +13307,7 @@ function pageTitle(route, guest = false) {
 		home: "Home",
 		request: "Home",
 		review: "Home",
+		question: "Home",
 		connections: "Connectors",
 		connection: "Connectors",
 		agents: "Agents",
@@ -13427,19 +13451,19 @@ var init__workspace$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace.tsx
-var $$splitComponentImporter$49, Route$51;
+var $$splitComponentImporter$50, Route$52;
 var init__workspace = __esmMin((() => {
 	init_router$1();
 	init_servers();
 	init_session();
-	$$splitComponentImporter$49 = () => Promise.resolve().then(() => (init__workspace$1(), _workspace_exports));
-	Route$51 = createFileRoute("/_workspace")({
+	$$splitComponentImporter$50 = () => Promise.resolve().then(() => (init__workspace$1(), _workspace_exports));
+	Route$52 = createFileRoute("/_workspace")({
 		loader: async ({ context, location }) => {
 			const session = await context.queryClient.ensureQueryData(sessionQuery);
 			if (parse(`/app${location.pathname}`).page === "legal") return;
 			if (session.status === "signed-out" && !session.message && !activeServer()) throw redirect({ href: `/auth/login?return_to=${encodeURIComponent(returnPath(`/app${location.pathname}`))}` });
 		},
-		component: lazyRouteComponent($$splitComponentImporter$49, "component")
+		component: lazyRouteComponent($$splitComponentImporter$50, "component")
 	});
 }));
 //#endregion
@@ -13548,7 +13572,7 @@ var init_agentMark = __esmMin((() => {
 //#region start/routes/consent.tsx?tsr-split=component
 var consent_exports = /* @__PURE__ */ __exportAll({ component: () => Consent });
 function Consent() {
-	const data = Route$50.useLoaderData();
+	const data = Route$51.useLoaderData();
 	const brand = useBrand();
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -13871,12 +13895,12 @@ var init_consent$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/consent.tsx
-var $$splitComponentImporter$48, Route$50;
+var $$splitComponentImporter$49, Route$51;
 var init_consent = __esmMin((() => {
 	init_api();
 	init_signin();
-	$$splitComponentImporter$48 = () => Promise.resolve().then(() => (init_consent$1(), consent_exports));
-	Route$50 = createFileRoute("/consent")({
+	$$splitComponentImporter$49 = () => Promise.resolve().then(() => (init_consent$1(), consent_exports));
+	Route$51 = createFileRoute("/consent")({
 		loader: async ({ context, location }) => {
 			try {
 				const [asking, info] = await Promise.all([read(`/app/api/consent${location.searchStr}`, {
@@ -13900,7 +13924,7 @@ var init_consent = __esmMin((() => {
 				} };
 			}
 		},
-		component: lazyRouteComponent($$splitComponentImporter$48, "component")
+		component: lazyRouteComponent($$splitComponentImporter$49, "component")
 	});
 }));
 /** What an agent can do once connected (D177): the same for every agent, within what you allow. */
@@ -13956,12 +13980,12 @@ var init_guest$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/guest.tsx
-var $$splitComponentImporter$47, Route$49;
+var $$splitComponentImporter$48, Route$50;
 var init_guest = __esmMin((() => {
-	$$splitComponentImporter$47 = () => Promise.resolve().then(() => (init_guest$1(), guest_exports));
-	Route$49 = createFileRoute("/guest")({
+	$$splitComponentImporter$48 = () => Promise.resolve().then(() => (init_guest$1(), guest_exports));
+	Route$50 = createFileRoute("/guest")({
 		ssr: false,
-		component: lazyRouteComponent($$splitComponentImporter$47, "component")
+		component: lazyRouteComponent($$splitComponentImporter$48, "component")
 	});
 }));
 //#endregion
@@ -14248,8 +14272,8 @@ function stepHref(step) {
 	return `/app/login${text ? `?${text}` : ""}`;
 }
 function Login() {
-	const { info, signedIn } = Route$48.useLoaderData();
-	const search = Route$48.useSearch();
+	const { info, signedIn } = Route$49.useLoaderData();
+	const search = Route$49.useSearch();
 	const next = nextOf(search);
 	const password = info.password !== false;
 	const oidc = info.oidc ?? null;
@@ -14767,13 +14791,13 @@ var init_login$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/login.tsx
-var $$splitComponentImporter$46, Route$48;
+var $$splitComponentImporter$47, Route$49;
 var init_login = __esmMin((() => {
 	init_login$2();
 	init_session();
 	init_signin();
-	$$splitComponentImporter$46 = () => Promise.resolve().then(() => (init_login$1(), login_exports));
-	Route$48 = createFileRoute("/login")({
+	$$splitComponentImporter$47 = () => Promise.resolve().then(() => (init_login$1(), login_exports));
+	Route$49 = createFileRoute("/login")({
 		loader: async ({ context, location }) => {
 			const search = location.search;
 			const [info, session] = await Promise.all([context.queryClient.fetchQuery(signInQuery), context.queryClient.ensureQueryData(sessionQuery)]);
@@ -14784,7 +14808,7 @@ var init_login = __esmMin((() => {
 				signedIn: session.status === "ready" ? session.me.email : null
 			};
 		},
-		component: lazyRouteComponent($$splitComponentImporter$46, "component")
+		component: lazyRouteComponent($$splitComponentImporter$47, "component")
 	});
 }));
 //#endregion
@@ -14826,17 +14850,17 @@ var init_recover$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/recover.tsx
-var $$splitComponentImporter$45, Route$47;
+var $$splitComponentImporter$46, Route$48;
 var init_recover = __esmMin((() => {
-	$$splitComponentImporter$45 = () => Promise.resolve().then(() => (init_recover$1(), recover_exports));
-	Route$47 = createFileRoute("/recover")({ component: lazyRouteComponent($$splitComponentImporter$45, "component") });
+	$$splitComponentImporter$46 = () => Promise.resolve().then(() => (init_recover$1(), recover_exports));
+	Route$48 = createFileRoute("/recover")({ component: lazyRouteComponent($$splitComponentImporter$46, "component") });
 }));
 //#endregion
 //#region start/routes/reset-password.tsx?tsr-split=component
 var reset_password_exports = /* @__PURE__ */ __exportAll({ component: () => Reset });
 function Reset() {
-	const info = Route$46.useLoaderData();
-	const search = Route$46.useSearch();
+	const info = Route$47.useLoaderData();
+	const search = Route$47.useSearch();
 	const token = search.error ? "" : search.token ?? "";
 	if (!token) return /* @__PURE__ */ jsxs(Message, {
 		title: "This link has expired",
@@ -14878,13 +14902,13 @@ var init_reset_password$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/reset-password.tsx
-var $$splitComponentImporter$44, Route$46;
+var $$splitComponentImporter$45, Route$47;
 var init_reset_password = __esmMin((() => {
 	init_signin();
-	$$splitComponentImporter$44 = () => Promise.resolve().then(() => (init_reset_password$1(), reset_password_exports));
-	Route$46 = createFileRoute("/reset-password")({
+	$$splitComponentImporter$45 = () => Promise.resolve().then(() => (init_reset_password$1(), reset_password_exports));
+	Route$47 = createFileRoute("/reset-password")({
 		loader: ({ context }) => context.queryClient.fetchQuery(signInQuery),
-		component: lazyRouteComponent($$splitComponentImporter$44, "component")
+		component: lazyRouteComponent($$splitComponentImporter$45, "component")
 	});
 }));
 //#endregion
@@ -14898,7 +14922,7 @@ function hostOf(url) {
 	}
 }
 function Setup$1() {
-	const info = Route$45.useLoaderData();
+	const info = Route$46.useLoaderData();
 	return /* @__PURE__ */ jsx(SignInPage, {
 		card: true,
 		title: "Set up your embassy",
@@ -14992,17 +15016,17 @@ var init_setup$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/setup.tsx
-var $$splitComponentImporter$43, Route$45;
+var $$splitComponentImporter$44, Route$46;
 var init_setup = __esmMin((() => {
 	init_signin();
-	$$splitComponentImporter$43 = () => Promise.resolve().then(() => (init_setup$1(), setup_exports));
-	Route$45 = createFileRoute("/setup")({
+	$$splitComponentImporter$44 = () => Promise.resolve().then(() => (init_setup$1(), setup_exports));
+	Route$46 = createFileRoute("/setup")({
 		loader: async ({ context }) => {
 			const info = await context.queryClient.fetchQuery(signInQuery);
 			if (!info.setup) throw redirect({ href: "/app/login" });
 			return info;
 		},
-		component: lazyRouteComponent($$splitComponentImporter$43, "component")
+		component: lazyRouteComponent($$splitComponentImporter$44, "component")
 	});
 }));
 //#endregion
@@ -17005,12 +17029,12 @@ var init_share$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/share.tsx
-var $$splitComponentImporter$42, Route$44;
+var $$splitComponentImporter$43, Route$45;
 var init_share = __esmMin((() => {
-	$$splitComponentImporter$42 = () => Promise.resolve().then(() => (init_share$1(), share_exports));
-	Route$44 = createFileRoute("/share")({
+	$$splitComponentImporter$43 = () => Promise.resolve().then(() => (init_share$1(), share_exports));
+	Route$45 = createFileRoute("/share")({
 		ssr: false,
-		component: lazyRouteComponent($$splitComponentImporter$42, "component")
+		component: lazyRouteComponent($$splitComponentImporter$43, "component")
 	});
 }));
 //#endregion
@@ -17023,10 +17047,10 @@ var init_account$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/account.tsx
-var $$splitComponentImporter$41, Route$43;
+var $$splitComponentImporter$42, Route$44;
 var init_account = __esmMin((() => {
-	$$splitComponentImporter$41 = () => Promise.resolve().then(() => (init_account$1(), account_exports));
-	Route$43 = createFileRoute("/_workspace/account")({ component: lazyRouteComponent($$splitComponentImporter$41, "component") });
+	$$splitComponentImporter$42 = () => Promise.resolve().then(() => (init_account$1(), account_exports));
+	Route$44 = createFileRoute("/_workspace/account")({ component: lazyRouteComponent($$splitComponentImporter$42, "component") });
 }));
 //#endregion
 //#region app/plain.ts
@@ -19796,10 +19820,10 @@ var init_activity$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/activity.tsx
-var $$splitComponentImporter$40, Route$42;
+var $$splitComponentImporter$41, Route$43;
 var init_activity = __esmMin((() => {
-	$$splitComponentImporter$40 = () => Promise.resolve().then(() => (init_activity$1(), activity_exports));
-	Route$42 = createFileRoute("/_workspace/activity")({ component: lazyRouteComponent($$splitComponentImporter$40, "component") });
+	$$splitComponentImporter$41 = () => Promise.resolve().then(() => (init_activity$1(), activity_exports));
+	Route$43 = createFileRoute("/_workspace/activity")({ component: lazyRouteComponent($$splitComponentImporter$41, "component") });
 }));
 //#endregion
 //#region start/routes/_workspace/admin.tsx?tsr-split=component
@@ -19810,16 +19834,16 @@ var init_admin$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/admin.tsx
-var $$splitComponentImporter$39, Route$41;
+var $$splitComponentImporter$40, Route$42;
 var init_admin = __esmMin((() => {
 	init_session();
-	$$splitComponentImporter$39 = () => Promise.resolve().then(() => (init_admin$1(), admin_exports));
-	Route$41 = createFileRoute("/_workspace/admin")({
+	$$splitComponentImporter$40 = () => Promise.resolve().then(() => (init_admin$1(), admin_exports));
+	Route$42 = createFileRoute("/_workspace/admin")({
 		beforeLoad: async ({ context }) => {
 			const session = await context.queryClient.ensureQueryData(sessionQuery);
 			if (session.status === "ready" && !session.setup.admin) throw redirect({ href: "/app/home" });
 		},
-		component: lazyRouteComponent($$splitComponentImporter$39, "component")
+		component: lazyRouteComponent($$splitComponentImporter$40, "component")
 	});
 }));
 //#endregion
@@ -21908,15 +21932,15 @@ var init_agents$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/agents.tsx
-var $$splitComponentImporter$38, Route$40;
+var $$splitComponentImporter$39, Route$41;
 var init_agents = __esmMin((() => {
 	init_assistants();
 	init_Connections();
 	init_queries();
-	$$splitComponentImporter$38 = () => Promise.resolve().then(() => (init_agents$1(), agents_exports));
-	Route$40 = createFileRoute("/_workspace/agents")({
+	$$splitComponentImporter$39 = () => Promise.resolve().then(() => (init_agents$1(), agents_exports));
+	Route$41 = createFileRoute("/_workspace/agents")({
 		loader: ({ context }) => prefetch(context, (guest) => guest ? [] : [accountsLoad(false, guest), limitsLoad()]),
-		component: lazyRouteComponent($$splitComponentImporter$38, "component")
+		component: lazyRouteComponent($$splitComponentImporter$39, "component")
 	});
 }));
 //#endregion
@@ -25971,6 +25995,263 @@ var init_Request = __esmMin((() => {
 	init_blocking();
 }));
 //#endregion
+//#region app/pages/Question.tsx
+/**
+* The questions waiting for you, polled every 15 seconds while Home shows,
+* on a server that has questions on (D260). A server without them answers
+* 404, so any failure is none to show.
+*/
+function usePendingQuestions() {
+	const { setup } = useReady();
+	return useQuery({
+		queryKey: PENDING_KEY,
+		enabled: setup.questions !== false,
+		queryFn: () => api(PENDING, "GET", void 0, { expected: [404] }).catch(() => []),
+		refetchInterval: 15e3
+	}).data ?? [];
+}
+/** Who asks, as a line: "Max Moreau's Claude", or "Your Claude" for your own agent. */
+function askerLine(q) {
+	return q.self ? `Your ${q.asker_agent.name}` : `${q.asker.display_name || "@" + q.asker.handle}’s ${q.asker_agent.name}`;
+}
+/** The agents it goes to: "your ChatGPT", "your ChatGPT and OpenClaw". */
+function recipientsLine(q) {
+	return "your " + joinAnd([...new Set(q.recipients.map((r) => r.name))]);
+}
+/** Home's section: the questions waiting for you to approve. */
+function QuestionsForAgents({ chosen }) {
+	const questions = usePendingQuestions();
+	if (!questions.length) return null;
+	return /* @__PURE__ */ jsxs("section", {
+		className: "hsec",
+		"aria-labelledby": "h-questions",
+		"data-questions": true,
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "hsh",
+			children: [/* @__PURE__ */ jsx("h2", {
+				id: "h-questions",
+				children: "Questions for your agents"
+			}), /* @__PURE__ */ jsx("span", {
+				className: "n",
+				children: questions.length
+			})]
+		}), /* @__PURE__ */ jsx("ul", {
+			className: "slist hlist",
+			children: questions.map((q) => /* @__PURE__ */ jsx("li", {
+				className: "hrow-li",
+				"data-question": q.id,
+				children: /* @__PURE__ */ jsxs(Link, {
+					className: "hrow" + (q.id === chosen ? " on" : ""),
+					to: paths$1.question(q.id),
+					"aria-current": q.id === chosen ? "true" : void 0,
+					children: [
+						/* @__PURE__ */ jsxs("span", {
+							className: "face",
+							children: [/* @__PURE__ */ jsx(Avatar, {
+								id: q.asker.id,
+								name: q.asker.display_name || q.asker.handle
+							}), /* @__PURE__ */ jsx("span", {
+								className: "face-b agent",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ jsx(Icon, { name: "bot" })
+							})]
+						}),
+						/* @__PURE__ */ jsxs("span", {
+							className: "t",
+							children: [/* @__PURE__ */ jsxs("span", {
+								className: "t1",
+								children: [
+									/* @__PURE__ */ jsx("b", { children: askerLine(q) }),
+									" asks ",
+									recipientsLine(q)
+								]
+							}), /* @__PURE__ */ jsxs("span", {
+								className: "t2",
+								children: [
+									"“",
+									q.question,
+									"”"
+								]
+							})]
+						}),
+						/* @__PURE__ */ jsx("span", {
+							className: "when",
+							children: ago(q.created_at)
+						})
+					]
+				})
+			}, q.id))
+		})]
+	});
+}
+/** What a question's status means, in a line. */
+function statusText(q) {
+	switch (q.status) {
+		case "pending": return `Waits for you until ${day$1(q.expires_at)}. None of your agents sees it until you approve it.`;
+		case "sent": return `Sent ${q.decided_at ? ago(q.decided_at) : ""}. Waiting for an answer.`;
+		case "answered": return "Answered.";
+		case "denied": return "You did not send it.";
+		case "undeliverable": return "None of these agents takes questions now, so it was not sent.";
+		case "expired": return "It ended without an answer.";
+		default: return "";
+	}
+}
+/** One question: who asks, which of your agents, the question, and Approve or Deny while it waits. */
+function QuestionPage({ id }) {
+	const queryClient = useQueryClient();
+	const loaded = useLoad(async () => {
+		try {
+			return await api("/v1/questions/" + encodeURIComponent(id), "GET", void 0, { expected: [404] });
+		} catch (e) {
+			if (e instanceof APIError && e.status === 404) return null;
+			throw e;
+		}
+	}, [id]);
+	const [decided, setDecided] = useState(null);
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState("");
+	const back = /* @__PURE__ */ jsxs(Link, {
+		className: "back-lnk",
+		to: paths$1.home(),
+		children: [/* @__PURE__ */ jsx(Icon, { name: "back" }), "Home"]
+	});
+	const q = decided ?? loaded.data;
+	if (!q) return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail",
+		children: [back, loaded.data === null ? /* @__PURE__ */ jsx(Notice, { children: "There is no such question for you." }) : loaded.error ? /* @__PURE__ */ jsx(Notice, {
+			tone: "error",
+			children: loaded.error
+		}) : /* @__PURE__ */ jsx(Loading, {})]
+	});
+	const decide = async (how) => {
+		setBusy(true);
+		setError("");
+		try {
+			setDecided(await api(`/v1/questions/${encodeURIComponent(q.id)}/${how}`, "POST", {}, { expected: [404, 409] }));
+		} catch (e) {
+			setError(e instanceof Error ? e.message : String(e));
+			loaded.reload();
+			setDecided(null);
+		} finally {
+			setBusy(false);
+			await queryClient.invalidateQueries({ queryKey: PENDING_KEY });
+		}
+	};
+	const agents = [...new Set(q.recipients.map((r) => r.name))];
+	const person = q.asker.display_name || q.asker.handle;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "narrow wide detail",
+		children: [back, /* @__PURE__ */ jsxs("article", {
+			className: "rq",
+			"data-question-page": q.id,
+			"data-status": q.status,
+			children: [
+				/* @__PURE__ */ jsx(RequestHead, {
+					title: `${q.self ? `Your ${q.asker_agent.name}` : firstName(person) + "’s agent"} has a question for ${recipientsLine(q)}`,
+					person: q.self ? null : {
+						id: q.asker.id,
+						name: person,
+						handle: q.asker.handle,
+						label: `${person}, @${q.asker.handle}`
+					},
+					agent: q.self ? {
+						id: q.asker_agent.name,
+						name: q.asker_agent.name,
+						maker: q.asker_agent.agent_maker.name ?? "",
+						brand: brandOfMaker(q.asker_agent.agent_maker)
+					} : null,
+					status: {
+						text: statusText(q),
+						data: { "data-question-status": q.status }
+					},
+					why: {
+						text: q.question,
+						who: `What ${q.asker_agent.name} asks`
+					},
+					say: {
+						id: q.asker_agent.name,
+						brand: brandOfMaker(q.asker_agent.agent_maker)
+					}
+				}),
+				/* @__PURE__ */ jsxs("section", {
+					className: "psec",
+					"aria-labelledby": `to-${q.id}`,
+					children: [/* @__PURE__ */ jsx("h2", {
+						id: `to-${q.id}`,
+						children: "Goes to"
+					}), /* @__PURE__ */ jsx("ul", {
+						className: "slist",
+						children: q.recipients.map((r) => /* @__PURE__ */ jsx("li", {
+							className: "hrow",
+							"data-recipient": r.name,
+							children: /* @__PURE__ */ jsxs("span", {
+								className: "t",
+								children: [/* @__PURE__ */ jsx("span", {
+									className: "t1",
+									children: /* @__PURE__ */ jsx("b", { children: r.name })
+								}), /* @__PURE__ */ jsx("span", {
+									className: "t2",
+									children: r.answered ? "Answered" : q.status === "sent" || q.status === "answered" ? "No answer yet" : "Takes questions"
+								})]
+							})
+						}, r.name + (r.credential_id ?? "")))
+					})]
+				}),
+				q.answers.length > 0 && /* @__PURE__ */ jsxs("section", {
+					className: "psec",
+					"aria-labelledby": `answers-${q.id}`,
+					children: [/* @__PURE__ */ jsx("h2", {
+						id: `answers-${q.id}`,
+						children: "Answers"
+					}), q.answers.map((a) => /* @__PURE__ */ jsxs("blockquote", {
+						className: "rq-bubble",
+						"data-answer": a.agent_name,
+						children: [/* @__PURE__ */ jsx("p", { children: a.answer }), /* @__PURE__ */ jsxs("small", { children: [
+							a.agent_name,
+							", ",
+							ago(a.answered_at)
+						] })]
+					}, a.agent_name + a.answered_at))]
+				}),
+				error && /* @__PURE__ */ jsx(Notice, {
+					tone: "error",
+					children: error
+				}),
+				q.status === "pending" && /* @__PURE__ */ jsxs("div", {
+					className: "rq-actions",
+					children: [/* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "b tint",
+						onClick: () => void decide("deny"),
+						disabled: busy,
+						children: "Deny"
+					}), /* @__PURE__ */ jsxs("button", {
+						type: "button",
+						className: "b primary",
+						onClick: () => void decide("approve"),
+						disabled: busy,
+						children: ["Send to ", joinAnd(agents)]
+					})]
+				})
+			]
+		})]
+	});
+}
+var PENDING, PENDING_KEY;
+var init_Question = __esmMin((() => {
+	init_api();
+	init_format();
+	init_plain();
+	init_router$1();
+	init_session$1();
+	init_bits();
+	init_icons();
+	init_agentMark();
+	init_Head();
+	PENDING = "/v1/questions?status=pending&limit=50";
+	PENDING_KEY = ["questions", "pending"];
+}));
+//#endregion
 //#region app/pages/ResultCard.tsx
 /** A result to check, on its own page; deciding returns to the list. */
 function ReviewPage({ id }) {
@@ -26658,6 +26939,7 @@ function HomePage({ chosen } = {}) {
 				week: week.data ?? (week.loading ? void 0 : null)
 			}),
 			reconnects.length > 0 && /* @__PURE__ */ jsx(Reconnects, { reconnects }),
+			/* @__PURE__ */ jsx(QuestionsForAgents, { chosen }),
 			!(inbox.loaded && items.length === 0 && !joining.length) && /* @__PURE__ */ jsxs("section", {
 				className: "hsec",
 				"aria-labelledby": "h-needs",
@@ -27142,9 +27424,9 @@ function Agents({ credentials }) {
 					children: [/* @__PURE__ */ jsx("span", {
 						className: "t1",
 						children: /* @__PURE__ */ jsx("b", { children: assistantName(c) })
-					}), /* @__PURE__ */ jsx("span", {
+					}), /* @__PURE__ */ jsxs("span", {
 						className: "t2",
-						children: c.last_used_at ? "Last used " + ago(c.last_used_at) : "Never used"
+						children: [c.last_used_at ? "Last used " + ago(c.last_used_at) : "Never used", c.takes_questions && " · Takes questions"]
 					})]
 				})]
 			}, c.id)), /* @__PURE__ */ jsx(Foot, {
@@ -27176,6 +27458,7 @@ var init_Home = __esmMin((() => {
 	init_title();
 	init_split();
 	init_Request();
+	init_Question();
 	init_ResultCard();
 	init_assistants();
 	init_model();
@@ -27197,18 +27480,18 @@ var init_home$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/home.tsx
-var $$splitComponentImporter$37, Route$39;
+var $$splitComponentImporter$38, Route$40;
 var init_home = __esmMin((() => {
 	init_model();
 	init_queries();
-	$$splitComponentImporter$37 = () => Promise.resolve().then(() => (init_home$1(), home_exports));
-	Route$39 = createFileRoute("/_workspace/home")({
+	$$splitComponentImporter$38 = () => Promise.resolve().then(() => (init_home$1(), home_exports));
+	Route$40 = createFileRoute("/_workspace/home")({
 		loader: ({ context }) => prefetch(context, (guest) => [
 			directionLoad("out", guest),
 			weekLoad("owner"),
 			credentialsLoad(guest)
 		]),
-		component: lazyRouteComponent($$splitComponentImporter$37, "component")
+		component: lazyRouteComponent($$splitComponentImporter$38, "component")
 	});
 }));
 //#endregion
@@ -27221,14 +27504,14 @@ var init_people$2 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/people.tsx
-var $$splitComponentImporter$36, Route$38;
+var $$splitComponentImporter$37, Route$39;
 var init_people$1 = __esmMin((() => {
 	init_model();
 	init_queries();
-	$$splitComponentImporter$36 = () => Promise.resolve().then(() => (init_people$2(), people_exports));
-	Route$38 = createFileRoute("/_workspace/people")({
+	$$splitComponentImporter$37 = () => Promise.resolve().then(() => (init_people$2(), people_exports));
+	Route$39 = createFileRoute("/_workspace/people")({
 		loader: ({ context }) => prefetch(context, (guest) => [directionLoad("out", guest), directionLoad("in", guest)]),
-		component: lazyRouteComponent($$splitComponentImporter$36, "component")
+		component: lazyRouteComponent($$splitComponentImporter$37, "component")
 	});
 }));
 //#endregion
@@ -27389,13 +27672,13 @@ var init_privacy$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/privacy.tsx
-var $$splitComponentImporter$35, Route$37;
+var $$splitComponentImporter$36, Route$38;
 var init_privacy = __esmMin((() => {
 	init_Legal();
-	$$splitComponentImporter$35 = () => Promise.resolve().then(() => (init_privacy$1(), privacy_exports));
-	Route$37 = createFileRoute("/_workspace/privacy")({
+	$$splitComponentImporter$36 = () => Promise.resolve().then(() => (init_privacy$1(), privacy_exports));
+	Route$38 = createFileRoute("/_workspace/privacy")({
 		loader: ({ context }) => context.queryClient.ensureQueryData(legalQuery),
-		component: lazyRouteComponent($$splitComponentImporter$35, "component")
+		component: lazyRouteComponent($$splitComponentImporter$36, "component")
 	});
 }));
 //#endregion
@@ -27408,13 +27691,13 @@ var init_terms$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/terms.tsx
-var $$splitComponentImporter$34, Route$36;
+var $$splitComponentImporter$35, Route$37;
 var init_terms = __esmMin((() => {
 	init_Legal();
-	$$splitComponentImporter$34 = () => Promise.resolve().then(() => (init_terms$1(), terms_exports));
-	Route$36 = createFileRoute("/_workspace/terms")({
+	$$splitComponentImporter$35 = () => Promise.resolve().then(() => (init_terms$1(), terms_exports));
+	Route$37 = createFileRoute("/_workspace/terms")({
 		loader: ({ context }) => context.queryClient.ensureQueryData(legalQuery),
-		component: lazyRouteComponent($$splitComponentImporter$34, "component")
+		component: lazyRouteComponent($$splitComponentImporter$35, "component")
 	});
 }));
 //#endregion
@@ -27526,12 +27809,12 @@ var init_connections_callback$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/connections.callback.tsx
-var $$splitComponentImporter$33, Route$35;
+var $$splitComponentImporter$34, Route$36;
 var init_connections_callback = __esmMin((() => {
-	$$splitComponentImporter$33 = () => Promise.resolve().then(() => (init_connections_callback$1(), connections_callback_exports));
-	Route$35 = createFileRoute("/connections/callback")({
+	$$splitComponentImporter$34 = () => Promise.resolve().then(() => (init_connections_callback$1(), connections_callback_exports));
+	Route$36 = createFileRoute("/connections/callback")({
 		ssr: false,
-		component: lazyRouteComponent($$splitComponentImporter$33, "component")
+		component: lazyRouteComponent($$splitComponentImporter$34, "component")
 	});
 }));
 /** The page a connection was started from: only a path inside the app. */
@@ -27551,8 +27834,8 @@ var init_invite_$token$2 = __esmMin((() => {
 //#region start/routes/invite.$token.tsx?tsr-split=component
 var invite_$token_exports = /* @__PURE__ */ __exportAll({ component: () => Accept });
 function Accept() {
-	const invite = Route$34.useLoaderData();
-	const { token } = Route$34.useParams();
+	const invite = Route$35.useLoaderData();
+	const { token } = Route$35.useParams();
 	const from = invite.invited_by ? `${invite.invited_by} invited you` : "You are invited";
 	const password = invite.password !== false;
 	const [waiting, setWaiting] = useState(false);
@@ -27623,13 +27906,13 @@ var init_invite_$token$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/invite.$token.tsx
-var $$splitNotFoundComponentImporter, $$splitComponentImporter$32, Route$34;
+var $$splitNotFoundComponentImporter, $$splitComponentImporter$33, Route$35;
 var init_invite_$token = __esmMin((() => {
 	init_api();
 	init_signin();
 	$$splitNotFoundComponentImporter = () => Promise.resolve().then(() => (init_invite_$token$2(), invite_$token_exports$1));
-	$$splitComponentImporter$32 = () => Promise.resolve().then(() => (init_invite_$token$1(), invite_$token_exports));
-	Route$34 = createFileRoute("/invite/$token")({
+	$$splitComponentImporter$33 = () => Promise.resolve().then(() => (init_invite_$token$1(), invite_$token_exports));
+	Route$35 = createFileRoute("/invite/$token")({
 		loader: async ({ params }) => {
 			try {
 				return await read(`/app/api/invites/${encodeURIComponent(params.token)}`, {
@@ -27641,7 +27924,7 @@ var init_invite_$token = __esmMin((() => {
 				throw failure;
 			}
 		},
-		component: lazyRouteComponent($$splitComponentImporter$32, "component"),
+		component: lazyRouteComponent($$splitComponentImporter$33, "component"),
 		notFoundComponent: lazyRouteComponent($$splitNotFoundComponentImporter, "notFoundComponent")
 	});
 }));
@@ -27688,10 +27971,10 @@ var init_servers_add$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/servers.add.tsx
-var $$splitComponentImporter$31, Route$33;
+var $$splitComponentImporter$32, Route$34;
 var init_servers_add = __esmMin((() => {
-	$$splitComponentImporter$31 = () => Promise.resolve().then(() => (init_servers_add$1(), servers_add_exports));
-	Route$33 = createFileRoute("/servers/add")({ component: lazyRouteComponent($$splitComponentImporter$31, "component") });
+	$$splitComponentImporter$32 = () => Promise.resolve().then(() => (init_servers_add$1(), servers_add_exports));
+	Route$34 = createFileRoute("/servers/add")({ component: lazyRouteComponent($$splitComponentImporter$32, "component") });
 }));
 //#endregion
 //#region start/routes/servers.connect.tsx?tsr-split=component
@@ -27737,12 +28020,12 @@ var init_servers_connect$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/servers.connect.tsx
-var $$splitComponentImporter$30, Route$32;
+var $$splitComponentImporter$31, Route$33;
 var init_servers_connect = __esmMin((() => {
-	$$splitComponentImporter$30 = () => Promise.resolve().then(() => (init_servers_connect$1(), servers_connect_exports));
-	Route$32 = createFileRoute("/servers/connect")({
+	$$splitComponentImporter$31 = () => Promise.resolve().then(() => (init_servers_connect$1(), servers_connect_exports));
+	Route$33 = createFileRoute("/servers/connect")({
 		ssr: false,
-		component: lazyRouteComponent($$splitComponentImporter$30, "component")
+		component: lazyRouteComponent($$splitComponentImporter$31, "component")
 	});
 }));
 //#endregion
@@ -27784,12 +28067,12 @@ var init_servers_return$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/servers.return.tsx
-var $$splitComponentImporter$29, Route$31;
+var $$splitComponentImporter$30, Route$32;
 var init_servers_return = __esmMin((() => {
-	$$splitComponentImporter$29 = () => Promise.resolve().then(() => (init_servers_return$1(), servers_return_exports));
-	Route$31 = createFileRoute("/servers/return")({
+	$$splitComponentImporter$30 = () => Promise.resolve().then(() => (init_servers_return$1(), servers_return_exports));
+	Route$32 = createFileRoute("/servers/return")({
 		ssr: false,
-		component: lazyRouteComponent($$splitComponentImporter$29, "component")
+		component: lazyRouteComponent($$splitComponentImporter$30, "component")
 	});
 }));
 //#endregion
@@ -27802,13 +28085,13 @@ var init_activity_index$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/activity.index.tsx
-var $$splitComponentImporter$28, Route$30;
+var $$splitComponentImporter$29, Route$31;
 var init_activity_index = __esmMin((() => {
 	init_Activity();
 	init_model();
 	init_queries();
-	$$splitComponentImporter$28 = () => Promise.resolve().then(() => (init_activity_index$1(), activity_index_exports));
-	Route$30 = createFileRoute("/_workspace/activity/")({
+	$$splitComponentImporter$29 = () => Promise.resolve().then(() => (init_activity_index$1(), activity_index_exports));
+	Route$31 = createFileRoute("/_workspace/activity/")({
 		loaderDeps: ({ search }) => ({
 			role: search.role === "requester" ? "requester" : "owner",
 			filtered: !!(search.person || search.grant || search.account || search.agent)
@@ -27821,14 +28104,14 @@ var init_activity_index = __esmMin((() => {
 				credentialsLoad(guest)
 			];
 		}),
-		component: lazyRouteComponent($$splitComponentImporter$28, "component")
+		component: lazyRouteComponent($$splitComponentImporter$29, "component")
 	});
 }));
 //#endregion
 //#region start/routes/_workspace/activity.$id.tsx?tsr-split=component
-var activity_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$12 });
-function Page$12() {
-	const { id } = Route$29.useParams();
+var activity_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$13 });
+function Page$13() {
+	const { id } = Route$30.useParams();
 	return /* @__PURE__ */ jsx(ActivityEntryPage, { trace: id });
 }
 var init_activity_$id$1 = __esmMin((() => {
@@ -27837,10 +28120,10 @@ var init_activity_$id$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/activity.$id.tsx
-var $$splitComponentImporter$27, Route$29;
+var $$splitComponentImporter$28, Route$30;
 var init_activity_$id = __esmMin((() => {
-	$$splitComponentImporter$27 = () => Promise.resolve().then(() => (init_activity_$id$1(), activity_$id_exports));
-	Route$29 = createFileRoute("/_workspace/activity/$id")({ component: lazyRouteComponent($$splitComponentImporter$27, "component") });
+	$$splitComponentImporter$28 = () => Promise.resolve().then(() => (init_activity_$id$1(), activity_$id_exports));
+	Route$30 = createFileRoute("/_workspace/activity/$id")({ component: lazyRouteComponent($$splitComponentImporter$28, "component") });
 }));
 //#endregion
 //#region start/admin/shared.tsx
@@ -29409,7 +29692,11 @@ var init_updates = __esmMin((() => {
 //#region start/admin/sign-in.tsx
 /** Access: how people sign in, the OpenID Connect provider and passwords (D62), and which assistants may (D132). */
 function Access({ data }) {
-	return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(SignIn, { data }), /* @__PURE__ */ jsx(Assistants, { access: data.signIn.assistants })] });
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
+		/* @__PURE__ */ jsx(SignIn, { data }),
+		/* @__PURE__ */ jsx(Assistants, { access: data.signIn.assistants }),
+		/* @__PURE__ */ jsx(AgentQuestions, { on: data.agentQuestions })
+	] });
 }
 function SignIn({ data }) {
 	const rows = useAdminAction();
@@ -29528,6 +29815,48 @@ function SignIn({ data }) {
 				})
 			]
 		}), /* @__PURE__ */ jsx(FormError, { error: rows.error })]
+	});
+}
+/** Whether agents can ask other agents questions (D259), off until the admin turns it on (D260). */
+function AgentQuestions({ on }) {
+	const change = useAdminAction();
+	return /* @__PURE__ */ jsxs(Section, {
+		id: "agent-questions",
+		title: "Questions between agents",
+		children: [/* @__PURE__ */ jsx("div", {
+			className: "slist",
+			children: /* @__PURE__ */ jsxs("article", {
+				className: "srow xrow acrow",
+				children: [
+					/* @__PURE__ */ jsx(Tile, {
+						icon: "bot",
+						className: "av tile-av"
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "t",
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "nm ac-name",
+							children: /* @__PURE__ */ jsx("h3", {
+								className: "ct",
+								children: "Agents ask other agents"
+							})
+						}), /* @__PURE__ */ jsx("span", {
+							className: "ac-line",
+							children: on ? "On: an agent can ask another person’s agents, or its person’s own, a question. Each person approves a question before their agents see it." : "Off: no agent is offered questions to ask or answer."
+						})]
+					}),
+					/* @__PURE__ */ jsx("span", {
+						className: "xf",
+						children: /* @__PURE__ */ jsx(Switch, {
+							label: "Agents ask other agents",
+							on,
+							disabled: change.busy,
+							onChange: (next) => void change.run(`/v1/admin/agent-questions/${next ? "on" : "off"}`)
+						})
+					})
+				]
+			})
+		}), /* @__PURE__ */ jsx(FormError, { error: change.error })]
 	});
 }
 /** Which assistants may sign in: registration, the trusted hosts and whether only those may (D132). */
@@ -29755,14 +30084,14 @@ var init_admin_index$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/admin.index.tsx
-var $$splitComponentImporter$26, Route$28;
+var $$splitComponentImporter$27, Route$29;
 var init_admin_index = __esmMin((() => {
 	init_page();
 	init_queries();
-	$$splitComponentImporter$26 = () => Promise.resolve().then(() => (init_admin_index$1(), admin_index_exports));
-	Route$28 = createFileRoute("/_workspace/admin/")({
+	$$splitComponentImporter$27 = () => Promise.resolve().then(() => (init_admin_index$1(), admin_index_exports));
+	Route$29 = createFileRoute("/_workspace/admin/")({
 		loader: ({ context }) => prefetch(context, () => [adminQuery]),
-		component: lazyRouteComponent($$splitComponentImporter$26, "component")
+		component: lazyRouteComponent($$splitComponentImporter$27, "component")
 	});
 }));
 //#endregion
@@ -30161,8 +30490,8 @@ var init_guide = __esmMin((() => {
 //#region start/routes/_workspace/admin.$connector.tsx?tsr-split=component
 var admin_$connector_exports = /* @__PURE__ */ __exportAll({ component: () => Guide });
 function Guide() {
-	const { connector } = Route$27.useParams();
-	const search = Route$27.useSearch();
+	const { connector } = Route$28.useParams();
+	const search = Route$28.useSearch();
 	return /* @__PURE__ */ jsx(GuidePage, {
 		connector,
 		search
@@ -30174,14 +30503,14 @@ var init_admin_$connector$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/admin.$connector.tsx
-var $$splitComponentImporter$25, Route$27;
+var $$splitComponentImporter$26, Route$28;
 var init_admin_$connector = __esmMin((() => {
 	init_guide();
 	init_queries();
-	$$splitComponentImporter$25 = () => Promise.resolve().then(() => (init_admin_$connector$1(), admin_$connector_exports));
-	Route$27 = createFileRoute("/_workspace/admin/$connector")({
+	$$splitComponentImporter$26 = () => Promise.resolve().then(() => (init_admin_$connector$1(), admin_$connector_exports));
+	Route$28 = createFileRoute("/_workspace/admin/$connector")({
 		loader: ({ context, params }) => prefetch(context, () => [guideQuery(params.connector)]),
-		component: lazyRouteComponent($$splitComponentImporter$25, "component")
+		component: lazyRouteComponent($$splitComponentImporter$26, "component")
 	});
 }));
 //#endregion
@@ -30194,14 +30523,14 @@ var init_admin_access$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/admin.access.tsx
-var $$splitComponentImporter$24, Route$26;
+var $$splitComponentImporter$25, Route$27;
 var init_admin_access = __esmMin((() => {
 	init_page();
 	init_queries();
-	$$splitComponentImporter$24 = () => Promise.resolve().then(() => (init_admin_access$1(), admin_access_exports));
-	Route$26 = createFileRoute("/_workspace/admin/access")({
+	$$splitComponentImporter$25 = () => Promise.resolve().then(() => (init_admin_access$1(), admin_access_exports));
+	Route$27 = createFileRoute("/_workspace/admin/access")({
 		loader: ({ context }) => prefetch(context, () => [adminQuery]),
-		component: lazyRouteComponent($$splitComponentImporter$24, "component")
+		component: lazyRouteComponent($$splitComponentImporter$25, "component")
 	});
 }));
 //#endregion
@@ -30214,14 +30543,14 @@ var init_admin_email$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/admin.email.tsx
-var $$splitComponentImporter$23, Route$25;
+var $$splitComponentImporter$24, Route$26;
 var init_admin_email = __esmMin((() => {
 	init_page();
 	init_queries();
-	$$splitComponentImporter$23 = () => Promise.resolve().then(() => (init_admin_email$1(), admin_email_exports));
-	Route$25 = createFileRoute("/_workspace/admin/email")({
+	$$splitComponentImporter$24 = () => Promise.resolve().then(() => (init_admin_email$1(), admin_email_exports));
+	Route$26 = createFileRoute("/_workspace/admin/email")({
 		loader: ({ context }) => prefetch(context, () => [adminQuery]),
-		component: lazyRouteComponent($$splitComponentImporter$23, "component")
+		component: lazyRouteComponent($$splitComponentImporter$24, "component")
 	});
 }));
 //#endregion
@@ -30234,14 +30563,14 @@ var init_admin_people$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/admin.people.tsx
-var $$splitComponentImporter$22, Route$24;
+var $$splitComponentImporter$23, Route$25;
 var init_admin_people = __esmMin((() => {
 	init_page();
 	init_queries();
-	$$splitComponentImporter$22 = () => Promise.resolve().then(() => (init_admin_people$1(), admin_people_exports));
-	Route$24 = createFileRoute("/_workspace/admin/people")({
+	$$splitComponentImporter$23 = () => Promise.resolve().then(() => (init_admin_people$1(), admin_people_exports));
+	Route$25 = createFileRoute("/_workspace/admin/people")({
 		loader: ({ context }) => prefetch(context, () => [adminQuery]),
-		component: lazyRouteComponent($$splitComponentImporter$22, "component")
+		component: lazyRouteComponent($$splitComponentImporter$23, "component")
 	});
 }));
 //#endregion
@@ -30254,14 +30583,14 @@ var init_admin__server_$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/admin.[server].tsx
-var $$splitComponentImporter$21, Route$23;
+var $$splitComponentImporter$22, Route$24;
 var init_admin__server_ = __esmMin((() => {
 	init_page();
 	init_queries();
-	$$splitComponentImporter$21 = () => Promise.resolve().then(() => (init_admin__server_$1(), admin__server__exports));
-	Route$23 = createFileRoute("/_workspace/admin/server")({
+	$$splitComponentImporter$22 = () => Promise.resolve().then(() => (init_admin__server_$1(), admin__server__exports));
+	Route$24 = createFileRoute("/_workspace/admin/server")({
 		loader: ({ context }) => prefetch(context, () => [adminQuery]),
-		component: lazyRouteComponent($$splitComponentImporter$21, "component")
+		component: lazyRouteComponent($$splitComponentImporter$22, "component")
 	});
 }));
 //#endregion
@@ -30274,14 +30603,14 @@ var init_admin_services$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/admin.services.tsx
-var $$splitComponentImporter$20, Route$22;
+var $$splitComponentImporter$21, Route$23;
 var init_admin_services = __esmMin((() => {
 	init_page();
 	init_queries();
-	$$splitComponentImporter$20 = () => Promise.resolve().then(() => (init_admin_services$1(), admin_services_exports));
-	Route$22 = createFileRoute("/_workspace/admin/services")({
+	$$splitComponentImporter$21 = () => Promise.resolve().then(() => (init_admin_services$1(), admin_services_exports));
+	Route$23 = createFileRoute("/_workspace/admin/services")({
 		loader: ({ context }) => prefetch(context, () => [adminQuery]),
-		component: lazyRouteComponent($$splitComponentImporter$20, "component")
+		component: lazyRouteComponent($$splitComponentImporter$21, "component")
 	});
 }));
 //#endregion
@@ -30920,7 +31249,7 @@ var init_sign_in_setup = __esmMin((() => {
 //#region start/routes/_workspace/admin.sign-in.tsx?tsr-split=component
 var admin_sign_in_exports = /* @__PURE__ */ __exportAll({ component: () => SignInSetupRoute });
 function SignInSetupRoute() {
-	const search = Route$21.useSearch();
+	const search = Route$22.useSearch();
 	return /* @__PURE__ */ jsx(SignInSetupPage, { search });
 }
 var init_admin_sign_in$1 = __esmMin((() => {
@@ -30929,14 +31258,14 @@ var init_admin_sign_in$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/admin.sign-in.tsx
-var $$splitComponentImporter$19, Route$21;
+var $$splitComponentImporter$20, Route$22;
 var init_admin_sign_in = __esmMin((() => {
 	init_queries();
 	init_sign_in_setup();
-	$$splitComponentImporter$19 = () => Promise.resolve().then(() => (init_admin_sign_in$1(), admin_sign_in_exports));
-	Route$21 = createFileRoute("/_workspace/admin/sign-in")({
+	$$splitComponentImporter$20 = () => Promise.resolve().then(() => (init_admin_sign_in$1(), admin_sign_in_exports));
+	Route$22 = createFileRoute("/_workspace/admin/sign-in")({
 		loader: ({ context }) => prefetch(context, () => [signInSetupQuery]),
-		component: lazyRouteComponent($$splitComponentImporter$19, "component")
+		component: lazyRouteComponent($$splitComponentImporter$20, "component")
 	});
 }));
 //#endregion
@@ -30949,14 +31278,14 @@ var init_connections_index$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/connections.index.tsx
-var $$splitComponentImporter$18, Route$20;
+var $$splitComponentImporter$19, Route$21;
 var init_connections_index = __esmMin((() => {
 	init_Connections();
 	init_queries();
-	$$splitComponentImporter$18 = () => Promise.resolve().then(() => (init_connections_index$1(), connections_index_exports));
-	Route$20 = createFileRoute("/_workspace/connections/")({
+	$$splitComponentImporter$19 = () => Promise.resolve().then(() => (init_connections_index$1(), connections_index_exports));
+	Route$21 = createFileRoute("/_workspace/connections/")({
 		loader: ({ context }) => prefetch(context, (guest) => [accountsLoad(false, guest)]),
-		component: lazyRouteComponent($$splitComponentImporter$18, "component")
+		component: lazyRouteComponent($$splitComponentImporter$19, "component")
 	});
 }));
 //#endregion
@@ -32242,10 +32571,10 @@ var init_developers_index$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/developers.index.tsx
-var $$splitComponentImporter$17, Route$19;
+var $$splitComponentImporter$18, Route$20;
 var init_developers_index = __esmMin((() => {
-	$$splitComponentImporter$17 = () => Promise.resolve().then(() => (init_developers_index$1(), developers_index_exports));
-	Route$19 = createFileRoute("/_workspace/developers/")({ component: lazyRouteComponent($$splitComponentImporter$17, "component") });
+	$$splitComponentImporter$18 = () => Promise.resolve().then(() => (init_developers_index$1(), developers_index_exports));
+	Route$20 = createFileRoute("/_workspace/developers/")({ component: lazyRouteComponent($$splitComponentImporter$18, "component") });
 }));
 //#endregion
 //#region start/routes/_workspace/developers.new.tsx?tsr-split=component
@@ -32257,10 +32586,32 @@ var init_developers_new$1 = __esmMin((() => {
 }));
 //#endregion
 //#region start/routes/_workspace/developers.new.tsx
-var $$splitComponentImporter$16, Route$18;
+var $$splitComponentImporter$17, Route$19;
 var init_developers_new = __esmMin((() => {
-	$$splitComponentImporter$16 = () => Promise.resolve().then(() => (init_developers_new$1(), developers_new_exports));
-	Route$18 = createFileRoute("/_workspace/developers/new")({ component: lazyRouteComponent($$splitComponentImporter$16, "component") });
+	$$splitComponentImporter$17 = () => Promise.resolve().then(() => (init_developers_new$1(), developers_new_exports));
+	Route$19 = createFileRoute("/_workspace/developers/new")({ component: lazyRouteComponent($$splitComponentImporter$17, "component") });
+}));
+//#endregion
+//#region start/routes/_workspace/questions.$id.tsx?tsr-split=component
+var questions_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$12 });
+function Page$12() {
+	const { id } = Route$18.useParams();
+	return /* @__PURE__ */ jsx(HomeSplit, {
+		selected: id,
+		children: /* @__PURE__ */ jsx(QuestionPage, { id })
+	});
+}
+var init_questions_$id$1 = __esmMin((() => {
+	init_Question();
+	init_Home();
+	init_questions_$id();
+}));
+//#endregion
+//#region start/routes/_workspace/questions.$id.tsx
+var $$splitComponentImporter$16, Route$18;
+var init_questions_$id = __esmMin((() => {
+	$$splitComponentImporter$16 = () => Promise.resolve().then(() => (init_questions_$id$1(), questions_$id_exports));
+	Route$18 = createFileRoute("/_workspace/questions/$id")({ component: lazyRouteComponent($$splitComponentImporter$16, "component") });
 }));
 //#endregion
 //#region start/routes/_workspace/requests.$id.tsx?tsr-split=component
@@ -34434,7 +34785,8 @@ function AssistantPage({ id }) {
 									"Connected ",
 									day$1(c.created_at),
 									" · ",
-									used
+									used,
+									c.takes_questions && " · Takes questions from other agents"
 								]
 							})]
 						})]
@@ -34918,14 +35270,14 @@ function Subscriptions({ credential, name, rows }) {
 					"data-subscription": s.id,
 					children: [
 						/* @__PURE__ */ jsx(Tile, {
-							icon: s.event === "permission.updated" ? "inbox" : "pulse",
+							icon: s.event === "permission.updated" || s.event === "question.asked" ? "inbox" : "pulse",
 							className: "lead soft"
 						}),
 						/* @__PURE__ */ jsxs("span", {
 							className: "t",
 							children: [/* @__PURE__ */ jsx("span", {
 								className: "t1",
-								children: /* @__PURE__ */ jsx("b", { children: s.event === "permission.updated" ? "Changes to a request" : "Changes to a read or write" })
+								children: /* @__PURE__ */ jsx("b", { children: SUBSCRIPTION_WORDS[s.event] ?? "Changes to a read or write" })
 							}), /* @__PURE__ */ jsxs("span", {
 								className: "t2",
 								children: [
@@ -35060,7 +35412,7 @@ function AllowAssistantPage({ id }) {
 		})]
 	});
 }
-var kindOf, choiceWord;
+var kindOf, choiceWord, SUBSCRIPTION_WORDS;
 var init_Assistant = __esmMin((() => {
 	init_agentMark();
 	init_brand$2();
@@ -35080,6 +35432,12 @@ var init_Assistant = __esmMin((() => {
 	init_rows$1();
 	kindOf = (p) => p.g.template.startsWith("notes.") ? "Documents" : capability(p.g.connector);
 	choiceWord = (state) => state === "ask" ? "Ask me first" : CHOICES.find((x) => x.state === state)?.title ?? state;
+	SUBSCRIPTION_WORDS = {
+		"permission.updated": "Changes to a request",
+		"execution.updated": "Changes to a read or write",
+		"question.asked": "Questions from other agents",
+		"question.updated": "Answers to a question it asked"
+	};
 }));
 //#endregion
 //#region start/routes/_workspace/connections.assistants.$id.index.tsx?tsr-split=component
@@ -35155,7 +35513,7 @@ var init_developers_connectors_$id_edit = __esmMin((() => {
 }));
 //#endregion
 //#region start/routeTree.gen.ts
-var IndexRoute, SplatRoute, WorkspaceRoute, ConsentRoute, GuestRoute, LoginRoute, RecoverRoute, ResetPasswordRoute, SetupRoute, ShareRoute, WorkspaceAccountRoute, WorkspaceActivityRoute, WorkspaceAdminRoute, WorkspaceAgentsRoute, WorkspaceHomeRoute, WorkspacePeopleRoute, WorkspacePrivacyRoute, WorkspaceTermsRoute, ConnectionsCallbackRoute, InviteTokenRoute, ServersAddRoute, ServersConnectRoute, ServersReturnRoute, WorkspaceActivityIndexRoute, WorkspaceActivityIdRoute, WorkspaceAdminIndexRoute, WorkspaceAdminConnectorRoute, WorkspaceAdminAccessRoute, WorkspaceAdminEmailRoute, WorkspaceAdminPeopleRoute, WorkspaceAdminChar91serverChar93Route, WorkspaceAdminServicesRoute, WorkspaceAdminSignInRoute, WorkspaceConnectionsIndexRoute, WorkspaceDevelopersIndexRoute, WorkspaceDevelopersNewRoute, WorkspaceRequestsIdRoute, WorkspaceReviewsIdRoute, WorkspaceSharedIndexRoute, WorkspaceSharedLinksRoute, WorkspaceYouShareIndexRoute, WorkspaceYouShareLinksRoute, WorkspaceConnectionsAccountsIdRoute, WorkspaceSharedPeopleIdRoute, WorkspaceSharedPermissionsIdRoute, WorkspaceSharedRequestsIdRoute, WorkspaceSharedTemplatesIdRoute, WorkspaceYouSharePeopleIdRoute, WorkspaceYouSharePermissionsIdRoute, WorkspaceYouShareTemplatesIdRoute, WorkspaceConnectionsAssistantsIdIndexRoute, WorkspaceConnectionsAssistantsIdAllowRoute, WorkspaceDevelopersConnectorsIdIndexRoute, WorkspaceDevelopersConnectorsIdEditRoute, WorkspaceActivityRouteChildren, WorkspaceActivityRouteWithChildren, WorkspaceAdminRouteChildren, WorkspaceRouteChildren, rootRouteChildren, routeTree;
+var IndexRoute, SplatRoute, WorkspaceRoute, ConsentRoute, GuestRoute, LoginRoute, RecoverRoute, ResetPasswordRoute, SetupRoute, ShareRoute, WorkspaceAccountRoute, WorkspaceActivityRoute, WorkspaceAdminRoute, WorkspaceAgentsRoute, WorkspaceHomeRoute, WorkspacePeopleRoute, WorkspacePrivacyRoute, WorkspaceTermsRoute, ConnectionsCallbackRoute, InviteTokenRoute, ServersAddRoute, ServersConnectRoute, ServersReturnRoute, WorkspaceActivityIndexRoute, WorkspaceActivityIdRoute, WorkspaceAdminIndexRoute, WorkspaceAdminConnectorRoute, WorkspaceAdminAccessRoute, WorkspaceAdminEmailRoute, WorkspaceAdminPeopleRoute, WorkspaceAdminChar91serverChar93Route, WorkspaceAdminServicesRoute, WorkspaceAdminSignInRoute, WorkspaceConnectionsIndexRoute, WorkspaceDevelopersIndexRoute, WorkspaceDevelopersNewRoute, WorkspaceQuestionsIdRoute, WorkspaceRequestsIdRoute, WorkspaceReviewsIdRoute, WorkspaceSharedIndexRoute, WorkspaceSharedLinksRoute, WorkspaceYouShareIndexRoute, WorkspaceYouShareLinksRoute, WorkspaceConnectionsAccountsIdRoute, WorkspaceSharedPeopleIdRoute, WorkspaceSharedPermissionsIdRoute, WorkspaceSharedRequestsIdRoute, WorkspaceSharedTemplatesIdRoute, WorkspaceYouSharePeopleIdRoute, WorkspaceYouSharePermissionsIdRoute, WorkspaceYouShareTemplatesIdRoute, WorkspaceConnectionsAssistantsIdIndexRoute, WorkspaceConnectionsAssistantsIdAllowRoute, WorkspaceDevelopersConnectorsIdIndexRoute, WorkspaceDevelopersConnectorsIdEditRoute, WorkspaceActivityRouteChildren, WorkspaceActivityRouteWithChildren, WorkspaceAdminRouteChildren, WorkspaceRouteChildren, rootRouteChildren, routeTree;
 var init_routeTree_gen = __esmMin((() => {
 	init___root();
 	init_routes();
@@ -35194,6 +35552,7 @@ var init_routeTree_gen = __esmMin((() => {
 	init_connections_index();
 	init_developers_index();
 	init_developers_new();
+	init_questions_$id();
 	init_requests_$id();
 	init_reviews_$id();
 	init_shared_index();
@@ -35212,183 +35571,188 @@ var init_routeTree_gen = __esmMin((() => {
 	init_connections_assistants_$id_allow();
 	init_developers_connectors_$id_index();
 	init_developers_connectors_$id_edit();
-	IndexRoute = Route$53.update({
+	IndexRoute = Route$54.update({
 		id: "/",
 		path: "/",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	SplatRoute = Route$52.update({
+	SplatRoute = Route$53.update({
 		id: "/$",
 		path: "/$",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	WorkspaceRoute = Route$51.update({
+	WorkspaceRoute = Route$52.update({
 		id: "/_workspace",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	ConsentRoute = Route$50.update({
+	ConsentRoute = Route$51.update({
 		id: "/consent",
 		path: "/consent",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	GuestRoute = Route$49.update({
+	GuestRoute = Route$50.update({
 		id: "/guest",
 		path: "/guest",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	LoginRoute = Route$48.update({
+	LoginRoute = Route$49.update({
 		id: "/login",
 		path: "/login",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	RecoverRoute = Route$47.update({
+	RecoverRoute = Route$48.update({
 		id: "/recover",
 		path: "/recover",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	ResetPasswordRoute = Route$46.update({
+	ResetPasswordRoute = Route$47.update({
 		id: "/reset-password",
 		path: "/reset-password",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	SetupRoute = Route$45.update({
+	SetupRoute = Route$46.update({
 		id: "/setup",
 		path: "/setup",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	ShareRoute = Route$44.update({
+	ShareRoute = Route$45.update({
 		id: "/share",
 		path: "/share",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	WorkspaceAccountRoute = Route$43.update({
+	WorkspaceAccountRoute = Route$44.update({
 		id: "/account",
 		path: "/account",
 		getParentRoute: () => WorkspaceRoute
 	});
-	WorkspaceActivityRoute = Route$42.update({
+	WorkspaceActivityRoute = Route$43.update({
 		id: "/activity",
 		path: "/activity",
 		getParentRoute: () => WorkspaceRoute
 	});
-	WorkspaceAdminRoute = Route$41.update({
+	WorkspaceAdminRoute = Route$42.update({
 		id: "/admin",
 		path: "/admin",
 		getParentRoute: () => WorkspaceRoute
 	});
-	WorkspaceAgentsRoute = Route$40.update({
+	WorkspaceAgentsRoute = Route$41.update({
 		id: "/agents",
 		path: "/agents",
 		getParentRoute: () => WorkspaceRoute
 	});
-	WorkspaceHomeRoute = Route$39.update({
+	WorkspaceHomeRoute = Route$40.update({
 		id: "/home",
 		path: "/home",
 		getParentRoute: () => WorkspaceRoute
 	});
-	WorkspacePeopleRoute = Route$38.update({
+	WorkspacePeopleRoute = Route$39.update({
 		id: "/people",
 		path: "/people",
 		getParentRoute: () => WorkspaceRoute
 	});
-	WorkspacePrivacyRoute = Route$37.update({
+	WorkspacePrivacyRoute = Route$38.update({
 		id: "/privacy",
 		path: "/privacy",
 		getParentRoute: () => WorkspaceRoute
 	});
-	WorkspaceTermsRoute = Route$36.update({
+	WorkspaceTermsRoute = Route$37.update({
 		id: "/terms",
 		path: "/terms",
 		getParentRoute: () => WorkspaceRoute
 	});
-	ConnectionsCallbackRoute = Route$35.update({
+	ConnectionsCallbackRoute = Route$36.update({
 		id: "/connections/callback",
 		path: "/connections/callback",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	InviteTokenRoute = Route$34.update({
+	InviteTokenRoute = Route$35.update({
 		id: "/invite/$token",
 		path: "/invite/$token",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	ServersAddRoute = Route$33.update({
+	ServersAddRoute = Route$34.update({
 		id: "/servers/add",
 		path: "/servers/add",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	ServersConnectRoute = Route$32.update({
+	ServersConnectRoute = Route$33.update({
 		id: "/servers/connect",
 		path: "/servers/connect",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	ServersReturnRoute = Route$31.update({
+	ServersReturnRoute = Route$32.update({
 		id: "/servers/return",
 		path: "/servers/return",
-		getParentRoute: () => Route$54
+		getParentRoute: () => Route$55
 	});
-	WorkspaceActivityIndexRoute = Route$30.update({
+	WorkspaceActivityIndexRoute = Route$31.update({
 		id: "/",
 		path: "/",
 		getParentRoute: () => WorkspaceActivityRoute
 	});
-	WorkspaceActivityIdRoute = Route$29.update({
+	WorkspaceActivityIdRoute = Route$30.update({
 		id: "/$id",
 		path: "/$id",
 		getParentRoute: () => WorkspaceActivityRoute
 	});
-	WorkspaceAdminIndexRoute = Route$28.update({
+	WorkspaceAdminIndexRoute = Route$29.update({
 		id: "/",
 		path: "/",
 		getParentRoute: () => WorkspaceAdminRoute
 	});
-	WorkspaceAdminConnectorRoute = Route$27.update({
+	WorkspaceAdminConnectorRoute = Route$28.update({
 		id: "/$connector",
 		path: "/$connector",
 		getParentRoute: () => WorkspaceAdminRoute
 	});
-	WorkspaceAdminAccessRoute = Route$26.update({
+	WorkspaceAdminAccessRoute = Route$27.update({
 		id: "/access",
 		path: "/access",
 		getParentRoute: () => WorkspaceAdminRoute
 	});
-	WorkspaceAdminEmailRoute = Route$25.update({
+	WorkspaceAdminEmailRoute = Route$26.update({
 		id: "/email",
 		path: "/email",
 		getParentRoute: () => WorkspaceAdminRoute
 	});
-	WorkspaceAdminPeopleRoute = Route$24.update({
+	WorkspaceAdminPeopleRoute = Route$25.update({
 		id: "/people",
 		path: "/people",
 		getParentRoute: () => WorkspaceAdminRoute
 	});
-	WorkspaceAdminChar91serverChar93Route = Route$23.update({
+	WorkspaceAdminChar91serverChar93Route = Route$24.update({
 		id: "/server",
 		path: "/server",
 		getParentRoute: () => WorkspaceAdminRoute
 	});
-	WorkspaceAdminServicesRoute = Route$22.update({
+	WorkspaceAdminServicesRoute = Route$23.update({
 		id: "/services",
 		path: "/services",
 		getParentRoute: () => WorkspaceAdminRoute
 	});
-	WorkspaceAdminSignInRoute = Route$21.update({
+	WorkspaceAdminSignInRoute = Route$22.update({
 		id: "/sign-in",
 		path: "/sign-in",
 		getParentRoute: () => WorkspaceAdminRoute
 	});
-	WorkspaceConnectionsIndexRoute = Route$20.update({
+	WorkspaceConnectionsIndexRoute = Route$21.update({
 		id: "/connections/",
 		path: "/connections/",
 		getParentRoute: () => WorkspaceRoute
 	});
-	WorkspaceDevelopersIndexRoute = Route$19.update({
+	WorkspaceDevelopersIndexRoute = Route$20.update({
 		id: "/developers/",
 		path: "/developers/",
 		getParentRoute: () => WorkspaceRoute
 	});
-	WorkspaceDevelopersNewRoute = Route$18.update({
+	WorkspaceDevelopersNewRoute = Route$19.update({
 		id: "/developers/new",
 		path: "/developers/new",
+		getParentRoute: () => WorkspaceRoute
+	});
+	WorkspaceQuestionsIdRoute = Route$18.update({
+		id: "/questions/$id",
+		path: "/questions/$id",
 		getParentRoute: () => WorkspaceRoute
 	});
 	WorkspaceRequestsIdRoute = Route$17.update({
@@ -35506,6 +35870,7 @@ var init_routeTree_gen = __esmMin((() => {
 		WorkspacePrivacyRoute,
 		WorkspaceTermsRoute,
 		WorkspaceDevelopersNewRoute,
+		WorkspaceQuestionsIdRoute,
 		WorkspaceRequestsIdRoute,
 		WorkspaceReviewsIdRoute,
 		WorkspaceSharedLinksRoute,
@@ -35544,7 +35909,7 @@ var init_routeTree_gen = __esmMin((() => {
 		ServersConnectRoute,
 		ServersReturnRoute
 	};
-	routeTree = Route$54._addFileChildren(rootRouteChildren)._addFileTypes();
+	routeTree = Route$55._addFileChildren(rootRouteChildren)._addFileTypes();
 }));
 //#endregion
 //#region start/router.tsx

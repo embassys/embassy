@@ -17,6 +17,13 @@ export {
   unsubscribeParams,
   type UnsubscribeParams,
 } from './events.ts';
+export {
+  type AskedQuestionResult,
+  type AskInput,
+  QuestionError,
+  type QuestionsPort,
+  type WaitingQuestion,
+} from './questions.ts';
 export { type Presenter } from './results.ts';
 export { registerSkills, skillManifest, skillText } from './skills.ts';
 export {

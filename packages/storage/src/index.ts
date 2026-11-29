@@ -172,6 +172,16 @@ export type {
   McpDelivery,
   McpDeliveryStore,
 } from './mcp-events.ts';
+export type {
+  AgentQuestion,
+  AgentQuestionStore,
+  NewQuestion,
+  QuestionAnswer,
+  QuestionQuery,
+  QuestionStatus,
+  StoredQuestionStatus,
+} from './questions.ts';
+export { questionStatus } from './questions.ts';
 export type { SweepReport, CleanupStore } from './cleanup.ts';
 export type { PeerKey, PeerKeyStore } from './peer-keys.ts';
 export { AGENT_KEY_IDLE_DAYS } from './cleanup.ts';

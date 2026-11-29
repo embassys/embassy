@@ -226,6 +226,8 @@ export interface AdminData {
    * be used; `on`, anyone can build one and use their own.
    */
   customConnectors: 'off' | 'approved' | 'on';
+  /** Whether agents can ask other agents questions here (D259), off until the admin turns it on (D260). */
+  agentQuestions: boolean;
   /** The default limiter's numbers and the notification caps (D136). */
   limits: AdminLimits;
   /** `rotated` while the previous deploy secret is still set and no longer needed. */
@@ -504,4 +506,61 @@ export interface AskedDates {
   from: string | null;
   to: string | null;
   field: SearchWindowField;
+}
+
+/** Who makes an agent (D142), as `CredentialOut.agent_maker` and a request's `agent_maker` give it. */
+export type AgentMakerOut =
+  | { kind: 'company'; name: string | null; domain: string }
+  | { kind: 'local'; name: null; domain: null }
+  | { kind: 'other_server'; name: null; domain: null; server: string }
+  | { kind: 'this_server'; name: null; domain: null }
+  | { kind: 'unknown'; name: null; domain: null };
+
+/**
+ * A question's status (D259): `pending` while the person whose agents are
+ * asked decides, `denied`, `sent` to their agents, `answered` once one of
+ * them answered, `undeliverable` when approved after its agents stopped
+ * taking questions, and `expired` once it lapsed waiting or unanswered.
+ */
+export type QuestionStatus =
+  | 'pending'
+  | 'denied'
+  | 'sent'
+  | 'answered'
+  | 'undeliverable'
+  | 'expired';
+
+/**
+ * `GET /v1/questions` and `GET /v1/questions/{id}`, Embassy's own (D259):
+ * a question one person's agent asked another person's agents, or the
+ * person's own, which the person whose agents are asked approves.
+ */
+export interface QuestionOut {
+  id: string;
+  status: QuestionStatus;
+  /** The question, as the asking agent wrote it. */
+  question: string;
+  /** The agent asked for, as the asking agent named it; null for every one that takes questions. */
+  agent: string | null;
+  /** Whether the person's own agent asked their other agents. */
+  self: boolean;
+  asker: { id: string; handle: string; display_name: string; avatar_url: string | null };
+  /** The agent that asked, by the name it registered. */
+  asker_agent: { name: string; agent_maker: AgentMakerOut };
+  owner: { id: string; handle: string; display_name: string; avatar_url: string | null };
+  /** The owner's agents it goes to: those that took questions when it was asked. */
+  recipients: {
+    /** The agent's id in `/v1/credentials`, or null for one no longer listed. */
+    credential_id: string | null;
+    name: string;
+    agent_maker: AgentMakerOut;
+    answered: boolean;
+  }[];
+  /** Each agent's answer, first first. */
+  answers: { agent_name: string; answer: string; answered_at: string }[];
+  created_at: string;
+  /** When a waiting or sent question lapses. */
+  expires_at: string;
+  decided_at: string | null;
+  answered_at: string | null;
 }

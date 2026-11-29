@@ -28,6 +28,8 @@ export interface AppLinks {
   review(id: string): string;
   /** A permission the user holds, as the one who asked for it (`permission_url`). */
   sharedPermission(id: string): string;
+  /** A question to the owner's agents that they approve (D259); Home where a deployment has no page for it. */
+  question?(id: string): string;
   /** Where the owner allows a disconnected assistant again (`allow_url`). */
   allowAssistant(credentialId: string): string;
   /** Agents: the user's assistants, each with what it may use of their own data (D187). */
@@ -64,6 +66,7 @@ export function appLinks(publicUrl: string): AppLinks {
     sharedRequest: (id) => app(`shared/requests/${encodeURIComponent(id)}`),
     review: (id) => app(`reviews/${encodeURIComponent(id)}`),
     sharedPermission: (id) => app(`shared/permissions/${encodeURIComponent(id)}`),
+    question: (id) => app(`questions/${encodeURIComponent(id)}`),
     allowAssistant: (credentialId) => app(`connections/assistants/${credentialId}/allow`),
     agents: () => app('agents'),
     admin: () => app('admin'),

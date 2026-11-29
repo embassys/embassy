@@ -1,6 +1,6 @@
 # Embassy wiki
 
-Status: current. Last reviewed: 2026-11-27.
+Status: current. Last reviewed: 2026-11-29.
 
 Embassy is Envoy's product as a server anyone can deploy: many people sign in to one server, connect their own accounts (Google first), and let AI assistants such as Claude and ChatGPT use them through MCP, and an assistant can ask another person on the server for their data, which that person approves, with every access logged. The mobile apps, push and the directory of servers stay with Envoy's apps and Embassys central. Start with [Product](product.md): what Embassy must do and what is built.
 
@@ -17,7 +17,8 @@ Setting up, checking a change and opening a pull request are in [CONTRIBUTING.md
 - [Rules for new endpoints](endpoint-rules.md): what every route follows, a deployment's own included: the request body cap (64 KiB, 2 MiB on `/mcp`, `/v1` and federation) and how to raise it on purpose, asking the deployment's limiter before writing anything for a caller without an account here, before emailing someone on another person's behalf, before a test POST to an assistant's webhook, and before holding a call open for an answer, which then checks after 1, 2 and 4 seconds, then every 5, and the default limiter's ceiling for a server without one of its own.
 - [Storage](storage.md): the storage interface (the system's stores, one person's view of them, the accounts, secrets read apart), the SQL implementation its D1 and Postgres backends share, and the IDs, typed by kind, and times the server writes.
 - [Hooks for running at scale](hosting-hooks.md): the optional `security.throttle` (and the default limiter without it), `scale.cache` and `scale.decisions` (what wakes a held call), routes of a deployment's own, and `runJobs()`'s `nextDueAt` with `runWorker`, for a deployment with many instances.
-- [MCP events](mcp-events.md): Envoy's `events/subscribe` for assistants: webhook subscriptions to a request's or execution's status, the signed challenge, delivery, retries and the public-address check.
+- [MCP events](mcp-events.md): Envoy's `events/subscribe` for assistants: webhook subscriptions to a request's, execution's or question's status, and to questions for an agent, the signed challenge, delivery, retries and the public-address check.
+- [Questions between agents](agent-questions.md): an agent asks another person's agents, or the user's own, a question with `ask_agent`; the person approves it in the app, it is sent to their agents subscribed to `question.asked`, they answer with `answer_question`, and the answer comes back (D259).
 - [Push notifications](push-notifications.md): what the phone apps are told and when, how each notification is sealed and sent straight to Apple and Google, retries and clears.
 - [Email](email.md): who sends invites, request notices and password resets (central or the self-hoster's Resend), and how to add a provider.
 - [Connectors](connectors.md): the connector interface and the Google, Microsoft and Todoist connectors, including the self-hoster's own OAuth clients.
