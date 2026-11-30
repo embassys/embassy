@@ -154,6 +154,7 @@ export const emailSendContract: CapabilityContract<typeof sendInput, typeof send
   kind: 'email',
   effect: 'write',
   title: 'Send email',
+  label: 'Send email',
   description:
     "Sends a plain-text email from the owner's account to one recipient. Returns the sent message's id.",
   skill: { order: 20, use: '(`to`, `subject`, `body`)', does: 'send email' },

@@ -1621,7 +1621,8 @@ describe('the app at /app', () => {
         tools: [
           tool('calendar.events', 'See busy times', 'read', 'allowed'),
           tool('calendar.events:details', 'Read event details', 'read', 'allowed'),
-          tool('calendar.create', 'Create event', 'write', 'ask'),
+          tool('calendar.write', 'Create events', 'write', 'ask'),
+          tool('calendar.update', 'Change or delete events', 'write', 'ask'),
         ],
       },
     ];
@@ -1669,7 +1670,8 @@ describe('the app at /app', () => {
                   'ask',
                   'allowed',
                 ),
-                agentTool('calendar.create', 'Create event', 'write', 'ask', 'ask'),
+                agentTool('calendar.write', 'Create events', 'write', 'ask', 'ask'),
+                agentTool('calendar.update', 'Change or delete events', 'write', 'ask', 'ask'),
               ],
             },
           ],
@@ -1684,7 +1686,7 @@ describe('the app at /app', () => {
           const rows = app.page.locator('[data-tool]');
           await rows.first().waitFor({ timeout: 10_000 });
           // Each kind of data on the account with its tools, a read's time limit on its row.
-          expect(await rows.count()).toBe(5);
+          expect(await rows.count()).toBe(6);
           expect(await app.page.locator('[data-tools="k-mail"] h2').innerText()).toBe('Email');
           const read = app.page.locator('[data-tool="email.read"]');
           expect(await read.innerText()).toContain('Last 6 months');
@@ -1722,14 +1724,13 @@ describe('the app at /app', () => {
               )
               .toEqual({ state: 'blocked' });
             await app.page.getByText('Send email: Blocked for all your agents.').waitFor();
-            await app.page.locator('[data-tool="calendar.create"]').click();
+            await app.page.locator('[data-tool="calendar.write"]').click();
             await app.page.getByRole('dialog').getByLabel('Allowed').check();
             await app.page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
             await expect
               .poll(
                 () =>
-                  posted.find((p) => p.path === '/v1/connections/k-cal/tools/calendar.create')
-                    ?.body,
+                  posted.find((p) => p.path === '/v1/connections/k-cal/tools/calendar.write')?.body,
               )
               .toEqual({ state: 'allowed' });
           }
@@ -1749,7 +1750,7 @@ describe('the app at /app', () => {
             'Email',
             'Calendar',
           ]);
-          expect(await rows.count()).toBe(5);
+          expect(await rows.count()).toBe(6);
           expect(await agent.page.locator('[data-assistant-limits]').count()).toBe(0);
           // Its own setting is a pill marked Override; the rest follow the connector.
           const details = agent.page.locator('[data-agent-tool="calendar.events:details"]');

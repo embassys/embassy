@@ -304,7 +304,7 @@ export const calendarUpdateTool: CapabilityContract<typeof updateInput, typeof u
   kind: 'calendar',
   effect: 'write',
   title: 'Change or delete a calendar event',
-  label: 'Change events',
+  label: 'Change or delete events',
   description:
     "Changes or deletes one event on the owner's calendar, named by event_id from read_calendar or " +
     'write_calendar: a new title, from and to (together, ISO 8601 date-times with an offset) with ' +
