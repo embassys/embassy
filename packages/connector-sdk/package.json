@@ -1,6 +1,6 @@
 {
   "name": "@embassys/connector-sdk",
-  "version": "0.52.0",
+  "version": "0.53.0",
   "description": "How a connector plugs in: onboarding and auth, capabilities, tools and cards.",
   "license": "Apache-2.0",
   "repository": {

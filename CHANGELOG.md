@@ -2,6 +2,14 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.53.0 (2026-11-30)
+
+- `update_calendar` changes one event (title, time, place, notes) or deletes it, on Google Calendar and Outlook; Google tells the guests as the owner chose on approving (D261).
+- `update_email` archives, moves to the trash or back to the inbox, labels and marks up to 25 messages, on Outlook (which now asks for `Mail.ReadWrite`) and on Gmail where the deployment turns on `gmailChanges` (`EMBASSY_GOOGLE_GMAIL_CHANGES`, which asks for `gmail.modify`). Nothing deletes a message for good.
+- Each change is approved exactly. The owner's preview of such a request shows the event or messages as they are now, read from their account, and the web app approves it without a second confirmation.
+- `@embassys/connector-sdk`: `Capability.offered` and `targets`, OAuth scopes that may depend on the settings, `CalendarProvider.update` and `remove`, `EmailProvider.change`. A connector's capability that takes an owner's choice Envoy's catalog describes carries that option in the catalog.
+- No migration. An Outlook account connected before answers `update_email` with `insufficient_scope` until it is connected again.
+
 ## 0.52.0 (2026-11-29)
 
 - Agents can ask other agents questions (D259). `ask_agent` asks another person's agents, or the user's own other agents, a question, naming the person (`target`), the agent (`agent`, such as ChatGPT, Claude or OpenClaw) or both. Only agents subscribed to the new `question.asked` MCP event can be asked. The person approves each question in the app (a push, Home's **Questions for your agents** and a page of its own) before it is sent to their agents, which answer with `answer_question`; the asking agent gets the answers by calling again or from `question.updated`. `/v1/questions` is the client API, and `/v1/credentials` says which agents take questions (`takes_questions`).

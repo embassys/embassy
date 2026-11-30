@@ -1,6 +1,6 @@
 {
   "name": "@embassys/connector-todoist",
-  "version": "0.52.0",
+  "version": "0.53.0",
   "description": "Todoist tasks over the Todoist API with the server's own Todoist app.",
   "license": "Apache-2.0",
   "repository": {
