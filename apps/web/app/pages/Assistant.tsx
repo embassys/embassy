@@ -1,6 +1,10 @@
 // One of your agents, opened from Agents (D172): when it connected and was
-// last used, then what it may use, each with Allowed, Ask me first or
-// Blocked (D187): Your own data, one row per kind of data on each of your
+// last used, then what it may do with each of your accounts (D263): one
+// section per account, its kinds of data inside, a row per tool with
+// Allowed, Ask each time or Blocked, grey while it follows the connector's
+// setting for all your agents and a pill marked Override where it does not
+// (`/v1/credentials/{id}/tools`). A server from before D263 has no such
+// route; there it shows, as before, what it may use (D187): Your own data, one row per kind of data on each of your
 // accounts ("Email · me@example.com"), and Shared with you, one row per
 // person and kind of data ("Noor Aziz · Email"), each covering every
 // permission of it now and later (`/v1/credentials/{id}/data-access`). A
@@ -9,7 +13,7 @@
 // Stop (D160), what it used, and Disconnect.
 import { AgentFace, brandOfAgent } from "../ui/agentMark";
 import { brand } from "../brand";
-import type { AgentAccessOut, OwnAccessOut, SharedAccessOut } from "@embassys/contracts";
+import type { AgentAccessOut, AgentKindToolsOut, AgentToolOut, AgentToolsOut, OwnAccessOut, SharedAccessOut } from "@embassys/contracts";
 import { useMemo, useState } from "react";
 import { api } from "../api";
 import { ago, capability, day, DAY, kindIcon, kindName, kindOf as kindOfSlug, num, possessive, when } from "../format";
@@ -22,6 +26,7 @@ import { Icon } from "../ui/icons";
 import { limitSummary } from "../ui/Scope";
 import { isEmailSearch, searchDays, SearchTitle } from "../ui/Search";
 import { SupportDetails } from "../ui/SupportDetails";
+import { toolIcon, TOOL_STATES, toolStateWord } from "../ui/tools";
 import { CHOICES, dataAccess } from "./assistants";
 import { cachedDirection, endsWithin, type Perm } from "./model";
 import { scopeOf } from "./rows";
@@ -54,16 +59,23 @@ export function AssistantPage({ id }: { id: string }) {
     const live = !!credential && !credential.revoked_at && !(credential.expires_at && new Date(credential.expires_at) < new Date());
     // Only a live agent that signed in is set per permission; the service answers 404 for the rest.
     const signedIn = credential && live && hasAccountAccess(credential);
-    const [subscriptions, access] = signedIn
+    const [subscriptions, tools] = signedIn
       ? await Promise.all([
           api<AssistantSubscription[]>(`/v1/credentials/${encodeURIComponent(id)}/subscriptions`, "GET", undefined, { expected: [404, 405] }).catch(() => []),
-          // A server from before D187 has no such route: its agents are set on each permission.
-          api<AgentAccessOut>(`/v1/credentials/${encodeURIComponent(id)}/data-access`, "GET", undefined, { expected: [404, 405] })
-            .then(dataAccess)
+          // A server from before D263 has no such route.
+          api<AgentToolsOut>(`/v1/credentials/${encodeURIComponent(id)}/tools`, "GET", undefined, { expected: [404, 405] })
+            .then((x) => (Array.isArray(x?.accounts) ? x : null))
             .catch(() => null),
         ])
       : [[], null];
-    return { credential, live, held, subscriptions, access };
+    // A server from before D187 has no such route either: its agents are set on each permission.
+    const access =
+      signedIn && !tools
+        ? await api<AgentAccessOut>(`/v1/credentials/${encodeURIComponent(id)}/data-access`, "GET", undefined, { expected: [404, 405] })
+            .then(dataAccess)
+            .catch(() => null)
+        : null;
+    return { credential, live, held, subscriptions, tools, access };
   }, [id]);
   const [disconnecting, setDisconnecting] = useState(false);
   const leave = useSubmit();
@@ -112,9 +124,15 @@ export function AssistantPage({ id }: { id: string }) {
             </span>
           </div>
         </div>
-        <p className="aa-lede">{name} can use what you can, unless you change it here.{d.access ? " Each choice covers every permission of it, now and later." : " A new permission starts as Allowed."}</p>
+        <p className="aa-lede">
+          {d.tools
+            ? `${name} follows each connector’s defaults unless you change it here.`
+            : `${name} can use what you can, unless you change it here.` + (d.access ? " Each choice covers every permission of it, now and later." : " A new permission starts as Allowed.")}
+        </p>
 
-        {d.access ? (
+        {d.tools ? (
+          <ToolSections tools={d.tools} credential={c} />
+        ) : d.access ? (
           <AccessSections access={d.access} credential={c} />
         ) : (
           <>
@@ -204,6 +222,108 @@ function kindWord(kind: string, fallback: string) {
 
 /** "Ask me first", as the menu says each choice. */
 const choiceWord = (state: string) => (state === "ask" ? "Ask me first" : CHOICES.find((x) => x.state === state)?.title ?? state);
+
+/**
+ * The agent's page on a server with D263: one section per account
+ * ("Google · kai@example.com"), each kind of data inside with a row per
+ * tool. Every menu saves at once.
+ */
+function ToolSections({ tools, credential }: { tools: AgentToolsOut; credential: Credential }) {
+  const name = assistantName(credential);
+  if (!tools.accounts.length)
+    return <p className="none">No account connected yet. Once you connect one, you can choose here what {name} may do with it.</p>;
+  return (
+    <>
+      {tools.accounts.map((a) => {
+        const key = a.provider + " " + a.account;
+        return (
+          <section key={key} aria-label={`${a.provider} · ${a.account}`} data-agent-account={a.account}>
+            <div className="hsh">
+              <h2 className="tl-acct">
+                {a.provider} <span>· {a.account}</span>
+              </h2>
+            </div>
+            {a.kinds.map((k) => (
+              <div className="tl-kind" key={k.connection_id} data-agent-kind={k.kind}>
+                <h3>{kindWord(k.kind, k.kind_name)}</h3>
+                <div className="slist hcard aa-access tl-list">
+                  {k.tools.map((t) => (
+                    <ToolRow key={t.id} tool={t} kind={k} account={a.account} credential={credential} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
+/**
+ * One tool as this agent has it: grey while it follows the setting for all
+ * your agents, a pill marked Override where it has its own. Choosing what
+ * all your agents get takes its own setting off.
+ */
+function ToolRow({ tool, kind, account, credential }: { tool: AgentToolOut; kind: AgentKindToolsOut; account: string; credential: Credential }) {
+  const { changed } = useSession();
+  const toast = useToast();
+  const submit = useSubmit();
+  const name = assistantName(credential);
+  const [now, setNow] = useState(tool);
+  const choose = (next: AgentAccessState) => {
+    const before = now;
+    setNow({ ...now, state: next, override: next !== now.default_state });
+    void submit
+      .run(async () => {
+        const updated = await api<AgentKindToolsOut>(
+          `/v1/credentials/${encodeURIComponent(credential.id)}/tools/${encodeURIComponent(kind.connection_id)}/${encodeURIComponent(tool.id)}`,
+          "PUT",
+          { state: next === now.default_state ? null : next },
+        );
+        const fresh = updated?.tools?.find((x) => x.id === tool.id);
+        if (fresh) setNow(fresh);
+        toast(`${tool.label} on ${account}: ${toolStateWord(next)} for ${name}.`);
+        changed();
+      })
+      .then((ok) => {
+        if (ok === false) setNow(before);
+      });
+  };
+  const known = TOOL_STATES.some((x) => x.state === now.state);
+  return (
+    <div className="hrow" data-agent-tool={tool.id} data-state={now.state} data-override={now.override || undefined} aria-busy={submit.busy || undefined}>
+      <span className="lead soft" aria-hidden="true">
+        <Icon name={toolIcon(tool, kind.connector_slug)} />
+      </span>
+      <span className="t">
+        <span className="t1">
+          <b>{tool.label}</b>
+        </span>
+        {now.override && <span className="t2">Override</span>}
+        {submit.error && <span className="t2 err">{submit.error}</span>}
+      </span>
+      {known ? (
+        // A native menu: a sheet on phones, a list on computers.
+        <label className={"pg-state tl-state" + (now.override ? " override" : "")}>
+          <span className="sr-only">
+            What {name} may do: {tool.label} on {account}
+          </span>
+          <select value={now.state} disabled={submit.busy} onChange={(e) => choose(e.target.value as AgentAccessState)}>
+            {TOOL_STATES.map((x) => (
+              <option key={x.state} value={x.state}>
+                {x.title}
+              </option>
+            ))}
+          </select>
+          <Icon name="chevron" />
+        </label>
+      ) : (
+        <span className="ypill">{toolStateWord(now.state)}</span>
+      )}
+    </div>
+  );
+}
 
 /**
  * The agent's page on a server with D187: Your own data, one row per kind of

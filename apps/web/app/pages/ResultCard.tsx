@@ -5,6 +5,8 @@
 // the provider again. The same page confirms one use by one of your own
 // agents (Ask me, `yours`): then it is titled by the agent and names whose
 // data it is. Someone else's has Report and Block, as their page does (D144).
+// On your own data it says which tool is Ask each time, on which account,
+// and its buttons say what it does: Don't send, Send email (D263).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import { capital, DAY, firstName, kindIcon, kindOf, num, possessive, reviewConnector, templateName, templateSlug, when } from "../format";
@@ -110,7 +112,8 @@ function Card({
   connector: string;
   snapshot: ReviewSnapshot | null;
   error: string;
-  permission: { to: string; text: string };
+  /** The permission it comes under; on your own data (D263), the account it is from instead. */
+  permission: { to: string; text: string } | { from: string };
   children?: ReactNode;
 }) {
   return (
@@ -146,15 +149,26 @@ function Card({
       ) : (
         <Loading />
       )}
-      <div className="rq-row" data-review-permission>
-        <Link className="rq-tap" to={permission.to}>
-          <span className="rq-k">Permission</span>
-          <span className="rq-v">
-            <span className="rq-vt">{permission.text}</span>
-            <Icon name="chevron" className="rq-chev" />
-          </span>
-        </Link>
-      </div>
+      {"from" in permission ? (
+        permission.from && (
+          <div className="rq-row" data-review-from>
+            <span className="rq-k">From</span>
+            <span className="rq-v">
+              <span className="rq-vt">{permission.from}</span>
+            </span>
+          </div>
+        )
+      ) : (
+        <div className="rq-row" data-review-permission>
+          <Link className="rq-tap" to={permission.to}>
+            <span className="rq-k">Permission</span>
+            <span className="rq-v">
+              <span className="rq-vt">{permission.text}</span>
+              <Icon name="chevron" className="rq-chev" />
+            </span>
+          </Link>
+        </div>
+      )}
     </section>
   );
 }
@@ -270,6 +284,8 @@ function YoursCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
   const ownerFirst = owner ? firstName(owner.display_name) : "";
   const { snapshot, error, count, many, things } = useSnapshot(r, connector);
   const whose = owner && !mine ? possessive(owner.display_name) : "your";
+  // On your own data: the tool set to Ask each time (D263).
+  const because = r.asked_because ?? null;
 
   const decide = (approve: boolean) =>
     void submit.run(async () => {
@@ -298,7 +314,7 @@ function YoursCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
               ) : (
                 <>In your {thingOf(connector)}</>
               )}
-              , from a permission you use
+              {!because && ", from a permission you use"}
             </span>
           ),
         }}
@@ -311,7 +327,7 @@ function YoursCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
         connector={connector}
         snapshot={snapshot}
         error={error}
-        permission={{ to: paths.permission("in", r.grant_id), text: templateName(setup, r.template) }}
+        permission={because ? { from: because.account ?? "" } : { to: paths.permission("in", r.grant_id), text: templateName(setup, r.template) }}
       >
         {snapshot &&
           (mutation ? (
@@ -328,17 +344,24 @@ function YoursCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
       </Card>
       <p className="rv-next" data-review-why>
         <Icon name="status" />
-        <span>
-          {mutation ? `Nothing runs until you confirm it.` : `Nothing reaches ${assistant} until you give it.`} You asked to confirm each time {assistant} uses this.{" "}
-          <Link to={paths.permission("in", r.grant_id)}>Change</Link>
-        </span>
+        {because ? (
+          <span>
+            Asked because <b>{because.tool}</b> is set to Ask each time{because.account ? ` on ${because.account}` : ""}.{" "}
+            <Link to={r.assistant_credential_id ? paths.assistant(r.assistant_credential_id) : paths.agents()}>Change</Link>
+          </span>
+        ) : (
+          <span>
+            {mutation ? `Nothing runs until you confirm it.` : `Nothing reaches ${assistant} until you give it.`} You asked to confirm each time {assistant} uses this.{" "}
+            <Link to={paths.permission("in", r.grant_id)}>Change</Link>
+          </span>
+        )}
       </p>
       <Decide
         r={r}
         busy={submit.busy || !!leaving || !snapshot}
         error={submit.error}
-        no={mutation ? "Don’t run" : "Don’t give"}
-        yes={mutation ? "Confirm and run" : count ? `Give ${things}` : "Give these results"}
+        no={because && mutation ? writeWords(connector, r.template, snapshot?.content)[0] : mutation ? "Don’t run" : "Don’t give"}
+        yes={because && mutation ? because.tool : mutation ? "Confirm and run" : count ? `Give ${things}` : "Give these results"}
         onDecide={decide}
       />
     </article>

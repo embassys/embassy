@@ -3836,18 +3836,18 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/servers/return"
 			],
 			preloads: [
-				"/assets/app/js/index-DWJMfcBN.js",
+				"/assets/app/js/index-DFfImSF_.js",
 				"/assets/app/js/jsx-runtime-DyZJNswf.js",
 				"/assets/app/js/useSelector-LDjDhh_w.js",
 				"/assets/app/js/router-VxH1h2VP.js",
 				"/assets/app/js/useMatch-nDmYwdIY.js",
 				"/assets/app/js/bits-TJlA35jp.js",
-				"/assets/app/js/App-CxXAqL50.js",
+				"/assets/app/js/App-B-MlxKWa.js",
 				"/assets/app/js/SeaPage-DdGLBepm.js",
 				"/assets/app/js/session-BMY911YY.js",
 				"/assets/app/js/catalog-C5jKjVhE.js",
 				"/assets/app/js/browser-storage-Cvw_UYhq.js",
-				"/assets/app/js/Account-CFHqBqpn.js",
+				"/assets/app/js/Account-DrdCx1lD.js",
 				"/assets/app/js/signin-Q6FYvRx_.js",
 				"/assets/app/js/queryOptions-Dfvzj6n2.js",
 				"/assets/app/js/keys-ReY1iyxx.js",
@@ -3867,7 +3867,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			scripts: [{ attrs: {
 				type: "module",
 				async: !0,
-				src: "/assets/app/js/index-DWJMfcBN.js"
+				src: "/assets/app/js/index-DFfImSF_.js"
 			} }]
 		},
 		"/$": {
@@ -3909,22 +3909,22 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/connections/assistants/$id/",
 				"/_workspace/developers/connectors/$id/"
 			],
-			preloads: ["/assets/app/js/_workspace-7WSzYha7.js"]
+			preloads: ["/assets/app/js/_workspace-DJRsvt_V.js"]
 		},
 		"/consent": {
 			filePath: "/start/routes/consent.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/consent-DrcpHAFv.js"]
+			preloads: ["/assets/app/js/consent-D2-QP1YX.js"]
 		},
 		"/guest": {
 			filePath: "/start/routes/guest.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/guest-DlUGNec5.js"]
+			preloads: ["/assets/app/js/guest-CVvie4pO.js"]
 		},
 		"/login": {
 			filePath: "/start/routes/login.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/login-Cg4rXWCo.js"]
+			preloads: ["/assets/app/js/login-wuR4mOJQ.js"]
 		},
 		"/recover": {
 			filePath: "/start/routes/recover.tsx",
@@ -3934,12 +3934,12 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/reset-password": {
 			filePath: "/start/routes/reset-password.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/reset-password-DFjgBDlY.js"]
+			preloads: ["/assets/app/js/reset-password-Ct-KSmc5.js"]
 		},
 		"/setup": {
 			filePath: "/start/routes/setup.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/setup-DgwpKyT1.js"]
+			preloads: ["/assets/app/js/setup-qZvE13Ap.js"]
 		},
 		"/share": {
 			filePath: "/start/routes/share.tsx",
@@ -3949,12 +3949,12 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/account": {
 			filePath: "/start/routes/_workspace/account.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/account-Dg9y61FW.js"]
+			preloads: ["/assets/app/js/account-CEUnYOHr.js"]
 		},
 		"/_workspace/activity": {
 			filePath: "/start/routes/_workspace/activity.tsx",
 			children: ["/_workspace/activity/$id", "/_workspace/activity/"],
-			preloads: ["/assets/app/js/activity-BU3ve8yO.js"]
+			preloads: ["/assets/app/js/activity-VKpEGqt4.js"]
 		},
 		"/_workspace/admin": {
 			filePath: "/start/routes/_workspace/admin.tsx",
@@ -3968,52 +3968,52 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/admin/sign-in",
 				"/_workspace/admin/"
 			],
-			preloads: ["/assets/app/js/admin-boQjxi3C.js"]
+			preloads: ["/assets/app/js/admin-P92jpql6.js"]
 		},
 		"/_workspace/agents": {
 			filePath: "/start/routes/_workspace/agents.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/agents-CjbRfHp8.js"]
+			preloads: ["/assets/app/js/agents-DBWwg-FZ.js"]
 		},
 		"/_workspace/home": {
 			filePath: "/start/routes/_workspace/home.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/home-ZTqlE865.js",
-				"/assets/app/js/Home-_EWHTFE_.js",
-				"/assets/app/js/Person-CqN6XSWf.js",
+				"/assets/app/js/home-yHDpUPip.js",
+				"/assets/app/js/Home-DyTct7S5.js",
+				"/assets/app/js/Person-DkqzUKv9.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-9hWq05CT.js",
+				"/assets/app/js/SentRequest-CzEy5jJK.js",
 				"/assets/app/js/PermLayout-lXJkxxn1.js",
 				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/rows-BFF9oYVY.js",
 				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
 		"/_workspace/people": {
 			filePath: "/start/routes/_workspace/people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/people-c1_F5TzP.js"]
+			preloads: ["/assets/app/js/people-CvDJ58bh.js"]
 		},
 		"/_workspace/privacy": {
 			filePath: "/start/routes/_workspace/privacy.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/privacy-CdpKperz.js"]
+			preloads: ["/assets/app/js/privacy-CiO_Vtkl.js"]
 		},
 		"/_workspace/terms": {
 			filePath: "/start/routes/_workspace/terms.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/terms-B35JJFuR.js"]
+			preloads: ["/assets/app/js/terms-DmFDgVPf.js"]
 		},
 		"/connections/callback": {
 			filePath: "/start/routes/connections.callback.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.callback-CA0k9MLi.js", "/assets/app/js/accounts-DvqSxpfN.js"]
+			preloads: ["/assets/app/js/connections.callback-CUHdL7uJ.js", "/assets/app/js/accounts-DvqSxpfN.js"]
 		},
 		"/invite/$token": {
 			filePath: "/start/routes/invite.$token.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/invite._token-C_LbiL_I.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
+			preloads: ["/assets/app/js/invite._token-DeHNIJDk.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
 		},
 		"/servers/add": {
 			filePath: "/start/routes/servers.add.tsx",
@@ -4033,42 +4033,42 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity/$id": {
 			filePath: "/start/routes/_workspace/activity.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity._id-B-p8SVP0.js"]
+			preloads: ["/assets/app/js/activity._id-DdNmbRfg.js"]
 		},
 		"/_workspace/admin/$connector": {
 			filePath: "/start/routes/_workspace/admin.$connector.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._connector-BGMSl7Mo.js"]
+			preloads: ["/assets/app/js/admin._connector-BgD4Pnmr.js"]
 		},
 		"/_workspace/admin/access": {
 			filePath: "/start/routes/_workspace/admin.access.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.access-DgcBnfiX.js"]
+			preloads: ["/assets/app/js/admin.access-DWJfGz1R.js"]
 		},
 		"/_workspace/admin/email": {
 			filePath: "/start/routes/_workspace/admin.email.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.email-C83DBxJ3.js"]
+			preloads: ["/assets/app/js/admin.email-C754AI6Y.js"]
 		},
 		"/_workspace/admin/people": {
 			filePath: "/start/routes/_workspace/admin.people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.people-DGdExs_e.js"]
+			preloads: ["/assets/app/js/admin.people-BFsQ0lcN.js"]
 		},
 		"/_workspace/admin/server": {
 			filePath: "/start/routes/_workspace/admin.[server].tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._server_-FF1Rue1y.js"]
+			preloads: ["/assets/app/js/admin._server_-CzEeB_PZ.js"]
 		},
 		"/_workspace/admin/services": {
 			filePath: "/start/routes/_workspace/admin.services.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.services-B6L-wkz2.js"]
+			preloads: ["/assets/app/js/admin.services-C_pNxV59.js"]
 		},
 		"/_workspace/admin/sign-in": {
 			filePath: "/start/routes/_workspace/admin.sign-in.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.sign-in-ZtE0O0Yd.js"]
+			preloads: ["/assets/app/js/admin.sign-in-BWcpTu2I.js"]
 		},
 		"/_workspace/developers/new": {
 			filePath: "/start/routes/_workspace/developers.new.tsx",
@@ -4079,14 +4079,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/questions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/questions._id-BjINIgXA.js",
-				"/assets/app/js/Home-_EWHTFE_.js",
-				"/assets/app/js/Person-CqN6XSWf.js",
+				"/assets/app/js/questions._id-CBP33lSQ.js",
+				"/assets/app/js/Home-DyTct7S5.js",
+				"/assets/app/js/Person-DkqzUKv9.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-9hWq05CT.js",
+				"/assets/app/js/SentRequest-CzEy5jJK.js",
 				"/assets/app/js/PermLayout-lXJkxxn1.js",
 				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/rows-BFF9oYVY.js",
 				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
@@ -4094,14 +4094,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/requests._id-4OG_tzAo.js",
-				"/assets/app/js/Home-_EWHTFE_.js",
-				"/assets/app/js/Person-CqN6XSWf.js",
+				"/assets/app/js/requests._id-CJkuVA1g.js",
+				"/assets/app/js/Home-DyTct7S5.js",
+				"/assets/app/js/Person-DkqzUKv9.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-9hWq05CT.js",
+				"/assets/app/js/SentRequest-CzEy5jJK.js",
 				"/assets/app/js/PermLayout-lXJkxxn1.js",
 				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/rows-BFF9oYVY.js",
 				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
@@ -4109,14 +4109,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/reviews.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/reviews._id-Bc6G9jc5.js",
-				"/assets/app/js/Home-_EWHTFE_.js",
-				"/assets/app/js/Person-CqN6XSWf.js",
+				"/assets/app/js/reviews._id-BvbjVQtG.js",
+				"/assets/app/js/Home-DyTct7S5.js",
+				"/assets/app/js/Person-DkqzUKv9.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-9hWq05CT.js",
+				"/assets/app/js/SentRequest-CzEy5jJK.js",
 				"/assets/app/js/PermLayout-lXJkxxn1.js",
 				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/rows-BFF9oYVY.js",
 				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
@@ -4124,8 +4124,8 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.links-rXxkQteZ.js",
-				"/assets/app/js/Links-BroLEpbo.js",
+				"/assets/app/js/shared.links-BjgSLgpP.js",
+				"/assets/app/js/Links-B7y3GyGc.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
@@ -4133,25 +4133,25 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.links-CRw2pn6b.js",
-				"/assets/app/js/Links-BroLEpbo.js",
+				"/assets/app/js/you-share.links-DBm2-6y0.js",
+				"/assets/app/js/Links-B7y3GyGc.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
 		"/_workspace/activity/": {
 			filePath: "/start/routes/_workspace/activity.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity.index-hdPsKiRq.js"]
+			preloads: ["/assets/app/js/activity.index-BbbnaW4f.js"]
 		},
 		"/_workspace/admin/": {
 			filePath: "/start/routes/_workspace/admin.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.index-vedfQP8A.js"]
+			preloads: ["/assets/app/js/admin.index-Efk8aD3B.js"]
 		},
 		"/_workspace/connections/": {
 			filePath: "/start/routes/_workspace/connections.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.index-DBS7JoYp.js"]
+			preloads: ["/assets/app/js/connections.index-BLjlGWDn.js"]
 		},
 		"/_workspace/developers/": {
 			filePath: "/start/routes/_workspace/developers.index.tsx",
@@ -4161,14 +4161,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/connections/accounts/$id": {
 			filePath: "/start/routes/_workspace/connections.accounts.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.accounts._id-Bq7_4cCL.js"]
+			preloads: ["/assets/app/js/connections.accounts._id-D6BapNHp.js"]
 		},
 		"/_workspace/shared/people/$id": {
 			filePath: "/start/routes/_workspace/shared.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.people._id-1uj1ShOA.js",
-				"/assets/app/js/Person-CqN6XSWf.js",
+				"/assets/app/js/shared.people._id-DwpeGQFY.js",
+				"/assets/app/js/Person-DkqzUKv9.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
@@ -4176,13 +4176,13 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.permissions._id-B4hRtrJe.js",
-				"/assets/app/js/Permission-Dq9gzGiv.js",
-				"/assets/app/js/Person-CqN6XSWf.js",
+				"/assets/app/js/shared.permissions._id-D108X6oM.js",
+				"/assets/app/js/Permission-DDtekxPG.js",
+				"/assets/app/js/Person-DkqzUKv9.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
 				"/assets/app/js/PermLayout-lXJkxxn1.js",
 				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/rows-BFF9oYVY.js",
 				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
@@ -4190,9 +4190,9 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.requests._id-06ueeigv.js",
-				"/assets/app/js/SentRequest-9hWq05CT.js",
-				"/assets/app/js/Person-CqN6XSWf.js",
+				"/assets/app/js/shared.requests._id-Dbqvl1Ab.js",
+				"/assets/app/js/SentRequest-CzEy5jJK.js",
+				"/assets/app/js/Person-DkqzUKv9.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
 				"/assets/app/js/PermLayout-lXJkxxn1.js",
 				"/assets/app/js/Records-7VXt1xq5.js"
@@ -4201,14 +4201,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/shared/templates/$id": {
 			filePath: "/start/routes/_workspace/shared.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/shared.templates._id-CrU8lBfV.js"]
+			preloads: ["/assets/app/js/shared.templates._id-Dd-nFDSp.js"]
 		},
 		"/_workspace/you-share/people/$id": {
 			filePath: "/start/routes/_workspace/you-share.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.people._id-DkDH6cc7.js",
-				"/assets/app/js/Person-CqN6XSWf.js",
+				"/assets/app/js/you-share.people._id-DPpsh0Nl.js",
+				"/assets/app/js/Person-DkqzUKv9.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
@@ -4216,40 +4216,40 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.permissions._id-DmH1ZuXW.js",
-				"/assets/app/js/Permission-Dq9gzGiv.js",
-				"/assets/app/js/Person-CqN6XSWf.js",
+				"/assets/app/js/you-share.permissions._id-FTxpW3nA.js",
+				"/assets/app/js/Permission-DDtekxPG.js",
+				"/assets/app/js/Person-DkqzUKv9.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
 				"/assets/app/js/PermLayout-lXJkxxn1.js",
 				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/rows-BFF9oYVY.js",
 				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
 		"/_workspace/you-share/templates/$id": {
 			filePath: "/start/routes/_workspace/you-share.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/you-share.templates._id-BG0gLz6H.js"]
+			preloads: ["/assets/app/js/you-share.templates._id-CiOoAsv-.js"]
 		},
 		"/_workspace/connections/assistants/$id/allow": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.allow.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.allow-DVY8Tj5L.js", "/assets/app/js/Assistant-DFyoc3oM.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.allow-h6P_jr68.js", "/assets/app/js/Assistant-DfLI2SEC.js"]
 		},
 		"/_workspace/developers/connectors/$id/edit": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.edit.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.edit-DTuwzw7q.js", "/assets/app/js/developers-B68BH_pt.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.edit-Bh_wUeww.js", "/assets/app/js/developers-B68BH_pt.js"]
 		},
 		"/_workspace/connections/assistants/$id/": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.index-18XWQhuT.js", "/assets/app/js/Assistant-DFyoc3oM.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.index-D3DfwQ1N.js", "/assets/app/js/Assistant-DfLI2SEC.js"]
 		},
 		"/_workspace/developers/connectors/$id/": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.index-Ru9KV_mB.js", "/assets/app/js/developers-B68BH_pt.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.index-C2P46JDT.js", "/assets/app/js/developers-B68BH_pt.js"]
 		}
 	} });
 }));
@@ -7385,7 +7385,7 @@ var init_wordmark = __esmMin((() => {}));
 //#region ../../packages/design/src/assets.ts
 var STYLESHEET;
 var init_assets = __esmMin((() => {
-	STYLESHEET = "/assets/app/app.191AF12A.css";
+	STYLESHEET = "/assets/app/app.49978623.css";
 })), FONT_PRELOADS, FAVICON;
 var init_src$1 = __esmMin((() => {
 	init_brand$1();
@@ -11829,7 +11829,6 @@ function Settings() {
 				children: /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx("h1", { children: "Your account" }) })
 			}),
 			/* @__PURE__ */ jsx(Profile, { onEdit: () => setOpen("name") }),
-			/* @__PURE__ */ jsx(OwnAgents, {}),
 			!guest && /* @__PURE__ */ jsxs("section", {
 				"aria-labelledby": "h-acc-share",
 				children: [/* @__PURE__ */ jsx("div", {
@@ -12330,63 +12329,6 @@ function ChooseUsername() {
 				className: "note center",
 				children: "You can change your display name later. Your username is permanent."
 			})
-		]
-	});
-}
-/** Whether your own assistants' requests wait for your approval (D150); saved as soon as it changes. */
-function OwnAgents() {
-	const { me } = useReady();
-	const { reload } = useSession();
-	const toast = useToast();
-	const submit = useSubmit();
-	if (me.require_own_agent_approval === void 0) return null;
-	const change = (on) => void submit.run(async () => {
-		await api("/v1/me", "PATCH", { require_own_agent_approval: on });
-		toast(on ? "Your agents now ask you first." : "Your agents no longer ask you first.");
-		await reload();
-	});
-	return /* @__PURE__ */ jsxs("section", {
-		"aria-labelledby": "h-acc-agents",
-		children: [
-			/* @__PURE__ */ jsx("div", {
-				className: "hsh",
-				children: /* @__PURE__ */ jsx("h2", {
-					id: "h-acc-agents",
-					children: "Your agents"
-				})
-			}),
-			/* @__PURE__ */ jsx("div", {
-				className: "slist hcard",
-				children: /* @__PURE__ */ jsxs("label", {
-					className: "hrow switch",
-					children: [
-						/* @__PURE__ */ jsx("span", {
-							className: "t",
-							children: /* @__PURE__ */ jsx("span", {
-								className: "t1",
-								children: "Ask before my agents use my data"
-							})
-						}),
-						/* @__PURE__ */ jsx("input", {
-							type: "checkbox",
-							role: "switch",
-							name: "require_own_agent_approval",
-							checked: me.require_own_agent_approval,
-							disabled: submit.busy,
-							onChange: (e) => change(e.target.checked)
-						}),
-						/* @__PURE__ */ jsx("i", {
-							className: "sw-ui",
-							"aria-hidden": "true"
-						})
-					]
-				})
-			}),
-			/* @__PURE__ */ jsx("p", {
-				className: "note acc-note",
-				children: "Your agents ask you once before they first use something, like other people’s do. Permissions you already gave stay until you revoke them."
-			}),
-			/* @__PURE__ */ jsx(FormError, { error: submit.error })
 		]
 	});
 }
@@ -21040,6 +20982,97 @@ var init_People = __esmMin((() => {
 	lastSearch = "";
 }));
 //#endregion
+//#region app/ui/tools.tsx
+/**
+* The choice for one tool, opened from its row: the three states, each
+* with what it does, saved with Save. `extra` sits under them, such as the
+* time limit of a read.
+*/
+function ToolDialog({ title, lede, state, open, busy, error, onClose, onSave, children }) {
+	const [picked, setPicked] = useState(state);
+	const save = (e) => {
+		e.preventDefault();
+		if (TOOL_STATES.some((x) => x.state === picked)) onSave(picked);
+	};
+	return /* @__PURE__ */ jsx(Dialog, {
+		title,
+		open,
+		onClose,
+		children: /* @__PURE__ */ jsxs("form", {
+			onSubmit: save,
+			"data-tool-editor": true,
+			children: [
+				/* @__PURE__ */ jsx("p", {
+					className: "note",
+					children: lede
+				}),
+				/* @__PURE__ */ jsxs("fieldset", {
+					className: "choices",
+					children: [/* @__PURE__ */ jsx("legend", {
+						className: "sr-only",
+						children: title
+					}), TOOL_STATES.map((x) => /* @__PURE__ */ jsxs("label", {
+						className: "choice-row tl-choice",
+						children: [/* @__PURE__ */ jsx("input", {
+							type: "radio",
+							name: "tool-state",
+							value: x.state,
+							checked: picked === x.state,
+							onChange: () => setPicked(x.state),
+							"data-tool-choice": x.state
+						}), /* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("b", { children: x.title }), /* @__PURE__ */ jsx("small", { children: x.line })] })]
+					}, x.state))]
+				}),
+				children,
+				/* @__PURE__ */ jsx(FormError, { error }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "acts-row",
+					children: [
+						/* @__PURE__ */ jsx("span", { className: "sp" }),
+						/* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "b sm quiet",
+							onClick: onClose,
+							children: "Cancel"
+						}),
+						/* @__PURE__ */ jsx("button", {
+							type: "submit",
+							className: "b sm primary",
+							disabled: busy || picked === state,
+							"data-tool-save": true,
+							children: "Save"
+						})
+					]
+				})
+			]
+		})
+	});
+}
+var TOOL_STATES, toolStateWord, toolIcon;
+var init_tools = __esmMin((() => {
+	init_format();
+	init_bits();
+	TOOL_STATES = [
+		{
+			state: "allowed",
+			title: "Allowed",
+			line: "Agents do it straight away."
+		},
+		{
+			state: "ask",
+			title: "Ask each time",
+			line: "Each time waits until you see what it would do and say yes."
+		},
+		{
+			state: "blocked",
+			title: "Blocked",
+			line: "Agents can’t do it."
+		}
+	];
+	toolStateWord = (state) => TOOL_STATES.find((x) => x.state === state)?.title ?? state.replaceAll("_", " ").replace(/^./, (x) => x.toUpperCase());
+	toolIcon = (tool, slug) => tool.effect === "write" && kindOf$3(slug) === "mail" ? "send" : kindIcon(slug);
+}));
+//#endregion
 //#region app/pages/Connection.tsx
 /** Back to where the page was opened: Shared with you, or Connectors. */
 function Back$2() {
@@ -21134,6 +21167,7 @@ function ConnectionPage({ id }) {
 		toast(r.status === "needs_reauth" ? "Reconnect this account to continue." : r.identity_unavailable ? "The provider did not share an account identity with the current permissions." : "Account details updated.");
 		changed();
 	});
+	const tooled = siblings.some((x) => x.tools?.length);
 	const seeing = (x) => new Set(d.perms.filter((p) => !p.self && p.state !== "ended" && covers(p, x.id)).map((p) => p.person.id)).size;
 	return /* @__PURE__ */ jsxs("div", {
 		className: "narrow wide detail",
@@ -21182,7 +21216,14 @@ function ConnectionPage({ id }) {
 							})
 						]
 					}),
-					/* @__PURE__ */ jsxs("section", {
+					tooled && /* @__PURE__ */ jsxs(Fragment$1, { children: [siblings.filter((x) => x.tools?.length && !isRevoked(x)).map((x) => /* @__PURE__ */ jsx(ToolsSection, {
+						connection: x,
+						onLimit: () => setLimiting(x)
+					}, x.id)), /* @__PURE__ */ jsx("p", {
+						className: "none tl-foot",
+						children: "Defaults for all your agents, including new ones. Override a single agent on its page."
+					})] }),
+					!tooled && /* @__PURE__ */ jsxs("section", {
 						"aria-labelledby": "h-acct-gives",
 						children: [/* @__PURE__ */ jsx("div", {
 							className: "hsh",
@@ -21233,7 +21274,7 @@ function ConnectionPage({ id }) {
 							})
 						})]
 					}),
-					siblings.some((x) => x.search_window) && /* @__PURE__ */ jsxs("section", {
+					!tooled && siblings.some((x) => x.search_window) && /* @__PURE__ */ jsxs("section", {
 						"aria-labelledby": "h-acct-window",
 						children: [
 							/* @__PURE__ */ jsx("div", {
@@ -21300,7 +21341,7 @@ function ConnectionPage({ id }) {
 							}, g.id))
 						}) : /* @__PURE__ */ jsx("p", {
 							className: "none",
-							children: "Nobody sees it. Your own agents can use it unless you set one to Ask me first or Blocked on its page."
+							children: tooled ? "No other people see this account." : "Nobody sees it. Your own agents can use it unless you set one to Ask me first or Blocked on its page."
 						})]
 					}),
 					/* @__PURE__ */ jsxs(Link, {
@@ -21402,6 +21443,110 @@ function SeerRow({ id, name, perms }) {
 		]
 	});
 }
+/**
+* One kind of data on this account (D263): its name, then a row for each
+* tool with what all your agents get, which opens the choice. A read's
+* row says its time limit, changed from the same choice.
+*/
+function ToolsSection({ connection: x, onLimit }) {
+	const { changed } = useSession();
+	const toast = useToast();
+	const submit = useSubmit();
+	const [open, setOpen] = useState(null);
+	const kind = capability(x.connector_slug);
+	const bad = stateOf(x);
+	const limit = (t) => t.effect === "read" && x.search_window ? windowWords(x.search_window) : "";
+	const close = () => {
+		submit.setError("");
+		setOpen(null);
+	};
+	const save = (tool, next) => void submit.run(async () => {
+		await api(`/v1/connections/${encodeURIComponent(x.id)}/tools/${encodeURIComponent(tool.id)}`, "PUT", { state: next === builtIn(tool) ? null : next });
+		toast(`${tool.label}: ${toolStateWord(next)} for all your agents.`);
+		setOpen(null);
+		changed();
+	});
+	return /* @__PURE__ */ jsxs("section", {
+		"aria-labelledby": "h-tools-" + x.id,
+		"data-tools": x.id,
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				className: "hsh",
+				children: /* @__PURE__ */ jsxs("h2", {
+					id: "h-tools-" + x.id,
+					children: [
+						kind,
+						" ",
+						bad && /* @__PURE__ */ jsx(Status, {
+							tone: "amb",
+							children: bad.word
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "slist hcard tl-list",
+				children: x.tools.map((t) => /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					className: "hrow",
+					onClick: () => setOpen(t),
+					"data-tool": t.id,
+					"data-state": t.state,
+					children: [
+						/* @__PURE__ */ jsx("span", {
+							className: "lead soft",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ jsx(Icon, { name: toolIcon(t, x.connector_slug) })
+						}),
+						/* @__PURE__ */ jsxs("span", {
+							className: "t",
+							children: [/* @__PURE__ */ jsx("span", {
+								className: "t1",
+								children: /* @__PURE__ */ jsx("b", { children: t.label })
+							}), limit(t) && /* @__PURE__ */ jsx("span", {
+								className: "t2",
+								children: limit(t)
+							})]
+						}),
+						/* @__PURE__ */ jsx("span", {
+							className: "ypill tl-pill " + t.state,
+							children: toolStateWord(t.state)
+						}),
+						/* @__PURE__ */ jsx(Icon, {
+							name: "chevron",
+							className: "hchev"
+						})
+					]
+				}, t.id))
+			}),
+			open && /* @__PURE__ */ jsx(ToolDialog, {
+				title: open.label,
+				lede: `What all your agents may do on ${x.external_account_label}, new ones included. An agent you set apart on its page keeps its own.`,
+				state: open.state,
+				open: true,
+				busy: submit.busy,
+				error: submit.error,
+				onClose: close,
+				onSave: (next) => save(open, next),
+				children: limit(open) && /* @__PURE__ */ jsxs("div", {
+					className: "tl-limit",
+					"data-tool-limit": true,
+					children: [/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("b", { children: "Time limit" }), /* @__PURE__ */ jsx("small", { children: windowLine(x.search_window) })] }), /* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "b sm tint",
+						onClick: () => {
+							close();
+							onLimit();
+						},
+						"data-window-change": x.id,
+						children: "Change"
+					})]
+				})
+			})
+		]
+	});
+}
+var builtIn;
 var init_Connection = __esmMin((() => {
 	init_brand$2();
 	init_api();
@@ -21419,6 +21564,8 @@ var init_Connection = __esmMin((() => {
 	init_signIns();
 	init_People();
 	init_searchWindow();
+	init_tools();
+	builtIn = (tool) => tool.effect === "write" ? "ask" : "allowed";
 }));
 //#endregion
 //#region app/pages/Connections.tsx
@@ -26464,7 +26611,20 @@ function Card({ r, label, headline, connector, snapshot, error, permission, chil
 				tone: "error",
 				children: error
 			}) : /* @__PURE__ */ jsx(Loading, {}),
-			/* @__PURE__ */ jsx("div", {
+			"from" in permission ? permission.from && /* @__PURE__ */ jsxs("div", {
+				className: "rq-row",
+				"data-review-from": true,
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "rq-k",
+					children: "From"
+				}), /* @__PURE__ */ jsx("span", {
+					className: "rq-v",
+					children: /* @__PURE__ */ jsx("span", {
+						className: "rq-vt",
+						children: permission.from
+					})
+				})]
+			}) : /* @__PURE__ */ jsx("div", {
 				className: "rq-row",
 				"data-review-permission": true,
 				children: /* @__PURE__ */ jsxs(Link, {
@@ -26642,6 +26802,7 @@ function YoursCard({ review: r, onDone }) {
 	const ownerFirst = owner ? firstName(owner.display_name) : "";
 	const { snapshot, error, count, many, things } = useSnapshot(r, connector);
 	const whose = owner && !mine ? possessive(owner.display_name) : "your";
+	const because = r.asked_because ?? null;
 	const decide = (approve) => void submit.run(async () => {
 		const answer = await api("/v1/reviews/" + r.review_id, "POST", { approve });
 		inbox.settle(r.review_id);
@@ -26671,7 +26832,7 @@ function YoursCard({ review: r, onDone }) {
 						/* @__PURE__ */ jsx("b", { children: possessive(owner.display_name) }),
 						" ",
 						thingOf(connector)
-					] }) : /* @__PURE__ */ jsxs(Fragment$1, { children: ["In your ", thingOf(connector)] }), ", from a permission you use"]
+					] }) : /* @__PURE__ */ jsxs(Fragment$1, { children: ["In your ", thingOf(connector)] }), !because && ", from a permission you use"]
 				}) },
 				why: r.purpose ? {
 					text: r.purpose,
@@ -26685,7 +26846,7 @@ function YoursCard({ review: r, onDone }) {
 				connector,
 				snapshot,
 				error,
-				permission: {
+				permission: because ? { from: because.account ?? "" } : {
 					to: paths$1.permission("in", r.grant_id),
 					text: templateName(setup, r.template)
 				},
@@ -26704,7 +26865,18 @@ function YoursCard({ review: r, onDone }) {
 			/* @__PURE__ */ jsxs("p", {
 				className: "rv-next",
 				"data-review-why": true,
-				children: [/* @__PURE__ */ jsx(Icon, { name: "status" }), /* @__PURE__ */ jsxs("span", { children: [
+				children: [/* @__PURE__ */ jsx(Icon, { name: "status" }), because ? /* @__PURE__ */ jsxs("span", { children: [
+					"Asked because ",
+					/* @__PURE__ */ jsx("b", { children: because.tool }),
+					" is set to Ask each time",
+					because.account ? ` on ${because.account}` : "",
+					".",
+					" ",
+					/* @__PURE__ */ jsx(Link, {
+						to: r.assistant_credential_id ? paths$1.assistant(r.assistant_credential_id) : paths$1.agents(),
+						children: "Change"
+					})
+				] }) : /* @__PURE__ */ jsxs("span", { children: [
 					mutation ? `Nothing runs until you confirm it.` : `Nothing reaches ${assistant} until you give it.`,
 					" You asked to confirm each time ",
 					assistant,
@@ -26720,8 +26892,8 @@ function YoursCard({ review: r, onDone }) {
 				r,
 				busy: submit.busy || !!leaving || !snapshot,
 				error: submit.error,
-				no: mutation ? "Don’t run" : "Don’t give",
-				yes: mutation ? "Confirm and run" : count ? `Give ${things}` : "Give these results",
+				no: because && mutation ? writeWords(connector, r.template, snapshot?.content)[0] : mutation ? "Don’t run" : "Don’t give",
+				yes: because && mutation ? because.tool : mutation ? "Confirm and run" : count ? `Give ${things}` : "Give these results",
 				onDecide: decide
 			})
 		]
@@ -34409,37 +34581,6 @@ function PermissionPage({ dir, id }) {
 							})
 						]
 					}),
-					dir === "in" && !ended && perm.self && /* @__PURE__ */ jsxs("section", {
-						className: "pg-sec pp-assist",
-						"aria-labelledby": "h-agents",
-						"data-perm-assistants": "own",
-						children: [/* @__PURE__ */ jsx("div", {
-							className: "hsh",
-							children: /* @__PURE__ */ jsx("h2", {
-								id: "h-agents",
-								children: "Your agents"
-							})
-						}), /* @__PURE__ */ jsxs("p", {
-							className: "pg-foot aa-foot",
-							children: [
-								"Which of your agents may use your ",
-								kindLower(g),
-								" is set on each agent’s page, account by account, for this and every other permission of yours. ",
-								/* @__PURE__ */ jsx(Link, {
-									to: paths$1.agents(),
-									children: "Agents"
-								})
-							]
-						})]
-					}),
-					dir === "in" && !ended && !perm.self && /* @__PURE__ */ jsx(YourAssistants, {
-						grantId: g.grant_id,
-						owner: first,
-						thing: kindLower(g),
-						assistants,
-						brands: new Map((credentials.data ?? []).map((c) => [c.id, brandOfAgent(c)])),
-						loading: terms.loading && !terms.data
-					}),
 					/* @__PURE__ */ jsxs("section", {
 						className: "pg-sec",
 						children: [
@@ -34506,146 +34647,6 @@ function PermissionPage({ dir, id }) {
 		]
 	});
 }
-/** "Used it today", "Used it Monday", "Never used": the same words as Home and Agents. */
-function usedIt(at) {
-	if (!at) return "Never used";
-	const d = new Date(at);
-	const now = /* @__PURE__ */ new Date();
-	if (sameDay$1(d, now)) return "Used it today";
-	if (sameDay$1(d, /* @__PURE__ */ new Date(now.getTime() - 864e5))) return "Used it yesterday";
-	if (now.getTime() - d.getTime() < 5184e5) return "Used it " + longWeekday(d);
-	return "Used it " + day$1(d);
-}
-/** What each choice means here, in one plain line. */
-function whyOf(state, owner) {
-	if (state === "allowed") return "Uses it straight away.";
-	if (state === "ask") return "You see what it would get and confirm each time.";
-	if (state === "blocked") return owner ? `Its uses are stopped. ${owner} isn’t told or asked again.` : "Its uses are stopped until you allow it here again.";
-	return "";
-}
-/**
-* Your agents on someone else's permission: each one Allowed, Ask me or
-* Blocked, saved at once. Since D187 the choice is set on the person and
-* kind of data, so it covers every permission of it they give you, now and
-* later (the older `PUT /v1/grants/{id}/assistants/{credential}` sets that).
-*/
-function YourAssistants({ grantId, owner, thing, assistants, brands, loading }) {
-	const { changed } = useSession();
-	const toast = useToast();
-	const submit = useSubmit();
-	const [list, setList] = useState(assistants);
-	const [saving, setSaving] = useState("");
-	useEffect(() => setList(assistants), [assistants]);
-	const choose = (a, state) => {
-		const name = assistantName(a);
-		setSaving(a.credential_id);
-		submit.run(async () => {
-			const g = await api(`/v1/grants/${encodeURIComponent(grantId)}/assistants/${encodeURIComponent(a.credential_id)}`, "PUT", { state });
-			setList(g.assistants ?? (list ?? []).map((x) => x.credential_id === a.credential_id ? {
-				...x,
-				state
-			} : x));
-			toast(state === "allowed" ? `${name} uses it straight away.` : state === "ask" ? `${name} waits for you each time.` : `${name} is blocked from this.`);
-			changed();
-		}).finally(() => setSaving(""));
-	};
-	return /* @__PURE__ */ jsxs("section", {
-		className: "pg-sec pp-assist",
-		"aria-labelledby": "h-agents",
-		"data-perm-assistants": true,
-		children: [
-			/* @__PURE__ */ jsx("div", {
-				className: "hsh",
-				children: /* @__PURE__ */ jsxs("h2", {
-					id: "h-agents",
-					children: ["Your agents ", list && list.length > 0 && /* @__PURE__ */ jsx("span", {
-						className: "c",
-						children: num(list.length)
-					})]
-				})
-			}),
-			/* @__PURE__ */ jsx(FormError, { error: submit.error }),
-			list === null ? loading ? /* @__PURE__ */ jsx(Loading, {}) : /* @__PURE__ */ jsx("p", {
-				className: "pp-none",
-				children: "Couldn’t load your agents. Refresh to try again."
-			}) : list.length ? /* @__PURE__ */ jsx("div", {
-				className: "slist hcard",
-				children: list.map((a) => {
-					const name = assistantName(a);
-					const known = CHOICES.some((c) => c.state === a.state);
-					return /* @__PURE__ */ jsxs("div", {
-						className: "hrow pg-agent",
-						"data-state": a.state,
-						"aria-busy": saving === a.credential_id || void 0,
-						"data-perm-assistant": a.credential_id,
-						children: [
-							/* @__PURE__ */ jsx("span", {
-								className: "face",
-								children: /* @__PURE__ */ jsx(AgentFace, {
-									brand: brands.get(a.credential_id) ?? brandOfClient(a.client_id),
-									color: colorFor(a.credential_id)
-								})
-							}),
-							/* @__PURE__ */ jsxs("span", {
-								className: "t",
-								children: [/* @__PURE__ */ jsx("span", {
-									className: "t1",
-									children: /* @__PURE__ */ jsx("b", { children: name })
-								}), /* @__PURE__ */ jsx("span", {
-									className: "t2",
-									title: whyOf(a.state, owner),
-									children: usedIt(a.last_used_at)
-								})]
-							}),
-							known ? /* @__PURE__ */ jsxs("label", {
-								className: "pg-state " + a.state,
-								children: [
-									/* @__PURE__ */ jsxs("span", {
-										className: "sr-only",
-										children: [
-											"Whether ",
-											name,
-											" may use this"
-										]
-									}),
-									/* @__PURE__ */ jsx("select", {
-										value: a.state,
-										disabled: submit.busy,
-										onChange: (e) => choose(a, e.target.value),
-										children: CHOICES.map((c) => /* @__PURE__ */ jsx("option", {
-											value: c.state,
-											children: c.state === "ask" ? "Ask me first" : c.title
-										}, c.state))
-									}),
-									/* @__PURE__ */ jsx(Icon, { name: "chevron" })
-								]
-							}) : /* @__PURE__ */ jsx("span", {
-								className: "ypill",
-								children: a.state.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase())
-							})
-						]
-					}, a.credential_id);
-				})
-			}) : /* @__PURE__ */ jsx("p", {
-				className: "pp-none",
-				children: "No agent is connected yet."
-			}),
-			/* @__PURE__ */ jsxs("p", {
-				className: "pg-foot aa-foot",
-				children: [
-					"For everything ",
-					owner || "they",
-					" share",
-					owner ? "s" : "",
-					" with you of their ",
-					thing,
-					", now and later. An agent you connect later starts as Allowed."
-				]
-			})
-		]
-	});
-}
-var kindLower;
 var init_Permission = __esmMin((() => {
 	init_agentMark();
 	init_api();
@@ -34670,7 +34671,6 @@ var init_Permission = __esmMin((() => {
 	init_PermLayout();
 	init_Head();
 	init_rows();
-	kindLower = (g) => thingOf(g.connector);
 }));
 //#endregion
 //#region start/routes/_workspace/shared.permissions.$id.tsx?tsr-split=component
@@ -34820,13 +34820,15 @@ function AssistantPage({ id }) {
 		const [credentials, held] = await Promise.all([api("/v1/credentials"), cachedDirection("in", version)]);
 		const credential = credentials.find((c) => c.id === id);
 		const live = !!credential && !credential.revoked_at && !(credential.expires_at && new Date(credential.expires_at) < /* @__PURE__ */ new Date());
-		const [subscriptions, access] = credential && live && hasAccountAccess(credential) ? await Promise.all([api(`/v1/credentials/${encodeURIComponent(id)}/subscriptions`, "GET", void 0, { expected: [404, 405] }).catch(() => []), api(`/v1/credentials/${encodeURIComponent(id)}/data-access`, "GET", void 0, { expected: [404, 405] }).then(dataAccess).catch(() => null)]) : [[], null];
+		const signedIn = credential && live && hasAccountAccess(credential);
+		const [subscriptions, tools] = signedIn ? await Promise.all([api(`/v1/credentials/${encodeURIComponent(id)}/subscriptions`, "GET", void 0, { expected: [404, 405] }).catch(() => []), api(`/v1/credentials/${encodeURIComponent(id)}/tools`, "GET", void 0, { expected: [404, 405] }).then((x) => Array.isArray(x?.accounts) ? x : null).catch(() => null)]) : [[], null];
 		return {
 			credential,
 			live,
 			held,
 			subscriptions,
-			access
+			tools,
+			access: signedIn && !tools ? await api(`/v1/credentials/${encodeURIComponent(id)}/data-access`, "GET", void 0, { expected: [404, 405] }).then(dataAccess).catch(() => null) : null
 		};
 	}, [id]);
 	const [disconnecting, setDisconnecting] = useState(false);
@@ -34892,15 +34894,14 @@ function AssistantPage({ id }) {
 							})]
 						})]
 					}),
-					/* @__PURE__ */ jsxs("p", {
+					/* @__PURE__ */ jsx("p", {
 						className: "aa-lede",
-						children: [
-							name,
-							" can use what you can, unless you change it here.",
-							d.access ? " Each choice covers every permission of it, now and later." : " A new permission starts as Allowed."
-						]
+						children: d.tools ? `${name} follows each connector’s defaults unless you change it here.` : `${name} can use what you can, unless you change it here.` + (d.access ? " Each choice covers every permission of it, now and later." : " A new permission starts as Allowed.")
 					}),
-					d.access ? /* @__PURE__ */ jsx(AccessSections, {
+					d.tools ? /* @__PURE__ */ jsx(ToolSections, {
+						tools: d.tools,
+						credential: c
+					}) : d.access ? /* @__PURE__ */ jsx(AccessSections, {
 						access: d.access,
 						credential: c
 					}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("section", {
@@ -35029,6 +35030,141 @@ function AssistantPage({ id }) {
 function kindWord(kind, fallback) {
 	const known = kindOf$3(kind);
 	return known === "other" ? fallback : kindName$1[known];
+}
+/**
+* The agent's page on a server with D263: one section per account
+* ("Google · kai@example.com"), each kind of data inside with a row per
+* tool. Every menu saves at once.
+*/
+function ToolSections({ tools, credential }) {
+	const name = assistantName(credential);
+	if (!tools.accounts.length) return /* @__PURE__ */ jsxs("p", {
+		className: "none",
+		children: [
+			"No account connected yet. Once you connect one, you can choose here what ",
+			name,
+			" may do with it."
+		]
+	});
+	return /* @__PURE__ */ jsx(Fragment$1, { children: tools.accounts.map((a) => {
+		const key = a.provider + " " + a.account;
+		return /* @__PURE__ */ jsxs("section", {
+			"aria-label": `${a.provider} · ${a.account}`,
+			"data-agent-account": a.account,
+			children: [/* @__PURE__ */ jsx("div", {
+				className: "hsh",
+				children: /* @__PURE__ */ jsxs("h2", {
+					className: "tl-acct",
+					children: [
+						a.provider,
+						" ",
+						/* @__PURE__ */ jsxs("span", { children: ["· ", a.account] })
+					]
+				})
+			}), a.kinds.map((k) => /* @__PURE__ */ jsxs("div", {
+				className: "tl-kind",
+				"data-agent-kind": k.kind,
+				children: [/* @__PURE__ */ jsx("h3", { children: kindWord(k.kind, k.kind_name) }), /* @__PURE__ */ jsx("div", {
+					className: "slist hcard aa-access tl-list",
+					children: k.tools.map((t) => /* @__PURE__ */ jsx(ToolRow, {
+						tool: t,
+						kind: k,
+						account: a.account,
+						credential
+					}, t.id))
+				})]
+			}, k.connection_id))]
+		}, key);
+	}) });
+}
+/**
+* One tool as this agent has it: grey while it follows the setting for all
+* your agents, a pill marked Override where it has its own. Choosing what
+* all your agents get takes its own setting off.
+*/
+function ToolRow({ tool, kind, account, credential }) {
+	const { changed } = useSession();
+	const toast = useToast();
+	const submit = useSubmit();
+	const name = assistantName(credential);
+	const [now, setNow] = useState(tool);
+	const choose = (next) => {
+		const before = now;
+		setNow({
+			...now,
+			state: next,
+			override: next !== now.default_state
+		});
+		submit.run(async () => {
+			const fresh = (await api(`/v1/credentials/${encodeURIComponent(credential.id)}/tools/${encodeURIComponent(kind.connection_id)}/${encodeURIComponent(tool.id)}`, "PUT", { state: next === now.default_state ? null : next }))?.tools?.find((x) => x.id === tool.id);
+			if (fresh) setNow(fresh);
+			toast(`${tool.label} on ${account}: ${toolStateWord(next)} for ${name}.`);
+			changed();
+		}).then((ok) => {
+			if (ok === false) setNow(before);
+		});
+	};
+	const known = TOOL_STATES.some((x) => x.state === now.state);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "hrow",
+		"data-agent-tool": tool.id,
+		"data-state": now.state,
+		"data-override": now.override || void 0,
+		"aria-busy": submit.busy || void 0,
+		children: [
+			/* @__PURE__ */ jsx("span", {
+				className: "lead soft",
+				"aria-hidden": "true",
+				children: /* @__PURE__ */ jsx(Icon, { name: toolIcon(tool, kind.connector_slug) })
+			}),
+			/* @__PURE__ */ jsxs("span", {
+				className: "t",
+				children: [
+					/* @__PURE__ */ jsx("span", {
+						className: "t1",
+						children: /* @__PURE__ */ jsx("b", { children: tool.label })
+					}),
+					now.override && /* @__PURE__ */ jsx("span", {
+						className: "t2",
+						children: "Override"
+					}),
+					submit.error && /* @__PURE__ */ jsx("span", {
+						className: "t2 err",
+						children: submit.error
+					})
+				]
+			}),
+			known ? /* @__PURE__ */ jsxs("label", {
+				className: "pg-state tl-state" + (now.override ? " override" : ""),
+				children: [
+					/* @__PURE__ */ jsxs("span", {
+						className: "sr-only",
+						children: [
+							"What ",
+							name,
+							" may do: ",
+							tool.label,
+							" on ",
+							account
+						]
+					}),
+					/* @__PURE__ */ jsx("select", {
+						value: now.state,
+						disabled: submit.busy,
+						onChange: (e) => choose(e.target.value),
+						children: TOOL_STATES.map((x) => /* @__PURE__ */ jsx("option", {
+							value: x.state,
+							children: x.title
+						}, x.state))
+					}),
+					/* @__PURE__ */ jsx(Icon, { name: "chevron" })
+				]
+			}) : /* @__PURE__ */ jsx("span", {
+				className: "ypill",
+				children: toolStateWord(now.state)
+			})
+		]
+	});
 }
 /**
 * The agent's page on a server with D187: Your own data, one row per kind of
@@ -35528,6 +35664,7 @@ var init_Assistant = __esmMin((() => {
 	init_Scope();
 	init_Search();
 	init_SupportDetails();
+	init_tools();
 	init_assistants();
 	init_model();
 	init_rows$1();

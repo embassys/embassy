@@ -2,7 +2,7 @@
 // against the types generated from it (`@embassys/contracts`) in contract.ts,
 // so a field the contract drops or changes fails `tsc`; the rest are the
 // server's own answers.
-import type { Brand } from "@embassys/contracts";
+import type { Brand, ToolOut } from "@embassys/contracts";
 import { servedBy, type Catalog } from "./catalog";
 
 export interface UserBrief {
@@ -27,8 +27,6 @@ export interface Me {
   email: string;
   display_name: string;
   avatar_url: string | null;
-  /** Your own assistants wait for your approval, as other people's do (D150); absent on older servers. */
-  require_own_agent_approval?: boolean;
   /** `invited` for someone asked by email who has no account yet. */
   status?: string;
   /**
@@ -176,6 +174,12 @@ export interface Connection {
    * older server.
    */
   search_window?: SearchWindow | null;
+  /**
+   * Embassy's own (D263): each thing an agent can do with this kind of data
+   * on this account, with what all your agents get; missing from an older
+   * server.
+   */
+  tools?: ToolOut[];
 }
 
 /** What a time limit keeps to: when an email came, an event happens, a document changed or a task was added. */
@@ -642,6 +646,12 @@ export interface ReviewItem {
   assistant_client_id?: string | null;
   /** Whose data it is: the permission's owner (you, for your own data). */
   owner?: UserBrief | null;
+  /**
+   * Embassy's own (D263): on your own data, the tool set to Ask each time
+   * for this agent ("Send email") and the account it is on; null otherwise,
+   * missing from an older server.
+   */
+  asked_because?: { tool_id: string; tool: string; account: string | null } | null;
 }
 
 export interface ReviewSnapshot {

@@ -1090,27 +1090,13 @@ describe('the app at /app', () => {
     }
   });
 
-  test('asks before your own agents use your data once you tick it, where the server offers it', async () => {
-    const older = await open('/app/account', 'light');
-    try {
-      await older.page.getByRole('heading', { name: 'Your account', exact: true }).waitFor();
-      expect(await older.page.getByLabel('Ask before my agents use my data').count()).toBe(0);
-      expect(older.errors).toEqual([]);
-    } finally {
-      await older.close();
-    }
-    API['/v1/me'] = { ...ME, require_own_agent_approval: false };
+  test('has no switch for your own agents: each agent is set on its page, tool by tool (D263)', async () => {
     const app = await open('/app/account', 'light');
     try {
-      const tick = app.page.getByLabel('Ask before my agents use my data');
-      await tick.waitFor();
-      expect(await tick.isChecked()).toBe(false);
-      await tick.click();
-      await app.page.getByText('Your agents now ask you first.').waitFor();
-      expect(posted.at(-1)).toEqual({ path: '/v1/me', body: { require_own_agent_approval: true } });
+      await app.page.getByRole('heading', { name: 'Your account', exact: true }).waitFor();
+      expect(await app.page.getByLabel('Ask before my agents use my data').count()).toBe(0);
       expect(app.errors).toEqual([]);
     } finally {
-      API['/v1/me'] = ME;
       await app.close();
     }
   });
@@ -1155,6 +1141,70 @@ describe('the app at /app', () => {
     } finally {
       delete API['/v1/reviews'];
       delete API['/v1/reviews/rv1'];
+      await app.close();
+    }
+  });
+
+  test('confirms your own agent’s email, saying which tool asked and on which account (D263)', async () => {
+    const kai = people.kai;
+    API['/v1/reviews'] = [
+      {
+        review_id: 'rv2',
+        template: 'email.send@1',
+        effect: 'mutation',
+        expires_at: new Date(Date.now() + 3 * 3600_000).toISOString(),
+        grant_id: 'g2',
+        purpose: null,
+        requester: { id: 'u1', handle: 'olive', display_name: 'Olive Owner' },
+        account: kai.email,
+        connector_slug: 'google_gmail',
+        yours: true,
+        assistant: 'Claude',
+        assistant_credential_id: 'c1',
+        assistant_client_id: 'claude',
+        owner: { id: 'u1', handle: 'olive', display_name: 'Olive Owner' },
+        asked_because: { tool_id: 'email.send', tool: 'Send email', account: kai.email },
+      },
+    ];
+    API['/v1/reviews/rv2'] = {
+      review_id: 'rv2',
+      template: 'email.send@1',
+      effect: 'mutation',
+      status: 'pending',
+      expires_at: new Date(Date.now() + 3 * 3600_000).toISOString(),
+      content: { to: [people.noor.email], subject: 'Lunch', body: 'See you at one.' },
+      bindings: {},
+      account: kai.email,
+      attachment_download: false,
+      deferred_details: null,
+    };
+    const app = await open('/app/reviews/rv2', 'light');
+    try {
+      const why = app.page.locator('[data-review-why]');
+      await why.waitFor({ timeout: 10_000 });
+      expect(await why.innerText()).toContain(
+        `Asked because Send email is set to Ask each time on ${kai.email}.`,
+      );
+      expect(await why.getByRole('link', { name: 'Change' }).getAttribute('href')).toContain(
+        '/app/connections/assistants/c1',
+      );
+      await app.page.getByRole('button', { name: 'Don’t send' }).waitFor();
+      // Its own permission is bookkeeping: the account it is from shows instead.
+      expect(await app.page.locator('[data-review-from]').innerText()).toContain(kai.email);
+      expect(await app.page.locator('[data-review-permission]').count()).toBe(0);
+      if (process.env.EMBASSY_SCREENSHOTS)
+        await app.page.screenshot({
+          path: `${process.env.EMBASSY_SCREENSHOTS}/send-confirm.png`,
+          fullPage: true,
+        });
+      await app.page.getByRole('button', { name: 'Send email', exact: true }).click();
+      await expect
+        .poll(() => posted.at(-1))
+        .toEqual({ path: '/v1/reviews/rv2', body: { approve: true } });
+      expect(app.errors).toEqual([]);
+    } finally {
+      delete API['/v1/reviews'];
+      delete API['/v1/reviews/rv2'];
       await app.close();
     }
   });
@@ -1513,6 +1563,238 @@ describe('the app at /app', () => {
       }
     } finally {
       delete API['/v1/credentials/c1/data-access'];
+    }
+  });
+
+  test('sets each tool for all your agents on a connector, then one agent apart on its page (D263)', async () => {
+    const google = (slug: string, kind: string, name: string) => ({
+      slug,
+      kind,
+      provider: 'google',
+      display_name: name,
+      availability: 'available',
+      platforms: ['web'],
+      connect: 'oauth' as const,
+    });
+    const connectors = [
+      google('google_gmail', 'email', 'Gmail'),
+      google('google_calendar', 'calendar', 'Google Calendar'),
+    ];
+    const tool = (id: string, label: string, effect: 'read' | 'write', state: string) => ({
+      id,
+      label,
+      effect,
+      state,
+      default: state === (effect === 'write' ? 'ask' : 'allowed'),
+    });
+    const setup = API['/app/api/setup'];
+    API['/app/api/setup'] = {
+      ...(setup as object),
+      connectors: connectors.map((c) => ({ ...c, backend: 'composio.sessions' })),
+      definitions: { version: '1', kinds: [], capabilities: [], connectors, contracts: {} },
+    };
+    const account = (id: string, slug: string, name: string) => ({
+      id,
+      connector_slug: slug,
+      connector_display_name: name,
+      external_account_label: people.kai.email,
+      status: 'connected',
+      created_at: '2026-10-01T00:00:00Z',
+    });
+    API['/v1/connections'] = [
+      {
+        ...account('k-mail', 'google_gmail', 'Gmail'),
+        search_window: {
+          from: '-P6M',
+          to: null,
+          from_date: '2026-05-30',
+          to_date: null,
+          field: 'received',
+        },
+        tools: [
+          tool('email.read', 'Read emails', 'read', 'allowed'),
+          tool('email.send', 'Send email', 'write', 'ask'),
+        ],
+      },
+      {
+        ...account('k-cal', 'google_calendar', 'Google Calendar'),
+        tools: [
+          tool('calendar.events', 'See busy times', 'read', 'allowed'),
+          tool('calendar.events:details', 'Read event details', 'read', 'allowed'),
+          tool('calendar.create', 'Create event', 'write', 'ask'),
+        ],
+      },
+    ];
+    const agentTool = (
+      id: string,
+      label: string,
+      effect: 'read' | 'write',
+      state: string,
+      defaultState: string,
+    ) => ({
+      id,
+      label,
+      effect,
+      state,
+      default_state: defaultState,
+      override: state !== defaultState,
+    });
+    API['/v1/credentials/c1/tools'] = {
+      accounts: [
+        {
+          account: people.kai.email,
+          provider: 'Google',
+          kinds: [
+            {
+              connection_id: 'k-mail',
+              kind: 'email',
+              kind_name: 'Email',
+              connector_slug: 'google_gmail',
+              tools: [
+                agentTool('email.read', 'Read emails', 'read', 'allowed', 'allowed'),
+                agentTool('email.send', 'Send email', 'write', 'ask', 'ask'),
+              ],
+            },
+            {
+              connection_id: 'k-cal',
+              kind: 'calendar',
+              kind_name: 'Calendar',
+              connector_slug: 'google_calendar',
+              tools: [
+                agentTool('calendar.events', 'See busy times', 'read', 'allowed', 'allowed'),
+                agentTool(
+                  'calendar.events:details',
+                  'Read event details',
+                  'read',
+                  'ask',
+                  'allowed',
+                ),
+                agentTool('calendar.create', 'Create event', 'write', 'ask', 'ask'),
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const shot = process.env.EMBASSY_SCREENSHOTS;
+    try {
+      for (const width of [1280, 375]) {
+        const app = await open('/app/connections/accounts/k-mail', 'light', false, width);
+        try {
+          const rows = app.page.locator('[data-tool]');
+          await rows.first().waitFor({ timeout: 10_000 });
+          // Each kind of data on the account with its tools, a read's time limit on its row.
+          expect(await rows.count()).toBe(5);
+          expect(await app.page.locator('[data-tools="k-mail"] h2').innerText()).toBe('Email');
+          const read = app.page.locator('[data-tool="email.read"]');
+          expect(await read.innerText()).toContain('Last 6 months');
+          expect(await read.innerText()).toContain('Allowed');
+          expect(await app.page.locator('[data-tool="email.send"]').innerText()).toContain(
+            'Ask each time',
+          );
+          await app.page.getByText('Defaults for all your agents, including new ones.').waitFor();
+          // What it gives and the time limit have no sections of their own any more.
+          expect(
+            await app.page.locator('[data-account-services], [data-account-windows]').count(),
+          ).toBe(0);
+          if (shot)
+            await app.page.screenshot({
+              path: `${shot}/connector-tools-${width}.png`,
+              fullPage: true,
+            });
+          if (width === 1280) {
+            // The time limit is changed from a read's choice.
+            await read.click();
+            const dialog = app.page.getByRole('dialog');
+            await dialog
+              .locator('[data-tool-limit]')
+              .getByText('Emails received in the last 6 months')
+              .waitFor();
+            await dialog.getByRole('button', { name: 'Cancel' }).click();
+            // Blocked for all your agents; back to a write's own default sends no setting.
+            await app.page.locator('[data-tool="email.send"]').click();
+            await app.page.getByRole('dialog').getByLabel('Blocked').check();
+            await app.page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+            await expect
+              .poll(
+                () =>
+                  posted.find((p) => p.path === '/v1/connections/k-mail/tools/email.send')?.body,
+              )
+              .toEqual({ state: 'blocked' });
+            await app.page.getByText('Send email: Blocked for all your agents.').waitFor();
+            await app.page.locator('[data-tool="calendar.create"]').click();
+            await app.page.getByRole('dialog').getByLabel('Allowed').check();
+            await app.page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+            await expect
+              .poll(
+                () =>
+                  posted.find((p) => p.path === '/v1/connections/k-cal/tools/calendar.create')
+                    ?.body,
+              )
+              .toEqual({ state: 'allowed' });
+          }
+          expect(app.errors).toEqual([]);
+        } finally {
+          await app.close();
+        }
+        const agent = await open('/app/connections/assistants/c1', 'light', false, width);
+        try {
+          const rows = agent.page.locator('[data-agent-tool]');
+          await rows.first().waitFor({ timeout: 10_000 });
+          // One section per account, its kinds of data inside, and no Shared with you.
+          expect(await agent.page.locator('[data-agent-account] h2').innerText()).toBe(
+            `Google · ${people.kai.email}`,
+          );
+          expect(await agent.page.locator('[data-agent-kind] h3').allInnerTexts()).toEqual([
+            'Email',
+            'Calendar',
+          ]);
+          expect(await rows.count()).toBe(5);
+          expect(await agent.page.locator('[data-assistant-limits]').count()).toBe(0);
+          // Its own setting is a pill marked Override; the rest follow the connector.
+          const details = agent.page.locator('[data-agent-tool="calendar.events:details"]');
+          expect(await details.innerText()).toContain('Override');
+          expect(await details.locator('.pg-state.override').count()).toBe(1);
+          expect(await agent.page.locator('.pg-state.override').count()).toBe(1);
+          if (shot)
+            await agent.page.screenshot({
+              path: `${shot}/agent-tools-${width}.png`,
+              fullPage: true,
+            });
+          if (width === 1280) {
+            const from = posted.length;
+            await agent.page
+              .getByLabel(`What Claude may do: Send email on ${people.kai.email}`)
+              .selectOption('blocked');
+            await expect
+              .poll(
+                () =>
+                  posted.find((p) => p.path === '/v1/credentials/c1/tools/k-mail/email.send')?.body,
+              )
+              .toEqual({ state: 'blocked' });
+            // Choosing what all your agents get takes its own setting off.
+            await agent.page
+              .getByLabel(`What Claude may do: Read event details on ${people.kai.email}`)
+              .selectOption('allowed');
+            await expect
+              .poll(
+                () =>
+                  posted.find(
+                    (p) => p.path === '/v1/credentials/c1/tools/k-cal/calendar.events%3Adetails',
+                  )?.body,
+              )
+              .toEqual({ state: null });
+            expect(posted.slice(from).some((p) => p.path.includes('/data-access/'))).toBe(false);
+          }
+          expect(agent.errors).toEqual([]);
+        } finally {
+          await agent.close();
+        }
+      }
+    } finally {
+      API['/app/api/setup'] = setup;
+      delete API['/v1/connections'];
+      delete API['/v1/credentials/c1/tools'];
     }
   });
 

@@ -6,7 +6,7 @@
  * (`get_attachment_download`'s `download_url`).
  */
 import type { PreviewLine } from '@embassys/connector-sdk';
-import { AccessError, type Person } from '@embassys/core';
+import { AccessError, requestInput, toolFor, type Person } from '@embassys/core';
 import { parseId, type Action, type Execution, type Id, type Permission } from '@embassys/storage';
 import * as z from 'zod';
 import { ApiError, apiError, decodeCursor, encodeCursor, pageHeaders, pageLimit } from '../api.ts';
@@ -299,6 +299,12 @@ export const reviewRoutes: RouteModule = (app, s) => {
         ]);
         const yours = row.holderId === userId;
         const { account, connector } = await reviewWhere(s, userId, permission!, null);
+        // On your own data it waits because its tool is Ask each time for this agent (D263).
+        const capability = s.registry.capabilities().get(row.capability);
+        const tool =
+          yours && row.ownerId === userId && capability
+            ? toolFor(capability, requestInput(capability, permission!.terms))
+            : null;
         return {
           review_id: item.id,
           template: contract.namesIn(row.capability, null, termsInput(permission!.terms))
@@ -319,6 +325,8 @@ export const reviewRoutes: RouteModule = (app, s) => {
             ? assistantMaker(row.clientId, redirects, requester?.username ?? null)
             : null,
           owner: brief(owner),
+          // Embassy's own: the tool set to Ask each time, and the account it is on.
+          asked_because: tool ? { tool_id: tool.id, tool: tool.label, account } : null,
         };
       }),
     );

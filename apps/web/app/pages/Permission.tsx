@@ -1,21 +1,22 @@
 // One permission on its own page (D170, D188): the kind's tile and title
 // ("Noor's email") and why they asked, in two lines; then one card with what
 // they can do, which data, who it is with, how long, what it includes, the
-// accounts and whether results wait for approval; then your agents, its
-// recent use and ending it.
-import { AgentFace, brandOfAgent, brandOfClient, type AgentBrand } from "../ui/agentMark";
-import { useEffect, useState } from "react";
+// accounts and whether results wait for approval; then its recent use and
+// ending it. Your agents are set on their own pages, on your own accounts
+// only: what someone shares with you has no agent settings (D263).
+import { brandOfAgent } from "../ui/agentMark";
+import { useState } from "react";
 import { api } from "../api";
-import { capital, DAY, day, fieldLabel, firstName, kindIcon, num, possessive, sameDay, templateSlug, when } from "../format";
-import { assistantName, busyOnly, docChangeLine, isDocWrite, ownerChoosesEnd, longWeekday } from "../plain";
-import type { AgentAccessState, AssistantOnPermission, Credential, Grant, SearchRow, SearchWords } from "../types";
+import { capital, DAY, day, fieldLabel, firstName, kindIcon, possessive, templateSlug, when } from "../format";
+import { assistantName, busyOnly, docChangeLine, isDocWrite, ownerChoosesEnd } from "../plain";
+import type { Credential, Grant, SearchRow, SearchWords } from "../types";
 import { Link, navigate, paths } from "../router";
 import { useLoad, useReady, useSession } from "../session";
-import { Avatar, colorFor, FormError, Loading, Notice, useSubmit, useToast } from "../ui/bits";
+import { Avatar, Loading, Notice } from "../ui/bits";
 import { AccountsLine } from "../ui/entities";
 import { Icon } from "../ui/icons";
 import { PermissionAccounts, usableAccounts } from "./accounts";
-import { CHOICES, thingOf } from "./assistants";
+import { thingOf } from "./assistants";
 import { EndAccess, endTarget, type EndTarget } from "./dialogs";
 import { cachedDirection, endedText, endsWithin, loadPerm, type Dir, type Perm } from "./model";
 import { Back } from "./Person";
@@ -349,21 +350,6 @@ export function PermissionPage({ dir, id }: { dir: Dir; id: string }) {
           </div>
         </section>
 
-        {dir === "in" && !ended && perm.self && (
-          // Your own agents are set on your own data per account and kind of data (D187), on each agent's page.
-          <section className="pg-sec pp-assist" aria-labelledby="h-agents" data-perm-assistants="own">
-            <div className="hsh">
-              <h2 id="h-agents">Your agents</h2>
-            </div>
-            <p className="pg-foot aa-foot">
-              Which of your agents may use your {kindLower(g)} is set on each agent’s page, account by account, for this and every other permission of yours. <Link to={paths.agents()}>Agents</Link>
-            </p>
-          </section>
-        )}
-        {dir === "in" && !ended && !perm.self && (
-          <YourAssistants grantId={g.grant_id} owner={first} thing={kindLower(g)} assistants={assistants} brands={new Map((credentials.data ?? []).map((c) => [c.id, brandOfAgent(c)] as const))} loading={terms.loading && !terms.data} />
-        )}
-
         <section className="pg-sec">
           <div className="hsh">
             <h2>{dir === "out" && !perm.self ? `${possessive(first)} recent use` : "Recent use"}</h2>
@@ -403,124 +389,4 @@ export function PermissionPage({ dir, id }: { dir: Dir; id: string }) {
   );
 }
 
-/** "Used it today", "Used it Monday", "Never used": the same words as Home and Agents. */
-function usedIt(at: string | null | undefined) {
-  if (!at) return "Never used";
-  const d = new Date(at);
-  const now = new Date();
-  if (sameDay(d, now)) return "Used it today";
-  if (sameDay(d, new Date(now.getTime() - DAY))) return "Used it yesterday";
-  if (now.getTime() - d.getTime() < 6 * DAY) return "Used it " + longWeekday(d);
-  return "Used it " + day(d);
-}
 
-/** What each choice means here, in one plain line. */
-function whyOf(state: string, owner: string) {
-  if (state === "allowed") return "Uses it straight away.";
-  if (state === "ask") return "You see what it would get and confirm each time.";
-  if (state === "blocked") return owner ? `Its uses are stopped. ${owner} isn’t told or asked again.` : "Its uses are stopped until you allow it here again.";
-  return "";
-}
-
-/** "calendar", "email", "documents": what a permission holds, after "your" or a name. */
-const kindLower = (g: { connector: string }) => thingOf(g.connector);
-
-/**
- * Your agents on someone else's permission: each one Allowed, Ask me or
- * Blocked, saved at once. Since D187 the choice is set on the person and
- * kind of data, so it covers every permission of it they give you, now and
- * later (the older `PUT /v1/grants/{id}/assistants/{credential}` sets that).
- */
-function YourAssistants({
-  grantId,
-  owner,
-  thing,
-  assistants,
-  brands,
-  loading,
-}: {
-  grantId: string;
-  owner: string;
-  thing: string;
-  assistants: AssistantOnPermission[] | null;
-  /** Your agents' brands by credential ID, from their makers (D257). */
-  brands: Map<string, AgentBrand | null>;
-  loading: boolean;
-}) {
-  const { changed } = useSession();
-  const toast = useToast();
-  const submit = useSubmit();
-  const [list, setList] = useState(assistants);
-  const [saving, setSaving] = useState("");
-  useEffect(() => setList(assistants), [assistants]);
-  const choose = (a: AssistantOnPermission, state: AgentAccessState) => {
-    const name = assistantName(a);
-    setSaving(a.credential_id);
-    void submit
-      .run(async () => {
-        const g = await api<Grant>(`/v1/grants/${encodeURIComponent(grantId)}/assistants/${encodeURIComponent(a.credential_id)}`, "PUT", { state });
-        setList(g.assistants ?? (list ?? []).map((x) => (x.credential_id === a.credential_id ? { ...x, state } : x)));
-        toast(state === "allowed" ? `${name} uses it straight away.` : state === "ask" ? `${name} waits for you each time.` : `${name} is blocked from this.`);
-        // Markers on People, the account's page and the agent's page follow.
-        changed();
-      })
-      .finally(() => setSaving(""));
-  };
-  return (
-    <section className="pg-sec pp-assist" aria-labelledby="h-agents" data-perm-assistants>
-      <div className="hsh">
-        <h2 id="h-agents">
-          Your agents {list && list.length > 0 && <span className="c">{num(list.length)}</span>}
-        </h2>
-      </div>
-      <FormError error={submit.error} />
-      {list === null ? (
-        loading ? <Loading /> : <p className="pp-none">Couldn’t load your agents. Refresh to try again.</p>
-      ) : list.length ? (
-        <div className="slist hcard">
-          {list.map((a) => {
-            const name = assistantName(a);
-            const known = CHOICES.some((c) => c.state === a.state);
-            return (
-              <div className="hrow pg-agent" key={a.credential_id} data-state={a.state} aria-busy={saving === a.credential_id || undefined} data-perm-assistant={a.credential_id}>
-                <span className="face">
-                  <AgentFace brand={brands.get(a.credential_id) ?? brandOfClient(a.client_id)} color={colorFor(a.credential_id)} />
-                </span>
-                <span className="t">
-                  <span className="t1">
-                    <b>{name}</b>
-                  </span>
-                  <span className="t2" title={whyOf(a.state, owner)}>
-                    {usedIt(a.last_used_at)}
-                  </span>
-                </span>
-                {known ? (
-                  // A native menu: a sheet on phones, a list on computers.
-                  <label className={"pg-state " + a.state}>
-                    <span className="sr-only">Whether {name} may use this</span>
-                    <select value={a.state} disabled={submit.busy} onChange={(e) => choose(a, e.target.value as AgentAccessState)}>
-                      {CHOICES.map((c) => (
-                        <option key={c.state} value={c.state}>
-                          {c.state === "ask" ? "Ask me first" : c.title}
-                        </option>
-                      ))}
-                    </select>
-                    <Icon name="chevron" />
-                  </label>
-                ) : (
-                  // A setting this build does not know: shown as the service says it, never as another choice.
-                  <span className="ypill">{a.state.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase())}</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="pp-none">No agent is connected yet.</p>
-      )}
-      <p className="pg-foot aa-foot">
-        For everything {owner || "they"} share{owner ? "s" : ""} with you of their {thing}, now and later. An agent you connect later starts as Allowed.
-      </p>
-    </section>
-  );
-}

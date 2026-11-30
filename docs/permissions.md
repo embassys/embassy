@@ -159,7 +159,7 @@ A connector stays unaware of people. Per capability it declares its `effect`, it
 
 - A read of one's own accounts that touches an account set to Ask each time waits as a whole, also for the Allowed accounts it reads; naming an Allowed account reads at once (D263).
 - A read set to Ask each time on an account whose results cannot be kept to be checked (no `keep`, not a phone) is refused `result_unavailable`, never run (D263).
-- The web app's and Envoy's apps' pages still show D187's per-kind settings, which set every tool of a kind; pages per tool are not built yet (D263).
+- The web app's pages are per tool (D263). Envoy's apps still show D187's per-kind settings, which set every tool of a kind, until their pages per tool are built.
 
 - Envoy's request-spam controls beyond a cap on pending requests per person are not carried over (D22 keeps business rate limits out); Envoy's own backlog lists the same gap.
 - Holding a call open for a minute has not been measured on each hosting provider.

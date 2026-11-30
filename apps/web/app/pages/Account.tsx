@@ -47,7 +47,6 @@ function Settings() {
       </header>
       <Profile onEdit={() => setOpen("name")} />
 
-      <OwnAgents />
 
       {!guest && (
         <section aria-labelledby="h-acc-share">
@@ -310,39 +309,6 @@ function ChooseUsername() {
       </form>
       <p className="note center">You can change your display name later. Your username is permanent.</p>
     </div>
-  );
-}
-
-/** Whether your own assistants' requests wait for your approval (D150); saved as soon as it changes. */
-function OwnAgents() {
-  const { me } = useReady();
-  const { reload } = useSession();
-  const toast = useToast();
-  const submit = useSubmit();
-  if (me.require_own_agent_approval === undefined) return null;
-  const change = (on: boolean) =>
-    void submit.run(async () => {
-      await api("/v1/me", "PATCH", { require_own_agent_approval: on });
-      toast(on ? "Your agents now ask you first." : "Your agents no longer ask you first.");
-      await reload();
-    });
-  return (
-    <section aria-labelledby="h-acc-agents">
-      <div className="hsh">
-        <h2 id="h-acc-agents">Your agents</h2>
-      </div>
-      <div className="slist hcard">
-        <label className="hrow switch">
-          <span className="t">
-            <span className="t1">Ask before my agents use my data</span>
-          </span>
-          <input type="checkbox" role="switch" name="require_own_agent_approval" checked={me.require_own_agent_approval} disabled={submit.busy} onChange={(e) => change(e.target.checked)} />
-          <i className="sw-ui" aria-hidden="true" />
-        </label>
-      </div>
-      <p className="note acc-note">Your agents ask you once before they first use something, like other people’s do. Permissions you already gave stay until you revoke them.</p>
-      <FormError error={submit.error} />
-    </section>
   );
 }
 

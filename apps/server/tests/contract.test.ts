@@ -75,6 +75,7 @@ const EMBASSY_FIELDS = [
   'outside_search_window',
   'asked_dates',
   'takes_questions',
+  'asked_because',
 ];
 
 /** A body without Embassy's own fields, at any depth. */
@@ -288,13 +289,16 @@ async function heldWrite(
     /** Held with a request that still waits, the first write approving runs. */
     pending?: boolean;
     purpose?: string;
+    /** The owner's own agent writing to their own calendar. */
+    own?: boolean;
   } = {},
 ): Promise<string> {
   const now = new Date();
+  const holderId = options.own ? ownerId : memberId;
   const { permission } = await harness.storage.system.permissions.request(
     {
       ownerId,
-      holderId: memberId,
+      holderId,
       capability: 'calendar.write',
       terms: { scope: { from: null, to: null } },
       termsKey: crypto.randomUUID(),
@@ -322,7 +326,7 @@ async function heldWrite(
     {
       permissionId: permission.id,
       ownerId,
-      holderId: memberId,
+      holderId,
       capability: 'calendar.write',
       key,
       sealed: await vault.seal(
@@ -3341,6 +3345,31 @@ describe("requests and grants refuse with the contract's codes", () => {
     expect((await body(await member.request(`/v1/grants/${id}`), 200)).assistants).toContainEqual(
       expect.objectContaining({ credential_id: credentialId, state: 'allowed' }),
     );
+  });
+
+  test('your own agent’s held write says which tool is Ask each time, on which account (D263)', async () => {
+    const write = await heldWrite({ own: true, holderCheck: true });
+    const list = (await body(await owner.request('/v1/reviews'), 200)) as unknown as Record<
+      string,
+      unknown
+    >[];
+    expectContract('GET /v1/reviews', 200, list);
+    const review = list.find((r) => r.review_id === write);
+    expect(review).toMatchObject({
+      yours: true,
+      asked_because: {
+        tool_id: 'calendar.write',
+        tool: expect.any(String),
+        account: expect.any(String),
+      },
+    });
+    // What someone else's agent asks for has no such reason.
+    const theirs = await heldWrite({ holderCheck: true });
+    const mine = (await body(await member.request('/v1/reviews'), 200)) as unknown as Record<
+      string,
+      unknown
+    >[];
+    expect(mine.find((r) => r.review_id === theirs)).toMatchObject({ asked_because: null });
   });
 
   test("the holder confirms their own assistant's held write and read first (Ask me)", async () => {
