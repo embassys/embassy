@@ -22,14 +22,12 @@ export function personOf(account: {
   email: string;
   username: string | null;
   name: string;
-  requireOwnAgentApproval?: boolean;
 }): Person {
   return {
     id: account.id,
     email: account.email,
     username: account.username,
     name: account.name,
-    ...(account.requireOwnAgentApproval ? { requireOwnAgentApproval: true } : {}),
   };
 }
 

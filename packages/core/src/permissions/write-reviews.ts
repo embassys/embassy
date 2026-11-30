@@ -304,10 +304,12 @@ export class WriteReviews {
       throw new AccessError('review_expired', 'the permission for this write ended');
     // The assistant is authorized again: not one the holder since disconnected or blocked.
     if (held.requestedBy) {
-      const gate = await this.gate.assistantOn(permission, {
-        userId: held.holderId,
-        clientId: held.requestedBy,
-      });
+      const gate = await this.gate.assistantOn(
+        permission,
+        { userId: held.holderId, clientId: held.requestedBy },
+        undefined,
+        payload.input,
+      );
       if ('refused' in gate)
         throw new AccessError(gate.refused, 'the holder no longer lets this assistant use it');
     }

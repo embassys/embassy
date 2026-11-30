@@ -377,6 +377,7 @@ export class Broker {
       followed,
       caller,
       execution.kept?.parts.map((part) => part.connectionId),
+      execution.kept?.input,
     );
     if ('refused' in gate)
       return this.gate.refusedOutcome({ reason: gate.refused, own: gate.own }, owner, followed);

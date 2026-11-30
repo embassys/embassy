@@ -160,6 +160,23 @@ export const ownAccess = pgTable('own_access', {
   updatedAt: time('updated_at').notNull(),
 });
 
+export const toolDefaults = pgTable('tool_defaults', {
+  userId: ref('user', 'user_id').notNull(),
+  connectionId: ref('connection', 'connection_id').notNull(),
+  tool: text('tool').notNull(),
+  state: text('state').$type<AssistantState>().notNull(),
+  updatedAt: time('updated_at').notNull(),
+});
+
+export const agentTools = pgTable('agent_tools', {
+  userId: ref('user', 'user_id').notNull(),
+  clientId: text('client_id').notNull(),
+  connectionId: ref('connection', 'connection_id').notNull(),
+  tool: text('tool').notNull(),
+  state: text('state').$type<AssistantState>().notNull(),
+  updatedAt: time('updated_at').notNull(),
+});
+
 export const sharedAccess = pgTable('shared_access', {
   userId: ref('user', 'user_id').notNull(),
   clientId: text('client_id').notNull(),

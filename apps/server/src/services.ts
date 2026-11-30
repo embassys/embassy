@@ -231,6 +231,9 @@ export class NoCentral extends Error {
 }
 
 /** The server's pages at `publicUrl`, with the deployment's own links over them (D99). */
+/** The setting that says the tool settings were carried over (D263). */
+const TOOLS_CARRIED_KEY = 'tools-carried-at';
+
 export function linksFor(publicUrl: string, given: EmbassyOptions['links']): AppLinks {
   const own = typeof given === 'function' ? given(publicUrl) : given;
   return { ...appLinks(publicUrl), ...own };
@@ -696,6 +699,13 @@ export async function buildServices(
   // What was set on each permission before D187 becomes the setting per
   // account or per person and kind of data, once; until it is, nothing would apply it.
   await permissions.carryLimits();
+  // Then those, the D150 switch and own permissions a person ended become
+  // tool settings (D263), once: a later start would bring back a setting
+  // the person has since put back to its default.
+  if (!(await rawStorage.system.settings.get(TOOLS_CARRIED_KEY))) {
+    await permissions.carryTools();
+    await rawStorage.system.settings.create(TOOLS_CARRIED_KEY, new Date().toISOString());
+  }
   const guests = new Guests({
     storage,
     keyring,

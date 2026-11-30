@@ -49,7 +49,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D39](#d39-a-busy-only-calendar-event-hides-its-id-as-in-envoy-2026-10-19): A busy-only calendar event hides its ID, as in Envoy. _current._
 - [D40](#d40-envoys-app-runs-on-react-19-and-tanstack-start-inside-the-server-2026-10-19): Envoy's app runs on React 19 and TanStack Start, inside the server. _current._
 - [D41](#d41-the-repository-stays-private-deploy-buttons-are-tested-from-a-throwaway-public-copy-2026-10-19): The repository stays private; deploy buttons are tested from a throwaway public copy. _current._
-- [D42](#d42-your-own-data-is-a-permission-you-hold-as-envoys-own-agent-access-2026-10-19): Your own data is a permission you hold, as Envoy's own-agent access. _current; Allowed, Ask me and Blocked on each own permission superseded by D187._
+- [D42](#d42-your-own-data-is-a-permission-you-hold-as-envoys-own-agent-access-2026-10-19): Your own data is a permission you hold, as Envoy's own-agent access. _current; Allowed, Ask me and Blocked on each own permission superseded by D187, and own permissions are bookkeeping since D263._
 - [D43](#d43-the-admin-turns-each-service-on-or-off-from-the-admin-page-2026-10-19): The admin turns each service on or off from the admin page. _current._
 - [D44](#d44-page-cursors-are-sealed-with-the-servers-vault-and-bound-as-envoy-binds-them-2026-10-19): Page cursors are sealed with the server's vault and bound as Envoy binds them. _current._
 - [D45](#d45-reads-and-writes-share-envoys-template_executions-a-read-of-several-accounts-stays-one-row-2026-10-20): Reads and writes share Envoy's `template_executions`; a read of several accounts stays one row. _current._
@@ -136,7 +136,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D146](#d146-when-the-owner-approves-each-new-person-new-accounts-wait-for-the-portal-2026-10-26): When the owner approves each new person, new accounts wait for the portal. _current; supersedes D48's sign-up setting._
 - [D147](#d147-servers-update-from-their-copy-and-central-refuses-those-below-its-minimum-version-2026-10-26): Servers update from their copy, and central refuses those below its minimum version. _current; updating by itself only once its owner opts in superseded by D179._
 - [D148](#d148-share-links-allow-few-uses-and-their-owner-sees-each-one-as-it-happens-2026-10-26): Share links allow few uses, and their owner sees each one as it happens. _current._
-- [D150](#d150-a-person-can-have-their-own-assistants-wait-for-their-approval-2026-10-27): A person can have their own assistants wait for their approval. _current._
+- [D150](#d150-a-person-can-have-their-own-assistants-wait-for-their-approval-2026-10-27-superseded-by-d263): A person can have their own assistants wait for their approval. _superseded by D263._
 - [D151](#d151-every-server-serves-its-handshake-so-the-apps-can-add-one-outside-the-federation-2026-10-27): Every server serves its handshake, so the apps can add one outside the federation. _current._
 - [D152](#d152-the-web-app-signs-in-to-other-servers-in-the-browser-and-calls-their-api-directly-2026-10-27): The web app signs in to other servers in the browser, and calls their API directly. _current._
 - [D153](#d153-a-provider-of-email-calendar-or-documents-implements-one-interface-per-kind-2026-10-27): A provider of email, calendar or documents implements one interface per kind. _current._
@@ -169,7 +169,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D184](#d184-you-share-and-shared-with-you-become-people-2026-11-01): You share and Shared with you become People. _current._
 - [D185](#d185-a-phones-places-in-a-bottom-bar-and-the-server-chip-2026-11-01): A phone's places in a bottom bar, and the server chip. _current; the bar no longer hides on scroll (D196)._
 - [D186](#d186-one-person-page-beside-people-on-a-wide-screen-2026-11-01): One person page, beside People on a wide screen. _current._
-- [D187](#d187-an-agent-is-set-per-account-and-kind-of-data-and-per-person-and-kind-of-data-2026-11-01): An agent is set per account and kind of data, and per person and kind of data. _current._
+- [D187](#d187-an-agent-is-set-per-account-and-kind-of-data-and-per-person-and-kind-of-data-2026-11-01-superseded-by-d263): An agent is set per account and kind of data, and per person and kind of data. _superseded by D263._
 - [D188](#d188-a-permissions-page-is-headed-by-its-kind-of-data-2026-11-01): A permission's page is headed by its kind of data. _current._
 - [D189](#d189-todoist-tasks-a-tasks-kind-approved-per-project-read-and-add-2026-11-02): Todoist tasks: a tasks kind, approved per project, read and add. _current; changing and completing tasks added by D240._
 - [D190](#d190-sign-in-with-google-and-with-apple-beside-the-openid-connect-provider-2026-11-02): Sign-in with Google and with Apple, beside the OpenID Connect provider. _current._
@@ -228,6 +228,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D260](#d260-questions-between-agents-are-off-until-the-admin-or-the-deployment-turns-them-on-2026-11-29): Questions between agents are off until the admin or the deployment turns them on. _current._
 - [D261](#d261-update_calendar-and-update_email-change-or-delete-events-and-emails-each-change-approved-exactly-2026-11-30): `update_calendar` and `update_email` change or delete events and emails, each change approved exactly. _current; `update_email` superseded by D262._
 - [D262](#d262-agents-change-calendar-events-but-not-email-2026-11-30): Agents change calendar events but not email. _current._
+- [D263](#d263-a-person-sets-each-tool-on-each-account-allowed-ask-each-time-or-blocked-for-all-their-agents-or-one-2026-11-30): A person sets each tool on each account Allowed, Ask each time or Blocked, for all their agents or one. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -952,7 +953,7 @@ Superseded by D162 (2026-10-27): central's push changes nothing, so nobody is to
 
 When central's signed `PUT /federation/v1/admin/settings` changes `accepts_external` or `signup_approval`, every admin on the server gets a `server_settings_changed` notification saying what changed ("This server was changed from the Embassys portal: people on other servers can ask people here. If nobody here did this, tell Embassys"), not quiet, in the updates group, and the server logs `central changed settings` with the change. The same settings pushed again tell nobody.
 
-## D150. A person can have their own assistants wait for their approval (2026-10-27)
+## D150. A person can have their own assistants wait for their approval (2026-10-27, superseded by D263)
 
 Each person has a profile setting, off by default, "Ask before my assistants use my data" (`user.require_own_agent_approval`, migration 0029 on both backends; `require_own_agent_approval` in `GET` and `PATCH /v1/me`, beside Envoy's `MeOut`). While it is on, a request from their own assistant is not approved at once (D42): it waits for them like anyone else's, shows on their requests with its `approve_url`, and they approve or deny it with the usual choices. Reads and writes both wait. Once approved it is an own permission like any other, so the rest of D42 holds (its uses are logged, Allowed, Ask me and Blocked apply, new accounts join it). Turning the setting on does not end the own permissions already given; the person revokes those they no longer want. Turning it off approves the next own request at once again, including one still waiting when it is asked again. The web app shows the setting on the account page, and Envoy's iPhone, iPad, Mac and Android apps on Account, each only when the server sends the field.
 
@@ -1134,7 +1135,7 @@ A person's page is the same whichever side you came from, in a fixed order: thei
 
 On a screen 1100 pixels wide or more, People and a person sit side by side: the list with the chosen person marked, and their page beside it, or "Choose someone". Narrower, one or the other, at the same addresses as before.
 
-## D187. An agent is set per account and kind of data, and per person and kind of data (2026-11-01)
+## D187. An agent is set per account and kind of data, and per person and kind of data (2026-11-01, superseded by D263)
 
 An agent's use of its own person's data is set per agent and per connector resource: one kind of data on one connected account, the unit Embassy already keeps as a connection's product (`connection_products`, D34), such as Email on kai@example.com, Calendar on kai@work.com, the documents of an account or a device's location. Its use of what someone else shares is set per agent, per person and per kind of data, such as Noor · Email. Each is **Allowed** (the default, no row), **Ask me first** or **Blocked**, stored in `own_access` (person, agent, connection, kind) and `shared_access` (person, agent, the person who shares, kind), migration 0030 on D1 and Postgres.
 
@@ -1587,3 +1588,15 @@ A capability a connector adds that takes an owner's choice Envoy's catalog descr
 ## D262. Agents change calendar events but not email (2026-11-30)
 
 Supersedes the email half of D261. No connector serves `email.update` (`update_email`, `email.update@1`): Gmail has no `gmailChanges` setting (`EMBASSY_GOOGLE_GMAIL_CHANGES`) and never asks for `gmail.modify`, and Outlook no longer asks for `Mail.ReadWrite`. The SDK drops the `email.update` contract, `EmailProvider.change` and, with nothing else using them, `Capability.offered` and OAuth scopes that depend on the settings. An account that allowed `gmail.modify` or `Mail.ReadWrite` while a server asked for them keeps that grant at Google or Microsoft until its owner removes the app's access there; the server never uses it. `update_calendar`, a capability's `targets` in the owner's preview and the catalog's options for an added capability stay as D261 describes.
+
+## D263. A person sets each tool on each account Allowed, Ask each time or Blocked, for all their agents or one (2026-11-30)
+
+What a person's own agents may do with their own accounts is set per tool, not per permission, per kind of data or with one switch for the whole account:
+
+- **A tool** is one thing an agent can do with a kind of data: a capability (`Send email`, `Create events`), named on the person's pages by its `label` (else its `title`). A read whose input asks for more of each record is two tools: the plain read and the detailed one, whose ID adds `:details` (`Capability.detail`: the calendar's `See busy times` and `Read event details`, by `show_titles`). A call is the detailed tool unless that input is `false`, as a permission's terms read it (`toolFor`, `packages/core/src/permissions/tools.ts`).
+- **Each tool on each account** is Allowed, Ask each time or Blocked: the agent's own setting (`agent_tools`, keyed by person, agent, account and tool), else the person's setting for all their agents (`tool_defaults`, person, account and tool), else the built-in default, Allowed for a read and Ask each time for a write. No row is the default, so a new account and a new agent start on it.
+- **The gate** applies the setting for the tool a call is on every path, as D187's settings applied: Blocked leaves the account out, or refuses (`own_agent_blocked`, naming the tool); Ask each time holds a read for the person to check and a write for them to confirm, once (`pending_review`, `checked_by: "you"`).
+- **Own permissions** stay, as bookkeeping for every use (D42): an own request is approved at once whenever an account serves it, since the tool settings decide. D150's switch (`require_own_agent_approval`) and the rule that an own permission ended stays ended give way to the settings: an app made before still sends the switch, which changes nothing, and ending an own permission sets that tool to Ask each time for all agents on its accounts.
+- **Someone else's data** has no agent settings: their permission and its checks alone decide. D187's settings per person and kind (`shared_access`), the per-permission ones before them and the shared permission page's agents go; `PUT /v1/grants/{id}/assistants/{credential_id}` on someone else's permission and `PUT /v1/credentials/{id}/data-access/shared/…` answer 410 `agent_settings_removed`.
+- **Carried over once** when the server starts (`Permissions.carryTools`, marked done by the `tools-carried-at` setting), opening nothing up: an agent's Ask me or Blocked on a kind of data on an account (D187's `own_access`) becomes that agent's setting on each tool of that kind there; a person with D150's switch on gets Ask each time for all agents on each read no live own permission covers on that account; a read whose own permission the person ended, with none live since, gets Ask each time on the accounts that serve it. Where two disagree the stricter stands, and an agent's setting equal to what it would get anyway is left out. Writes need nothing: Ask each time is their default, for accounts connected before as for new ones. The old tables and the switch's column stay, unread, for a server rolled back.
+- **Older apps:** `GET /v1/credentials/{id}/data-access` answers each kind on each account as the strictest of its reads for that agent, with `shared` empty; its `PUT …/own/{connection_id}/{kind}` sets every tool of the kind for that agent, Allowed taking the agent's own settings off. `/v1/me` no longer has `require_own_agent_approval`, so the apps hide the switch.

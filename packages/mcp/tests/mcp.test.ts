@@ -191,6 +191,16 @@ async function googleFetch(input: Request | string | URL, init?: RequestInit): P
   return new Response('not found', { status: 404 });
 }
 
+/** Allows a tool for all of a person's agents on each of their accounts, rather than Ask each time (D263). */
+async function allowAll(userId: string, tool: string): Promise<void> {
+  for (const account of await storage.system.connections.list(idOf('user', userId)))
+    await storage.system.permissions.setToolSetting(
+      { userId: idOf('user', userId), clientId: null, connectionId: account.id, tool },
+      'allowed',
+      NOW,
+    );
+}
+
 beforeAll(async () => {
   const harness = await testStorage();
   storage = harness.storage;
@@ -358,6 +368,7 @@ describe('modern clients', () => {
   });
 
   test('a write keeps its receipt in the result envelope, with what it wrote for the card', async () => {
+    await allowAll('owner', 'docs.write');
     const client = await connect(owner);
     const result = await client.callTool({
       name: 'write_doc',
@@ -1683,6 +1694,7 @@ describe('asking in the client', () => {
   }
 
   test('asks which account an action uses, and acts from the one picked', async () => {
+    await allowAll('pair', 'tasks.add');
     const { client, questions } = await asked(twoAccounts, { form: {} }, async (params) => {
       const schema = params.requestedSchema as {
         properties: { account: { oneOf: { const: string; title: string }[] } };

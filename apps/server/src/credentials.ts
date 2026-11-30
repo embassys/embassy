@@ -258,7 +258,7 @@ export async function replaceEarlier(
   }
 }
 
-/** Gives `to` exactly `from`'s settings on the person's own data and on what others share (D187). */
+/** Gives `to` exactly `from`'s own tool settings on the person's accounts (D263). */
 async function copySettings(
   mine: ReturnType<Storage['as']>,
   from: string,
@@ -266,21 +266,18 @@ async function copySettings(
   now: Date,
 ): Promise<void> {
   const { permissions } = mine;
-  const [ownFrom, ownTo, sharedFrom, sharedTo] = await Promise.all([
-    permissions.ownAccess(from),
-    permissions.ownAccess(to),
-    permissions.sharedAccess(from),
-    permissions.sharedAccess(to),
+  const [fromRows, toRows] = await Promise.all([
+    permissions.toolSettings(from),
+    permissions.toolSettings(to),
   ]);
-  // What `to` has that `from` does not goes back to Allowed, the default.
-  for (const row of ownTo)
-    if (!ownFrom.some((o) => o.connectionId === row.connectionId && o.kind === row.kind))
-      await permissions.setOwnAccess(to, row.connectionId, row.kind, 'allowed', now);
-  for (const row of ownFrom)
-    await permissions.setOwnAccess(to, row.connectionId, row.kind, row.state, now);
-  for (const row of sharedTo)
-    if (!sharedFrom.some((o) => o.ownerId === row.ownerId && o.kind === row.kind))
-      await permissions.setSharedAccess(to, row.ownerId, row.kind, 'allowed', now);
-  for (const row of sharedFrom)
-    await permissions.setSharedAccess(to, row.ownerId, row.kind, row.state, now);
+  const own = (rows: typeof fromRows, clientId: string) =>
+    rows.filter((row) => row.clientId === clientId);
+  // What `to` has that `from` does not goes back to the setting for all agents.
+  for (const row of own(toRows, to))
+    if (
+      !own(fromRows, from).some((o) => o.connectionId === row.connectionId && o.tool === row.tool)
+    )
+      await permissions.setToolSetting(to, row.connectionId, row.tool, null, now);
+  for (const row of own(fromRows, from))
+    await permissions.setToolSetting(to, row.connectionId, row.tool, row.state, now);
 }

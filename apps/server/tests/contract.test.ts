@@ -61,14 +61,13 @@ ajv.addSchema({ $id: 'contract', components: openapi.components });
 /**
  * Embassy's own fields beside Envoy's, which Envoy's contract does not have:
  * a waiting request's invited owner (D129), who makes the asking assistant (D142),
- * whether one's own assistants wait for approval (D150), which agent an
+ * which agent an
  * assistant is across its registrations (D239) and whether it takes
  * questions from other agents (D259).
  */
 const EMBASSY_FIELDS = [
   'owner_status',
   'agent_maker',
-  'require_own_agent_approval',
   'first_write',
   'agent_id',
   'search_window',
@@ -219,12 +218,12 @@ beforeAll(async () => {
 });
 afterAll(() => harness.close());
 
-/** A new request from the member for the owner's calendar, as an assistant would ask. */
-async function ask(): Promise<string> {
+/** A new request from the member (or the owner's own) for the owner's calendar, as an assistant would ask. */
+async function ask(holderId: string = memberId): Promise<string> {
   const { permission } = await harness.storage.system.permissions.request(
     {
       ownerId,
-      holderId: memberId,
+      holderId: idOf('user', holderId),
       capability: 'calendar.events',
       terms: { scope: { from: null, to: null, titles: true } },
       termsKey: crypto.randomUUID(),
@@ -260,9 +259,9 @@ async function shareLink(over: Record<string, unknown> = {}) {
   return created as { token: string; link: Record<string, unknown> & { id: string } };
 }
 
-/** A request the owner approved. */
-async function granted(): Promise<string> {
-  const id = await ask();
+/** A request the owner approved: the member's, or their own agents'. */
+async function granted(holderId: string = memberId): Promise<string> {
+  const id = await ask(holderId);
   const approved = await owner.json(`/v1/requests/${id}/approve`, {
     guardrails: { before_release: false },
     bindings: CALENDAR,
@@ -898,73 +897,44 @@ const CASES: Record<string, () => Promise<void>> = {
     expectContract('POST /v1/reviews/{review_id}', 200, refused);
     expect(refused).toEqual({ execution_id: id, status: 'rejected' });
   },
-  'PUT /v1/grants/{grant_id}/assistants/{credential_id}': async () => {
-    const id = await granted();
-    const { credentialId } = await assistant();
-    const path = `/v1/grants/${id}/assistants/${credentialId}`;
-    const grant = await body(await put(path, { state: 'ask' }, member), 200);
-    expectContract('PUT /v1/grants/{grant_id}/assistants/{credential_id}', 200, grant);
-    expect(grant.assistants).toContainEqual({
-      credential_id: credentialId,
-      name: 'Claude',
-      client_id: expect.any(String),
-      state: 'ask',
-      connection_ids: null,
-      last_used_at: null,
-    });
-    const access = await body(await member.request('/v1/access?role=requester'), 200);
-    expect(
-      (access.grants as { grant_id: string; assistants: { state: string }[] }[]).find(
-        (g) => g.grant_id === id,
-      )?.assistants,
-    ).toContainEqual(expect.objectContaining({ credential_id: credentialId, state: 'ask' }));
-    // The owner sees no one's assistants on it.
-    expect(await body(await owner.request(`/v1/grants/${id}`), 200)).toMatchObject({
-      assistants: null,
-    });
-    // Back to the default.
-    const allowed = await body(await put(path, { state: 'allowed' }, member), 200);
-    expect(allowed.assistants).toContainEqual(
-      expect.objectContaining({ credential_id: credentialId, state: 'allowed' }),
-    );
-  },
   'GET /v1/credentials/{credential_id}/limits': async () => {
-    const [id, other] = [await granted(), await granted()];
-    const { credentialId } = await assistant();
+    const id = await granted(ownerId);
+    const { credentialId } = await assistant('Claude', { userId: ownerId, browser: owner });
     await body(
-      await put(`/v1/grants/${id}/assistants/${credentialId}`, { state: 'blocked' }, member),
+      await put(`/v1/credentials/${credentialId}/data-access/own/${calendarId}/calendar`, {
+        state: 'blocked',
+      }),
       200,
     );
-    await body(
-      await put(`/v1/grants/${other}/assistants/${credentialId}`, { state: 'ask' }, member),
-      200,
-    );
-    const limits = await body(await member.request(`/v1/credentials/${credentialId}/limits`), 200);
+    const limits = await body(await owner.request(`/v1/credentials/${credentialId}/limits`), 200);
     expectContract('GET /v1/credentials/{credential_id}/limits', 200, limits);
-    // Set on one permission, it is set on that person and kind of data (D187): the last one
-    // stands, on every one of theirs of that kind.
-    expect(
-      (limits as unknown as { grant_id: string }[]).filter((l) => [id, other].includes(l.grant_id)),
-    ).toEqual([
-      expect.objectContaining({ grant_id: other, state: 'ask', accounts: null }),
+    // What its tool settings come to on the owner's own permission (D263).
+    expect((limits as unknown as { grant_id: string }[]).find((l) => l.grant_id === id)).toEqual(
       expect.objectContaining({
         grant_id: id,
-        state: 'ask',
+        state: 'blocked',
+        accounts: null,
         template_ref: 'calendar.read@1',
         owner: expect.objectContaining({ id: ownerId }),
       }),
-    ]);
-    // An ended permission is not a limit any more.
-    await member.json(`/v1/grants/${other}/revoke`, {});
-    const after = (await body(
-      await member.request(`/v1/credentials/${credentialId}/limits`),
+    );
+    // Someone else's permission is never one.
+    const theirs = await granted();
+    const other = await assistant();
+    const held = (await body(
+      await member.request(`/v1/credentials/${other.credentialId}/limits`),
       200,
     )) as unknown as { grant_id: string }[];
-    expect(after.map((l) => l.grant_id)).toContain(id);
-    expect(after.map((l) => l.grant_id)).not.toContain(other);
+    expect(held.map((l) => l.grant_id)).not.toContain(theirs);
     expect(
-      await body(await owner.request(`/v1/credentials/${credentialId}/limits`), 404),
+      await body(await member.request(`/v1/credentials/${credentialId}/limits`), 404),
     ).toMatchObject({ reason: 'credential_not_found' });
+    await body(
+      await put(`/v1/credentials/${credentialId}/data-access/own/${calendarId}/calendar`, {
+        state: 'allowed',
+      }),
+      200,
+    );
   },
   'DELETE /v1/credentials/{credential_id}': async () => {
     const { credentialId } = await assistant();
@@ -3102,7 +3072,7 @@ describe("requests and grants refuse with the contract's codes", () => {
     ).toMatchObject({ reason: 'grant_not_extendable' });
   });
 
-  test('only the holder sets their own assistants on a permission they hold', async () => {
+  test('only the holder reaches their own assistants on a permission they hold', async () => {
     const id = await granted();
     const { credentialId } = await assistant();
     const path = `/v1/grants/${id}/assistants/${credentialId}`;
@@ -3121,13 +3091,10 @@ describe("requests and grants refuse with the contract's codes", () => {
         404,
       ),
     ).toMatchObject({ reason: 'credential_not_found' });
-    expect(await body(await put(path, { state: 'maybe' }, member), 422)).toMatchObject({
-      reason: 'schema_validation_failed',
+    // What others share has no agent settings (D263).
+    expect(await body(await put(path, { state: 'ask' }, member), 410)).toMatchObject({
+      reason: 'agent_settings_removed',
     });
-    // Accounts are chosen only on one's own data.
-    expect(
-      await body(await put(path, { state: 'allowed', connection_ids: [accountId] }, member), 422),
-    ).toMatchObject({ reason: 'assistant_accounts_invalid' });
   });
 
   test('your own permission: its accounts follow each assistant, which you limit to some', async () => {
@@ -3255,73 +3222,23 @@ describe("requests and grants refuse with the contract's codes", () => {
     expect((await new Browser(() => app).request(access)).status).toBe(401);
   });
 
-  test("an agent on someone's permission is set on that person and kind of data (D187)", async () => {
-    const [id, other] = [await granted(), await granted()];
+  test("what someone shares has no agent settings, and older apps' routes for them say so (D263)", async () => {
+    const id = await granted();
     const { credentialId } = await assistant();
     const access = `/v1/credentials/${credentialId}/data-access`;
-    // Olive's calendar: these two and any given in the tests before.
-    const pair = async () =>
-      ((await body(await member.request(access), 200)).shared as Record<string, unknown>[]).find(
-        (p) => (p.owner as { id: string }).id === ownerId && p.kind === 'calendar',
-      )!;
-    const first = await pair();
-    expect(first).toEqual({
-      owner: expect.objectContaining({ id: ownerId }),
-      kind: 'calendar',
-      kind_name: 'Calendar',
-      label: expect.stringMatching(/ · Calendar$/),
-      state: 'allowed',
-      permissions: expect.any(Number),
-      ends_at: null,
-      last_used_at: null,
-    });
-    const count = first.permissions as number;
-    expect(count).toBeGreaterThanOrEqual(2);
-    // The older route on one permission sets the pair, so both read it.
-    await body(
-      await put(`/v1/grants/${id}/assistants/${credentialId}`, { state: 'blocked' }, member),
-      200,
-    );
-    for (const grant of [id, other])
-      expect(
-        (await body(await member.request(`/v1/grants/${grant}`), 200)).assistants,
-      ).toContainEqual(expect.objectContaining({ credential_id: credentialId, state: 'blocked' }));
-    expect(await pair()).toMatchObject({ state: 'blocked', permissions: count });
-    // The new route sets it back for both.
-    expect(
-      await body(await put(`${access}/shared/${ownerId}/calendar`, { state: 'ask' }, member), 200),
-    ).toMatchObject({ owner: { id: ownerId }, kind: 'calendar', state: 'ask', permissions: count });
-    expect(
-      (await body(await member.request(`/v1/grants/${other}`), 200)).assistants,
-    ).toContainEqual(expect.objectContaining({ credential_id: credentialId, state: 'ask' }));
-    // Accounts are never chosen on someone else's permission.
+    expect((await body(await member.request(access), 200)).shared).toEqual([]);
     expect(
       await body(
-        await put(
-          `/v1/grants/${id}/assistants/${credentialId}`,
-          { state: 'allowed', connection_ids: [calendarId] },
-          member,
-        ),
-        422,
+        await put(`/v1/grants/${id}/assistants/${credentialId}`, { state: 'blocked' }, member),
+        410,
       ),
-    ).toMatchObject({ reason: 'assistant_accounts_invalid' });
-    // Only a person and kind they have shared with you.
+    ).toMatchObject({ reason: 'agent_settings_removed' });
     expect(
-      await body(
-        await put(`${access}/shared/${ownerId}/spreadsheet`, { state: 'ask' }, member),
-        404,
-      ),
-    ).toMatchObject({ reason: 'grant_not_found' });
-    expect(
-      await body(await put(`${access}/shared/${memberId}/calendar`, { state: 'ask' }, member), 404),
-    ).toMatchObject({ reason: 'grant_not_found' });
-    // Ended ones are not counted; the setting stays for those they give later.
-    await member.json(`/v1/grants/${id}/revoke`, {});
-    await member.json(`/v1/grants/${other}/revoke`, {});
-    expect(await pair()).toMatchObject({ state: 'ask', permissions: count - 2 });
-    await body(
-      await put(`${access}/shared/${ownerId}/calendar`, { state: 'allowed' }, member),
-      200,
+      await body(await put(`${access}/shared/${ownerId}/calendar`, { state: 'ask' }, member), 410),
+    ).toMatchObject({ reason: 'agent_settings_removed' });
+    // The permission lists the agent as Allowed: the permission alone decides.
+    expect((await body(await member.request(`/v1/grants/${id}`), 200)).assistants).toContainEqual(
+      expect.objectContaining({ credential_id: credentialId, state: 'allowed' }),
     );
   });
 

@@ -125,6 +125,8 @@ export const calendarEventsTool: CapabilityContract<typeof eventsInput, typeof e
   kind: 'calendar',
   effect: 'read',
   title: 'Read calendar',
+  label: 'See busy times',
+  detail: { input: 'show_titles', label: 'Read event details' },
   description:
     `Lists events on the owner's calendar between from and to, at most ${MAX_WINDOW_DAYS} days per call, ` +
     'with recurring events expanded and ordered by start time. ' +
@@ -172,6 +174,7 @@ export const calendarWriteTool: CapabilityContract<typeof writeInput, typeof wri
   kind: 'calendar',
   effect: 'write',
   title: 'Add a calendar event',
+  label: 'Create events',
   description:
     "Adds an event to the owner's calendar from from to to (ISO 8601 date-times with an offset). " +
     "title defaults to 'Busy'. Nobody is invited. Returns the added event.",
@@ -301,6 +304,7 @@ export const calendarUpdateTool: CapabilityContract<typeof updateInput, typeof u
   kind: 'calendar',
   effect: 'write',
   title: 'Change or delete a calendar event',
+  label: 'Change events',
   description:
     "Changes or deletes one event on the owner's calendar, named by event_id from read_calendar or " +
     'write_calendar: a new title, from and to (together, ISO 8601 date-times with an offset) with ' +

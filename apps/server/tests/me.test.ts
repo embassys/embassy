@@ -105,6 +105,7 @@ describe('profile', () => {
       locale: 'fr-FR',
       timezone: 'Europe/Paris',
       public_profile: true,
+      // Sent by apps made before D263; it changes nothing now.
       require_own_agent_approval: true,
     });
     expect(changed.status).toBe(200);
@@ -114,25 +115,19 @@ describe('profile', () => {
       locale: 'fr-FR',
       timezone: 'Europe/Paris',
       public_profile: true,
-      require_own_agent_approval: true,
     });
-    expect(await me(admin)).toMatchObject({ require_own_agent_approval: true });
+    expect(await me(admin)).not.toHaveProperty('require_own_agent_approval');
 
     // Null removes the picture and leaves everything else.
     const cleared = await patch(admin, {
       avatar_url: null,
       display_name: null,
       locale: null,
-      require_own_agent_approval: null,
     });
     expect(await cleared.json()).toMatchObject({
       display_name: 'Ada L',
       avatar_url: null,
       locale: 'fr-FR',
-      require_own_agent_approval: true,
-    });
-    expect(await (await patch(admin, { require_own_agent_approval: false })).json()).toMatchObject({
-      require_own_agent_approval: false,
     });
     await patch(admin, { display_name: ADMIN.name });
   });

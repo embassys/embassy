@@ -531,6 +531,19 @@ export interface Capability<
   kind: KindId;
   effect: Effect;
   title: string;
+  /**
+   * The tool's name on its person's pages, where they set what their agents
+   * may do with it, such as `Read emails` or `Send email`. Left out, `title`.
+   */
+  label?: string;
+  /**
+   * For a read whose input asks for more of each record, such as a calendar's
+   * event titles: the boolean input that asks for it (anything but false
+   * asks, as an approval's `titles` reads it), and the name of that second
+   * tool on its person's pages (`Read event details`). A call asking for it
+   * is that tool, which its person sets apart from the plain one.
+   */
+  detail?: { input: string; label: string };
   description: string;
   /**
    * Arguments, as an object. Tools add an `account` argument to pick one of the

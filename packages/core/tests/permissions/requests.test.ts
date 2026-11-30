@@ -20,6 +20,8 @@ import {
   call,
   usePermissions,
   clearNotified,
+  harness,
+  PEOPLE,
 } from './harness.ts';
 
 /** Other dates than the harness's `range`, for a call the first permission does not cover. */
@@ -153,14 +155,18 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
     });
   });
 
-  /** Sets one of the owner's assistants on the calendar of one of their accounts (D187). */
+  /**
+   * Sets one tool on one of the owner's accounts for one of their agents,
+   * or for all of them with `clientId` null; null takes it off (D263).
+   */
   const setOn = (
     connectionId: Id<'connection'>,
-    state: 'allowed' | 'ask' | 'blocked',
-    clientId = 'claude',
+    state: 'allowed' | 'ask' | 'blocked' | null,
+    clientId: string | null = 'claude',
+    tool = 'test.window',
   ) =>
-    storage.system.permissions.setOwnAccess(
-      { userId: idOf('user', 'owner'), clientId, connectionId, kind: 'calendar' },
+    storage.system.permissions.setToolSetting(
+      { userId: idOf('user', 'owner'), clientId, connectionId, tool },
       state,
       now,
     );
@@ -203,8 +209,8 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
     expect((await storage.system.permissions.get(own!.id))!.connectionIds).toContain(later.id);
     expect(await permissions.joinOwn(idOf('user', 'owner'), later.id)).toEqual([]);
     expect(new Set(read(await permissions.call(mine())))).toEqual(new Set([second.id, later.id]));
-    // Allowed again, it reads everything.
-    await setOn(first.id, 'allowed');
+    // Back to the setting for all agents, it reads everything.
+    await setOn(first.id, null);
     expect(read(await permissions.call(mine()))).toHaveLength(3);
   });
 
@@ -225,11 +231,14 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
     expect(own).toMatchObject({ status: 'approved' });
     expect(await storage.system.actions.list({ permissionId: own!.id })).toEqual([]);
     expect(posted).toEqual([]);
-    // Naming one runs it there.
-    expect(await permissions.call({ ...post, account: 'acct-2@provider.example' })).toMatchObject({
-      status: 'succeeded',
-      permission: { id: own!.id },
-    });
+    // Naming one holds it for you to confirm (a write asks each time, D263), then runs it there.
+    const held = await permissions.call({ ...post, account: 'acct-2@provider.example' });
+    expect(held).toMatchObject({ status: 'pending_review' });
+    expect(posted).toEqual([]);
+    const action = (held as { action: { id: string } }).action;
+    expect(
+      await permissions.confirm(idOf('user', 'owner'), idOf('action', action.id)),
+    ).toMatchObject({ status: 'succeeded' });
     expect(posted).toEqual(['hello']);
   });
 
@@ -253,11 +262,11 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
     expect(await storage.system.permissions.list({ ownerId: idOf('user', 'owner') })).toHaveLength(
       1,
     );
-    // Another capability of the same kind of data is approved at once as before, and refused.
+    // Another tool of the same kind of data is approved at once as before, and not blocked.
     const search = await permissions.call(
       mine({ capability: 'test.search', input: { query: 'x' } }),
     );
-    expect(search).toMatchObject({ status: 'assistant_blocked', own: blocked });
+    expect(search).toMatchObject({ status: 'succeeded' });
     expect(
       (await storage.system.permissions.list({ ownerId: idOf('user', 'owner') }))
         .map((p) => p.capability)
@@ -265,7 +274,7 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
     ).toEqual(['test.search', 'test.window']);
     expect(await permissions.forAssistant(own!, me)).toEqual({ usable: false, state: 'blocked' });
     // Settings stored on the permission itself no longer apply to your own data.
-    await setOn(first.id, 'allowed');
+    await setOn(first.id, null);
     await storage.system.permissions.setAssistant(own!.id, 'claude', 'blocked', null, now);
     expect(await permissions.call(mine())).toMatchObject({ status: 'succeeded' });
   });
@@ -307,57 +316,66 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
     ).rejects.toMatchObject({ reason: 'not_connected' });
   });
 
-  test('after you end one, asking again waits for you; with no account it waits too', async () => {
+  test('with no account it waits for you; after you end one, your agents ask you each time for it', async () => {
     expect(await permissions.call(mine())).toMatchObject({ status: 'waiting', created: true });
     await storage.system.permissions.withdraw(
       (await storage.system.permissions.list({ ownerId: idOf('user', 'owner') }))[0]!.id,
       idOf('user', 'owner'),
       now,
     );
-    await connect('owner', 'acct-1');
+    const account = await connect('owner', 'acct-1');
     await permissions.call(mine());
     const own = (await storage.system.permissions.list({ ownerId: idOf('user', 'owner') })).find(
       (p) => p.status === 'approved',
     )!;
+    // Ending it, as an app made before D263 offers, sets Ask each time for all your agents.
     await permissions.revoke(idOf('user', 'owner'), own.id);
-    const again = await permissions.call(mine());
-    expect(again).toMatchObject({ status: 'waiting', created: true });
-    await permissions.approve(idOf('user', 'owner'), (again as { request: Permission }).request.id);
-    expect(await permissions.call(mine())).toMatchObject({ status: 'succeeded' });
+    expect(await storage.system.permissions.toolSettings(idOf('user', 'owner'))).toEqual([
+      expect.objectContaining({
+        clientId: null,
+        connectionId: account.id,
+        tool: 'test.window',
+        state: 'ask',
+      }),
+    ]);
+    // Nothing runs without you: this account cannot keep a read for you to
+    // check (the kept-read tests show one held), so it is refused.
+    await expect(permissions.call(mine())).rejects.toMatchObject({
+      reason: 'result_unavailable',
+    });
   });
 
-  test('a write runs at once; with Ask me you confirm it first, and it runs then', async () => {
-    await connect('owner', 'acct-1');
+  test('a write asks you each time; Allowed runs it at once, Blocked refuses it (D263)', async () => {
+    const account = await connect('owner', 'acct-1');
     const send = (body: string) =>
       mine({ capability: 'test.send', input: { to: 'bob@example.com', body } });
-    expect(await permissions.call(send('one'))).toMatchObject({ status: 'succeeded' });
-    expect(await permissions.call(send('two'))).toMatchObject({ status: 'succeeded' });
-    expect(sent).toEqual(['bob@example.com:one', 'bob@example.com:two']);
-    const [account] = await storage.system.connections.list(idOf('user', 'owner'));
-    await setOn(account!.id, 'ask');
-    const held = await permissions.call(send('three'));
+    const held = await permissions.call(send('one'));
     expect(held).toMatchObject({ status: 'pending_review' });
-    expect(sent).toHaveLength(2);
+    expect(sent).toEqual([]);
     const action = (held as { action: { id: string } }).action;
     expect(
       await permissions.confirm(idOf('user', 'owner'), idOf('action', action.id)),
-    ).toMatchObject({
-      status: 'succeeded',
-    });
-    expect(sent).toEqual(['bob@example.com:one', 'bob@example.com:two', 'bob@example.com:three']);
-    // Held, then Blocked before you confirm it: it does not run.
+    ).toMatchObject({ status: 'succeeded' });
+    expect(sent).toEqual(['bob@example.com:one']);
+    // Allowed for all your agents, it runs at once.
+    await setOn(account.id, 'allowed', null, 'test.send');
+    expect(await permissions.call(send('two'))).toMatchObject({ status: 'succeeded' });
+    expect(sent).toEqual(['bob@example.com:one', 'bob@example.com:two']);
+    // Ask each time for this agent alone, it is held again.
+    await setOn(account.id, 'ask', 'claude', 'test.send');
     const again = (await permissions.call(send('later'))) as { action: { id: string } };
     expect(again).toMatchObject({ status: 'pending_review' });
-    await setOn(account!.id, 'blocked');
+    // Held, then Blocked before you confirm it: it does not run.
+    await setOn(account.id, 'blocked', 'claude', 'test.send');
     await expect(
       permissions.confirm(idOf('user', 'owner'), idOf('action', again.action.id)),
     ).rejects.toMatchObject({ reason: 'own_agent_blocked' });
     // Blocked, a write on that account is refused and nothing is sent.
     expect(await permissions.call(send('four'))).toMatchObject({
       status: 'assistant_blocked',
-      own: { blocked: [{ id: account!.id }] },
+      own: { blocked: [{ id: account.id }], tool: 'Send' },
     });
-    expect(sent).toHaveLength(3);
+    expect(sent).toHaveLength(2);
   });
 
   test("carries each permission's old settings over, opening nothing up", async () => {
@@ -382,7 +400,7 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
     const ended = await permissions.call(
       mine({ capability: 'test.post', input: { text: 'x' }, account: 'acct-1@provider.example' }),
     );
-    expect(ended).toMatchObject({ status: 'succeeded' });
+    expect(ended).toMatchObject({ status: 'pending_review' });
     const post = (await storage.system.permissions.list({ ownerId: idOf('user', 'owner') })).find(
       (p) => p.capability === 'test.post',
     )!;
@@ -420,7 +438,16 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
     expect(settings.filter((s) => s.clientId === 'gemini')).toEqual([]);
     expect(settings.every((s) => s.kind === 'calendar')).toBe(true);
     // Once only: a setting changed since is not undone by another start.
-    await setOn(second.id, 'allowed');
+    await storage.system.permissions.setOwnAccess(
+      {
+        userId: idOf('user', 'owner'),
+        clientId: 'claude',
+        connectionId: second.id,
+        kind: 'calendar',
+      },
+      'allowed',
+      now,
+    );
     expect(await permissions.carryLimits()).toBe(0);
     expect(by('claude', second.id)).toBe('blocked');
     expect(
@@ -428,6 +455,87 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
         (s) => s.connectionId === second.id,
       ),
     ).toBeUndefined();
+  });
+});
+
+describe('carrying settings over to tools (D263)', () => {
+  const owner = idOf('user', 'owner');
+  const me = { userId: owner, clientId: 'claude' };
+
+  test('per kind of data, the D150 switch and ended reads become tool settings, opening nothing up', async () => {
+    const first = await connect('owner', 'acct-1');
+    const second = await connect('owner', 'acct-2');
+    // Claude asked first on the first account's calendar; ChatGPT was blocked on the second.
+    await storage.system.permissions.setOwnAccess(
+      { userId: owner, clientId: 'claude', connectionId: first.id, kind: 'calendar' },
+      'ask',
+      now,
+    );
+    await storage.system.permissions.setOwnAccess(
+      { userId: owner, clientId: 'chatgpt', connectionId: second.id, kind: 'calendar' },
+      'blocked',
+      now,
+    );
+    // The owner ended their own search, and none is live since; the window read is live.
+    await permissions.call(call({ caller: me }));
+    await permissions.call(call({ caller: me, capability: 'test.search', input: { query: 'x' } }));
+    const search = (await storage.system.permissions.list({ ownerId: owner })).find(
+      (p) => p.capability === 'test.search',
+    )!;
+    await storage.system.permissions.revoke(search.id, owner, now, null);
+
+    expect(await permissions.carryTools()).toBeGreaterThan(0);
+    const settings = await storage.system.permissions.toolSettings(owner);
+    const at = (clientId: string | null, connectionId: string, tool: string) =>
+      settings.find(
+        (s) => s.clientId === clientId && s.connectionId === connectionId && s.tool === tool,
+      )?.state;
+    // Every read of the kind on that account, for that agent; a write asks anyway.
+    expect(at('claude', first.id, 'test.window')).toBe('ask');
+    expect(at('claude', first.id, 'test.send')).toBeUndefined();
+    expect(at('chatgpt', second.id, 'test.window')).toBe('blocked');
+    expect(at('chatgpt', second.id, 'test.send')).toBe('blocked');
+    // The ended search asks for all agents on every account; the live window read does not.
+    expect(at(null, first.id, 'test.search')).toBe('ask');
+    expect(at(null, second.id, 'test.search')).toBe('ask');
+    expect(at(null, first.id, 'test.window')).toBeUndefined();
+    // Claude's own Ask on the search equals what all agents get now, so it is left out.
+    expect(at('claude', first.id, 'test.search')).toBeUndefined();
+    // Running it again adds nothing and changes nothing the person set since.
+    await storage.system.permissions.setToolSetting(
+      { userId: owner, clientId: null, connectionId: second.id, tool: 'test.search' },
+      'allowed',
+      now,
+    );
+    await permissions.carryTools();
+    expect(
+      (await storage.system.permissions.toolSettings(owner)).find(
+        (s) => s.clientId === null && s.connectionId === second.id && s.tool === 'test.search',
+      )?.state,
+    ).toBe('allowed');
+  });
+
+  test('a person whose own agents waited for them (D150) gets Ask each time on reads not already approved', async () => {
+    await harness.deleteUser(owner);
+    await harness.addUser(owner, PEOPLE[0]!.email, { requireOwnAgentApproval: true });
+    const account = await connect('owner', 'acct-1');
+    // As D150 had it: the owner approved their agent's window read themselves.
+    const asked = (await permissions.call(call({ caller: me }))) as { request?: Permission };
+    if (asked.request) await permissions.approve(owner, asked.request.id);
+    await permissions.carryTools();
+    const settings = await storage.system.permissions.toolSettings(owner);
+    expect(settings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          clientId: null,
+          connectionId: account.id,
+          tool: 'test.search',
+          state: 'ask',
+        }),
+      ]),
+    );
+    // The window read they had approved stays Allowed.
+    expect(settings.find((s) => s.tool === 'test.window')).toBeUndefined();
   });
 });
 

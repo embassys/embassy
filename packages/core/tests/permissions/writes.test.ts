@@ -1,5 +1,4 @@
 /** Writes held for the owner to confirm, and the first write the owner read on the request page. */
-import { setAgentOn } from '../grants.ts';
 import { idOf, RUNNING_LAPSE_MS } from '@embassys/storage';
 import type { Action, Permission } from '@embassys/storage';
 import { describe, expect, test } from 'vite-plus/test';
@@ -153,61 +152,6 @@ describe('writes', () => {
     });
   });
 
-  test('Ask me: the holder confirms a write first, then the owner', async () => {
-    const request = await approved();
-    await setAgentOn(storage, request.id, 'claude', 'ask', 'calendar', now);
-    const held = await permissions.call(write('checked'));
-    expect(held).toMatchObject({
-      status: 'pending_review',
-      action: { holderCheck: true },
-      request: { id: request.id },
-    });
-    const id = (held as { action: { id: string } }).action.id;
-    // Only the holder sees it, and the owner cannot run it yet.
-    expect(await permissions.reviews(idOf('user', 'owner'))).toEqual([]);
-    expect((await permissions.reviews(idOf('user', 'asker'))).map((a) => a.id)).toEqual([id]);
-    await expect(
-      permissions.confirm(idOf('user', 'owner'), idOf('action', id)),
-    ).rejects.toMatchObject({
-      reason: 'not_found',
-    });
-    expect(await permissions.confirm(idOf('user', 'asker'), idOf('action', id))).toMatchObject({
-      status: 'pending_review',
-      holderCheck: false,
-    });
-    expect(sent).toEqual(['bob@example.com:first']);
-    expect(await permissions.reviews(idOf('user', 'asker'))).toEqual([]);
-    expect((await permissions.reviews(idOf('user', 'owner'))).map((a) => a.id)).toEqual([id]);
-    expect(await permissions.confirm(idOf('user', 'owner'), idOf('action', id))).toMatchObject({
-      status: 'succeeded',
-    });
-    expect(sent).toEqual(['bob@example.com:first', 'bob@example.com:checked']);
-
-    // The holder's no ends it; the owner is never asked.
-    const refused = (await permissions.call(write('no'))) as { action: { id: string } };
-    expect(
-      await permissions.refuse(idOf('user', 'asker'), idOf('action', refused.action.id)),
-    ).toMatchObject({
-      status: 'rejected',
-    });
-    expect(await permissions.reviews(idOf('user', 'owner'))).toEqual([]);
-
-    // Blocked: refused without holding it.
-    await setAgentOn(storage, request.id, 'claude', 'blocked', 'calendar', now);
-    expect(await permissions.call(write('blocked'))).toMatchObject({
-      status: 'assistant_blocked',
-      request: { id: request.id },
-    });
-    expect(
-      await permissions.call(write('blocked', undefined, { requestId: request.id })),
-    ).toMatchObject({ status: 'assistant_blocked' });
-    expect(
-      (await permissions.writes(idOf('user', 'asker'), request.id)).filter(
-        (w) => w.status === 'pending_review',
-      ),
-    ).toEqual([]);
-  });
-
   test('each step of a write is in the audit trail with the client API names', async () => {
     const request = await approved();
     const events = async (id: string) =>
@@ -249,25 +193,11 @@ describe('writes', () => {
       ['execution.created', 'asker', 'pending_review'],
       ['execution.rejected', 'owner', 'rejected'],
     ]);
-    await setAgentOn(storage, request.id, 'claude', 'ask', 'calendar', now);
-    const checked = (await permissions.call(write('checked'))) as { action: { id: string } };
-    await permissions.confirm(idOf('user', 'asker'), idOf('action', checked.action.id));
-    expect(await events(checked.action.id)).toEqual([
-      ['execution.created', 'asker', 'pending_review'],
-      ['execution.confirmed', 'asker', 'pending_review'],
-    ]);
   });
 
-  test('a held write does not run once its assistant is blocked or disconnected', async () => {
-    const request = await approved();
+  test('a held write does not run once its assistant is disconnected', async () => {
+    await approved();
     const held = (await permissions.call(write('later'))) as { action: { id: string } };
-    await setAgentOn(storage, request.id, 'claude', 'blocked', 'calendar', now);
-    await expect(
-      permissions.confirm(idOf('user', 'owner'), idOf('action', held.action.id)),
-    ).rejects.toMatchObject({
-      reason: 'assistant_blocked',
-    });
-    await setAgentOn(storage, request.id, 'claude', 'allowed', 'calendar', now);
     setConnected(false);
     await expect(
       permissions.confirm(idOf('user', 'owner'), idOf('action', held.action.id)),
@@ -473,7 +403,18 @@ describe('writes the owner read on the request page', () => {
     });
 
     test('your own assistant on your own accounts: the same, sent once', async () => {
-      await connect('owner', 'acct-1');
+      const account = await connect('owner', 'acct-1');
+      // Allowed for all the owner's agents, rather than Ask each time (D263).
+      await storage.system.permissions.setToolSetting(
+        {
+          userId: idOf('user', 'owner'),
+          clientId: null,
+          connectionId: account.id,
+          tool: 'test.post',
+        },
+        'allowed',
+        now,
+      );
       const mine = (text: string) =>
         call({
           capability: 'test.post',

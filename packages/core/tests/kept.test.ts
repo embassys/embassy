@@ -2,7 +2,6 @@
  * Kept reads (D29): a read keeps its records' IDs and a digest for 10 minutes,
  * a follow reads them again by ID, and `details` opens one record in full.
  */
-import { setAgentOn } from './grants.ts';
 import { ConnectorRegistry, defineCapability, defineConnector } from '@embassys/connector-sdk';
 import { idOf } from '@embassys/storage';
 import type { Id, Storage } from '@embassys/storage';
@@ -290,6 +289,26 @@ const call = (overrides: Partial<CallRequest> = {}): CallRequest => ({
 });
 
 /** The asker reads once under a one-time permission the owner approved. */
+/** The owner's own Claude, which Ask each time and Blocked apply to (D263). */
+const me = { userId: idOf('user', 'owner'), clientId: 'claude' };
+const mine = (overrides: Partial<CallRequest> = {}) =>
+  call({ caller: me, target: undefined, ...overrides });
+
+/**
+ * Sets the owner's Claude to `state` on the read on every account they
+ * have, after one read made their own permission for it; its ID.
+ */
+async function ownWith(state: 'ask' | 'blocked'): Promise<Id<'permission'>> {
+  const ran = (await permissions.call(mine())) as { permission: { id: Id<'permission'> } };
+  for (const account of await storage.system.connections.list(me.userId))
+    await storage.system.permissions.setToolSetting(
+      { userId: me.userId, clientId: me.clientId, connectionId: account.id, tool: 'test.mail' },
+      state,
+      now,
+    );
+  return ran.permission.id;
+}
+
 async function readOnce() {
   const asked = (await permissions.call(call())) as { request: { id: string } };
   await permissions.approve(idOf('user', 'owner'), idOf('permission', asked.request.id), {
@@ -816,25 +835,19 @@ describe('the audit trail', () => {
 
   test('a read held for the holder, and their answer', async () => {
     await connect('owner', 'acct-1');
-    const asked = (await permissions.call(call())) as { request: { id: string } };
-    await permissions.approve(idOf('user', 'owner'), idOf('permission', asked.request.id));
-    await setAgentOn(storage, asked.request.id, 'claude', 'ask', 'email', now);
-    const refused = (await permissions.call(call())) as { execution: { id: string } };
-    await permissions.decideRead(
-      idOf('user', 'asker'),
-      idOf('execution', refused.execution.id),
-      false,
-    );
+    await ownWith('ask');
+    const refused = (await permissions.call(mine())) as { execution: { id: string } };
+    await permissions.decideRead(me.userId, idOf('execution', refused.execution.id), false);
     expect(await events(refused.execution.id)).toEqual([
-      ['execution.held', 'asker', 'pending_review'],
-      ['execution.rejected', 'asker', 'rejected'],
+      ['execution.held', 'owner', 'pending_review'],
+      ['execution.rejected', 'owner', 'rejected'],
     ]);
     // Asking anew holds a new one.
-    const held = (await permissions.call(call())) as { execution: { id: string } };
-    await permissions.decideRead(idOf('user', 'asker'), idOf('execution', held.execution.id), true);
+    const held = (await permissions.call(mine())) as { execution: { id: string } };
+    await permissions.decideRead(me.userId, idOf('execution', held.execution.id), true);
     expect(await events(held.execution.id)).toEqual([
-      ['execution.held', 'asker', 'pending_review'],
-      ['execution.approved', 'asker', 'succeeded'],
+      ['execution.held', 'owner', 'pending_review'],
+      ['execution.approved', 'owner', 'succeeded'],
     ]);
   });
 
@@ -858,84 +871,63 @@ describe('the audit trail', () => {
   });
 });
 
-describe('Ask me on a read', () => {
-  /** A permission the owner approved for 30 days, with the asker's Claude set to `state`. */
+describe('Ask each time on a read (D263)', () => {
+  /** The owner's own permission for the read, with their Claude set to `state` (D263). */
   async function approvedWith(state: 'ask' | 'blocked') {
     await connect('owner', 'acct-1');
-    const asked = (await permissions.call(call())) as { request: { id: string } };
-    await permissions.approve(idOf('user', 'owner'), idOf('permission', asked.request.id));
-    await setAgentOn(storage, asked.request.id, 'claude', state, 'email', now);
-    return asked.request.id;
+    return ownWith(state);
   }
 
   test('the holder sees what their assistant would get and confirms it first', async () => {
     const id = await approvedWith('ask');
-    const held = await permissions.call(call());
+    const held = await permissions.call(mine());
     expect(held).toMatchObject({ status: 'pending_review', created: true, request: { id } });
     const executionId = (held as { execution: { id: string } }).execution.id;
-    // Asking again is the same held read, and uses nothing again.
-    expect(await permissions.call(call())).toMatchObject({
+    // Asking again is the same held read, and uses nothing again (the first read was one use).
+    expect(await permissions.call(mine())).toMatchObject({
       status: 'pending_review',
       created: false,
       execution: { id: executionId },
     });
-    expect((await storage.system.permissions.get(idOf('permission', id)))!.uses).toBe(1);
+    expect((await storage.system.permissions.get(idOf('permission', id)))!.uses).toBe(2);
     // Nothing of it opens before the holder confirms it.
-    await expect(
-      permissions.details(asker, idOf('execution', executionId), 2),
-    ).rejects.toMatchObject({
+    await expect(permissions.details(me, idOf('execution', executionId), 2)).rejects.toMatchObject({
       reason: 'execution_not_found',
     });
-    expect((await permissions.heldReads(idOf('user', 'asker'))).map((e) => e.id)).toEqual([
-      executionId,
-    ]);
-    await expect(
-      permissions.readReview(idOf('user', 'owner'), idOf('execution', executionId)),
-    ).rejects.toMatchObject({
-      reason: 'not_found',
-    });
-    const review = await permissions.readReview(
-      idOf('user', 'asker'),
-      idOf('execution', executionId),
-    );
+    expect((await permissions.heldReads(me.userId)).map((e) => e.id)).toEqual([executionId]);
+    const review = await permissions.readReview(me.userId, idOf('execution', executionId));
     expect(subjects(review.result)).toEqual(['trip plan', 'trip tickets', 'trip hotel']);
 
-    await permissions.decideRead(idOf('user', 'asker'), idOf('execution', executionId), true);
-    const released = await permissions.call(call());
+    await permissions.decideRead(me.userId, idOf('execution', executionId), true);
+    const released = await permissions.call(mine());
     expect(released).toMatchObject({ status: 'succeeded', permission: { id } });
     expect(subjects((released as { result: RunResult }).result)).toEqual([
       'trip plan',
       'trip tickets',
       'trip hotel',
     ]);
-    expect(await permissions.call(call({ requestId: id }))).toMatchObject({ status: 'succeeded' });
-    expect((await storage.system.permissions.get(idOf('permission', id)))!.uses).toBe(1);
+    expect(await permissions.call(mine({ requestId: id }))).toMatchObject({ status: 'succeeded' });
+    expect((await storage.system.permissions.get(idOf('permission', id)))!.uses).toBe(2);
     await expect(
-      permissions.decideRead(idOf('user', 'asker'), idOf('execution', executionId), false),
+      permissions.decideRead(me.userId, idOf('execution', executionId), false),
     ).rejects.toMatchObject({
       reason: 'review_already_decided',
     });
     // Another assistant of the holder's is not held.
     expect(
-      await permissions.call(
-        call({ caller: { userId: idOf('user', 'asker'), clientId: 'chatgpt' } }),
-      ),
+      await permissions.call(mine({ caller: { userId: me.userId, clientId: 'chatgpt' } })),
     ).toMatchObject({ status: 'succeeded' });
   });
 
   test('a read the holder refused is not released; asking anew holds a new one', async () => {
     const id = await approvedWith('ask');
-    const held = (await permissions.call(call())) as { execution: { id: string } };
-    await permissions.decideRead(
-      idOf('user', 'asker'),
-      idOf('execution', held.execution.id),
-      false,
-    );
-    expect(await permissions.call(call({ requestId: id }))).toMatchObject({
+    const held = (await permissions.call(mine())) as { execution: { id: string } };
+    await permissions.decideRead(me.userId, idOf('execution', held.execution.id), false);
+    expect(await permissions.call(mine({ requestId: id }))).toMatchObject({
       status: 'rejected',
       execution: { id: held.execution.id },
     });
-    const again = await permissions.call(call());
+    const again = await permissions.call(mine());
     expect(again).toMatchObject({ status: 'pending_review', created: true });
     expect((again as { execution: { id: string } }).execution.id).not.toBe(held.execution.id);
   });
@@ -947,36 +939,32 @@ describe('Ask me on a read', () => {
         (entry) => entry.outcome === 'ok',
       );
     const before = (await uses()).length;
-    const refused = (await permissions.call(call())) as { execution: { id: string } };
+    const refused = (await permissions.call(mine())) as { execution: { id: string } };
     expect(await uses()).toHaveLength(before);
-    await permissions.decideRead(
-      idOf('user', 'asker'),
-      idOf('execution', refused.execution.id),
-      false,
-    );
+    await permissions.decideRead(me.userId, idOf('execution', refused.execution.id), false);
     expect(await uses()).toHaveLength(before);
 
-    const held = (await permissions.call(call())) as { execution: { id: string } };
+    const held = (await permissions.call(mine())) as { execution: { id: string } };
     expect(await uses()).toHaveLength(before);
-    await permissions.decideRead(idOf('user', 'asker'), idOf('execution', held.execution.id), true);
+    await permissions.decideRead(me.userId, idOf('execution', held.execution.id), true);
     const given = await uses();
     expect(given).toHaveLength(before + 1);
     expect(given[0]).toMatchObject({
-      requesterId: idOf('user', 'asker'),
+      requesterId: me.userId,
       permissionId: id,
       records: 3,
       action: 'query',
     });
     // The assistant picking it up writes nothing more.
-    expect(await permissions.call(call())).toMatchObject({ status: 'succeeded' });
+    expect(await permissions.call(mine())).toMatchObject({ status: 'succeeded' });
     expect(await uses()).toHaveLength(before + 1);
 
     // A record opened from it waits for the holder too, and is a use once they confirm it.
-    const opened = await permissions.details(asker, idOf('execution', held.execution.id), 2);
+    const opened = await permissions.details(me, idOf('execution', held.execution.id), 2);
     expect(opened.outcome).toMatchObject({ status: 'pending_review' });
     expect(await uses()).toHaveLength(before + 1);
     const record = (opened.outcome as { execution: { id: string } }).execution.id;
-    await permissions.decideRead(idOf('user', 'asker'), idOf('execution', record), true);
+    await permissions.decideRead(me.userId, idOf('execution', record), true);
     expect(await uses()).toHaveLength(before + 2);
     expect((await uses())[0]).toMatchObject({ records: 1, permissionId: id });
   });
@@ -984,30 +972,26 @@ describe('Ask me on a read', () => {
   test('a blocked assistant is refused, and the owner is not asked again', async () => {
     const id = await approvedWith('blocked');
     const before = await storage.system.permissions.list({ ownerId: idOf('user', 'owner') });
-    expect(await permissions.call(call())).toMatchObject({
+    expect(await permissions.call(mine())).toMatchObject({
       status: 'assistant_blocked',
       request: { id },
     });
     expect(await storage.system.permissions.list({ ownerId: idOf('user', 'owner') })).toEqual(
       before,
     );
-    expect((await storage.system.permissions.get(idOf('permission', id)))!.uses).toBe(0);
+    // Only the read before it was set is a use.
+    expect((await storage.system.permissions.get(idOf('permission', id)))!.uses).toBe(1);
     // The holder's other assistants still use it.
     expect(
-      await permissions.call(
-        call({ caller: { userId: idOf('user', 'asker'), clientId: 'chatgpt' } }),
-      ),
+      await permissions.call(mine({ caller: { userId: me.userId, clientId: 'chatgpt' } })),
     ).toMatchObject({ status: 'succeeded', permission: { id } });
   });
 });
 
-describe('your own data, per account (D187)', () => {
-  const me = { userId: idOf('user', 'owner'), clientId: 'claude' };
-  const mine = (overrides: Partial<CallRequest> = {}) =>
-    call({ caller: me, target: undefined, ...overrides });
+describe('your own data, per account (D263)', () => {
   const setOn = (connectionId: Id<'connection'>, state: 'allowed' | 'ask' | 'blocked') =>
-    storage.system.permissions.setOwnAccess(
-      { userId: me.userId, clientId: me.clientId, connectionId, kind: 'email' },
+    storage.system.permissions.setToolSetting(
+      { userId: me.userId, clientId: me.clientId, connectionId, tool: 'test.mail' },
       state,
       now,
     );

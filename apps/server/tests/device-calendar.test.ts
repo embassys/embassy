@@ -295,30 +295,6 @@ describe('a read the owner checks on the phone first', () => {
     expect(JSON.stringify(declined)).toContain('calendar_declined');
     expect(JSON.stringify(declined)).not.toContain('event-1');
   });
-
-  test("can't wait for another person's Ask me: they never see the owner's phone", async () => {
-    const credentials = (await (await member.request('/v1/credentials')).json()) as {
-      id: string;
-      client_id: string;
-    }[];
-    const credential = credentials.find((c) => c.client_id === CLIENT)!.id;
-    const set = await member.request(`/v1/grants/${first}/assistants/${credential}`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ state: 'ask' }),
-    });
-    expect(set.status, await set.clone().text()).toBe(200);
-    const refused = await call('read_calendar', read);
-    expect(JSON.stringify(refused)).toContain('result_unavailable');
-    expect(await openAsks()).toEqual([]);
-    // It was set on everything the owner shares of the kind (D187): back to Allowed.
-    const back = await member.request(`/v1/grants/${first}/assistants/${credential}`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ state: 'allowed' }),
-    });
-    expect(back.status).toBe(200);
-  });
 });
 
 describe("the owner's own assistant on Ask me", () => {

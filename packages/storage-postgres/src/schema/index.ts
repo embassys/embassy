@@ -39,6 +39,8 @@ export {
   serverBlocks,
   settings,
   sharedAccess,
+  toolDefaults,
+  agentTools,
   shareLinks,
   templateExecutions,
   usedNonces,

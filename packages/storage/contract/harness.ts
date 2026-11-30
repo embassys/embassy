@@ -12,6 +12,8 @@ export interface StorageHarness {
       username?: string;
       role?: string;
       guest?: boolean;
+      /** Whether their own agents waited for them (D150), as a server before D263 kept it. */
+      requireOwnAgentApproval?: boolean;
       emailVerified?: boolean;
       createdAt?: Date;
     },

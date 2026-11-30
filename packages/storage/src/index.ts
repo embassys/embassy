@@ -72,6 +72,8 @@ export type {
   PermissionStore,
   SharedAccess,
   SharedAccessKey,
+  ToolSetting,
+  ToolSettingKey,
 } from './permissions.ts';
 export type { ShareLink, NewShareLink, SavedShareLink, ShareLinkStore } from './share-links.ts';
 export {

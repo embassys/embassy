@@ -34,6 +34,7 @@ export const locationRead = defineCapability({
   kind: 'location',
   effect: 'read',
   title: 'See where someone is',
+  label: 'See location',
   description:
     'Read where the person is now, as reported once by the device they chose to answer: latitude, ' +
     'longitude, accuracy in metres and when it was measured. Each call without request_id takes a ' +

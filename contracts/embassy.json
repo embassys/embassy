@@ -41,7 +41,7 @@
     "PATCH /v1/grants/{grant_id}": "served",
     "GET /v1/grants/{grant_id}/access-log": "served",
     "PUT /v1/grants/{grant_id}/accounts": "served",
-    "PUT /v1/grants/{grant_id}/assistants/{credential_id}": "served",
+    "PUT /v1/grants/{grant_id}/assistants/{credential_id}": "dropped: agent settings on what others share (D263)",
     "POST /v1/grants/{grant_id}/extend": "served",
     "POST /v1/grants/{grant_id}/revoke": "served",
     "GET /v1/guest/opt-out": "hosted: guest links (D51)",

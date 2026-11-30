@@ -340,6 +340,73 @@ export function permissions(suite: Suite): void {
       expect(await storage.system.permissions.ownAccess(OWNER)).toEqual([]);
     });
 
+    test("keeps a person's tool settings, for all their agents and each agent's own (D263)", async () => {
+      const work = await storage.system.connections.save(account());
+      const home = await storage.system.connections.save(account({ subject: 'g-2' }));
+      const key = (
+        connectionId: Id<'connection'>,
+        tool: string,
+        clientId: string | null = null,
+      ) => ({
+        userId: OWNER,
+        clientId,
+        connectionId,
+        tool,
+      });
+      const tools = storage.system.permissions;
+      expect(await tools.toolSettings(OWNER)).toEqual([]);
+      await tools.setToolSetting(key(work.id, 'email.send'), 'allowed', NOW);
+      await tools.setToolSetting(key(work.id, 'calendar.events:details'), 'blocked', NOW);
+      await tools.setToolSetting(key(work.id, 'email.send', 'claude'), 'ask', NOW);
+      await tools.setToolSetting(key(home.id, 'email.read', 'chatgpt'), 'blocked', NOW);
+      // For all agents, and every agent's own.
+      expect(await tools.toolSettings(OWNER)).toHaveLength(4);
+      // For all agents, and only this agent's own.
+      expect(await tools.toolSettings(OWNER, 'claude')).toEqual(
+        expect.arrayContaining([
+          { ...key(work.id, 'email.send'), state: 'allowed', updatedAt: NOW },
+          { ...key(work.id, 'calendar.events:details'), state: 'blocked', updatedAt: NOW },
+          { ...key(work.id, 'email.send', 'claude'), state: 'ask', updatedAt: NOW },
+        ]),
+      );
+      expect(await tools.toolSettings(OWNER, 'claude')).toHaveLength(3);
+      expect(await tools.toolSettings(OTHER)).toEqual([]);
+      // Changing replaces it; null removes it.
+      const later = new Date(NOW.getTime() + 1000);
+      await tools.setToolSetting(key(work.id, 'email.send'), 'blocked', later);
+      await tools.setToolSetting(key(work.id, 'email.send', 'claude'), null, later);
+      await tools.setToolSetting(key(work.id, 'calendar.events:details'), null, later);
+      expect(await tools.toolSettings(OWNER, 'claude')).toEqual([
+        { ...key(work.id, 'email.send'), state: 'blocked', updatedAt: later },
+      ]);
+      // Carrying adds only where nothing is set.
+      await tools.carryTools(
+        [
+          { ...key(work.id, 'email.send'), state: 'ask' },
+          { ...key(work.id, 'email.read'), state: 'ask' },
+          { ...key(work.id, 'email.read', 'claude'), state: 'blocked' },
+        ],
+        later,
+      );
+      expect(await tools.toolSettings(OWNER, 'claude')).toEqual(
+        expect.arrayContaining([
+          { ...key(work.id, 'email.send'), state: 'blocked', updatedAt: later },
+          { ...key(work.id, 'email.read'), state: 'ask', updatedAt: later },
+          { ...key(work.id, 'email.read', 'claude'), state: 'blocked', updatedAt: later },
+        ]),
+      );
+      // As the person sees their own.
+      const mine = storage.as(OWNER).permissions;
+      await mine.setToolSetting('claude', home.id, 'email.send', 'allowed', later);
+      expect(await mine.toolSettings('claude')).toHaveLength(4);
+      expect(await storage.as(OTHER).permissions.toolSettings()).toEqual([]);
+      // Removing the account removes its settings.
+      await storage.system.connections.remove(OWNER, home.id);
+      expect(await tools.toolSettings(OWNER)).toHaveLength(3);
+      await harness.deleteUser(OWNER);
+      expect(await tools.toolSettings(OWNER)).toEqual([]);
+    });
+
     test("keeps a person's assistants' settings on what each person shares, per kind (D187)", async () => {
       const key = (ownerId: Id<'user'>, kind: string, clientId = 'claude') => ({
         userId: OTHER,

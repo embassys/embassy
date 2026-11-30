@@ -254,6 +254,53 @@ export const ownAccess = sqliteTable(
 );
 
 /**
+ * A person's setting for one tool on one of their accounts, for all their
+ * agents (D263): `allowed`, `ask` or `blocked`. No row: the built-in
+ * default, Allowed for a read and Ask each time for a write.
+ */
+export const toolDefaults = sqliteTable(
+  'tool_defaults',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    connectionId: text('connection_id')
+      .notNull()
+      .references(() => connections.id, { onDelete: 'cascade' }),
+    /** The tool: a capability's ID, with `:details` for its detailed read. */
+    tool: text('tool').notNull(),
+    /** `allowed`, `ask` or `blocked`. */
+    state: text('state').notNull(),
+    updatedAt: time('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.connectionId, t.tool] })],
+);
+
+/**
+ * One agent's own setting for one tool on one of its person's accounts
+ * (D263), over the setting for all their agents. No row: it follows that.
+ */
+export const agentTools = sqliteTable(
+  'agent_tools',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** The agent's OAuth client ID. */
+    clientId: text('client_id').notNull(),
+    connectionId: text('connection_id')
+      .notNull()
+      .references(() => connections.id, { onDelete: 'cascade' }),
+    /** The tool: a capability's ID, with `:details` for its detailed read. */
+    tool: text('tool').notNull(),
+    /** `allowed`, `ask` or `blocked`. */
+    state: text('state').notNull(),
+    updatedAt: time('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.clientId, t.connectionId, t.tool] })],
+);
+
+/**
  * One of a person's agents on what one other person shares with them of one
  * kind of data (D187): `ask` or `blocked` on every permission that person
  * gives them of that kind, now or later. Allowed has no row.

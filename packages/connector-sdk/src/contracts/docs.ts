@@ -79,6 +79,7 @@ export const docsSearchContract: CapabilityContract<
   kind: 'document',
   effect: 'read',
   title: 'Find and read documents',
+  label: 'Read documents',
   description:
     "Finds the owner's documents matching a search of their titles and text, and reads one. " +
     "Without document, returns the matching documents' titles, links and dates, most recently changed first. " +
@@ -202,6 +203,7 @@ export const docsWriteContract: CapabilityContract<typeof docsWriteInput, typeof
     kind: 'document',
     effect: 'write',
     title: 'Write to a document',
+    label: 'Write documents',
     description:
       "Writes to the owner's documents. action create makes a new document from title and content (Markdown); " +
       'append adds text at the end of a document; replace replaces every occurrence of find with replace_with ' +

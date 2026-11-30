@@ -29,6 +29,7 @@ import type {
   OwnAccess,
   Permission,
   SharedAccess,
+  ToolSetting,
   PermissionDecision,
 } from './permissions.ts';
 import type { SavedShareLink, ShareLink } from './share-links.ts';
@@ -101,6 +102,16 @@ export interface ScopedPermissions {
     connectionId: Id<'connection'>,
     kind: string,
     state: AssistantState,
+    now: Date,
+  ): Promise<void>;
+  /** Their tool settings for all their agents and each agent's own, or those for all and one agent's (D263). */
+  toolSettings(clientId?: string): Promise<ToolSetting[]>;
+  /** Sets one tool on one of their accounts for all their agents (`clientId` null) or one; null removes it. */
+  setToolSetting(
+    clientId: string | null,
+    connectionId: Id<'connection'>,
+    tool: string,
+    state: AssistantState | null,
     now: Date,
   ): Promise<void>;
   /** Their assistants' settings on what each person shares with them, per kind (D187). */
@@ -268,6 +279,9 @@ export function scopedStorage(system: SystemStorage, me: Id<'user'>): ScopedStor
       ownAccess: (clientId) => permissions.ownAccess(me, clientId),
       setOwnAccess: (clientId, connectionId, kind, state, now) =>
         permissions.setOwnAccess({ userId: me, clientId, connectionId, kind }, state, now),
+      toolSettings: (clientId) => permissions.toolSettings(me, clientId),
+      setToolSetting: (clientId, connectionId, tool, state, now) =>
+        permissions.setToolSetting({ userId: me, clientId, connectionId, tool }, state, now),
       sharedAccess: (clientId) => permissions.sharedAccess(me, clientId),
       setSharedAccess: (clientId, ownerId, kind, state, now) =>
         permissions.setSharedAccess({ userId: me, clientId, ownerId, kind }, state, now),

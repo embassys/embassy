@@ -47,12 +47,6 @@ export interface Person {
    * to answer in (D129). Left out for everyone else.
    */
   invited?: boolean | undefined;
-  /**
-   * Their own assistants' requests wait for their approval, as other
-   * people's do, rather than being approved at once (D150). Left out for
-   * everyone else.
-   */
-  requireOwnAgentApproval?: boolean | undefined;
 }
 
 /** Finds people on this server; the server implements it over its accounts. */
@@ -108,6 +102,8 @@ export interface AccountName {
 export interface OwnLeftOut {
   /** Their accounts Blocked for it that the call would have used. */
   blocked: AccountName[];
+  /** The tool Blocked there, as the person's pages name it (D263), such as `Send email`. */
+  tool?: string;
 }
 
 /** What a call came to. Refusals are thrown as `AccessError`. */

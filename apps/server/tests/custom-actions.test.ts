@@ -7,6 +7,7 @@
  */
 import { apiToJson, importApi, parseConnectorFile, sha256 } from '@embassys/connector-manifest';
 import { Keyring } from '@embassys/core';
+import { idOf as typedId } from '@embassys/storage';
 import { testStorage } from '@embassys/storage-postgres/testing';
 import type { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
@@ -354,27 +355,25 @@ describe('custom actions', () => {
     expect(JSON.stringify(ran)).toContain('provider_configuration_error');
   });
   test('a run that waits for its developer’s approval names the connector, and its contract is theirs alone', async () => {
-    const own = (value: boolean) =>
-      developer.request('/v1/me', {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ require_own_agent_approval: value }),
-      });
     await publish('private', await idOf(developer));
-    // Its earlier runs left a permission; ended, the next run asks again.
-    const grants = (await (await developer.request('/v1/grants?role=owner')).json()) as {
-      id: string;
-      template_ref: string;
-    }[];
-    for (const grant of grants.filter((g) => g.template_ref.startsWith(ID)))
-      expect((await developer.json(`/v1/grants/${grant.id}/revoke`, {})).status).toBe(200);
-    expect((await own(true)).status).toBe(200);
-    const waiting = await toolCall(() => app, devToken, 'run_action', {
-      action: `${ID}.list_zones`,
-      version: '1.0.0',
-      input: { name: 'shop' },
-    });
-    expect(waiting).toMatchObject({ status: 'waiting' });
+    // A request of the developer's own that waits for them, as one does
+    // before any account serves it.
+    const developerId = typedId('user', await idOf(developer));
+    const { permission: pending } = await harness.storage.system.permissions.request(
+      {
+        ownerId: developerId,
+        holderId: developerId,
+        capability: `${ID}.list_zones`,
+        terms: {},
+        termsKey: crypto.randomUUID(),
+        purpose: 'List zones',
+        requestedBy: null,
+        requestExpiresAt: new Date(Date.now() + 86_400_000),
+        askedUntil: null,
+      },
+      new Date(),
+    );
+    const waiting = { request_id: pending.id };
     const request = (await (
       await developer.request(`/v1/requests/${waiting.request_id as string}`)
     ).json()) as Record<string, string>;
@@ -405,6 +404,5 @@ describe('custom actions', () => {
     expect(
       (await developer.json(`/v1/requests/${waiting.request_id as string}/deny`, {})).status,
     ).toBeLessThan(300);
-    expect((await own(false)).status).toBe(200);
   });
 });

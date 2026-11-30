@@ -61,8 +61,6 @@ function meJson(account: Account) {
     display_name: account.name,
     avatar_url: account.image,
     public_profile: account.publicProfile,
-    // Embassy's own: whether one's own assistants wait for approval (D150).
-    require_own_agent_approval: account.requireOwnAgentApproval,
     status: 'active',
     locale: account.locale,
     timezone: account.timezone,
@@ -91,8 +89,8 @@ export const meRoutes: RouteModule = (app, { auth, storage, connections }) => {
     if (patch.display_name != null) change.name = patch.display_name;
     if (patch.avatar_url !== undefined) change.image = patch.avatar_url;
     if (patch.public_profile != null) change.publicProfile = patch.public_profile;
-    if (patch.require_own_agent_approval != null)
-      change.requireOwnAgentApproval = patch.require_own_agent_approval;
+    // `require_own_agent_approval` (D150) gave way to tool settings (D263):
+    // an app made before still sends it, and it changes nothing.
     if (patch.locale != null) change.locale = patch.locale;
     if (patch.timezone != null) change.timezone = patch.timezone;
     if ('handle' in patch) {

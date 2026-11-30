@@ -340,8 +340,11 @@ describe('an agent added again (D239)', () => {
     // A change to the agent reaches every install.
     expect((await setTo(rows[0]!.id, 'ask')).status).toBe(200);
     const mine = harness.storage.as(idOf('user', ownerId)).permissions;
-    for (const clientId of [laptop, desktop])
-      expect(await mine.ownAccess(clientId)).toEqual([expect.objectContaining({ state: 'ask' })]);
+    for (const clientId of [laptop, desktop]) {
+      const own = (await mine.toolSettings(clientId)).filter((s) => s.clientId === clientId);
+      expect(own.length).toBeGreaterThan(0);
+      expect(own.every((s) => s.state === 'ask')).toBe(true);
+    }
     // Disconnecting stops both; allowing it again lets both back in.
     await nextSecond();
     expect(

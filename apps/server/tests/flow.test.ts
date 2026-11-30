@@ -439,39 +439,6 @@ describe('Claude-style client (dynamic registration)', () => {
     expect(JSON.stringify(wrong.result)).toContain('leave target out');
   });
 
-  test('with own assistants set to wait, the owner approves their own request first', async () => {
-    const set = (on: boolean) =>
-      owner.request('/v1/me', {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ require_own_agent_approval: on }),
-      });
-    const on = await set(true);
-    expect(await on.json()).toMatchObject({ require_own_agent_approval: true });
-    // Start from no own permission, as if none was given yet.
-    await harness.db.delete(schema.permissions);
-    const read = () =>
-      rpc(tokens.access_token, {
-        jsonrpc: '2.0',
-        id: 6,
-        method: 'tools/call',
-        params: { name: 'read_calendar', arguments: { show_titles: true } },
-      });
-    const waiting = await read();
-    expect(waiting.result).toMatchObject({ structuredContent: { status: 'waiting' } });
-    const [user] = await harness.db.select().from(schema.user);
-    const [request] = await harness.storage.system.permissions.list({
-      ownerId: idOf('user', user!.id),
-    });
-    expect(request).toMatchObject({ status: 'pending' });
-    expect(request!.holderId).toBe(request!.ownerId);
-    // Turned off, asking again approves it at once.
-    expect(await (await set(false)).json()).toMatchObject({ require_own_agent_approval: false });
-    expect((await read()).result).toMatchObject({
-      structuredContent: { data: { records: [{ title: 'Dentist' }] } },
-    });
-  });
-
   test('the tools say to leave target out for the user’s own data, and do not require it', async () => {
     const listed = await rpc(tokens.access_token, {
       jsonrpc: '2.0',
@@ -1232,7 +1199,7 @@ describe('another person on the server', () => {
     ]);
   });
 
-  test('the owner checks each result before it is shared, after the holder when they check too', async () => {
+  test('the owner checks each result before it is shared', async () => {
     const ownerId = (await (await owner.request('/v1/me')).json()) as { id: string };
     const [account] = await harness.storage.system.connections.list(idOf('user', ownerId.id));
     const approve = (id: string, extra: object = {}) =>
@@ -1312,39 +1279,6 @@ describe('another person on the server', () => {
       message: `${ADMIN.name} did not confirm this.`,
     });
     expect(JSON.stringify(after)).not.toContain('Dentist');
-
-    // Max set his assistant to Ask me: he confirms first, then the owner checks.
-    const [credential] = (await (await member.request('/v1/credentials')).json()) as {
-      id: string;
-    }[];
-    const third = '2026-10-15T00:00:00Z';
-    const both = (await readAdmin({ from: third })).request_id as string;
-    expect((await approve(both, { guardrails: { before_release: true } })).status).toBe(201);
-    const asks = await member.request(`/v1/grants/${both}/assistants/${credential!.id}`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ state: 'ask' }),
-    });
-    expect(asks.status).toBe(200);
-    const first = await readAdmin({ from: third });
-    expect(first).toMatchObject({ status: 'pending_review', checked_by: 'you' });
-    const passing = first.review_id as string;
-    expect((await owner.request(`/v1/reviews/${passing}`)).status).toBe(404);
-    const confirmed = await member.json(`/v1/reviews/${passing}`, { approve: true });
-    expect(await confirmed.json()).toEqual({ execution_id: passing, status: 'pending_review' });
-    const waiting = await readAdmin({ from: third });
-    expect(waiting).toMatchObject({ status: 'pending_review', review_id: passing });
-    expect(waiting).not.toHaveProperty('checked_by');
-    expect((await member.json(`/v1/reviews/${passing}`, { approve: true })).status).toBe(404);
-    expect((await owner.json(`/v1/reviews/${passing}`, { approve: true })).status).toBe(200);
-    expect(await readAdmin({ from: third })).toMatchObject({ status: 'succeeded' });
-    // Set on this permission, it was set on everything the owner shares of the kind (D187): back to Allowed.
-    const back = await member.request(`/v1/grants/${both}/assistants/${credential!.id}`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ state: 'allowed' }),
-    });
-    expect(back.status).toBe(200);
   });
 
   test('a held read of two events shows the owner each event as its own record', async () => {

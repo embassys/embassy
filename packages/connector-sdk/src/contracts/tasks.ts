@@ -59,6 +59,7 @@ export const tasksListContract: CapabilityContract<typeof tasksListInput, typeof
     kind: 'task',
     effect: 'read',
     title: 'Read tasks',
+    label: 'Read tasks',
     description:
       "Lists the owner's open tasks, soonest due first, undated ones last: those in project when it is set, " +
       'otherwise in every project, and with due_by only those due on or before that date. ' +
@@ -136,6 +137,7 @@ export const tasksCreateContract: CapabilityContract<
   kind: 'task',
   effect: 'write',
   title: 'Add a task',
+  label: 'Add tasks',
   description:
     "Adds one task to the owner's tasks: in project when it is set, otherwise in their inbox, " +
     'with optional notes, due date, priority and labels. Returns the added task.',
@@ -295,6 +297,7 @@ export const tasksUpdateContract: CapabilityContract<
   kind: 'task',
   effect: 'write',
   title: 'Change a task',
+  label: 'Change tasks',
   description:
     "Changes one of the owner's tasks, named by task_id from read_tasks or write_task: a new title, notes, " +
     'due date (clear_due removes it), priority or labels, a move to another project, and completed true to ' +

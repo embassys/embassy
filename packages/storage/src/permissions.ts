@@ -156,6 +156,27 @@ export interface SharedAccessKey {
   kind: string;
 }
 
+/**
+ * A person's setting for one tool on one of their accounts (D263): for all
+ * their agents (`clientId` null), set on the connector's page, or one
+ * agent's own, set on that agent's page, over it. No row for all agents
+ * means the built-in default (Allowed for a read, Ask each time for a
+ * write); none for one agent means it follows the setting for all.
+ */
+export interface ToolSetting {
+  userId: Id<'user'>;
+  /** The agent's OAuth client ID; null for all the person's agents. */
+  clientId: string | null;
+  connectionId: Id<'connection'>;
+  /** A capability's ID, with `:details` for its detailed read (`Capability.detail`). */
+  tool: string;
+  state: AssistantState;
+  updatedAt: Date;
+}
+
+/** Names one tool setting: for all of a person's agents (`clientId` null), or one. */
+export type ToolSettingKey = Pick<ToolSetting, 'userId' | 'clientId' | 'connectionId' | 'tool'>;
+
 export interface PermissionStore {
   /**
    * The holder's waiting request for the same thing (`termsKey`), or a new one.
@@ -293,6 +314,29 @@ export interface PermissionStore {
   sharedAccess(userId: Id<'user'>, clientId?: string): Promise<SharedAccess[]>;
   /** Sets one; `allowed` removes its row, since that is the default. */
   setSharedAccess(key: SharedAccessKey, state: AssistantState, now: Date): Promise<void>;
+  /**
+   * A person's tool settings (D263): for all their agents, and every agent's
+   * own; with `clientId`, those for all and that agent's only.
+   */
+  toolSettings(userId: Id<'user'>, clientId?: string): Promise<ToolSetting[]>;
+  /** Sets one tool setting; null removes it, back to the default. */
+  setToolSetting(key: ToolSettingKey, state: AssistantState | null, now: Date): Promise<void>;
+  /**
+   * What carrying the settings from before D263 over reads, across the
+   * server: every agent's setting per kind of data on an account
+   * (`ownAccess`), the people who asked their agents to wait for them
+   * (`require_own_agent_approval`), and everyone's own permissions.
+   */
+  toolsToCarry(): Promise<{
+    own: OwnAccess[];
+    asking: Id<'user'>[];
+    ownPermissions: Permission[];
+  }>;
+  /**
+   * Adds these tool settings where none is set yet, keeping any already
+   * there, all together: what was set before D263, carried over.
+   */
+  carryTools(rows: (ToolSettingKey & { state: AssistantState })[], now: Date): Promise<void>;
   /**
    * The per-permission exceptions not yet carried over to `ownAccess` or
    * `sharedAccess` (D187), each with its permission. The rows stay, so a

@@ -175,7 +175,7 @@ describe('outcomes', () => {
     });
   });
 
-  test('blocked on your own accounts names them and where to change it (D187)', () => {
+  test('blocked on your own accounts names the tool, the accounts and where to change it (D263)', () => {
     const outcome: CallOutcome = {
       status: 'assistant_blocked',
       owner: olive,
@@ -185,6 +185,7 @@ describe('outcomes', () => {
           { id: idOf('connection', 'c-1'), label: 'kai@example.com' },
           { id: idOf('connection', 'c-2'), label: 'kai@work.com' },
         ],
+        tool: 'Read emails',
       },
     };
     const result = outcomeResult(read, {}, outcome, asOlive);
@@ -199,7 +200,7 @@ describe('outcomes', () => {
       stage: 'permission',
       terminal: true,
       message:
-        "You've blocked this assistant from using kai@example.com and kai@work.com for this.",
+        "You've blocked this assistant from “Read emails” on kai@example.com and kai@work.com.",
     });
   });
 

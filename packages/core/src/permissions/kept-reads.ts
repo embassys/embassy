@@ -11,7 +11,7 @@ import type { KeptRef, RunResult } from '../access.ts';
 import { AccessError } from '../errors.ts';
 import { mint, type Authorized } from '../grant.ts';
 import type { Checks, Gate, Refusal } from './gate.ts';
-import type { AccountName, CallOutcome, Caller, Person, PermissionsOptions } from './types.ts';
+import type { CallOutcome, Caller, OwnLeftOut, Person, PermissionsOptions } from './types.ts';
 
 /** A kept read checked for the caller (`KeptReads.keptRead`). */
 export interface KeptRead {
@@ -21,7 +21,7 @@ export interface KeptRead {
   permission: Permission | null;
   inactive?: Permission;
   /** The holder no longer lets this assistant use the permission. */
-  refused?: { reason: Refusal; request: Permission; own?: AccountName[] | undefined };
+  refused?: { reason: Refusal; request: Permission; own?: OwnLeftOut | undefined };
   /** Who checks what it gets now, before it gets it. */
   checks?: Checks;
   /**
@@ -85,6 +85,7 @@ export class KeptReads {
       request,
       caller,
       read.kept?.parts.map((part) => part.connectionId),
+      read.kept?.input,
     );
     if ('refused' in gate)
       return {

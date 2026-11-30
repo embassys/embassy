@@ -75,7 +75,7 @@ export class Downloads {
           status: 'assistant_blocked',
           owner,
           request: refused.request,
-          own: { blocked: refused.own ?? [] },
+          own: refused.own ?? { blocked: [] },
         };
       throw new AccessError(refused.reason, 'the holder disconnected this assistant');
     }

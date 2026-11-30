@@ -337,49 +337,30 @@ export const grantRoutes: RouteModule = (app, s) => {
     );
     return c.json(await new Presenter(s, userId).request(request), 201);
   });
-  // The client API's `AssistantStateIn`, kept for older apps (D187): the holder
-  // sets one of their assistants to Allowed, Ask me or Blocked on someone
-  // else's permission, which sets it on that person and kind of data.
-  const assistantBody = z.strictObject({
-    state: z.enum(['allowed', 'ask', 'blocked']),
-    connection_ids: z.array(z.uuid()).min(1).max(10).nullish(),
-  });
+  // The client API's `AssistantStateIn`, which older apps send: the holder
+  // set one of their agents on someone else's permission (D187). What
+  // others share has no agent settings now (D263), and one's own agents are
+  // set per tool on each account.
   app.put('/v1/grants/:id/assistants/:credential', async (c) => {
     const userId = userOf(c).userId;
-    const body = await parseBody(c, assistantBody, {});
     const grant = await visibleGrant(s, userId, c.req.param('id'));
     if (grant.holderId !== userId) return apiError(c, 404, 'grant_not_found', 'no such grant');
     const assistant = await ownAssistant(s, userId, c.req.param('credential'));
-    // Your own agents are set on your own data per account and kind of data
-    // (D187), under every own permission at once, not on one of them.
     if (grant.ownerId === grant.holderId)
       return apiError(
         c,
         422,
         'own_agent_access_per_resource',
-        'your own agents are set per account and kind of data, for every own permission at once: ' +
+        'your own agents are set per tool on each account, for every own permission at once: ' +
           `PUT /v1/credentials/${assistant.credentialId}/data-access/own/{connection_id}/{kind}`,
         { data_access: `/v1/credentials/${assistant.credentialId}/data-access` },
       );
-    // Accounts were chosen only on one's own data; on someone else's
-    // permission the holder does not see the owner's accounts.
-    if (body.connection_ids)
-      return apiError(
-        c,
-        422,
-        'assistant_accounts_invalid',
-        "accounts are not chosen on someone else's permission",
-      );
-    // Kept for older apps (D187): setting an agent on one permission sets it
-    // on everything that person shares of the same kind of data, now and later.
-    const kind = registry.capabilities().get(grant.capability)?.kind;
-    if (!kind) return apiError(c, 404, 'grant_not_found', 'no such grant');
-    // Every install of a local agent at once (D239).
-    for (const id of assistant.settingClientIds)
-      await storage
-        .as(userId)
-        .permissions.setSharedAccess(id, grant.ownerId, kind, body.state, new Date());
-    return c.json(await new Presenter(s, userId).grant(grant));
+    return apiError(
+      c,
+      410,
+      'agent_settings_removed',
+      'what others share has no agent settings: their permission alone decides',
+    );
   });
   // Where one assistant is limited: each live permission its person holds
   // with it set to Ask me or Blocked, or allowed on some accounts only,
@@ -391,8 +372,8 @@ export const grantRoutes: RouteModule = (app, s) => {
     const held = (await permissions.list(userId)).received
       .map((view) => view.permission)
       .filter((p) => !isRequest(p) && grantStatus(p, now) === 'active');
-    // What its settings come to on each (D187): per account on your own
-    // data, per person and kind of data on someone else's.
+    // What its settings for the tool each is come to on its accounts (D263);
+    // someone else's permission has none.
     const limits = new Map<string, { state: string; connectionIds: Id<'connection'>[] | null }>();
     for (const p of held) {
       const limit = (await permissions.limitsOn(p, [assistant.clientId])).get(assistant.clientId);

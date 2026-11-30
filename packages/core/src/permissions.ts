@@ -72,7 +72,16 @@ import { WriteReviews } from './permissions/write-reviews.ts';
 import { Writes } from './permissions/writes.ts';
 
 export * from './permissions/types.ts';
-export { ownLimit, sharedLimit, type Limit } from './permissions/gate.ts';
+export { ownLimit, type Limit } from './permissions/gate.ts';
+export {
+  builtIn,
+  defaultOf,
+  DETAILS,
+  stateOf,
+  toolFor,
+  toolsOf,
+  type Tool,
+} from './permissions/tools.ts';
 export {
   callTerms,
   covers,
@@ -354,6 +363,15 @@ export class Permissions {
   /** Carries the settings stored on each permission before D187 over to the new ones; how many. */
   carryLimits(): Promise<number> {
     return this.agentAccess.carry();
+  }
+
+  /**
+   * Carries the settings per kind of data and account (D187), the D150
+   * switch and own permissions a person ended over to tool settings (D263);
+   * how many it wrote. Never changes a setting already there.
+   */
+  carryTools(): Promise<number> {
+    return this.agentAccess.carryTools();
   }
 
   /** Whether a request or a held read or write of the person's still waits for a decision. */

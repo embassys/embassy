@@ -321,7 +321,6 @@ export function makePermissions(
 beforeEach(async () => {
   await harness.reset();
   for (const p of PEOPLE) {
-    delete p.requireOwnAgentApproval;
     await harness.addUser(p.id, p.email);
   }
   now = new Date('2026-10-17T12:00:00Z');

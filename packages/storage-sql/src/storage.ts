@@ -1768,6 +1768,8 @@ export function createSqlStorage(
     permissionAssistants,
     ownAccess: ownRows,
     sharedAccess: sharedRows,
+    toolDefaults,
+    agentTools,
   } = schema;
   const assistantColumns = {
     permissionId: permissionAssistants.permissionId,
@@ -2186,6 +2188,109 @@ export function createSqlStorage(
           target: [sharedRows.userId, sharedRows.clientId, sharedRows.ownerId, sharedRows.kind],
           set: { state, updatedAt: at },
         });
+    },
+    async toolSettings(userId, clientId) {
+      const [all, own] = await Promise.all([
+        db
+          .select()
+          .from(toolDefaults)
+          .where(eq(toolDefaults.userId, userId))
+          .orderBy(toolDefaults.connectionId, toolDefaults.tool),
+        db
+          .select()
+          .from(agentTools)
+          .where(
+            and(
+              eq(agentTools.userId, userId),
+              clientId ? eq(agentTools.clientId, clientId) : undefined,
+            ),
+          )
+          .orderBy(agentTools.clientId, agentTools.connectionId, agentTools.tool),
+      ]);
+      return [...all.map((row) => ({ ...row, clientId: null })), ...own];
+    },
+    async setToolSetting(key, state, at) {
+      const { userId, clientId, connectionId, tool } = key;
+      if (clientId === null) {
+        if (state === null)
+          await db
+            .delete(toolDefaults)
+            .where(
+              and(
+                eq(toolDefaults.userId, userId),
+                eq(toolDefaults.connectionId, connectionId),
+                eq(toolDefaults.tool, tool),
+              ),
+            );
+        else
+          await db
+            .insert(toolDefaults)
+            .values({ userId, connectionId, tool, state, updatedAt: at })
+            .onConflictDoUpdate({
+              target: [toolDefaults.userId, toolDefaults.connectionId, toolDefaults.tool],
+              set: { state, updatedAt: at },
+            });
+        return;
+      }
+      if (state === null)
+        await db
+          .delete(agentTools)
+          .where(
+            and(
+              eq(agentTools.userId, userId),
+              eq(agentTools.clientId, clientId),
+              eq(agentTools.connectionId, connectionId),
+              eq(agentTools.tool, tool),
+            ),
+          );
+      else
+        await db
+          .insert(agentTools)
+          .values({ userId, clientId, connectionId, tool, state, updatedAt: at })
+          .onConflictDoUpdate({
+            target: [
+              agentTools.userId,
+              agentTools.clientId,
+              agentTools.connectionId,
+              agentTools.tool,
+            ],
+            set: { state, updatedAt: at },
+          });
+    },
+    async toolsToCarry() {
+      const people = schema.user;
+      const [own, asking, mine] = await Promise.all([
+        db.select().from(ownRows),
+        db.select({ id: people.id }).from(people).where(eq(people.requireOwnAgentApproval, true)),
+        db.select().from(grants).where(eq(grants.ownerId, grants.holderId)),
+      ]);
+      return {
+        own,
+        asking: asking.map((row) => row.id as Id<'user'>),
+        ownPermissions: mine.map(permission),
+      };
+    },
+    async carryTools(rows, at) {
+      if (!rows.length) return;
+      const statements = (d: SqlDatabase) =>
+        rows.map(({ userId, clientId, connectionId, tool, state }) =>
+          clientId === null
+            ? d
+                .insert(toolDefaults)
+                .values({ userId, connectionId, tool, state, updatedAt: at })
+                .onConflictDoNothing()
+            : d
+                .insert(agentTools)
+                .values({ userId, clientId, connectionId, tool, state, updatedAt: at })
+                .onConflictDoNothing(),
+        );
+      // Not one of `Storage.atomic`'s writes: run as one only here.
+      await together(db, [
+        sqlWrite<null>('permissions.carryTools' as AtomicWriteName, [], {
+          statements,
+          read: () => null,
+        }),
+      ]);
     },
     async limitsToCarry() {
       const rows = await db

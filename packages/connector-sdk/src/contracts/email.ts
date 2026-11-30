@@ -85,6 +85,7 @@ export const emailSearchContract: CapabilityContract<typeof searchInput, typeof 
   kind: 'email',
   effect: 'read',
   title: 'Read email',
+  label: 'Read emails',
   description:
     "Reads the owner's emails that match a search, newest first. The first few messages of a page " +
     'come with their text; the rest have a snippet. ' +

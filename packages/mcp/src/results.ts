@@ -439,20 +439,21 @@ function unknownOutcome(tool: string, outcome: Outcome<'unknown'>): Fields {
 }
 
 function blocked(tool: string, outcome: Outcome<'assistant_blocked'>, links: AppLinks): Fields {
-  // On the user's own data, by their setting on each account for this assistant (D187).
+  // On the user's own data, by their setting for this tool on each account (D263).
   if (outcome.own) {
     const accounts = outcome.own.blocked.map((a) => a.label);
     const which = accounts.length ? joinAnd(accounts) : 'these accounts';
+    const named = outcome.own.tool ? `“${outcome.own.tool}”` : 'this';
     return {
       code: 'own_agent_blocked',
       terminal: true,
       left_out: outcome.own.blocked.map((a) => ({ account: a.label, reason: 'own_agent_blocked' })),
       permission_url: links.sharedPermission(outcome.request.id),
       settings_url: links.agents(),
-      message: `You've blocked this assistant from using ${which} for this.`,
+      message: `You've blocked this assistant from ${named} on ${which}.`,
       next_step:
-        `The user blocked this assistant on ${which} for this kind of data, so nothing was read or sent. ` +
-        `Tell the user; they can allow it on this assistant's page at settings_url. Only call ${tool} again if the user asks.`,
+        `The user set ${named} to Blocked for this assistant on ${which}, so nothing was read or sent. ` +
+        `Tell the user; they can change it on this assistant's page at settings_url. Only call ${tool} again if the user asks.`,
     };
   }
   return {

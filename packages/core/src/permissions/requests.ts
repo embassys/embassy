@@ -17,6 +17,7 @@ import { AccessError } from '../errors.ts';
 import { permissionFacts } from '../events.ts';
 import { sequentialAtomic } from '../sequential.ts';
 import { callTerms, requestInput, type CallTerms } from './policy/rules.ts';
+import { defaultOf, toolFor } from './tools.ts';
 import {
   actionStatus,
   checkBindings,
@@ -181,32 +182,23 @@ export class Requests {
   }
 
   /**
-   * Approves the owner's own assistant's request at once, as the owner's
+   * Approves the owner's own agent's request at once, as the owner's
    * approve button would, with the owner's choices made for them: every
    * account that serves it, the end asked for (else 30 days), each option's
-   * default (D42). It waits instead, like anyone's, when the owner asked
-   * for their own assistants to wait for them (D150), when no
-   * account serves it yet or when the owner ended an own permission for the
-   * same thing before, so a revoke is not undone by asking again. One that
-   * waited for an account is approved when asked again once there is one.
+   * default (D42). Own permissions are bookkeeping: what an agent may do
+   * with each tool is the person's settings (D263), which the gate applies
+   * on every call. It waits instead when no account serves it yet, or when
+   * one approval covers one account and the owner has several to choose
+   * from. One that waited for an account is approved when asked again once
+   * there is one.
    */
   async approveOwn(
     request: Permission,
     capability: Capability<unknown>,
   ): Promise<Permission | null> {
     if (request.ownerId !== request.holderId) return null;
-    const { store, connections, people } = this.options;
-    if ((await people.get(request.ownerId))?.requireOwnAgentApproval) return null;
-    const serving = await connections.serving(request.ownerId, request.capability);
+    const serving = await this.options.connections.serving(request.ownerId, request.capability);
     if (serving.length === 0) return null;
-    const ended = (await store.list({ ownerId: request.ownerId })).some(
-      (p) =>
-        p.holderId === p.ownerId &&
-        p.capability === request.capability &&
-        p.status === 'revoked' &&
-        p.endedBy === p.ownerId,
-    );
-    if (ended) return null;
     // Where one approval covers one account (a location device), the owner chooses it.
     if (capability.approval.oneAccount && serving.length > 1) return null;
     return this.approve(request.ownerId, request.id, {
@@ -628,7 +620,34 @@ export class Requests {
     // What its devices answered goes with it (D19), and the account keys it gave (D203).
     await this.options.devices?.forget(id);
     await this.options.keys?.forget(id);
+    if (permission.ownerId === permission.holderId && userId === permission.ownerId)
+      await this.askFromNowOn(permission, now);
     return done[0];
+  }
+
+  /**
+   * The person ended one of their own permissions (an app made before
+   * D263 still offers it): their agents ask each time for that tool on its
+   * accounts from now on, so asking again does not undo it. A stricter
+   * setting stays.
+   */
+  private async askFromNowOn(permission: Permission, now: Date): Promise<void> {
+    const { store, access } = this.options;
+    let capability: Capability<unknown>;
+    try {
+      capability = access.capability(permission.capability);
+    } catch {
+      return;
+    }
+    const tool = toolFor(capability, requestInput(capability, permission.terms));
+    const settings = await store.toolSettings(permission.ownerId);
+    for (const connectionId of permission.connectionIds)
+      if (defaultOf(settings, connectionId, tool) === 'allowed')
+        await store.setToolSetting(
+          { userId: permission.ownerId, clientId: null, connectionId, tool: tool.id },
+          'ask',
+          now,
+        );
   }
 
   /**

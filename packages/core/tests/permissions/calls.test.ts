@@ -5,7 +5,6 @@ import { idOf } from '@embassys/storage';
 import { describe, expect, test } from 'vite-plus/test';
 import { MAX_PENDING, OWN_APPROVAL_NOTE, type RunResult } from '../../src/index.ts';
 import {
-  PEOPLE,
   storage,
   permissions,
   now,
@@ -13,6 +12,7 @@ import {
   makePermissions,
   connect,
   range,
+  asker,
   call,
   setNow,
   usePermissions,
@@ -40,32 +40,37 @@ describe('calls', () => {
     expect(byEmail).toMatchObject({ status: 'succeeded' });
   });
 
-  test('with your own assistants set to wait, your own data waits for you like anyone else', async () => {
-    await connect('owner', 'acct-1');
-    PEOPLE[0]!.requireOwnAgentApproval = true;
-    const mine = { caller: { userId: idOf('user', 'owner'), clientId: 'c' } };
-    const first = await permissions.call(call(mine));
-    expect(first).toMatchObject({ status: 'waiting', created: true });
-    const request = (first as { request: Permission }).request;
-    expect(request).toMatchObject({ holderId: idOf('user', 'owner'), status: 'pending' });
-    // Asking again joins it rather than approving it.
-    expect(await permissions.call(call(mine))).toMatchObject({
-      status: 'waiting',
-      request: { id: request.id },
+  test('your agents follow your tool settings on your own data, an agent setting first (D263)', async () => {
+    const account = await connect('owner', 'acct-1');
+    const owner = idOf('user', 'owner');
+    const set = (clientId: string | null, tool: string, state: 'ask' | 'blocked' | null) =>
+      storage.system.permissions.setToolSetting(
+        { userId: owner, clientId, connectionId: account.id, tool },
+        state,
+        now,
+      );
+    const mine = (clientId: string) => ({ caller: { userId: owner, clientId } });
+    // A read is Allowed when nothing is set.
+    expect(await permissions.call(call(mine('c')))).toMatchObject({ status: 'succeeded' });
+    // Blocked for all your agents, then Allowed again for one of them.
+    await set(null, 'test.window', 'blocked');
+    expect(await permissions.call(call(mine('c')))).toMatchObject({
+      status: 'assistant_blocked',
     });
-    const approved = await permissions.approve(idOf('user', 'owner'), request.id);
-    expect(approved.decisionNote).not.toBe(OWN_APPROVAL_NOTE);
-    expect(await permissions.call(call(mine))).toMatchObject({ status: 'succeeded' });
-    // A write waits too.
+    await storage.system.permissions.setToolSetting(
+      { userId: owner, clientId: 'c', connectionId: account.id, tool: 'test.window' },
+      'allowed',
+      now,
+    );
+    expect(await permissions.call(call(mine('c')))).toMatchObject({ status: 'succeeded' });
+    expect(await permissions.call(call(mine('d')))).toMatchObject({
+      status: 'assistant_blocked',
+    });
+    // Another tool is not touched.
     expect(
       await permissions.call(
-        call({ ...mine, capability: 'test.send', input: { to: 'bob@example.com', body: 'hi' } }),
+        call({ ...mine('d'), capability: 'test.search', input: { query: 'x' } }),
       ),
-    ).toMatchObject({ status: 'waiting' });
-    // Turned off, the next own request is approved at once again.
-    PEOPLE[0]!.requireOwnAgentApproval = false;
-    expect(
-      await permissions.call(call({ ...mine, capability: 'test.search', input: { query: 'x' } })),
     ).toMatchObject({ status: 'succeeded' });
   });
 
@@ -449,56 +454,19 @@ describe('calls', () => {
     expect(await permissions.get(idOf('user', 'owner'), asked.request.id)).not.toBeNull();
     expect(await permissions.get(idOf('user', 'nobody'), asked.request.id)).toBeNull();
   });
-  test('an agent set on a person and kind of data is set on every permission of it, now and later (D187)', async () => {
+  test('what someone shares has no agent settings: one left from before applies to nothing (D263)', async () => {
     await connect('owner', 'acct-1');
-    const asked = async (from: string) =>
-      (
-        (await permissions.call(call({ input: { from, to: '2026-10-30T00:00:00Z' } }))) as {
-          request: Permission;
-        }
-      ).request;
-    const wide = await asked('2026-10-18T00:00:00Z');
-    const narrow = await asked('2026-10-19T00:00:00Z');
-    await permissions.approve(idOf('user', 'owner'), wide.id);
-    await permissions.approve(idOf('user', 'owner'), narrow.id, { expiry: { mode: 'forever' } });
-    await setAgentOn(storage, wide.id, 'claude', 'blocked', 'calendar', now);
-    const read = call({ input: { from: '2026-10-20T00:00:00Z', to: '2026-10-21T00:00:00Z' } });
-    expect(await permissions.call(read)).toMatchObject({ status: 'assistant_blocked' });
+    const asked = (await permissions.call(call())) as { request: Permission };
+    await permissions.approve(idOf('user', 'owner'), asked.request.id);
+    await setAgentOn(storage, asked.request.id, 'claude', 'blocked', 'calendar', now);
+    await storage.system.permissions.setAssistant(asked.request.id, 'claude', 'blocked', null, now);
+    expect(await permissions.call(call())).toMatchObject({ status: 'succeeded' });
     expect(
-      await permissions.forAssistant(narrow, { userId: idOf('user', 'asker'), clientId: 'claude' }),
-    ).toEqual({ usable: false, state: 'blocked' });
-    // Asking anew does not put it to Olive again.
-    expect(
-      await permissions.call(
-        call({ input: { from: '2026-10-17T00:00:00Z', to: '2026-10-30T00:00:00Z' } }),
+      await permissions.forAssistant(
+        (await storage.system.permissions.get(asked.request.id))!,
+        asker,
       ),
-    ).toMatchObject({ status: 'assistant_blocked' });
-    // One given later, asked by another of the holder's agents, is blocked too for this one.
-    const later = (
-      (await permissions.call(
-        call({
-          caller: { userId: idOf('user', 'asker'), clientId: 'chatgpt' },
-          input: { from: '2026-10-17T00:00:00Z', to: '2026-10-30T00:00:00Z' },
-        }),
-      )) as { request: Permission }
-    ).request;
-    await permissions.approve(idOf('user', 'owner'), later.id);
-    expect(
-      await permissions.forAssistant((await storage.system.permissions.get(later.id))!, {
-        userId: idOf('user', 'asker'),
-        clientId: 'claude',
-      }),
-    ).toEqual({ usable: false, state: 'blocked' });
-    expect(
-      await permissions.call({
-        ...read,
-        caller: { userId: idOf('user', 'asker'), clientId: 'chatgpt' },
-      }),
-    ).toMatchObject({ status: 'succeeded' });
-    // A setting stored on one permission itself no longer applies.
-    await setAgentOn(storage, wide.id, 'claude', 'allowed', 'calendar', now);
-    await storage.system.permissions.setAssistant(narrow.id, 'claude', 'blocked', null, now);
-    expect(await permissions.call(read)).toMatchObject({ status: 'succeeded' });
+    ).toEqual({ usable: true, state: 'allowed' });
   });
   test("a permission that covers none of the owner's accounts is not taken for a blocked agent", async () => {
     await connect('owner', 'acct-1');

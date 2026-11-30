@@ -38,6 +38,7 @@ import * as z from 'zod';
 import type { AccountLocks, AgentUnlock } from './account-locks.ts';
 import type { CredentialBroker, CredentialBrokers } from './broker.ts';
 import { AccessError } from './errors.ts';
+import { toolsOf, type Tool } from './permissions/tools.ts';
 import { SEALED } from './sealed.ts';
 import type { Box, Vault } from './vault.ts';
 
@@ -466,6 +467,21 @@ export class Connections {
       const connection = rows.find((row) => row.id === product.connectionId);
       return connection ? [{ connection, product }] : [];
     });
+  }
+
+  /**
+   * The tools of each kind of data on the owner's connections (D263), as
+   * each account's own connector has them, oldest connection first.
+   */
+  async tools(ownerId: Id<'user'>): Promise<(OwnedProduct & { tools: Tool[] })[]> {
+    const { registry } = this.options;
+    return (await this.products(ownerId)).map(({ connection, product }) => ({
+      connection,
+      product,
+      tools: (registry.get(connection.connector)?.definition.capabilities ?? [])
+        .filter((c) => c.kind === product.kind)
+        .flatMap(toolsOf),
+    }));
   }
 
   /**

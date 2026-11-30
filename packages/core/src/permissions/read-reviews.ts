@@ -169,10 +169,12 @@ export class ReadReviews {
   ): Promise<Execution> {
     const { execution, permission } = await this.heldFor(reviewerId, executionId);
     // The assistant is authorized again: not one the holder since disconnected or blocked.
-    const gate = await this.gate.assistantOn(permission, {
-      userId: execution.holderId,
-      clientId: execution.clientId,
-    });
+    const gate = await this.gate.assistantOn(
+      permission,
+      { userId: execution.holderId, clientId: execution.clientId },
+      undefined,
+      execution.kept?.input,
+    );
     if ('refused' in gate)
       throw new AccessError(gate.refused, 'the holder no longer lets this assistant use it');
     const decided = await this.options.executions!.decide(

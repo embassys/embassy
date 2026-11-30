@@ -9,14 +9,14 @@ import type {
   Action,
   AssistantState,
   Execution,
-  OwnAccess,
   Permission,
   Id,
-  SharedAccess,
+  ToolSetting,
 } from '@embassys/storage';
 import { AccessError } from '../errors.ts';
-import { callTerms, covers } from './policy/rules.ts';
+import { callTerms, covers, requestInput } from './policy/rules.ts';
 import type { Clock } from './shared.ts';
+import { stateOf, toolFor, type Tool } from './tools.ts';
 import type {
   AccountName,
   CallOutcome,
@@ -30,18 +30,16 @@ import type {
 export type Checks = { reviewerId: Id<'user'>; thenOwner: boolean } | null;
 
 /**
- * How one of the holder's assistants stands on one permission, where it is
- * not plain Allowed on every account: on someone else's permission, the
- * holder's setting for it there; on their own data (D187), what their
- * settings on each kind of data on each account come to for this
- * permission's accounts.
+ * How one of the holder's assistants stands on one of their own
+ * permissions, where it is not plain Allowed on every account: what their
+ * settings for the tool the call is (D263) come to on its accounts.
  */
 export interface Limit {
   state: AssistantState;
   /** The only accounts it may use; null for every account the permission covers. */
   connectionIds: Id<'connection'>[] | null;
-  /** On one's own data: the accounts a use touching waits for the holder, and those left out. */
-  own?: { ask: Id<'connection'>[]; blocked: Id<'connection'>[] };
+  /** The accounts a use touching waits for the holder, and those left out, for this tool. */
+  own?: { ask: Id<'connection'>[]; blocked: Id<'connection'>[]; tool: Tool };
 }
 
 /**
@@ -55,40 +53,26 @@ export function coversAnAccount(permission: Permission): boolean {
   return permission.connectionIds.length > 0;
 }
 
-/**
- * One of someone else's permissions' limit for the holder's assistant from
- * their setting on what that person shares of this kind of data (D187);
- * undefined when Allowed.
- */
-export function sharedLimit(
-  permission: Permission,
-  kind: string,
-  settings: readonly SharedAccess[],
-): Limit | undefined {
-  const state = settings.find((s) => s.ownerId === permission.ownerId && s.kind === kind)?.state;
-  return state ? { state, connectionIds: null } : undefined;
-}
-
-/** Why a follow-up is refused: blocked on the permission, on one's own accounts (D187), or disconnected. */
+/** Why a follow-up is refused: blocked on one's own accounts (D263), or disconnected. */
 export type Refusal = 'assistant_blocked' | 'own_agent_blocked' | 'credential_inactive';
 
 /**
- * One own permission's limit for an assistant from the holder's settings on
- * their own data (D187), for a permission of this kind of data; undefined
- * when every account it covers is Allowed.
+ * One own permission's limit for an agent from its person's settings for
+ * this tool (D263): undefined when it is Allowed on every account the
+ * permission covers.
  */
 export function ownLimit(
   permission: Permission,
-  kind: string,
-  settings: readonly OwnAccess[],
+  tool: Tool,
+  settings: readonly ToolSetting[],
+  clientId: string,
 ): Limit | undefined {
-  const stateOn = (id: Id<'connection'>) =>
-    settings.find((s) => s.connectionId === id && s.kind === kind)?.state ?? 'allowed';
+  const stateOn = (id: Id<'connection'>) => stateOf(settings, clientId, id, tool);
   const ask = permission.connectionIds.filter((id) => stateOn(id) === 'ask');
   const blocked = permission.connectionIds.filter((id) => stateOn(id) === 'blocked');
   if (!ask.length && !blocked.length) return undefined;
   const open = permission.connectionIds.filter((id) => !blocked.includes(id));
-  const own = { ask, blocked };
+  const own = { ask, blocked, tool };
   if (!open.length) return { state: 'blocked', connectionIds: null, own };
   return {
     state: ask.length ? 'ask' : 'allowed',
@@ -113,41 +97,45 @@ export class Gate {
   }
 
   /**
-   * This assistant's limit on each of these permissions, where it is not
-   * plain Allowed (D187): on someone else's permission, the holder's setting
-   * on what that person shares of its kind of data; on their own data, what
-   * their settings on each kind of data on each account come to. What was
-   * stored on a permission itself before no longer applies.
+   * This agent's limit on each of these permissions, where it is not plain
+   * Allowed: on its person's own data, what their settings for the tool
+   * the call is come to on its accounts (D263). The tool is read from
+   * `input`, the call's, or else from what each permission was approved
+   * for. Someone else's permission has none: it alone decides.
    */
-  async limits(permissions: Permission[], clientId: string): Promise<Map<string, Limit>> {
+  async limits(
+    permissions: Permission[],
+    clientId: string,
+    input?: Record<string, unknown>,
+  ): Promise<Map<string, Limit>> {
     const { store } = this.options;
     const found = new Map<string, Limit>();
-    const own = new Map<Id<'user'>, Promise<OwnAccess[]>>();
-    const shared = new Map<Id<'user'>, Promise<SharedAccess[]>>();
+    const settings = new Map<Id<'user'>, Promise<ToolSetting[]>>();
     for (const p of permissions) {
-      const kind = this.kindOf(p.capability);
-      if (!kind) continue;
-      let limit: Limit | undefined;
-      if (p.ownerId === p.holderId) {
-        if (!own.has(p.holderId)) own.set(p.holderId, store.ownAccess(p.holderId, clientId));
-        limit = ownLimit(p, kind, await own.get(p.holderId)!);
-      } else {
-        if (!shared.has(p.holderId))
-          shared.set(p.holderId, store.sharedAccess(p.holderId, clientId));
-        limit = sharedLimit(p, kind, await shared.get(p.holderId)!);
-      }
+      if (p.ownerId !== p.holderId) continue;
+      const capability = this.capabilityOf(p.capability);
+      if (!capability) continue;
+      const tool = toolFor(capability, input ?? requestInput(capability, p.terms));
+      if (!settings.has(p.holderId))
+        settings.set(p.holderId, store.toolSettings(p.holderId, clientId));
+      const limit = ownLimit(p, tool, await settings.get(p.holderId)!, clientId);
       if (limit) found.set(p.id, limit);
     }
     return found;
   }
 
-  /** The kind of data a capability reads or writes; null for one no connector serves now. */
-  kindOf(capabilityId: string): string | null {
+  /** A capability a connector serves now; null for one none does. */
+  capabilityOf(capabilityId: string): Capability<unknown> | null {
     try {
-      return this.options.access.capability(capabilityId).kind;
+      return this.options.access.capability(capabilityId);
     } catch {
       return null;
     }
+  }
+
+  /** The kind of data a capability reads or writes; null for one no connector serves now. */
+  kindOf(capabilityId: string): string | null {
+    return this.capabilityOf(capabilityId)?.kind ?? null;
   }
 
   /** These of the owner's accounts by their labels, for telling the assistant which were left out. */
@@ -166,11 +154,10 @@ export class Gate {
 
   /**
    * The accounts an assistant may use on a permission for a call: all it
-   * covers, those the holder allowed it on, or on their own data those not
-   * Blocked (D187); and whether the call waits for the holder first (Ask
-   * me, or on their own data a use touching an account set to Ask me
-   * first). Null when that leaves none, or the call names one of the others
-   * (`assistant_blocked`).
+   * covers, or on their own data those not Blocked for the tool (D263);
+   * and whether the call waits for the holder first (on their own data, a
+   * use touching an account set to Ask each time). Null when that leaves
+   * none, or the call names one of the others (`assistant_blocked`).
    */
   async accountsFor(
     permission: Permission,
@@ -195,7 +182,7 @@ export class Gate {
     }
     const own = limit?.own;
     if (!own) return { accounts: chosen, ask: limit?.state === 'ask' };
-    // A use touching an account set to Ask me first waits; naming another does not.
+    // A use touching an account set to Ask each time waits; naming another does not.
     const touched = named && chosen.includes(named) ? [named] : chosen;
     return { accounts: chosen, ask: touched.some((id) => own.ask.includes(id)) };
   }
@@ -203,29 +190,33 @@ export class Gate {
   /**
    * Whether the holder's assistant may still use a permission on a path that
    * follows an earlier call, checked on every path as on the first call:
-   * refused once the holder disconnected it (`credential_inactive`) or
-   * blocked it on the permission (`assistant_blocked`), or on their own data
-   * blocked it on every account, or on one of `accounts`, those the use
-   * touched (`own_agent_blocked`, D187). Otherwise who checks
-   * what it gets now: the holder first on Ask me,
-   * then the owner where they check each result; null when it is released at
-   * once.
+   * refused once the holder disconnected it (`credential_inactive`), or on
+   * their own data once the tool is Blocked on every account, or on one of
+   * `accounts`, those the use touched (`own_agent_blocked`, D263). The tool
+   * is read from `input`, the call's, else from what the permission was
+   * approved for. Otherwise who checks what it gets now: the holder first
+   * where the tool is Ask each time, then the owner where they check each
+   * result; null when it is released at once.
    */
   async assistantOn(
     permission: Permission,
     caller: Caller,
     accounts?: Id<'connection'>[],
-  ): Promise<{ refused: Refusal; own?: AccountName[] } | { checks: Checks }> {
+    input?: Record<string, unknown>,
+  ): Promise<{ refused: Refusal; own?: OwnLeftOut } | { checks: Checks }> {
     const { assistantActive } = this.options;
     if (assistantActive && !(await assistantActive(caller.userId, caller.clientId)))
       return { refused: 'credential_inactive' };
-    const limit = (await this.limits([permission], caller.clientId)).get(permission.id);
+    const limit = (await this.limits([permission], caller.clientId, input)).get(permission.id);
     const own = limit?.own;
     // On one's own data, refused when what it read touched an account now
-    // Blocked (D187), else waiting for them when it touched one set to Ask me first.
+    // Blocked for the tool (D263), else waiting for them when it touched one set to Ask each time.
     const left = own?.blocked.filter((id) => !accounts || accounts.includes(id)) ?? [];
     if (own && (limit?.state === 'blocked' || (accounts && left.length)))
-      return { refused: 'own_agent_blocked', own: await this.names(permission, left) };
+      return {
+        refused: 'own_agent_blocked',
+        own: { blocked: await this.names(permission, left), tool: own.tool.label },
+      };
     if (limit?.state === 'blocked') return { refused: 'assistant_blocked' };
     const ownerChecks = permission.terms.before_release === true;
     const asks = own
@@ -260,27 +251,28 @@ export class Gate {
   }
 
   /**
-   * A live permission for this capability on which the holder blocked this
-   * assistant: asking again would put the owner to a decision the holder
-   * made for them.
+   * A live own permission for this capability whose tool, as this call
+   * asks it, its person Blocked for this agent on every account (D263):
+   * asking again would only make another it cannot use.
    */
   async blockedOnSame(
     ownerId: Id<'user'>,
     caller: Caller,
     capabilityId: string,
+    input?: Record<string, unknown>,
   ): Promise<{ permission: Permission; own?: OwnLeftOut } | null> {
     const live = await this.options.store.live(
       { ownerId, holderId: caller.userId, capability: capabilityId },
       this.clock.now(),
     );
-    const limits = await this.limits(live, caller.clientId);
+    const limits = await this.limits(live, caller.clientId, input);
     const permission = live.find((p) => limits.get(p.id)?.state === 'blocked');
     return permission ? this.blocked(permission, limits.get(permission.id)) : null;
   }
 
   /**
    * A permission this assistant may not use for a call, as the call answers
-   * it: on one's own data, with the accounts left out (D187).
+   * it: on one's own data, with the tool and the accounts left out (D263).
    */
   async blocked(
     permission: Permission,
@@ -289,20 +281,23 @@ export class Gate {
     if (!limit?.own) return { permission };
     return {
       permission,
-      own: { blocked: await this.names(permission, limit.own.blocked) },
+      own: {
+        blocked: await this.names(permission, limit.own.blocked),
+        tool: limit.own.tool.label,
+      },
     };
   }
 
   /** A follow-up the holder no longer lets this assistant make, as the call answers it. */
   refusedOutcome(
-    refused: { reason: Refusal; own?: AccountName[] | undefined },
+    refused: { reason: Refusal; own?: OwnLeftOut | undefined },
     owner: Person,
     request: Permission,
   ): CallOutcome {
     if (refused.reason === 'assistant_blocked')
       return { status: 'assistant_blocked', owner, request };
     if (refused.reason === 'own_agent_blocked')
-      return { status: 'assistant_blocked', owner, request, own: { blocked: refused.own ?? [] } };
+      return { status: 'assistant_blocked', owner, request, own: refused.own ?? { blocked: [] } };
     throw new AccessError(refused.reason, 'the holder disconnected this assistant');
   }
 
