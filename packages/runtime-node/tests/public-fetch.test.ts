@@ -53,12 +53,19 @@ describe('calls to addresses someone else chose, from Node (D243)', () => {
     let server: Server;
     let port = 0;
     const hosts: (string | undefined)[] = [];
+    const bodies: string[] = [];
     beforeAll(async () => {
       server = createServer((request, response) => {
         hosts.push(request.headers.host);
-        // A new connection for every call, so each is resolved again.
-        response.setHeader('connection', 'close');
-        response.end('ok');
+        let body = '';
+        request.on('data', (chunk: Buffer) => (body += chunk.toString()));
+        request.on('end', () => {
+          bodies.push(`${request.method} ${request.headers['x-call'] ?? ''} ${body}`);
+          // A new connection for every call, so each is resolved again.
+          response.setHeader('connection', 'close');
+          response.setHeader('x-answer', 'yes');
+          response.end('ok');
+        });
       });
       await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
       port = (server.address() as AddressInfo).port;
@@ -81,6 +88,25 @@ describe('calls to addresses someone else chose, from Node (D243)', () => {
         cause: { name: 'BlockedAddress' },
       });
       expect(lookups).toBe(2);
+    });
+
+    test("takes a Request with its method, headers and body, and answers with Node's own Response", async () => {
+      const call = publicFetchWith({
+        resolve: async () => [v4('127.0.0.1')],
+        allowed: (address) => address === '127.0.0.1',
+      });
+      const response = await call(
+        new Request(`http://api.example.com:${port}/`, {
+          method: 'POST',
+          headers: { 'x-call': 'one' },
+          body: 'hello',
+        }),
+      );
+      expect(response).toBeInstanceOf(Response);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('x-answer')).toBe('yes');
+      expect(await response.text()).toBe('ok');
+      expect(bodies.at(-1)).toBe('POST one hello');
     });
   });
 });

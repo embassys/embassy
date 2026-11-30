@@ -6,11 +6,15 @@
  * keeping the name for TLS and `Host`, so a second lookup (DNS rebinding)
  * cannot lead it elsewhere. An address literal is refused before any lookup.
  * Redirects are the caller's (`publicOnly` in `@embassys/server` checks each one).
+ *
+ * The call goes through undici's own `fetch`, not Node's: an undici `Agent`
+ * works only with the `fetch` of the same undici release, and the one built
+ * into Node differs between Node versions.
  */
 import { lookup, type LookupAddress } from 'node:dns';
 import type { LookupFunction } from 'node:net';
 import { BlockedAddress, isPublicAddress } from '@embassys/server';
-import { Agent } from 'undici';
+import { Agent, fetch as undiciFetch } from 'undici';
 
 /** Resolves a name to all its addresses, as `dns.lookup` with `all`. */
 export type Resolve = (hostname: string, family: number) => Promise<LookupAddress[]>;
@@ -58,12 +62,27 @@ export function publicFetchWith(options: PublicFetchOptions = {}): typeof fetch 
   const allowed = options.allowed ?? isPublicAddress;
   const dispatcher = new Agent({ connect: { lookup: checkedLookup(options.resolve, allowed) } });
   return async (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : input.toString());
+    const request = new Request(input, init);
+    const url = new URL(request.url);
     const host = url.hostname.replace(/^\[|\]$/g, '');
     // Sockets skip the lookup for an address literal, so it is checked here.
     if ((/^[\d.]+$/.test(host) || host.includes(':')) && !allowed(host))
       throw new BlockedAddress(url.hostname);
-    return fetch(input, { ...init, dispatcher } as RequestInit);
+    const response = await undiciFetch(request.url, {
+      method: request.method,
+      headers: [...request.headers],
+      body: request.body,
+      duplex: 'half',
+      redirect: request.redirect,
+      signal: request.signal,
+      dispatcher,
+    });
+    // Callers get Node's own `Response`, like any other `fetch`.
+    return new Response(response.body as ReadableStream<Uint8Array> | null, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: [...response.headers],
+    });
   };
 }
 

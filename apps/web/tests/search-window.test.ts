@@ -1,6 +1,6 @@
 // A connector's time limit in words (D249), as the connector's page, the
 // connectors list and a request say it.
-import { describe, expect, test } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/test';
 import { askedDatesWords, limited, windowLine, windowWords } from '../app/pages/searchWindow';
 import type { Connection, SearchWindow } from '../app/types';
 
@@ -18,7 +18,24 @@ const w = (
   ...dates,
 });
 
+// Days are written in the reader's locale, so each test picks its reader
+// rather than taking the language of the machine it runs on.
+function readerIn(locale: string) {
+  vi.restoreAllMocks();
+  const own = Date.prototype.toLocaleDateString;
+  vi.spyOn(Date.prototype, 'toLocaleDateString').mockImplementation(function (
+    this: Date,
+    locales?: Intl.LocalesArgument,
+    options?: Intl.DateTimeFormatOptions,
+  ) {
+    return own.call(this, locales ?? locale, options);
+  });
+}
+
 describe('a time limit in words', () => {
+  beforeEach(() => readerIn('en-GB'));
+  afterEach(() => vi.restoreAllMocks());
+
   test('periods from today', () => {
     expect(windowWords(null)).toBe('Any time');
     expect(windowWords(w(null, null))).toBe('Any time');
@@ -45,6 +62,10 @@ describe('a time limit in words', () => {
         }),
       ),
     ).toMatch(/^1 Jan 2025 to 30 Jun 2025$/);
+    readerIn('en-US');
+    expect(windowWords(w('2025-05-20', null, 'received', { from_date: '2025-05-20' }))).toBe(
+      'Since May 20, 2025',
+    );
   });
 
   test("a connector's line names what it keeps to", () => {

@@ -1,6 +1,6 @@
 # Testing
 
-Status: current. Last reviewed: 2026-11-27.
+Status: current. Last reviewed: 2026-11-30.
 
 Tests run with Vitest through Vite+. They need no network, no Docker and no cloud account: Postgres is PGlite in memory, D1 is a local D1 inside workerd, providers are stubbed `fetch` functions, and cards render in a local Chromium. The on-demand end-to-end run against real deployments, Google and assistants is separate: see [End-to-end test matrix](test-matrix.md).
 
@@ -13,6 +13,8 @@ bash scripts/check.sh
 ```
 
 This installs from the lockfile, installs Chromium for the card tests (skipped when `CHROMIUM_PATH` names one), runs the privacy check (`scripts/privacy-check.sh`, D234), in the private repository builds what the public copy would get and checks it (`node scripts/export-public.ts check`, D253), checks whitespace, runs `vp check` (format, lint, types), `vp test`, builds the Cloudflare Worker (and dry-runs its deploy), builds the Vercel and Netlify functions and loads each in Node, builds the Docker image's Node server and starts it with no settings to see it name the missing one (the image itself is not built), builds the AWS bundle and starts it without a database the same way, builds the example host in `examples/custom-host` and starts it with no settings the same way, packs the public packages and installs them in a throwaway project outside the repository, where it imports every subpath, type-checks against their declarations, builds a deployment's own web app with `buildWebApp` and runs a host on PGlite with it (`node scripts/pack-check.ts`, [Tooling](tooling.md#packages-outside-the-workspace)), and, for the AWS ECS CDK app in `deploy/aws-ecs`, which is outside the workspace with its own lockfile, installs it (`pnpm --dir deploy/aws-ecs install`), runs its lint, types and tests (`run check`), and synthesizes its stacks from its example configuration and with every option on (`tests/full.config.json`), with no AWS credentials and failing on CloudFormation's own checks (`run synth:offline` and `synth:offline:full`). `bash deploy/aws-ecs/local/check.sh`, which needs Docker and is not part of it, builds the image and runs it as the ECS task does ([Deploy on AWS with ECS](deploy-aws-ecs.md#run-it-locally)). Run it before every push; a pull request is checked with `scripts/pr-check.sh` (below). `--live[=targets]` adds the end-to-end run afterwards; see [Live testing](live-testing.md). Run single steps with `pnpm exec vp check --fix` or `pnpm exec vp test <path>`.
+
+The tests give the same result on any machine: they do not depend on its language or on which supported Node version runs them. A test of words with dates picks its reader's locale (`apps/web/tests/search-window.test.ts`), and `publicFetch` makes its calls with undici's own `fetch`, since an undici `Agent` works only with the `fetch` of its own release and the one built into Node changes with the Node version.
 
 ### Check a pull request
 
