@@ -1,6 +1,6 @@
 # Decisions
 
-Status: decision history. Last reviewed: 2026-11-29.
+Status: decision history. Last reviewed: 2026-11-30.
 
 Each entry records a choice and the technical reason for it. Mark superseded entries instead of rewriting them.
 
@@ -226,7 +226,8 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D258](#d258-a-calendar-events-guests-are-invited-unless-the-owner-says-not-2026-11-29): A calendar event's guests are invited unless the owner says not. _current._
 - [D259](#d259-agents-ask-other-peoples-agents-questions-which-the-person-approves-first-2026-11-29): Agents ask other people's agents questions, which the person approves first. _current._
 - [D260](#d260-questions-between-agents-are-off-until-the-admin-or-the-deployment-turns-them-on-2026-11-29): Questions between agents are off until the admin or the deployment turns them on. _current._
-- [D261](#d261-update_calendar-and-update_email-change-or-delete-events-and-emails-each-change-approved-exactly-2026-11-30): `update_calendar` and `update_email` change or delete events and emails, each change approved exactly. _current._
+- [D261](#d261-update_calendar-and-update_email-change-or-delete-events-and-emails-each-change-approved-exactly-2026-11-30): `update_calendar` and `update_email` change or delete events and emails, each change approved exactly. _current; `update_email` superseded by D262._
+- [D262](#d262-agents-change-calendar-events-but-not-email-2026-11-30): Agents change calendar events but not email. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1570,6 +1571,8 @@ Questions between agents (D259) are one setting, `agentQuestions`, off by defaul
 
 ## D261. `update_calendar` and `update_email` change or delete events and emails, each change approved exactly (2026-11-30)
 
+_`update_email`, with Gmail's `gmailChanges` setting, `Capability.offered` and scopes that depend on the settings, is superseded by D262: agents change calendar events but not email._
+
 Embassy's own; Envoy has neither. Two write tools, one per kind, each a contract every connector of the kind can serve:
 
 - `update_calendar` (`calendar.update`, the client API's `calendar.update@1`, "Change or delete calendar events"): one event by `event_id` from `read_calendar` or `write_calendar`, with a new `title`, `from` and `to` (together) and their `timezone`, `location` and `description` (an empty string removes the last two), or `delete: true` alone. `CalendarProvider.update` and `remove` serve it. Google tells the guests as the owner chose on approving (`send_updates`, as for adding); Outlook tells a meeting's attendees itself.
@@ -1580,3 +1583,7 @@ A change with nothing to change, or with contradicting inputs, is refused before
 Gmail's changes need `gmail.modify`, a restricted scope Google verifies on its own, apart from the scopes a server already has verified. So a capability may now say whether its connector serves it with the settings (`Capability.offered`), and the registry leaves out what it does not; OAuth scopes may depend on the settings when the consent page is made. Gmail serves `update_email`, and connecting Gmail asks for `gmail.modify`, only while the Google settings' `gmailChanges` is on (`EMBASSY_GOOGLE_GMAIL_CHANGES`), off by default. Outlook asks for `Mail.ReadWrite`, which needs no review; an account connected before answers `update_email` with `insufficient_scope` until connected again. Calendar changes need no new scope: `calendar.events.owned` and `Calendars.ReadWrite` already allow them.
 
 A capability a connector adds that takes an owner's choice Envoy's catalog describes (`send_updates`) carries it in Envoy's words in the catalog, so the apps ask it on approving.
+
+## D262. Agents change calendar events but not email (2026-11-30)
+
+Supersedes the email half of D261. No connector serves `email.update` (`update_email`, `email.update@1`): Gmail has no `gmailChanges` setting (`EMBASSY_GOOGLE_GMAIL_CHANGES`) and never asks for `gmail.modify`, and Outlook no longer asks for `Mail.ReadWrite`. The SDK drops the `email.update` contract, `EmailProvider.change` and, with nothing else using them, `Capability.offered` and OAuth scopes that depend on the settings. An account that allowed `gmail.modify` or `Mail.ReadWrite` while a server asked for them keeps that grant at Google or Microsoft until its owner removes the app's access there; the server never uses it. `update_calendar`, a capability's `targets` in the owner's preview and the catalog's options for an added capability stay as D261 describes.

@@ -417,9 +417,11 @@ async function serve(route: Route, asked: string[], session: { signedOut: boolea
       });
     if (url.pathname === '/v1/connections/key')
       return route.fulfill({ json: { id: 'conn-7', label: 'Cloudflare token 7' } });
-    // A request's preview: the test's own answer for it, when it has one (D261).
-    if (url.pathname.endsWith('/preview') && API[url.pathname] !== undefined)
-      return route.fulfill({ json: API[url.pathname] });
+    // A request's preview: the test's own answer for it, or for one account's, when it has one (D261).
+    if (url.pathname.endsWith('/preview')) {
+      const stub = API[url.pathname + url.search] ?? API[url.pathname];
+      if (stub !== undefined) return route.fulfill({ json: stub });
+    }
     // A question decided: the test's own answer for it (D259).
     if (url.pathname.startsWith('/v1/questions/') && API[url.pathname] !== undefined)
       return route.fulfill({ json: API[url.pathname] });
@@ -2607,6 +2609,25 @@ describe('approving a change to an event (D261)', () => {
     returned_fields: ['status', 'event_id', 'event'],
   };
   const preview = `/v1/requests/${request.id}/preview`;
+  const found = {
+    outcome: 'results',
+    count: 1,
+    sample: [
+      {
+        id: 'e1',
+        title: 'Dentist',
+        time: {
+          kind: 'timed',
+          start: start.toISOString(),
+          end: new Date(start.getTime() + 3_600_000).toISOString(),
+          timezone: 'UTC',
+        },
+        status: 'confirmed',
+        location: 'High Street',
+      },
+    ],
+    note: 'What this change would touch in your account, as it is now, shown only to you.',
+  };
 
   test('shows the event as it is now, and approving asks for nothing more', async () => {
     const setup = API['/app/api/setup'] as Record<string, unknown>;
@@ -2614,25 +2635,7 @@ describe('approving a change to an event (D261)', () => {
     API['/v1/requests'] = [request];
     API['/v1/connections'] = [calendar];
     API['/v1/templates/calendar.update%401'] = template;
-    API[preview] = {
-      outcome: 'results',
-      count: 1,
-      sample: [
-        {
-          id: 'e1',
-          title: 'Dentist',
-          time: {
-            kind: 'timed',
-            start: start.toISOString(),
-            end: new Date(start.getTime() + 3_600_000).toISOString(),
-            timezone: 'UTC',
-          },
-          status: 'confirmed',
-          location: 'High Street',
-        },
-      ],
-      note: 'What this change would touch in your account, as it is now, shown only to you.',
-    };
+    API[preview] = found;
     const app = await open(`/app/requests/${request.id}`, 'light');
     try {
       const change = app.page.locator('[data-change-action]');
@@ -2657,6 +2660,40 @@ describe('approving a change to an event (D261)', () => {
       delete API['/v1/connections'];
       delete API['/v1/templates/calendar.update%401'];
       delete API[preview];
+      await app.close();
+    }
+  });
+
+  test('looks for the event in each chosen account, as each call names its own', async () => {
+    const setup = API['/app/api/setup'] as Record<string, unknown>;
+    setup.definitions = CATALOG;
+    const other = { ...calendar, id: 'c-cal-2', external_account_label: people.noor.email };
+    API['/v1/requests'] = [request];
+    API['/v1/connections'] = [calendar, other];
+    API['/v1/templates/calendar.update%401'] = template;
+    // The first account has not got it; the second has.
+    API[`${preview}?connection_id=${calendar.id}`] = {
+      outcome: 'none',
+      count: 0,
+      sample: [],
+      note: 'None of what this change names is in this account.',
+    };
+    API[`${preview}?connection_id=${other.id}`] = found;
+    posted.length = 0;
+    const app = await open(`/app/requests/${request.id}`, 'light');
+    try {
+      const change = app.page.locator('[data-change-action]');
+      await change.getByText('Dentist').waitFor({ timeout: 10_000 });
+      expect(await change.innerText()).toContain('This event in your account as it is now');
+      expect(posted.filter((p) => p.path === preview)).toHaveLength(2);
+      expect(app.errors).toEqual([]);
+    } finally {
+      delete setup.definitions;
+      delete API['/v1/requests'];
+      delete API['/v1/connections'];
+      delete API['/v1/templates/calendar.update%401'];
+      delete API[`${preview}?connection_id=${calendar.id}`];
+      delete API[`${preview}?connection_id=${other.id}`];
       await app.close();
     }
   });

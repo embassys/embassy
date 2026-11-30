@@ -1,5 +1,5 @@
 import type { SetupGuide } from '@embassys/connector-sdk';
-import { CALENDARS_READ_WRITE, MAIL_READ, MAIL_READ_WRITE, MAIL_SEND, USER_READ } from './oauth.ts';
+import { CALENDARS_READ_WRITE, MAIL_READ, MAIL_SEND, USER_READ } from './oauth.ts';
 
 const ENTRA = 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps';
 
@@ -52,7 +52,6 @@ export const setup: SetupGuide = {
         { label: 'Read, add, change and delete calendar events', value: CALENDARS_READ_WRITE },
         { label: 'Read mail', value: MAIL_READ },
         { label: 'Send mail', value: MAIL_SEND },
-        { label: 'Archive, delete and label mail', value: MAIL_READ_WRITE },
         { label: 'Name the account', value: USER_READ },
       ],
     },

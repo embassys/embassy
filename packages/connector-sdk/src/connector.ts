@@ -569,16 +569,8 @@ export interface Capability<
   /** What the MCP server's skill says about this tool; left out, the skill does not name it. */
   skill?: SkillHint;
   /**
-   * Whether the connector serves it with these settings, the admin's or the
-   * deployment's; left out, always. One it does not serve is left out where
-   * the server registers the connector (`ConnectorRegistry`), as if the
-   * connector had none: no tool, no catalog entry, no account serving it.
-   * A connector registered without settings serves none of these.
-   */
-  offered?(settings: Settings): boolean;
-  /**
-   * For writes that change records the owner already has, such as an event
-   * or some messages: those records as they are now, read with the owner's
+   * For writes that change records the owner already has, such as an event:
+   * those records as they are now, read with the owner's
    * account for the owner alone, so a request's preview shows what it would
    * change (`Access.preview`). Never run for the asking assistant.
    */

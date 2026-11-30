@@ -1,20 +1,14 @@
 /**
  * Email over Gmail API v1: `users.messages.list` finds, `users.messages.get`
- * reads, `attachments.get` downloads, `messages.send` sends, and
- * `messages.batchModify`, `messages.trash` and `messages.untrash` with
- * `labels.list` and `labels.create` change messages (D261).
+ * reads, `attachments.get` downloads and `messages.send` sends.
  */
 import {
   addresses,
-  bounded,
   ConnectorError,
   MAX_BODY_CHARS,
-  MESSAGE_NOT_FOUND,
   flattenMarkup,
-  PROVIDER_CONCURRENCY,
   type EmailMessage,
   type EmailProvider,
-  type MessageChanges,
   type RunContext,
   type SearchNode,
 } from '@embassys/connector-sdk';
@@ -201,15 +195,8 @@ export async function getMessage(
   return context.http.json(url, { schema: gmailMessage, what: 'messages.get' });
 }
 
-/**
- * Gmail as an email provider: the SDK builds `read_email`, `send_email` and,
- * where the settings turn Gmail's changes on, `update_email` from it.
- */
+/** Gmail as an email provider: the SDK builds `read_email` and `send_email` from it. */
 export const gmail: EmailProvider<GoogleSettings> = {
-  // Changes need `gmail.modify`, asked for only while they are on (D261).
-  offersChanges: (settings) => settings.gmailChanges === true,
-  change: changeMessages,
-
   async search(context, { search, pageSize, cursor }) {
     const url = new URL(`${GMAIL_API}/messages`);
     url.searchParams.set('q', gmailQuery(search));
@@ -219,14 +206,8 @@ export const gmail: EmailProvider<GoogleSettings> = {
     return { ids: page.messages.map((m) => m.id), next: page.nextPageToken ?? null };
   },
 
-  // Null when Gmail has no such message, as the provider's `get` says.
   async get(context, id, { body }) {
-    try {
-      return toEmailMessage(await getMessage(context, id, body), body);
-    } catch (error) {
-      if (missingMessage(error)) return null;
-      throw error;
-    }
+    return toEmailMessage(await getMessage(context, id, body), body);
   },
 
   // A download reads the message in full, then one of its attachments by
@@ -254,137 +235,6 @@ export const gmail: EmailProvider<GoogleSettings> = {
     return { id: sent.id };
   },
 };
-
-/**
- * Whether a failed answer says the message is not there: gone (404, 410),
- * or an ID Gmail refuses as not one of its own (400 `invalidArgument`).
- */
-function missingMessage(error: unknown): boolean {
-  return (
-    error instanceof ConnectorError &&
-    /^(404|410)\b|^400 .*invalidArgument/.test(error.detail ?? '')
-  );
-}
-
-/**
- * System labels a change may put on or take off by name: starring and
- * marking important. The inbox, the trash and unread have changes of their
- * own, and the rest (sent, drafts, spam, chats) are Gmail's to set.
- */
-const SYSTEM_LABELS = new Set(['STARRED', 'IMPORTANT']);
-
-const labelList = z.object({
-  labels: z
-    .array(z.object({ id: z.string(), name: z.string(), type: z.string().optional() }))
-    .default([]),
-});
-
-/**
- * The IDs of labels by name, compared without case: the owner's own and
- * the system labels a change may set. With `make`, an own label that is not
- * there yet is made; without it, one that is not there is left out.
- */
-async function labelIds(
-  context: RunContext<GoogleSettings>,
-  names: string[],
-  make: boolean,
-): Promise<string[]> {
-  if (!names.length) return [];
-  const { labels } = await context.http.json(`${GMAIL_API}/labels`, {
-    schema: labelList,
-    what: 'labels.list',
-  });
-  const byName = new Map(labels.map((label) => [label.name.toLowerCase(), label]));
-  const ids: string[] = [];
-  for (const name of names) {
-    const found = byName.get(name.toLowerCase());
-    if (found?.type === 'system' && !SYSTEM_LABELS.has(found.id))
-      throw new ConnectorError('refused', {
-        code: 'google.label_reserved',
-        message: `Gmail sets the ${found.name} label itself; use archive, trash, inbox or read instead.`,
-      });
-    if (found) ids.push(found.id);
-    else if (make) {
-      const made = await context.http.json(`${GMAIL_API}/labels`, {
-        method: 'POST',
-        json: { name, labelListVisibility: 'labelShow', messageListVisibility: 'show' },
-        schema: z.object({ id: z.string() }),
-        what: 'labels.create',
-      });
-      ids.push(made.id);
-    }
-  }
-  return ids;
-}
-
-/**
- * A change to some messages (D261): each message looked up first, so one
- * the account has not got is refused before anything changes; then labels
- * and read, one `batchModify` for all; then the trash, or out of it.
- */
-async function changeMessages(
-  context: RunContext<GoogleSettings>,
-  ids: string[],
-  changes: MessageChanges,
-): Promise<{ ids: string[] }> {
-  // An ID that cannot be a segment of the address names no message of the account.
-  if (ids.some((id) => id === '.' || id === '..' || id.includes('/')))
-    throw new ConnectorError('refused', { code: MESSAGE_NOT_FOUND });
-  const found = await bounded(ids, PROVIDER_CONCURRENCY, async (id) => {
-    const url = new URL(`${GMAIL_API}/messages/${encodeURIComponent(id)}`);
-    url.searchParams.set('format', 'minimal');
-    url.searchParams.set('fields', 'id,labelIds');
-    return context.http
-      .json(url, {
-        schema: z.object({ id: z.string(), labelIds: z.array(z.string()).default([]) }),
-        gone: 'null',
-        what: 'messages.get',
-      })
-      .catch((error: unknown) => {
-        if (missingMessage(error)) return null;
-        throw error;
-      });
-  });
-  if (found.some((message, i) => message === null || message.id !== ids[i]))
-    throw new ConnectorError('refused', { code: MESSAGE_NOT_FOUND });
-
-  const add = await labelIds(context, changes.addLabels, true);
-  const remove = await labelIds(context, changes.removeLabels, false);
-  if (changes.move === 'archive') remove.push('INBOX');
-  if (changes.move === 'inbox') add.push('INBOX');
-  if (changes.read === true) remove.push('UNREAD');
-  if (changes.read === false) add.push('UNREAD');
-
-  // Out of the trash first, so the inbox label lands on a message that stays.
-  if (changes.move === 'inbox')
-    await bounded(
-      ids.filter((_, i) => found[i]!.labelIds.includes('TRASH')),
-      PROVIDER_CONCURRENCY,
-      (id) => postMessage(context, id, 'untrash'),
-    );
-  if (add.length || remove.length)
-    await context.http.json(`${GMAIL_API}/messages/batchModify`, {
-      method: 'POST',
-      json: { ids, addLabelIds: add, removeLabelIds: remove },
-      what: 'messages.batchModify',
-    });
-  // To the trash last, where Gmail deletes it for good after 30 days.
-  if (changes.move === 'trash')
-    await bounded(ids, PROVIDER_CONCURRENCY, (id) => postMessage(context, id, 'trash'));
-  return { ids };
-}
-
-/** `messages.trash` or `messages.untrash` for one message. */
-async function postMessage(
-  context: RunContext<GoogleSettings>,
-  id: string,
-  action: 'trash' | 'untrash',
-): Promise<void> {
-  await context.http.json(`${GMAIL_API}/messages/${encodeURIComponent(id)}/${action}`, {
-    method: 'POST',
-    what: `messages.${action}`,
-  });
-}
 
 /** One attachment's bytes; the SDK checks they are the size Gmail listed. */
 async function attachmentContent(

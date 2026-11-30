@@ -1,24 +1,21 @@
 /**
  * Outlook mail over Microsoft Graph v1.0 as an `EmailProvider`: `$search`
  * on `/me/messages` finds, `messages/{id}` reads, `attachments/{id}`
- * downloads, `sendMail` sends, and a message's update and `move` change it
- * (D261). The tools are built by `defineEmail` in `@embassys/connector-sdk`.
+ * downloads and `sendMail` sends. The tools are built by `defineEmail` in
+ * `@embassys/connector-sdk`.
  */
 import {
   addresses,
   ConnectorError,
   flattenMarkup,
   MAX_BODY_CHARS,
-  MESSAGE_NOT_FOUND,
   type EmailMessage,
   type EmailProvider,
-  type MessageChanges,
-  type MessageMove,
   type RunContext,
   type SearchNode,
 } from '@embassys/connector-sdk';
 import * as z from 'zod';
-import { GRAPH, inMailbox, malformedId, pageQuery, pageToken, segmentId } from './api.ts';
+import { GRAPH, inMailbox, pageQuery, pageToken, segmentId } from './api.ts';
 import type { MicrosoftSettings } from './settings.ts';
 
 type Context = RunContext<MicrosoftSettings>;
@@ -180,11 +177,7 @@ async function message(
         gone: 'null',
         what: 'messages.get',
       }),
-    ).catch((error: unknown) => {
-      // An ID that is not Graph's names no message, as one that is gone.
-      if (malformedId(error)) return null;
-      throw error;
-    }));
+    ));
   if (item === null || item.id !== id) return null;
   if (item.parentFolderId && (await excluded(context)).has(item.parentFolderId)) return null;
   const files = full && item.hasAttachments ? await attachmentsOf(context, id) : [];
@@ -214,89 +207,12 @@ async function attachmentContent(
   return Uint8Array.from(binary, (c) => c.charCodeAt(0));
 }
 
-/** Where a change moves a message: Graph's well-known folders. */
-const FOLDERS: Record<MessageMove, string> = {
-  archive: 'archive',
-  trash: 'deleteditems',
-  inbox: 'inbox',
-};
-
-/**
- * A change to some messages (D261): each message looked up first, so one
- * the account has not got is refused before anything changes; then read and
- * categories (Outlook's labels) in one update each, then the move, which
- * gives the message a new ID.
- */
-async function changeMessages(
-  context: Context,
-  ids: string[],
-  changes: MessageChanges,
-): Promise<{ ids: string[] }> {
-  if (!ids.every(segmentId)) throw new ConnectorError('refused', { code: MESSAGE_NOT_FOUND });
-  const found = await Promise.all(
-    ids.map((id) =>
-      inMailbox(context, () =>
-        context.http.json(`${GRAPH}/me/messages/${encodeURIComponent(id)}`, {
-          query: { $select: 'id,categories' },
-          schema: z.object({ id: z.string(), categories: z.array(z.string()).nullish() }),
-          gone: 'null',
-          what: 'messages.get',
-        }),
-      ).catch((error: unknown) => {
-        if (malformedId(error)) return null;
-        throw error;
-      }),
-    ),
-  );
-  if (found.some((message, i) => message === null || message.id !== ids[i]))
-    throw new ConnectorError('refused', { code: MESSAGE_NOT_FOUND });
-
-  const taken = new Set(changes.removeLabels.map((name) => name.toLowerCase()));
-  return {
-    ids: await Promise.all(
-      ids.map(async (id, i) => {
-        const before = found[i]!.categories ?? [];
-        const kept = before.filter((name) => !taken.has(name.toLowerCase()));
-        const known = new Set(kept.map((name) => name.toLowerCase()));
-        const categories = [
-          ...kept,
-          ...changes.addLabels.filter((name) => !known.has(name.toLowerCase())),
-        ];
-        const relabelled =
-          categories.length !== before.length || categories.some((name, n) => name !== before[n]);
-        if (relabelled || changes.read !== null)
-          await inMailbox(context, () =>
-            context.http.json(`${GRAPH}/me/messages/${encodeURIComponent(id)}`, {
-              method: 'PATCH',
-              json: {
-                ...(relabelled && { categories }),
-                ...(changes.read !== null && { isRead: changes.read }),
-              },
-              what: 'messages.update',
-            }),
-          );
-        if (!changes.move) return id;
-        const moved = await inMailbox(context, () =>
-          context.http.json(`${GRAPH}/me/messages/${encodeURIComponent(id)}/move`, {
-            method: 'POST',
-            json: { destinationId: FOLDERS[changes.move!] },
-            schema: z.object({ id: z.string() }),
-            what: 'messages.move',
-          }),
-        );
-        return moved.id;
-      }),
-    ),
-  };
-}
-
-/** Outlook mail as an email provider: the SDK builds `read_email`, `send_email` and `update_email` from it. */
+/** Outlook mail as an email provider: the SDK builds `read_email` and `send_email` from it. */
 export const outlookMail: EmailProvider<MicrosoftSettings> = {
   // Graph's attachment `size` is the attachment item's, with its name and
   // other properties: always more than the file's bytes (303 for a 29-byte
   // text file, checked on a real account).
   attachmentSizes: 'at_most',
-  change: changeMessages,
 
   async search(context, { search, pageSize, cursor }) {
     const page = await inMailbox(context, () =>

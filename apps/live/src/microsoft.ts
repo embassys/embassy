@@ -1,10 +1,10 @@
 /**
  * The Microsoft test account (Outlook.com): fresh tokens from its stored
  * refresh token, and the events and messages the run writes there to read
- * back through the server. Its refresh token covers what the server asked
- * Microsoft for before `update_email` (D261), so the runner can seed events
- * and send itself mail, but not delete mail (no `Mail.ReadWrite`, which only
- * `update_email` needs): the messages it sends stay in the test inbox, each
+ * back through the server. Its refresh token covers what the server asks
+ * Microsoft for (`SCOPES` in `@embassys/connector-microsoft`), so the runner
+ * can seed events and send itself mail, but not delete mail (no
+ * `Mail.ReadWrite`): the messages it sends stay in the test inbox, each
  * subject starting with `Embassy live`.
  */
 import * as z from 'zod';

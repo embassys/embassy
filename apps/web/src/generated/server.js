@@ -3836,7 +3836,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/servers/return"
 			],
 			preloads: [
-				"/assets/app/js/index-1YtVL9kv.js",
+				"/assets/app/js/index-DWJMfcBN.js",
 				"/assets/app/js/jsx-runtime-DyZJNswf.js",
 				"/assets/app/js/useSelector-LDjDhh_w.js",
 				"/assets/app/js/router-VxH1h2VP.js",
@@ -3854,20 +3854,20 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/assets/app/js/esm-DOcbvtBj.js",
 				"/assets/app/js/session-CH2i741u.js",
 				"/assets/app/js/format-B3tpqWqh.js",
-				"/assets/app/js/plain-BsFPSRCw.js",
+				"/assets/app/js/plain-BmMHDNpZ.js",
 				"/assets/app/js/types-cDIqxDMH.js",
 				"/assets/app/js/queries-BrhV8Zi8.js",
 				"/assets/app/js/entities-OCYUjZyW.js",
 				"/assets/app/js/title-CcwLwIGD.js",
 				"/assets/app/js/searchWindow-30w9fpMa.js",
-				"/assets/app/js/model-B2dPc3QI.js",
-				"/assets/app/js/preview-CzDu520y.js",
+				"/assets/app/js/model-6SQesFwu.js",
+				"/assets/app/js/preview-JMC12zbB.js",
 				"/assets/app/js/lists-DyfrlHG1.js"
 			],
 			scripts: [{ attrs: {
 				type: "module",
 				async: !0,
-				src: "/assets/app/js/index-1YtVL9kv.js"
+				src: "/assets/app/js/index-DWJMfcBN.js"
 			} }]
 		},
 		"/$": {
@@ -3909,22 +3909,22 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/connections/assistants/$id/",
 				"/_workspace/developers/connectors/$id/"
 			],
-			preloads: ["/assets/app/js/_workspace-B2lLvVbg.js"]
+			preloads: ["/assets/app/js/_workspace-7WSzYha7.js"]
 		},
 		"/consent": {
 			filePath: "/start/routes/consent.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/consent-BjlwKM4V.js"]
+			preloads: ["/assets/app/js/consent-DrcpHAFv.js"]
 		},
 		"/guest": {
 			filePath: "/start/routes/guest.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/guest-B7DqiwTL.js"]
+			preloads: ["/assets/app/js/guest-DlUGNec5.js"]
 		},
 		"/login": {
 			filePath: "/start/routes/login.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/login-C4KF4478.js"]
+			preloads: ["/assets/app/js/login-Cg4rXWCo.js"]
 		},
 		"/recover": {
 			filePath: "/start/routes/recover.tsx",
@@ -3934,17 +3934,17 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/reset-password": {
 			filePath: "/start/routes/reset-password.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/reset-password-V46ovxLz.js"]
+			preloads: ["/assets/app/js/reset-password-DFjgBDlY.js"]
 		},
 		"/setup": {
 			filePath: "/start/routes/setup.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/setup-zS_z-CPB.js"]
+			preloads: ["/assets/app/js/setup-DgwpKyT1.js"]
 		},
 		"/share": {
 			filePath: "/start/routes/share.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/share-B4wwUOn0.js", "/assets/app/js/Records-B3R4mVmD.js"]
+			preloads: ["/assets/app/js/share-CwXwt-Y4.js", "/assets/app/js/Records-7VXt1xq5.js"]
 		},
 		"/_workspace/account": {
 			filePath: "/start/routes/_workspace/account.tsx",
@@ -3954,7 +3954,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity": {
 			filePath: "/start/routes/_workspace/activity.tsx",
 			children: ["/_workspace/activity/$id", "/_workspace/activity/"],
-			preloads: ["/assets/app/js/activity-CgB4ZUs5.js"]
+			preloads: ["/assets/app/js/activity-BU3ve8yO.js"]
 		},
 		"/_workspace/admin": {
 			filePath: "/start/routes/_workspace/admin.tsx",
@@ -3968,52 +3968,52 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/admin/sign-in",
 				"/_workspace/admin/"
 			],
-			preloads: ["/assets/app/js/admin-b-yeMx2c.js"]
+			preloads: ["/assets/app/js/admin-boQjxi3C.js"]
 		},
 		"/_workspace/agents": {
 			filePath: "/start/routes/_workspace/agents.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/agents-Dg5Akb2-.js"]
+			preloads: ["/assets/app/js/agents-CjbRfHp8.js"]
 		},
 		"/_workspace/home": {
 			filePath: "/start/routes/_workspace/home.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/home-BeA2g8a9.js",
-				"/assets/app/js/Home-DQDVkQMh.js",
-				"/assets/app/js/Person-CvoFkaaq.js",
+				"/assets/app/js/home-ZTqlE865.js",
+				"/assets/app/js/Home-_EWHTFE_.js",
+				"/assets/app/js/Person-CqN6XSWf.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CowLtiTq.js",
-				"/assets/app/js/PermLayout-C_S9w_Dj.js",
-				"/assets/app/js/Records-B3R4mVmD.js",
-				"/assets/app/js/rows-TGb59toq.js",
-				"/assets/app/js/accounts-DNBt3Gu6.js"
+				"/assets/app/js/SentRequest-9hWq05CT.js",
+				"/assets/app/js/PermLayout-lXJkxxn1.js",
+				"/assets/app/js/Records-7VXt1xq5.js",
+				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
 		"/_workspace/people": {
 			filePath: "/start/routes/_workspace/people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/people-EvC8Kip4.js"]
+			preloads: ["/assets/app/js/people-c1_F5TzP.js"]
 		},
 		"/_workspace/privacy": {
 			filePath: "/start/routes/_workspace/privacy.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/privacy-CpdKTklH.js"]
+			preloads: ["/assets/app/js/privacy-CdpKperz.js"]
 		},
 		"/_workspace/terms": {
 			filePath: "/start/routes/_workspace/terms.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/terms-BO3niXmt.js"]
+			preloads: ["/assets/app/js/terms-B35JJFuR.js"]
 		},
 		"/connections/callback": {
 			filePath: "/start/routes/connections.callback.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.callback-BPnGU09W.js", "/assets/app/js/accounts-DNBt3Gu6.js"]
+			preloads: ["/assets/app/js/connections.callback-CA0k9MLi.js", "/assets/app/js/accounts-DvqSxpfN.js"]
 		},
 		"/invite/$token": {
 			filePath: "/start/routes/invite.$token.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/invite._token-BHPnX8Ow.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
+			preloads: ["/assets/app/js/invite._token-C_LbiL_I.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
 		},
 		"/servers/add": {
 			filePath: "/start/routes/servers.add.tsx",
@@ -4033,42 +4033,42 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity/$id": {
 			filePath: "/start/routes/_workspace/activity.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity._id-RmwMTy8-.js"]
+			preloads: ["/assets/app/js/activity._id-B-p8SVP0.js"]
 		},
 		"/_workspace/admin/$connector": {
 			filePath: "/start/routes/_workspace/admin.$connector.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._connector-MLu-2EMr.js"]
+			preloads: ["/assets/app/js/admin._connector-BGMSl7Mo.js"]
 		},
 		"/_workspace/admin/access": {
 			filePath: "/start/routes/_workspace/admin.access.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.access-3ThVvtUZ.js"]
+			preloads: ["/assets/app/js/admin.access-DgcBnfiX.js"]
 		},
 		"/_workspace/admin/email": {
 			filePath: "/start/routes/_workspace/admin.email.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.email-7faeuYJd.js"]
+			preloads: ["/assets/app/js/admin.email-C83DBxJ3.js"]
 		},
 		"/_workspace/admin/people": {
 			filePath: "/start/routes/_workspace/admin.people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.people-DrqQcwRn.js"]
+			preloads: ["/assets/app/js/admin.people-DGdExs_e.js"]
 		},
 		"/_workspace/admin/server": {
 			filePath: "/start/routes/_workspace/admin.[server].tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._server_-D6ixVJEK.js"]
+			preloads: ["/assets/app/js/admin._server_-FF1Rue1y.js"]
 		},
 		"/_workspace/admin/services": {
 			filePath: "/start/routes/_workspace/admin.services.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.services-DYXpjA8O.js"]
+			preloads: ["/assets/app/js/admin.services-B6L-wkz2.js"]
 		},
 		"/_workspace/admin/sign-in": {
 			filePath: "/start/routes/_workspace/admin.sign-in.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.sign-in-D04vwyYq.js"]
+			preloads: ["/assets/app/js/admin.sign-in-ZtE0O0Yd.js"]
 		},
 		"/_workspace/developers/new": {
 			filePath: "/start/routes/_workspace/developers.new.tsx",
@@ -4079,53 +4079,53 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/questions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/questions._id-DDGojffK.js",
-				"/assets/app/js/Home-DQDVkQMh.js",
-				"/assets/app/js/Person-CvoFkaaq.js",
+				"/assets/app/js/questions._id-BjINIgXA.js",
+				"/assets/app/js/Home-_EWHTFE_.js",
+				"/assets/app/js/Person-CqN6XSWf.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CowLtiTq.js",
-				"/assets/app/js/PermLayout-C_S9w_Dj.js",
-				"/assets/app/js/Records-B3R4mVmD.js",
-				"/assets/app/js/rows-TGb59toq.js",
-				"/assets/app/js/accounts-DNBt3Gu6.js"
+				"/assets/app/js/SentRequest-9hWq05CT.js",
+				"/assets/app/js/PermLayout-lXJkxxn1.js",
+				"/assets/app/js/Records-7VXt1xq5.js",
+				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
 		"/_workspace/requests/$id": {
 			filePath: "/start/routes/_workspace/requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/requests._id-DX2w9qk5.js",
-				"/assets/app/js/Home-DQDVkQMh.js",
-				"/assets/app/js/Person-CvoFkaaq.js",
+				"/assets/app/js/requests._id-4OG_tzAo.js",
+				"/assets/app/js/Home-_EWHTFE_.js",
+				"/assets/app/js/Person-CqN6XSWf.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CowLtiTq.js",
-				"/assets/app/js/PermLayout-C_S9w_Dj.js",
-				"/assets/app/js/Records-B3R4mVmD.js",
-				"/assets/app/js/rows-TGb59toq.js",
-				"/assets/app/js/accounts-DNBt3Gu6.js"
+				"/assets/app/js/SentRequest-9hWq05CT.js",
+				"/assets/app/js/PermLayout-lXJkxxn1.js",
+				"/assets/app/js/Records-7VXt1xq5.js",
+				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
 		"/_workspace/reviews/$id": {
 			filePath: "/start/routes/_workspace/reviews.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/reviews._id-C3fojtR4.js",
-				"/assets/app/js/Home-DQDVkQMh.js",
-				"/assets/app/js/Person-CvoFkaaq.js",
+				"/assets/app/js/reviews._id-Bc6G9jc5.js",
+				"/assets/app/js/Home-_EWHTFE_.js",
+				"/assets/app/js/Person-CqN6XSWf.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CowLtiTq.js",
-				"/assets/app/js/PermLayout-C_S9w_Dj.js",
-				"/assets/app/js/Records-B3R4mVmD.js",
-				"/assets/app/js/rows-TGb59toq.js",
-				"/assets/app/js/accounts-DNBt3Gu6.js"
+				"/assets/app/js/SentRequest-9hWq05CT.js",
+				"/assets/app/js/PermLayout-lXJkxxn1.js",
+				"/assets/app/js/Records-7VXt1xq5.js",
+				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
 		"/_workspace/shared/links": {
 			filePath: "/start/routes/_workspace/shared.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.links-9EPE02oW.js",
-				"/assets/app/js/Links-Bb_054Kv.js",
+				"/assets/app/js/shared.links-rXxkQteZ.js",
+				"/assets/app/js/Links-BroLEpbo.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
@@ -4133,25 +4133,25 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.links-DxVJvy5_.js",
-				"/assets/app/js/Links-Bb_054Kv.js",
+				"/assets/app/js/you-share.links-CRw2pn6b.js",
+				"/assets/app/js/Links-BroLEpbo.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
 		"/_workspace/activity/": {
 			filePath: "/start/routes/_workspace/activity.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity.index-302Hw0TH.js"]
+			preloads: ["/assets/app/js/activity.index-hdPsKiRq.js"]
 		},
 		"/_workspace/admin/": {
 			filePath: "/start/routes/_workspace/admin.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.index-2FMU6jE6.js"]
+			preloads: ["/assets/app/js/admin.index-vedfQP8A.js"]
 		},
 		"/_workspace/connections/": {
 			filePath: "/start/routes/_workspace/connections.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.index-CZMsN5tH.js"]
+			preloads: ["/assets/app/js/connections.index-DBS7JoYp.js"]
 		},
 		"/_workspace/developers/": {
 			filePath: "/start/routes/_workspace/developers.index.tsx",
@@ -4161,14 +4161,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/connections/accounts/$id": {
 			filePath: "/start/routes/_workspace/connections.accounts.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.accounts._id-0H2Jk4iC.js"]
+			preloads: ["/assets/app/js/connections.accounts._id-Bq7_4cCL.js"]
 		},
 		"/_workspace/shared/people/$id": {
 			filePath: "/start/routes/_workspace/shared.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.people._id-BU2ozE9k.js",
-				"/assets/app/js/Person-CvoFkaaq.js",
+				"/assets/app/js/shared.people._id-1uj1ShOA.js",
+				"/assets/app/js/Person-CqN6XSWf.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
@@ -4176,39 +4176,39 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.permissions._id-Q1IQIPul.js",
-				"/assets/app/js/Permission-Dj6YCIGk.js",
-				"/assets/app/js/Person-CvoFkaaq.js",
+				"/assets/app/js/shared.permissions._id-B4hRtrJe.js",
+				"/assets/app/js/Permission-Dq9gzGiv.js",
+				"/assets/app/js/Person-CqN6XSWf.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/PermLayout-C_S9w_Dj.js",
-				"/assets/app/js/Records-B3R4mVmD.js",
-				"/assets/app/js/rows-TGb59toq.js",
-				"/assets/app/js/accounts-DNBt3Gu6.js"
+				"/assets/app/js/PermLayout-lXJkxxn1.js",
+				"/assets/app/js/Records-7VXt1xq5.js",
+				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
 		"/_workspace/shared/requests/$id": {
 			filePath: "/start/routes/_workspace/shared.requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.requests._id-Cz2ocNXE.js",
-				"/assets/app/js/SentRequest-CowLtiTq.js",
-				"/assets/app/js/Person-CvoFkaaq.js",
+				"/assets/app/js/shared.requests._id-06ueeigv.js",
+				"/assets/app/js/SentRequest-9hWq05CT.js",
+				"/assets/app/js/Person-CqN6XSWf.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/PermLayout-C_S9w_Dj.js",
-				"/assets/app/js/Records-B3R4mVmD.js"
+				"/assets/app/js/PermLayout-lXJkxxn1.js",
+				"/assets/app/js/Records-7VXt1xq5.js"
 			]
 		},
 		"/_workspace/shared/templates/$id": {
 			filePath: "/start/routes/_workspace/shared.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/shared.templates._id-PsTGGZxj.js"]
+			preloads: ["/assets/app/js/shared.templates._id-CrU8lBfV.js"]
 		},
 		"/_workspace/you-share/people/$id": {
 			filePath: "/start/routes/_workspace/you-share.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.people._id-DMt1LMT7.js",
-				"/assets/app/js/Person-CvoFkaaq.js",
+				"/assets/app/js/you-share.people._id-DkDH6cc7.js",
+				"/assets/app/js/Person-CqN6XSWf.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
@@ -4216,40 +4216,40 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.permissions._id-BeJu7h2G.js",
-				"/assets/app/js/Permission-Dj6YCIGk.js",
-				"/assets/app/js/Person-CvoFkaaq.js",
+				"/assets/app/js/you-share.permissions._id-DmH1ZuXW.js",
+				"/assets/app/js/Permission-Dq9gzGiv.js",
+				"/assets/app/js/Person-CqN6XSWf.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/PermLayout-C_S9w_Dj.js",
-				"/assets/app/js/Records-B3R4mVmD.js",
-				"/assets/app/js/rows-TGb59toq.js",
-				"/assets/app/js/accounts-DNBt3Gu6.js"
+				"/assets/app/js/PermLayout-lXJkxxn1.js",
+				"/assets/app/js/Records-7VXt1xq5.js",
+				"/assets/app/js/rows-CIl5kUwP.js",
+				"/assets/app/js/accounts-DvqSxpfN.js"
 			]
 		},
 		"/_workspace/you-share/templates/$id": {
 			filePath: "/start/routes/_workspace/you-share.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/you-share.templates._id-M9_7EsIj.js"]
+			preloads: ["/assets/app/js/you-share.templates._id-BG0gLz6H.js"]
 		},
 		"/_workspace/connections/assistants/$id/allow": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.allow.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.allow-Dj_-8A7z.js", "/assets/app/js/Assistant-CkVHoUU5.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.allow-DVY8Tj5L.js", "/assets/app/js/Assistant-DFyoc3oM.js"]
 		},
 		"/_workspace/developers/connectors/$id/edit": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.edit.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.edit-Fn_VQlHQ.js", "/assets/app/js/developers-B68BH_pt.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.edit-DTuwzw7q.js", "/assets/app/js/developers-B68BH_pt.js"]
 		},
 		"/_workspace/connections/assistants/$id/": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.index-B4L7XNzU.js", "/assets/app/js/Assistant-CkVHoUU5.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.index-18XWQhuT.js", "/assets/app/js/Assistant-DFyoc3oM.js"]
 		},
 		"/_workspace/developers/connectors/$id/": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.index-Cjv6zZX9.js", "/assets/app/js/developers-B68BH_pt.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.index-Ru9KV_mB.js", "/assets/app/js/developers-B68BH_pt.js"]
 		}
 	} });
 }));
@@ -15532,7 +15532,6 @@ function savedLinkEnd(l) {
 function changeLines(ref, params) {
 	const p = params || {};
 	const text = (k) => typeof p[k] === "string" ? p[k] : "";
-	const list = (k) => Array.isArray(p[k]) ? p[k].map(String) : [];
 	const at = (k) => text(k) ? new Date(text(k)).toLocaleString(void 0, {
 		weekday: "short",
 		day: "numeric",
@@ -15552,19 +15551,6 @@ function changeLines(ref, params) {
 		if (typeof p.description === "string") rows.push(["Notes", text("description") || "Remove the notes"]);
 		return {
 			action: "Change this event",
-			rows
-		};
-	}
-	if (templateSlug(ref) === "email.update") {
-		const count = list("message_ids").length;
-		const what = count === 1 ? "this message" : `these ${count} messages`;
-		const action = p.archive === true ? `Archive ${what}` : p.trash === true ? `Move ${what} to the trash` : p.inbox === true ? `Move ${what} to the inbox` : `Change ${what}`;
-		const rows = [];
-		if (list("add_labels").length) rows.push(["Add labels", list("add_labels").join(", ")]);
-		if (list("remove_labels").length) rows.push(["Remove labels", list("remove_labels").join(", ")]);
-		if (typeof p.read === "boolean") rows.push(["Mark", p.read ? "Read" : "Unread"]);
-		return {
-			action,
 			rows
 		};
 	}
@@ -15836,7 +15822,7 @@ var init_plain = __esmMin((() => {
 		"docs.replace",
 		"docs.comment"
 	].includes(templateSlug(ref));
-	isChange = (ref) => ["calendar.update", "email.update"].includes(templateSlug(ref));
+	isChange = (ref) => templateSlug(ref) === "calendar.update";
 	docLink = (id, ref, setup) => connectorLink(templateConnector(ref, setup), id);
 	ACTION_TOOLS = /* @__PURE__ */ new Set([
 		"email.query",
@@ -24076,19 +24062,23 @@ function useSheet(r) {
 	const canAttach = !!attachOption?.requires_field && chosen.includes(attachOption.requires_field);
 	const calendarList = calendars.split(/\n/).map((s) => s.trim()).filter(Boolean);
 	const asksDevice = isDeviceCalendar(accounts.find((c) => c.id === chosenAccount)?.connector_slug);
-	const previewKey = template && (!mutation || changes) && !located && !asksDevice && chosenAccount ? [chosenAccount, ...googleCalendar && guarded ? calendarList : []].join("\n") : "";
+	const previewIds = changes ? approveIds.filter((id) => !isDeviceCalendar(accounts.find((c) => c.id === id)?.connector_slug)) : chosenAccount && !asksDevice ? [chosenAccount] : [];
+	const previewKey = template && (!mutation || changes) && !located && previewIds.length ? [...previewIds, ...googleCalendar && guarded ? calendarList : []].join("\n") : "";
 	useEffect(() => {
 		if (!previewKey) return;
 		let current = true;
-		const timer = setTimeout(() => {
+		const timer = setTimeout(async () => {
 			const body = googleCalendar && guarded ? { bindings: { calendars: calendarList } } : void 0;
-			api(`/v1/requests/${r.id}/preview?connection_id=${encodeURIComponent(chosenAccount)}`, "POST", body, { quiet: true }).then((data) => current && setPreview({
+			let data = null;
+			for (const id of previewIds) {
+				const got = await api(`/v1/requests/${r.id}/preview?connection_id=${encodeURIComponent(id)}`, "POST", body, { quiet: true }).catch(() => null);
+				data = got ?? data;
+				if (!current || got?.outcome === "results") break;
+			}
+			if (current) setPreview({
 				key: previewKey,
 				data
-			}), () => current && setPreview({
-				key: previewKey,
-				data: null
-			}));
+			});
 		}, 350);
 		return () => {
 			current = false;
@@ -24129,7 +24119,7 @@ function useSheet(r) {
 			});
 			const ran = grant.execution?.status;
 			const lastsWords = grant.once ? "once" : grant.valid_until ? "until " + when(grant.valid_until) : "with no end date";
-			toast(scopedAction && ran ? ran === "unknown" ? "Approved. " + WRITE_UNKNOWN : ran === "succeeded" ? kind === "email" ? "Approved and sent. Later emails come here for you to confirm." : "Approved and added. Later events come here for you to confirm." : `Approved, but the ${kind === "email" ? "email could not be sent" : "event could not be added"}. ${firstName(person)}’s agent can try again.` : docWrite ? `Approved. ${possessive(firstName(person))} agent can now ${docWriteWords(r.template_ref)}.` : changes ? `Approved. ${possessive(firstName(person))} agent can now ${changeKind === "email" ? "make this change to your emails" : r.params.delete === true ? "delete this event" : "change this event"}.` : mutation ? "Approved. The agent can now send the action." : guard === "true" ? "Approved. Results come here for your check before they are shared." : "Approved. " + firstName(person) + "’s agent can use it " + lastsWords + ".", "happy");
+			toast(scopedAction && ran ? ran === "unknown" ? "Approved. " + WRITE_UNKNOWN : ran === "succeeded" ? kind === "email" ? "Approved and sent. Later emails come here for you to confirm." : "Approved and added. Later events come here for you to confirm." : `Approved, but the ${kind === "email" ? "email could not be sent" : "event could not be added"}. ${firstName(person)}’s agent can try again.` : docWrite ? `Approved. ${possessive(firstName(person))} agent can now ${docWriteWords(r.template_ref)}.` : changes ? `Approved. ${possessive(firstName(person))} agent can now ${r.params.delete === true ? "delete this event" : "change this event"}.` : mutation ? "Approved. The agent can now send the action." : guard === "true" ? "Approved. Results come here for your check before they are shared." : "Approved. " + firstName(person) + "’s agent can use it " + lastsWords + ".", "happy");
 			inbox.settle(r.id);
 			changed();
 			if (beside) navigate(paths$1.home());
@@ -24173,8 +24163,7 @@ function useSheet(r) {
 	const windowLabel = window_ && !mutation && !tool ? windowText(window_) : "";
 	const rangeLabel = range ? rangeWords(range, mutation ? knownZone(r.params.timezone) : void 0) : "";
 	const real = loaded?.outcome === "results" && !mutation ? fromRecords(kind, loaded.sample) : [];
-	const changeKind = templateSlug(r.template_ref) === "email.update" ? "email" : "event";
-	const targets = changes && loaded?.outcome === "results" ? fromRecords(changeKind, loaded.sample) : [];
+	const targets = changes && loaded?.outcome === "results" ? fromRecords("event", loaded.sample) : [];
 	const nothing = loaded?.outcome === "none";
 	const waiting = !!previewKey && loaded === void 0;
 	const example = real.length ? real : examples(kind, r.params, accountLabel || "you@example.test", r.search);
@@ -24306,7 +24295,6 @@ function useSheet(r) {
 		nothing,
 		waiting,
 		changes,
-		changeKind,
 		targets,
 		example,
 		action,
@@ -24606,15 +24594,14 @@ function FirstAction({ s }) {
 	});
 }
 /**
-* A change to an event or emails the owner already has (D261): what it
-* does, then what it would touch, read from the chosen account as it is
-* now and shown only to the owner.
+* A change to or deletion of an event the owner already has (D261): what it
+* does, then the event, read from the chosen account as it is now and shown
+* only to the owner.
 */
 function ChangeAction({ s }) {
-	const { r, changes, changeKind: kind, targets, waiting, loaded } = s;
+	const { r, changes, targets, waiting, loaded } = s;
 	const lines = changes ? changeLines(r.template_ref, r.params) : null;
 	if (!lines) return null;
-	const these = kind === "email" ? targets.length === 1 ? "This message" : "These messages" : "This event";
 	return /* @__PURE__ */ jsxs("div", {
 		className: "rq-first",
 		"data-change-action": true,
@@ -24635,13 +24622,13 @@ function ChangeAction({ s }) {
 					role: "status",
 					children: "Loading what it changes…"
 				}) : targets.map((x, i) => /* @__PURE__ */ jsx(ExampleCard, {
-					kind,
+					kind: "event",
 					result: x
 				}, i))
 			}),
 			!waiting && /* @__PURE__ */ jsx("p", {
 				className: "pp-foot",
-				children: targets.length ? `${these} in your account as ${targets.length === 1 && kind !== "email" ? "it is" : "they are"} now, shown only to you.` : loaded?.note ?? "What it changes could not be loaded."
+				children: targets.length ? "This event in your account as it is now, shown only to you." : loaded?.note ?? "What it changes could not be loaded."
 			})
 		]
 	});
@@ -25794,7 +25781,7 @@ function Headline({ s }) {
 	] });
 }
 function WhatTheyGet({ s, askedBy = null }) {
-	const { r, first, their, located, mutation, search, docSearch, docWrite, changes, changeKind, scopedAction, approveIds, kind, accountLabel } = s;
+	const { r, first, their, located, mutation, search, docSearch, docWrite, changes, scopedAction, approveIds, kind, accountLabel } = s;
 	const chips = search && !plainSearch(search) || docSearch && !plainSearch(docSearch);
 	return /* @__PURE__ */ jsxs("section", {
 		className: "card rq-card",
@@ -25810,7 +25797,7 @@ function WhatTheyGet({ s, askedBy = null }) {
 				children: [/* @__PURE__ */ jsx("span", {
 					className: "rq-ic",
 					"aria-hidden": "true",
-					children: /* @__PURE__ */ jsx(Icon, { name: mutation && kind === "email" && !changes ? "send" : kindIcon(r.connector_slug) })
+					children: /* @__PURE__ */ jsx(Icon, { name: mutation && kind === "email" ? "send" : kindIcon(r.connector_slug) })
 				}), /* @__PURE__ */ jsxs("div", {
 					className: "rq-cht",
 					children: [/* @__PURE__ */ jsx("small", { children: mutation ? `What ${their} would do` : `What ${first} would get` }), /* @__PURE__ */ jsx("h2", {
@@ -25835,7 +25822,7 @@ function WhatTheyGet({ s, askedBy = null }) {
 			/* @__PURE__ */ jsx(CardTerms, { s }),
 			(docWrite || mutation && !scopedAction || scopedAction && approveIds.length > 1 || located) && /* @__PURE__ */ jsx("p", {
 				className: "rq-foot req-foot",
-				children: docWrite ? fill(wordsOf(r.template_ref).footer, { requester: first }) ?? `Approving lets ${their} ${docWriteWords(r.template_ref)} now. Nothing else in your documents changes.` : scopedAction ? `Approval lets the agent ${kind === "email" ? "send this email" : "add this event"} from the account it names.` : mutation ? `Approval lets the agent ${changes ? changeKind === "email" ? "make this change to your emails" : r.params.delete === true ? "delete this event" : "change this event" : kind === "email" ? "send this email" : kind === "event" ? "add this event" : "do this"}. It does not do it immediately.` : `Each time ${their} asks, ${brand().name} asks ${accountLabel || "your device"} where you are. Nothing is kept between asks.`
+				children: docWrite ? fill(wordsOf(r.template_ref).footer, { requester: first }) ?? `Approving lets ${their} ${docWriteWords(r.template_ref)} now. Nothing else in your documents changes.` : scopedAction ? `Approval lets the agent ${kind === "email" ? "send this email" : "add this event"} from the account it names.` : mutation ? `Approval lets the agent ${changes ? r.params.delete === true ? "delete this event" : "change this event" : kind === "email" ? "send this email" : kind === "event" ? "add this event" : "do this"}. It does not do it immediately.` : `Each time ${their} asks, ${brand().name} asks ${accountLabel || "your device"} where you are. Nothing is kept between asks.`
 			})
 		]
 	});
@@ -26416,7 +26403,7 @@ function useSnapshot(r, connector) {
 		things
 	};
 }
-/** The words on a write's two buttons, by what it does: a change to an event or emails (D261) says so. */
+/** The words on a write's two buttons, by what it does: a change to an event (D261) says so. */
 function writeWords(connector, template = "", content) {
 	if (isChange(template)) return content?.delete === true ? ["Don’t delete", "Delete"] : ["Don’t change", "Change"];
 	switch (kindOf$3(connector)) {

@@ -61,45 +61,9 @@ describe('registry', () => {
     ]);
     expect(registry.serving('calendar.events').map((c) => c.definition.id)).toEqual(['google']);
   });
-
-  test('serves Gmail changes only while the settings turn them on (D261)', () => {
-    const on = new ConnectorRegistry().add(google, { ...settings, gmailChanges: 'true' });
-    expect(on.get('google')!.settings).toMatchObject({ gmailChanges: true });
-    expect([...on.capabilities().keys()]).toContain('email.update');
-    expect(on.serving('email.update').map((c) => c.definition.id)).toEqual(['google']);
-    for (const off of [
-      new ConnectorRegistry().add(google, settings),
-      new ConnectorRegistry().add(google, { ...settings, gmailChanges: false }),
-      new ConnectorRegistry().offer(google),
-    ]) {
-      expect([...off.capabilities().keys()]).not.toContain('email.update');
-      expect(off.serving('email.update')).toEqual([]);
-    }
-    // Its contract is the same whether served or not.
-    expect(google.capabilities.find((c) => c.id === 'email.update')?.toolName).toBe('update_email');
-  });
 });
 
 describe('oauth', () => {
-  test('asks for gmail.modify only while Gmail changes are on (D261)', () => {
-    const scopes = (given: GoogleSettings, kinds: ('calendar' | 'email' | 'document')[]) =>
-      new URL(
-        googleAuth.authorizeUrl({
-          settings: given,
-          redirectUri: 'https://t.example/cb',
-          state: 's1',
-          codeChallenge: 'c1',
-          kinds,
-        }),
-      ).searchParams
-        .get('scope')!
-        .split(' ');
-    const modify = 'https://www.googleapis.com/auth/gmail.modify';
-    expect(scopes(settings, ['calendar', 'email'])).not.toContain(modify);
-    expect(scopes({ ...settings, gmailChanges: true }, ['calendar', 'email'])).toContain(modify);
-    expect(scopes({ ...settings, gmailChanges: true }, ['calendar'])).not.toContain(modify);
-  });
-
   test('authorize URL asks for offline access with PKCE', () => {
     const url = new URL(
       googleAuth.authorizeUrl({

@@ -16,13 +16,5 @@ export const googleSettings = z.object({
    * in front of Google's; Google's own by default.
    */
   authorizeUrl: z.url({ protocol: /^https$/, error: 'must be an https address' }).optional(),
-  /**
-   * Whether Gmail serves `update_email` (D261): connecting Gmail then also
-   * asks for `gmail.modify`, a restricted scope Google verifies on its own,
-   * so it is off unless the deployment turns it on
-   * (`EMBASSY_GOOGLE_GMAIL_CHANGES`). A variable's `true` or `false`, or a
-   * boolean in code.
-   */
-  gmailChanges: z.union([z.boolean(), z.stringbool()]).optional(),
 });
 export type GoogleSettings = z.infer<typeof googleSettings>;

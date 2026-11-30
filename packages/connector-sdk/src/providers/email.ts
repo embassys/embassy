@@ -1,7 +1,7 @@
 /**
  * An email provider as an interface (D153): a connector for another mail
- * service implements `EmailProvider` and `defineEmail` builds `read_email`,
- * `send_email` and `update_email` (D261) from it. The SDK keeps what every provider must do the
+ * service implements `EmailProvider` and `defineEmail` builds `read_email`
+ * and `send_email` from it. The SDK keeps what every provider must do the
  * same way: the search's own check of each message (`released`), bodies for
  * the first messages of a page only, a page token that repeats, reading a
  * kept result again by ID, opening one message and downloading one of its
@@ -13,17 +13,12 @@ import {
   BODIES_PER_PAGE,
   emailSearchContract,
   emailSendContract,
-  emailUpdateContract,
   MAX_BODY_CHARS,
-  messageChanges,
   released,
-  type MessageChanges,
   type searchInput,
   type searchOutput,
   type sendInput,
   type sendOutput,
-  type updateInput,
-  type updateOutput,
 } from '../contracts/email.ts';
 import { ConnectorError } from '../errors.ts';
 import type { EmailMessage } from '../kinds.ts';
@@ -79,24 +74,6 @@ export interface EmailProvider<Settings> {
     context: RunContext<Settings>,
     message: { to: string; subject: string; body: string },
   ) => Promise<{ id: string }>;
-  /**
-   * Changes messages by ID (D261): moves them (archive, trash or back to the
-   * inbox), puts labels on and takes them off by name, and marks them read
-   * or unread. Returns each message's ID after the change, in order.
-   * Refuses a message the account has not got with `MESSAGE_NOT_FOUND`,
-   * before changing anything. Left out, no `update_email`.
-   */
-  change?: (
-    context: RunContext<Settings>,
-    ids: string[],
-    changes: MessageChanges,
-  ) => Promise<{ ids: string[] }>;
-  /**
-   * Whether `update_email` is served with these settings, such as a
-   * deployment that asks for the scope it needs; left out, whenever
-   * `change` is given.
-   */
-  offersChanges?: (settings: Settings) => boolean;
 }
 
 /** A message as the contract releases it: the body cut, or none when not asked for, and never HTML. */
@@ -125,7 +102,7 @@ export function defineEmail<Settings>(
     const message = await provider.get(context, id, { body });
     return message && shaped(message, body);
   };
-  const { attachment, send, change } = provider;
+  const { attachment, send } = provider;
   const atMost = provider.attachmentSizes === 'at_most';
 
   const search = defineCapability<Settings, typeof searchInput, typeof searchOutput>({
@@ -210,34 +187,7 @@ export function defineEmail<Settings>(
       }),
     },
   });
-  const changes = change
-    ? [
-        defineCapability<Settings, typeof updateInput, typeof updateOutput>({
-          ...emailUpdateContract,
-          ...(provider.offersChanges && { offered: provider.offersChanges }),
-          async run(context, input) {
-            const ids = [...new Set(input.message_ids)];
-            const changed = await change(context, ids, messageChanges(input));
-            if (changed.ids.length !== ids.length)
-              throw new ConnectorError(
-                'invalid_response',
-                'the provider did not change each message',
-              );
-            return { status: 'updated' as const, message_ids: changed.ids };
-          },
-          // The messages as they are now, headers only, for the owner's
-          // preview of a request (D261): one the account has not got is left out.
-          async targets(context, input) {
-            const ids = [...new Set(input.message_ids)];
-            const found = await bounded(ids, PROVIDER_CONCURRENCY, (id) =>
-              read(context, id, false),
-            );
-            return found.filter((m) => m !== null);
-          },
-        }),
-      ]
-    : [];
-  if (!send) return [search, ...changes];
+  if (!send) return [search];
 
   return [
     search,
@@ -248,6 +198,5 @@ export function defineEmail<Settings>(
         return { message_id: sent.id, status: 'sent' as const };
       },
     }),
-    ...changes,
   ];
 }

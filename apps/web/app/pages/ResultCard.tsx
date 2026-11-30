@@ -80,7 +80,7 @@ function useSnapshot(r: ReviewItem, connector: string) {
 /** What doing it means, for a write: "Send an email as you". */
 const doing = (template: string) => capital(reviewText(template, true).replace(/^wants to /, ""));
 
-/** The words on a write's two buttons, by what it does: a change to an event or emails (D261) says so. */
+/** The words on a write's two buttons, by what it does: a change to an event (D261) says so. */
 function writeWords(connector: string, template = "", content?: Record<string, unknown>): [string, string] {
   if (isChange(template)) return content?.delete === true ? ["Don’t delete", "Delete"] : ["Don’t change", "Change"];
   switch (kindOf(connector)) {

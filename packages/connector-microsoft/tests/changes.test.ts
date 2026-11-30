@@ -1,8 +1,7 @@
 /**
- * Changing and deleting Outlook events and changing Outlook messages (D261):
- * an event's update and deletion, and a message's update and `move`.
+ * Changing and deleting Outlook events (D261): an event's update and deletion.
  */
-import { calendarUpdateInput, emailUpdateInput } from '@embassys/connector-sdk';
+import { calendarUpdateInput } from '@embassys/connector-sdk';
 import { jsonResponse, testContext } from '@embassys/connector-sdk/testing';
 import { describe, expect, test } from 'vite-plus/test';
 import { microsoft, type MicrosoftSettings } from '../src/index.ts';
@@ -13,7 +12,6 @@ const settings: MicrosoftSettings = {
   clientSecret: 'secret 1',
 };
 const update = microsoft.capabilities.find((c) => c.id === 'calendar.update')!;
-const change = microsoft.capabilities.find((c) => c.id === 'email.update')!;
 
 interface Call {
   path: string;
@@ -97,98 +95,13 @@ describe('update_calendar', () => {
   });
 });
 
-describe('update_email', () => {
-  test('is served without a setting of its own', () => {
-    expect(Object.hasOwn(change, 'offered')).toBe(false);
-    expect(change.toolName).toBe('update_email');
-  });
-
-  test('categorizes and marks read in one update, then moves to the archive, giving the new ids', async () => {
-    const { fetch, calls } = graph((call) => {
-      if (call.method === 'GET')
-        return jsonResponse({
-          id: call.path.split('/').pop(),
-          categories: call.path.endsWith('m1') ? ['Old', 'Keep'] : null,
-        });
-      if (call.method === 'POST')
-        return jsonResponse({ id: `moved-${call.path.split('/').at(-2)}` }, 201);
-      return jsonResponse({});
-    });
-    const out = await change.run(
-      context(fetch),
-      emailUpdateInput.parse({
-        message_ids: ['m1', 'm2'],
-        archive: true,
-        add_labels: ['Receipts', 'keep'],
-        remove_labels: ['old'],
-        read: true,
-      }),
-    );
-    expect(out).toEqual({ status: 'updated', message_ids: ['moved-m1', 'moved-m2'] });
-    const patches = calls.filter((c) => c.method === 'PATCH');
-    expect(patches.find((c) => c.path === '/me/messages/m1')!.body).toEqual({
-      categories: ['Keep', 'Receipts'],
-      isRead: true,
-    });
-    expect(patches.find((c) => c.path === '/me/messages/m2')!.body).toEqual({
-      categories: ['Receipts', 'keep'],
-      isRead: true,
-    });
-    expect(calls.filter((c) => c.method === 'POST')).toEqual([
-      { path: '/me/messages/m1/move', method: 'POST', body: { destinationId: 'archive' } },
-      { path: '/me/messages/m2/move', method: 'POST', body: { destinationId: 'archive' } },
-    ]);
-  });
-
-  test('moves to Deleted Items for the trash, changing nothing else', async () => {
-    const { fetch, calls } = graph((call) =>
-      call.method === 'GET'
-        ? jsonResponse({ id: 'm1', categories: [] })
-        : jsonResponse({ id: 'm1-deleted' }, 201),
-    );
-    expect(
-      await change.run(
-        context(fetch),
-        emailUpdateInput.parse({ message_ids: ['m1'], trash: true }),
-      ),
-    ).toEqual({ status: 'updated', message_ids: ['m1-deleted'] });
-    expect(calls.map((c) => c.method)).toEqual(['GET', 'POST']);
-    expect(calls[1]!.body).toEqual({ destinationId: 'deleteditems' });
-  });
-
-  test('refuses a message the account has not got before changing anything', async () => {
-    const { fetch, calls } = graph((call) =>
-      call.path.endsWith('m1') ? jsonResponse({ id: 'm1', categories: [] }) : notFound(),
-    );
-    await expect(
-      change.run(
-        context(fetch),
-        emailUpdateInput.parse({ message_ids: ['m1', 'gone'], read: false }),
-      ),
-    ).rejects.toMatchObject({ reason: 'message_not_found' });
-    expect(calls.every((c) => c.method === 'GET')).toBe(true);
-  });
-});
-
-test('an ID Graph says is malformed names no message or event (D261)', async () => {
+test('an ID Graph says is malformed names no event (D261)', async () => {
   const malformed = () =>
     jsonResponse({ error: { code: 'ErrorInvalidIdMalformed', message: 'Id is malformed.' } }, 400);
-  await expect(
-    change.run(
-      context(graph(malformed).fetch),
-      emailUpdateInput.parse({ message_ids: ['nope'], archive: true }),
-    ),
-  ).rejects.toMatchObject({ reason: 'message_not_found' });
   await expect(
     update.run(
       context(graph(malformed).fetch),
       calendarUpdateInput.parse({ event_id: 'nope', delete: true }),
     ),
   ).rejects.toMatchObject({ reason: 'event_not_found' });
-  expect(
-    await change.targets!(
-      context(graph(malformed).fetch),
-      emailUpdateInput.parse({ message_ids: ['nope'], archive: true }),
-    ),
-  ).toEqual([]);
 });

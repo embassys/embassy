@@ -683,8 +683,6 @@ describe('client ID metadata document (CIMD) client', () => {
       'read_doc',
       'write_doc',
       'read_location',
-      // Outlook's; Gmail's needs its own setting (D261).
-      'update_email',
       'read_tasks',
       'write_task',
       'update_task',

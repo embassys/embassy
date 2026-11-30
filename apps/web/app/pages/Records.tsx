@@ -631,7 +631,7 @@ export function ActionContent({ content, bindings, template = "", setup }: { con
     .filter(([, v]) => !isEmpty(v))
     .map(([k, v]) => [BINDING_LABELS[k] ?? capital(human(k)), k === "send_updates" ? SEND_UPDATES[String(v)] ?? exact(v) : names(v).map((n) => (k.startsWith("calendar") ? calendarName(n) : n)).join(", ") || exact(v)]);
   const all = { ...content, ...bindings };
-  // A change to an event or emails the owner has (D261): what it does, in the request page's words.
+  // A change to an event the owner has (D261): what it does, in the request page's words.
   const change = changeLines(template, content);
   if (change)
     return (

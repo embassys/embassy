@@ -48,15 +48,14 @@ export function FirstAction({ s }: { s: Sheet }) {
 }
 
 /**
- * A change to an event or emails the owner already has (D261): what it
- * does, then what it would touch, read from the chosen account as it is
- * now and shown only to the owner.
+ * A change to or deletion of an event the owner already has (D261): what it
+ * does, then the event, read from the chosen account as it is now and shown
+ * only to the owner.
  */
 export function ChangeAction({ s }: { s: Sheet }) {
-  const { r, changes, changeKind: kind, targets, waiting, loaded } = s;
+  const { r, changes, targets, waiting, loaded } = s;
   const lines = changes ? changeLines(r.template_ref, r.params) : null;
   if (!lines) return null;
-  const these = kind === "email" ? (targets.length === 1 ? "This message" : "These messages") : "This event";
   return (
     <div className="rq-first" data-change-action>
       <div className="rq-fh">
@@ -78,12 +77,12 @@ export function ChangeAction({ s }: { s: Sheet }) {
             Loading what it changes…
           </p>
         ) : (
-          targets.map((x, i) => <ExampleCard key={i} kind={kind} result={x} />)
+          targets.map((x, i) => <ExampleCard key={i} kind="event" result={x} />)
         )}
       </div>
       {!waiting && (
         <p className="pp-foot">
-          {targets.length ? `${these} in your account as ${targets.length === 1 && kind !== "email" ? "it is" : "they are"} now, shown only to you.` : loaded?.note ?? "What it changes could not be loaded."}
+          {targets.length ? "This event in your account as it is now, shown only to you." : loaded?.note ?? "What it changes could not be loaded."}
         </p>
       )}
     </div>

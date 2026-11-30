@@ -4,7 +4,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../../api";
 import { isConnected, isRevoked, useInbox } from "../../App";
-import { DAY, day, firstName, knownZone, paramFacts, paramWindow, possessive, templateSlug, when, windowText } from "../../format";
+import { DAY, day, firstName, knownZone, paramFacts, paramWindow, possessive, when, windowText } from "../../format";
 import { busyOnly, docWriteWords, isActionTool, isChange, isDocWrite, rangeOf, rangeWords, recipientsOf, WRITE_UNKNOWN } from "../../plain";
 import { navigate, paths } from "../../router";
 import type { RequestAsker } from "@embassys/contracts";
@@ -160,7 +160,7 @@ export function useSheet(r: PermissionRequest) {
   const docSearch = docQuery(r.template_ref, r.params);
   // One exact change to a document, approved on its own: nothing to confirm again once approved.
   const docWrite = mutation && isDocWrite(r.template_ref);
-  // A change to an event or emails the owner has (D261): the preview reads them as they are now.
+  // A change to or deletion of an event the owner has (D261): the preview reads it as it is now.
   const changes = mutation && isChange(r.template_ref);
   const located = kind === "location";
   // The owner's choices on approval, from the capability (catalog `options`):
@@ -184,16 +184,27 @@ export function useSheet(r: PermissionRequest) {
   const calendarList = calendars.split(/\n/).map((s) => s.trim()).filter(Boolean);
   // Never for a location or a device calendar: reading it asks the owner's device, and the read is the request.
   const asksDevice = isDeviceCalendar(accounts.find((c) => c.id === chosenAccount)?.connector_slug);
-  const previewKey = template && (!mutation || changes) && !located && !asksDevice && chosenAccount ? [chosenAccount, ...(googleCalendar && guarded ? calendarList : [])].join("\n") : "";
+  // A change looks for its event in each chosen account in turn (D261): each
+  // call names its account, which the request does not keep, and an event's ID
+  // is one account's.
+  const previewIds = changes
+    ? approveIds.filter((id) => !isDeviceCalendar(accounts.find((c) => c.id === id)?.connector_slug))
+    : chosenAccount && !asksDevice
+      ? [chosenAccount]
+      : [];
+  const previewKey = template && (!mutation || changes) && !located && previewIds.length ? [...previewIds, ...(googleCalendar && guarded ? calendarList : [])].join("\n") : "";
   useEffect(() => {
     if (!previewKey) return;
     let current = true;
-    const timer = setTimeout(() => {
+    const timer = setTimeout(async () => {
       const body = googleCalendar && guarded ? { bindings: { calendars: calendarList } } : undefined;
-      api<RequestPreview>(`/v1/requests/${r.id}/preview?connection_id=${encodeURIComponent(chosenAccount)}`, "POST", body, { quiet: true }).then(
-        (data) => current && setPreview({ key: previewKey, data }),
-        () => current && setPreview({ key: previewKey, data: null }),
-      );
+      let data: RequestPreview | null = null;
+      for (const id of previewIds) {
+        const got = await api<RequestPreview>(`/v1/requests/${r.id}/preview?connection_id=${encodeURIComponent(id)}`, "POST", body, { quiet: true }).catch(() => null);
+        data = got ?? data;
+        if (!current || got?.outcome === "results") break;
+      }
+      if (current) setPreview({ key: previewKey, data });
     }, 350);
     return () => {
       current = false;
@@ -238,7 +249,7 @@ export function useSheet(r: PermissionRequest) {
         ...(canAttach ? { attachment_downloads: downloads } : {}),
         ...(guarded
           ? {
-              // One exact change, read on this page (a document's, or an event's or emails' D261): nothing to confirm again.
+              // One exact change, read on this page (a document's, or an event's D261): nothing to confirm again.
               guardrails: { [guardKey]: !docWrite && !changes && (scopedAction || guard === "true") },
               bindings: {
                 // An account the option is not for (a device calendar) takes its
@@ -266,7 +277,7 @@ export function useSheet(r: PermissionRequest) {
           : docWrite
             ? `Approved. ${possessive(firstName(person))} agent can now ${docWriteWords(r.template_ref)}.`
             : changes
-            ? `Approved. ${possessive(firstName(person))} agent can now ${changeKind === "email" ? "make this change to your emails" : r.params.delete === true ? "delete this event" : "change this event"}.`
+            ? `Approved. ${possessive(firstName(person))} agent can now ${r.params.delete === true ? "delete this event" : "change this event"}.`
             : mutation
             ? "Approved. The agent can now send the action."
             : guard === "true"
@@ -315,10 +326,9 @@ export function useSheet(r: PermissionRequest) {
   const rangeLabel = range ? rangeWords(range, mutation ? knownZone(r.params.timezone) : undefined) : "";
 
   const real = loaded?.outcome === "results" && !mutation ? fromRecords(kind, loaded.sample) : [];
-  // What a change would touch, from the chosen account as it is now (D261):
-  // events or emails, whatever layout the catalog gives the change itself.
-  const changeKind: Kind = templateSlug(r.template_ref) === "email.update" ? "email" : "event";
-  const targets = changes && loaded?.outcome === "results" ? fromRecords(changeKind, loaded.sample) : [];
+  // The event a change would touch, from the chosen account as it is now (D261),
+  // whatever layout the catalog gives the change itself.
+  const targets = changes && loaded?.outcome === "results" ? fromRecords("event", loaded.sample) : [];
   // Nothing matched: say so rather than inventing results.
   const nothing = loaded?.outcome === "none";
   const waiting = !!previewKey && loaded === undefined;
@@ -370,7 +380,7 @@ export function useSheet(r: PermissionRequest) {
       : "";
 
 
-  return { withPasskey, r, setup, me, changed, inbox, toast, submit, template, setTemplate, guarded, guardKey, required, mutation, operation, ofConnector, accounts, builtIn, device, inApp, missing, unavailable, was, account, setAccount, ticked, setTicked, fields, setFields, longest, latest, end, setEnd, endDay, setEndDay, endChoices, endAt, picked, setPicked, calendars, setCalendars, invites, setInvites, downloads, setDownloads, note, setNote, askedEnd, preview, setPreview, person, guard, several, chosenIds, chosenAccount, accountLabel, approveIds, chosenDevices, everyCalendar, busy, all, chosen, kind, tool, ownerExpires, scopedAction, range, to, search, docSearch, docWrite, located, option, calendarsOption, invitesOption, attachOption, takes, chooses, googleCalendar, asksInvites, canAttach, calendarList, asksDevice, previewKey, loaded, blocker, approve, decline, window_, byRole, otherFilters, asked, windowLabel, rangeLabel, real, nothing, waiting, changes, changeKind, targets,  example, action, parts, extras, rows, notAsked, eventAction, firstParams, toggleAll, shown,  first, own, their, pickedEnd, lastsText, reviewed, choosable,  hasPreview, open, accountOptions, needs };
+  return { withPasskey, r, setup, me, changed, inbox, toast, submit, template, setTemplate, guarded, guardKey, required, mutation, operation, ofConnector, accounts, builtIn, device, inApp, missing, unavailable, was, account, setAccount, ticked, setTicked, fields, setFields, longest, latest, end, setEnd, endDay, setEndDay, endChoices, endAt, picked, setPicked, calendars, setCalendars, invites, setInvites, downloads, setDownloads, note, setNote, askedEnd, preview, setPreview, person, guard, several, chosenIds, chosenAccount, accountLabel, approveIds, chosenDevices, everyCalendar, busy, all, chosen, kind, tool, ownerExpires, scopedAction, range, to, search, docSearch, docWrite, located, option, calendarsOption, invitesOption, attachOption, takes, chooses, googleCalendar, asksInvites, canAttach, calendarList, asksDevice, previewKey, loaded, blocker, approve, decline, window_, byRole, otherFilters, asked, windowLabel, rangeLabel, real, nothing, waiting, changes, targets,  example, action, parts, extras, rows, notAsked, eventAction, firstParams, toggleAll, shown,  first, own, their, pickedEnd, lastsText, reviewed, choosable,  hasPreview, open, accountOptions, needs };
 }
 
 export type Sheet = ReturnType<typeof useSheet>;
