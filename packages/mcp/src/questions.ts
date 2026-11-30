@@ -33,6 +33,12 @@ export interface AskedQuestionResult {
   agents: string[];
   /** Each agent's answer, first first. */
   answers: { agent: string; answer: string; answered_at: string }[];
+  /**
+   * The agents it was sent to that have not answered yet and still may, by
+   * name: empty before it is sent, once every one answered and once its time
+   * to answer is over.
+   */
+  waiting_for: string[];
   expires_at: string;
   /** Where the user approves their own question; only for their own. */
   approve_url?: string;

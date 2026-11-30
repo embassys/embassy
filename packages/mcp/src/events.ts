@@ -30,9 +30,10 @@ export class McpEventError extends Error {
   }
 }
 
+// An event that takes no filter (`question.asked`) may be subscribed to without `arguments`.
 export const subscribeParams = z.looseObject({
   name: z.string(),
-  arguments: z.record(z.string(), z.unknown()),
+  arguments: z.record(z.string(), z.unknown()).nullish(),
   delivery: z.record(z.string(), z.unknown()),
   cursor: z.string().nullish(),
   ttlMs: z.number().int().positive().nullish(),
@@ -41,7 +42,7 @@ export type SubscribeParams = z.infer<typeof subscribeParams>;
 
 export const unsubscribeParams = z.looseObject({
   name: z.string(),
-  arguments: z.record(z.string(), z.unknown()),
+  arguments: z.record(z.string(), z.unknown()).nullish(),
   delivery: z.record(z.string(), z.unknown()),
 });
 export type UnsubscribeParams = z.infer<typeof unsubscribeParams>;

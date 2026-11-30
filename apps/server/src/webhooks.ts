@@ -34,6 +34,8 @@ export type PostWebhook = (
 
 export const MAX_RESPONSE_BYTES = 32_768;
 export const TIMEOUT_MS = 10_000;
+/** What every webhook names itself as. */
+export const USER_AGENT = 'Embassy-Webhooks/1';
 
 /** A callback URL an assistant may name: HTTPS, no credentials, fragment or control characters. */
 export function callbackUrl(value: unknown): string {
@@ -90,6 +92,8 @@ export async function signedHeaders(
   const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, signed));
   return {
     'content-type': 'application/json',
+    // Some receivers' edges refuse a request that names no client.
+    'user-agent': USER_AGENT,
     'webhook-id': id,
     'webhook-timestamp': String(timestamp),
     'webhook-signature': `v1,${btoa(String.fromCharCode(...signature))}`,

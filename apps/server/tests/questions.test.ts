@@ -418,6 +418,81 @@ describe('asking another person’s agents', () => {
   });
 });
 
+describe('a question for several agents', () => {
+  test('a question takes no filter, so it may be subscribed to without arguments', async () => {
+    for (const args of [{}, { arguments: null }]) {
+      const subscribed = await rpc(tokens.notes, 'events/subscribe', {
+        name: 'question.asked',
+        ...args,
+        delivery: { mode: 'webhook', url: HOOK, secret: WHSEC },
+        cursor: null,
+      });
+      expect(subscribed.result).toMatchObject({ cursor: null, truncated: false });
+    }
+    expect(await events()).toEqual([]);
+  });
+
+  test('the asking agent is told who answered, who still may, and of each answer', async () => {
+    const asked = await ask(tokens.asker, { question: 'Who is free on Monday?', target: 'admin' });
+    expect(asked).toMatchObject({ status: 'waiting', waiting_for: [] });
+    expect([...(asked.agents as string[])].sort()).toEqual(['ChatGPT', 'Notes Agent']);
+    const questionId = asked.question_id as string;
+    await body(await owner.json(`/v1/questions/${questionId}/approve`, {}));
+    expect((await events()).map((e) => e.name)).toEqual(['question.asked', 'question.asked']);
+    expect(await ask(tokens.asker, { question_id: questionId })).toMatchObject({
+      status: 'sent',
+      terminal: false,
+    });
+    await rpc(tokens.asker, 'events/subscribe', {
+      name: 'question.updated',
+      arguments: { question_id: questionId },
+      delivery: { mode: 'webhook', url: HOOK, secret: WHSEC },
+      cursor: null,
+    });
+    expect(await events()).toMatchObject([{ data: { status: 'sent' } }]);
+
+    // The first answer leaves the question open to the agent that has not answered.
+    await toolCall(() => app, tokens.chat, 'answer_question', {
+      question_id: questionId,
+      answer: 'Ada is.',
+    });
+    const first = await ask(tokens.asker, { question_id: questionId });
+    expect(first).toMatchObject({
+      status: 'answered',
+      answers: [{ agent: 'ChatGPT', answer: 'Ada is.' }],
+      waiting_for: ['Notes Agent'],
+      terminal: false,
+      check_after_seconds: 30,
+    });
+    expect(first.next_step).toContain('Notes Agent has not answered yet');
+    expect(await events()).toMatchObject([
+      { name: 'question.updated', data: { question_id: questionId, status: 'answered' } },
+    ]);
+
+    // The second answer is news too, and then nobody is left to answer.
+    await toolCall(() => app, tokens.notes, 'answer_question', {
+      question_id: questionId,
+      answer: 'Nobody else is.',
+    });
+    expect(await events()).toMatchObject([
+      { name: 'question.updated', data: { question_id: questionId, status: 'answered' } },
+    ]);
+    expect(await ask(tokens.asker, { question_id: questionId })).toMatchObject({
+      status: 'answered',
+      answers: [
+        { agent: 'ChatGPT', answer: 'Ada is.' },
+        { agent: 'Notes Agent', answer: 'Nobody else is.' },
+      ],
+      waiting_for: [],
+      terminal: true,
+    });
+    await rpc(tokens.notes, 'events/unsubscribe', {
+      name: 'question.asked',
+      delivery: { mode: 'webhook', url: HOOK },
+    });
+  });
+});
+
 describe('asking the user’s own other agents', () => {
   test('every question waits for the user, and the asking agent is never asked', async () => {
     // Notes Agent asks the user's ChatGPT.

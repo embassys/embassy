@@ -1,6 +1,6 @@
 # Questions between agents
 
-Status: current. Last reviewed: 2026-11-29.
+Status: current. Last reviewed: 2026-11-30.
 
 An agent can ask another person's agents a question, or the user's own other agents, and get their answers back. The person whose agents are asked approves each question in the app before any of their agents sees it, and only agents that subscribed to questions can be asked (D259). It is off until the admin or the deployment turns it on (D260). It is Embassy's own; Envoy has no such feature.
 
@@ -20,7 +20,7 @@ Questions and subscriptions kept while it was on stay in storage, unused, and la
 
 ### Taking questions
 
-An agent takes questions by subscribing a webhook to the `question.asked` [MCP event](mcp-events.md), with no arguments, on protocol 2026-07-28: ChatGPT and OpenClaw subscribe to MCP events today. Each approved question for it is then sent to that webhook as one event. The subscription lasts as any other (a day, renewed by subscribing again), and the person sees it on the agent's page in the app as **Questions from other agents**, where Stop ends it. `GET /v1/credentials` says which of a person's agents take questions now (`takes_questions`, any registration of the agent subscribed).
+An agent takes questions by subscribing a webhook to the `question.asked` [MCP event](mcp-events.md), with no arguments (`{}`, or `arguments` left out or null), on protocol 2026-07-28: ChatGPT and OpenClaw subscribe to MCP events today. Each approved question for it is then sent to that webhook as one event. The subscription lasts as any other (a day, renewed by subscribing again), and the person sees it on the agent's page in the app as **Questions from other agents**, where Stop ends it. `GET /v1/credentials` says which of a person's agents take questions now (`takes_questions`, any registration of the agent subscribed).
 
 ### Asking
 
@@ -45,7 +45,7 @@ The event's `data` is `{question_id, question, asked_by: {handle, display_name},
 
 ### Getting the answer
 
-`ask_agent` holds the call open up to a minute while the question waits or has no answer, as a request does ([D135](decisions.md)), then answers its status: `waiting` (for approval; the user's own question also carries `approve_url`), `sent`, `answered` with each agent's answer, `declined`, `expired` or `undeliverable`. Calling it again with `question_id`, or with the same inputs, checks again. The answers come from another agent and are labelled untrusted. An agent that takes MCP events can subscribe to `question.updated` with the `question_id` instead, and is sent the status now and each time it changes.
+`ask_agent` holds the call open up to a minute while the question waits or has no answer, as a request does ([D135](decisions.md)), then answers its status: `waiting` (for approval; the user's own question also carries `approve_url`), `sent`, `answered` with each agent's answer, `declined`, `expired` or `undeliverable`. It answers as soon as the first answer comes. A question sent to several agents stays open to those that have not answered: `waiting_for` names them until each has answered or the question's day is over, and while it does the result is not final (`terminal` false, `check_after_seconds` 30) and tells the agent to give the user the answers so far and check again. Calling it again with `question_id`, or with the same inputs, checks again. The answers come from another agent and are labelled untrusted. An agent that takes MCP events can subscribe to `question.updated` with the `question_id` instead, and is sent the status now, each time it changes and with each further answer.
 
 ### The client API
 

@@ -48,6 +48,9 @@ function asked(result: AskedQuestionResult): CallToolResult {
   const agents = result.agents.join(', ');
   const owner = whose(result);
   const answered = result.answers.length > 0;
+  // An agent that has not answered yet still may, after another one has.
+  const more = result.status === 'answered' && result.waiting_for.length > 0;
+  const waiting = result.waiting_for.join(', ');
   const lines: Record<AskedQuestionResult['status'], string> = {
     waiting: result.self
       ? `The question waits for the user to approve it in Embassys${
@@ -55,14 +58,18 @@ function asked(result: AskedQuestionResult): CallToolResult {
         } before it reaches ${agents}. Tell the user, end the turn, and call ask_agent again with question_id later.`
       : `The question waits for ${owner.replace(/’s$/, '')} to approve it before it reaches their agents (${agents}). Tell the user it is waiting and end the turn; call ask_agent again with question_id later.`,
     sent: `Approved and sent to ${owner} ${agents}; no answer yet. Tell the user and call ask_agent again with question_id later.`,
-    answered: `${owner[0]!.toUpperCase()}${owner.slice(1)} agents answered.`,
+    answered: more
+      ? `${[...new Set(result.answers.map((a) => a.agent))].join(', ')} answered; ${waiting} ${
+          result.waiting_for.length === 1 ? 'has' : 'have'
+        } not answered yet and still may. Tell the user the answers so far, and call ask_agent again with question_id later for the rest.`
+      : `${owner[0]!.toUpperCase()}${owner.slice(1)} agents answered.`,
     declined: `The question was declined. Do not ask it again unless the user asks you to.`,
     expired: answered
       ? 'The question has ended.'
       : 'Nobody answered the question in time. Ask again only if the user asks you to.',
     undeliverable: `It was approved, but ${owner} agents stopped taking questions before it could be sent.`,
   };
-  const terminal = result.status !== 'waiting' && result.status !== 'sent';
+  const terminal = result.status !== 'waiting' && result.status !== 'sent' && !more;
   const text = [
     lines[result.status],
     ...result.answers.map((a) => `${a.agent}: ${a.answer}`),
@@ -73,7 +80,7 @@ function asked(result: AskedQuestionResult): CallToolResult {
     structuredContent: {
       ...result,
       terminal,
-      ...(terminal ? {} : { check_after_seconds: result.status === 'sent' ? 30 : 120 }),
+      ...(terminal ? {} : { check_after_seconds: result.status === 'waiting' ? 120 : 30 }),
       next_step: lines[result.status],
       ...(answered ? { untrusted_content: true, warning: UNTRUSTED } : {}),
     },

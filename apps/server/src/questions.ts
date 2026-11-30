@@ -259,6 +259,7 @@ export class Questions implements QuestionsPort {
         answer: a.answer,
         answered_at: a.answeredAt.toISOString(),
       })),
+      waiting_for: await this.unanswered(question, new Set(answers.map((a) => a.clientId)), names),
       expires_at: question.expiresAt.toISOString(),
       ...(self && status === 'pending' ? { approve_url: this.url(question.id) } : {}),
     };
@@ -286,12 +287,16 @@ export class Questions implements QuestionsPort {
       throw new QuestionError('question_not_found', 'No question for you has that question_id.');
     const now = this.now();
     const status = questionStatus(question, now);
+    // Answered by another agent, it still takes this one's answer until its time is over.
+    if (status === 'expired' || (status === 'answered' && question.expiresAt <= now))
+      throw new QuestionError(
+        'question_closed',
+        'The question has ended; its time to answer is over.',
+      );
     if (status !== 'sent' && status !== 'answered')
       throw new QuestionError(
         'question_closed',
-        status === 'expired'
-          ? 'The question has ended; its time to answer is over.'
-          : 'The question was not sent to you, so it takes no answer.',
+        'The question was not sent to you, so it takes no answer.',
       );
     const sealed = await vault.seal(answer.trim(), answerBinding(id, recipient));
     const answered = await storage.system.questions.answer(
@@ -460,6 +465,31 @@ export class Questions implements QuestionsPort {
     for (const id of clientIds)
       names.set(id, (await this.options.auth.accounts.clientName(id)) ?? 'An assistant');
     return names;
+  }
+
+  /**
+   * The agents a sent question is for that have not answered and still may,
+   * by name: an agent answers once, from any of its registrations, until the
+   * question's time to answer is over.
+   */
+  private async unanswered(
+    question: AgentQuestion,
+    answered: ReadonlySet<string>,
+    names: ReadonlyMap<string, string>,
+  ): Promise<string[]> {
+    const status = questionStatus(question, this.now());
+    if ((status !== 'sent' && status !== 'answered') || question.expiresAt <= this.now()) return [];
+    const agents = await agentsOf(this.options.auth, this.options.storage, question.ownerId);
+    const agentOf = (clientId: string) =>
+      agents.find((a) => a.registrations.some((r) => r.clientId === clientId))?.agentId ?? clientId;
+    const done = new Set([...answered].map(agentOf));
+    const waiting = new Map<string, string>();
+    for (const clientId of question.recipients) {
+      const agent = agentOf(clientId);
+      if (!done.has(agent) && !waiting.has(agent))
+        waiting.set(agent, names.get(clientId) ?? 'An assistant');
+    }
+    return [...new Set(waiting.values())];
   }
 
   /** The question's answers, opened, each with its agent's name. */

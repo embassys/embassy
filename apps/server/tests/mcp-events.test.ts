@@ -463,6 +463,8 @@ describe('webhooks', () => {
       'webhook-timestamp': '123456',
       'webhook-signature': 'v1,5am+h4Z7YJcoBkrdJp3O8sNlWsRpGAu7z/9xyIbUDcs=',
       'x-mcp-subscription-id': 'sub_456',
+      // Named, since some receivers' edges refuse a request that names no client.
+      'user-agent': 'Embassy-Webhooks/1',
     });
   });
 

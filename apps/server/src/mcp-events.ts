@@ -316,7 +316,14 @@ export class McpEvents implements McpEventsPort {
     // The status now, so an answer given before subscribing is not missed;
     // questions are sent as they are approved, never as a status.
     if (EVENTS[identity.name] !== null)
-      await this.queue(identity.id, identity.name, identity.resourceId, watched.status, now);
+      await this.queue(
+        identity.id,
+        identity.name,
+        identity.resourceId,
+        watched.status,
+        now,
+        watched.observed,
+      );
     else await storage.system.mcpSubscriptions.observe(identity.id, LISTENING, now);
     this.options.later(async () => {
       await this.drain(SENDS_AFTER_CHANGE);
@@ -435,8 +442,15 @@ export class McpEvents implements McpEventsPort {
   /** Queues the status if it is new; stops the subscription once its resource is out of reach. */
   private async check(row: McpSubscription, now: Date): Promise<void> {
     let status: string;
+    let observed: string | undefined;
     try {
-      ({ status } = await this.status(row, row.eventName, row.resourceId, now, row.verifiedAt));
+      ({ status, observed } = await this.status(
+        row,
+        row.eventName,
+        row.resourceId,
+        now,
+        row.verifiedAt,
+      ));
     } catch (error) {
       if (!(error instanceof McpEventError)) throw error;
       await this.options.storage.system.mcpSubscriptions.stop(row.id, now);
@@ -444,7 +458,7 @@ export class McpEvents implements McpEventsPort {
     }
     if (EVENTS[row.eventName] === null)
       await this.options.storage.system.mcpSubscriptions.observe(row.id, status, now);
-    else await this.queue(row.id, row.eventName, row.resourceId, status, now);
+    else await this.queue(row.id, row.eventName, row.resourceId, status, now, observed);
   }
 
   private async queue(
@@ -453,9 +467,11 @@ export class McpEvents implements McpEventsPort {
     resourceId: McpResourceId,
     status: string,
     now: Date,
+    /** What is compared with the last one sent, when more than the status can change. */
+    observed = status,
   ): Promise<void> {
     const { storage } = this.options;
-    if (!(await storage.system.mcpSubscriptions.observe(subscriptionId, status, now))) return;
+    if (!(await storage.system.mcpSubscriptions.observe(subscriptionId, observed, now))) return;
     const id = idOf('mcpDelivery', crypto.randomUUID());
     await storage.system.mcpDeliveries.queue(
       {
@@ -565,7 +581,8 @@ export class McpEvents implements McpEventsPort {
     if (!Object.hasOwn(EVENTS, name) || !this.offers(name))
       throw new McpEventError(-32014, 'Unsupported event');
     const field = EVENTS[name];
-    const keys = Object.keys(params.arguments);
+    const args = params.arguments ?? {};
+    const keys = Object.keys(args);
     if (field === null ? keys.length !== 0 : keys.length !== 1 || keys[0] !== field)
       throw new McpEventError(-32602, 'Invalid event filter');
     // `question.asked` watches the subscriber's own person; the rest, the ID they name.
@@ -574,7 +591,7 @@ export class McpEvents implements McpEventsPort {
         ? caller.userId
         : parseId(
             name === 'question.updated' ? ['question'] : ['permission', 'execution', 'action'],
-            params.arguments[field],
+            args[field],
           );
     if (!resourceId) throw new McpEventError(-32602, 'Invalid resource ID');
     if (params.delivery.mode !== 'webhook')
@@ -601,7 +618,7 @@ export class McpEvents implements McpEventsPort {
     resourceId: McpResourceId,
     now: Date,
     verifiedAt?: Date,
-  ): Promise<{ status: string; permissionId: Id<'permission'> | null }> {
+  ): Promise<{ status: string; permissionId: Id<'permission'> | null; observed?: string }> {
     const { storage } = this.options;
     const credential = await storage.system.assistantCredentials.get(
       caller.userId,
@@ -621,7 +638,13 @@ export class McpEvents implements McpEventsPort {
     if (name === 'question.updated') {
       const question = await storage.system.questions.get(resourceId as Id<'question'>);
       if (!question || question.askerId !== caller.userId) throw unavailable();
-      return { status: questionStatus(question, now), permissionId: null };
+      const status = questionStatus(question, now);
+      // Each further answer is news too, though the status stays `answered`.
+      const observed =
+        status === 'answered'
+          ? `answered/${(await storage.system.questions.answers(question.id)).length}`
+          : status;
+      return { status, permissionId: null, observed };
     }
     if (name === 'permission.updated') {
       // The one ID, looked up as each kind it can be.
