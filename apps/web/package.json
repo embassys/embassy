@@ -1,6 +1,6 @@
 {
   "name": "@embassys/web",
-  "version": "0.54.0",
+  "version": "0.55.0",
   "description": "The web app (React) at /app, on TanStack Start: built into the server bundle and served by the server's own handler. A deployment can build its own copy with its brand and pages of its own (D69, D89), from what `@embassys/web/app` exports.",
   "license": "Apache-2.0",
   "repository": {

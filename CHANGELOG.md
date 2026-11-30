@@ -2,6 +2,17 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.55.0 (2026-11-30)
+
+- Each tool on each of a person's own accounts (`Read emails`, `Send email`, `See busy times`, `Read event details`, `Create events`, `Change or delete events`…) is Allowed, Ask each time or Blocked, for all their agents on the connector's page or for one agent on its page (D263). Reads are Allowed and writes Ask each time unless the person changes them, for existing accounts too: an own agent's send or new event now waits for one confirmation, which names the tool and account and says what it does (Don't send, Send email).
+- What someone else shares has no agent settings any more: their permission alone decides. `PUT /v1/grants/{id}/assistants/{credential_id}` on someone else's permission and `PUT /v1/credentials/{id}/data-access/shared/…` answer 410 `agent_settings_removed`; the shared permission page has no Your agents.
+- The account-wide "Ask before my agents use my data" switch (D150) is gone: `/v1/me` no longer has `require_own_agent_approval`, and a PATCH that sends it is ignored. Who had it on has Ask each time on their reads where no own permission covered them.
+- New in the client API: `ConnectionOut.tools` and `PUT /v1/connections/{id}/tools/{tool}`; `GET /v1/credentials/{id}/tools` and `PUT /v1/credentials/{id}/tools/{connection_id}/{tool}`; `asked_because` on `GET /v1/reviews` items. `/v1/credentials/{id}/data-access` still answers, `own` as the strictest read of each kind.
+- `@embassys/connector-sdk`: `Capability.label` (a tool's name on the pages) and `Capability.detail` (a read's detailed second tool). `@embassys/core`: `toolsOf`, `toolFor`, `stateOf`, `defaultOf`; `Person.requireOwnAgentApproval` is removed. `@embassys/storage`: `permissions.toolSettings` and `setToolSetting` on every backend.
+- Migration 0046 adds `tool_defaults` and `agent_tools`. On first start the server carries each person's settings over once, never opening anything up (settings key `tools-carried-at`); the old tables stay.
+- A question sent to several agents stays open until each has answered or its day is over: `ask_agent` names those still to answer (`waiting_for`), `question.updated` is sent with each answer, and webhooks send `User-Agent: Embassy-Webhooks/1` (D259).
+- Custom connectors' calls work on Node 24, whose built-in `fetch` refused the server's connection pool.
+
 ## 0.54.0 (2026-11-30)
 
 - `update_email` is removed (D262): no connector serves `email.update`. Gmail no longer has the `gmailChanges` setting (`EMBASSY_GOOGLE_GMAIL_CHANGES`, now ignored) or asks for `gmail.modify`, and connecting Outlook mail no longer asks for `Mail.ReadWrite`. `update_calendar` stays.
