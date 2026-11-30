@@ -2,6 +2,13 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.54.0 (2026-11-30)
+
+- `update_email` is removed (D262): no connector serves `email.update`. Gmail no longer has the `gmailChanges` setting (`EMBASSY_GOOGLE_GMAIL_CHANGES`, now ignored) or asks for `gmail.modify`, and connecting Outlook mail no longer asks for `Mail.ReadWrite`. `update_calendar` stays.
+- `@embassys/connector-sdk`: removes the `email.update` contract and its exports (`emailUpdateContract`, `emailUpdateInput`, `MESSAGE_NOT_FOUND` and the rest), `EmailProvider.change` and `offersChanges`, `Capability.offered`, and the settings argument of `OAuth2Config.scopes`.
+- The request page for a change to an event finds the event in whichever chosen account has it, for an owner with several calendar accounts.
+- No migration.
+
 ## 0.53.0 (2026-11-30)
 
 - `update_calendar` changes one event (title, time, place, notes) or deletes it, on Google Calendar and Outlook; Google tells the guests as the owner chose on approving (D261).
