@@ -456,6 +456,71 @@ export interface AgentAccessIn {
   state: AgentAccessState;
 }
 
+/**
+ * One tool on one kind of data on one of your accounts (D263): one thing an
+ * agent can do with it, such as `Send email`, and its setting for all your
+ * agents. Embassy's own `tools` on `ConnectionOut`.
+ */
+export interface ToolOut {
+  /** The tool's ID: a capability's, with `:details` for a read's detailed half. */
+  id: string;
+  /** Its name, such as `Read emails`. */
+  label: string;
+  effect: 'read' | 'write';
+  /** What your agents get unless one has its own setting. */
+  state: AgentAccessState;
+  /** Whether that is the built-in default (Allowed for a read, Ask each time for a write) rather than your choice. */
+  default: boolean;
+}
+
+/**
+ * `PUT /v1/connections/{id}/tools/{tool}` for all your agents, and
+ * `PUT /v1/credentials/{credential_id}/tools/{connection_id}/{tool}` for one:
+ * a state, or null to go back to the default (the built-in one; for an
+ * agent, the setting for all agents).
+ */
+export interface ToolStateIn {
+  state: AgentAccessState | null;
+}
+
+/** One tool as one agent has it (D263). */
+export interface AgentToolOut {
+  id: string;
+  label: string;
+  effect: 'read' | 'write';
+  /** What this agent gets. */
+  state: AgentAccessState;
+  /** What all your agents get: this agent's state when it has none of its own. */
+  default_state: AgentAccessState;
+  /** Whether this agent has its own setting. */
+  override: boolean;
+}
+
+/** One kind of data on one account, with its tools, as one agent has them. */
+export interface AgentKindToolsOut {
+  /** The connection's id in `/v1/connections`: this kind of data on this account. */
+  connection_id: string;
+  kind: string;
+  /** The kind's name, such as `Email`. */
+  kind_name: string;
+  connector_slug: string;
+  tools: AgentToolOut[];
+}
+
+/** One connected account and its kinds of data, as one agent has them. */
+export interface AgentAccountToolsOut {
+  /** The account, such as `kai@example.com`. */
+  account: string;
+  /** Who it is with, such as `Google`. */
+  provider: string;
+  kinds: AgentKindToolsOut[];
+}
+
+/** `GET /v1/credentials/{credential_id}/tools`: what one of your agents may do with each of your accounts (D263). */
+export interface AgentToolsOut {
+  accounts: AgentAccountToolsOut[];
+}
+
 /** What a search window limits (D249): when an email came, an event happens, a document changed or a task was added. */
 export type SearchWindowField = 'received' | 'start' | 'modified' | 'created';
 

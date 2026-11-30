@@ -146,7 +146,8 @@ export const deviceRoutes: RouteModule = (app, s) => {
     const view = (await productViews(s, user.id)).find(
       (v) => v.connection.id === connection.id && v.product.kind === kind,
     )!;
-    return c.json(connectionOut(view, off, install), created ? 201 : 200);
+    const settings = await s.storage.as(user.id).permissions.toolSettings();
+    return c.json(connectionOut(view, off, install, settings), created ? 201 : 200);
   };
   app.post('/v1/location/devices', (c) => connect(c, 'location'));
   app.post('/v1/calendar/devices', (c) => connect(c, 'calendar'));

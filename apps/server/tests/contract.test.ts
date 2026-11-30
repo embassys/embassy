@@ -68,6 +68,7 @@ ajv.addSchema({ $id: 'contract', components: openapi.components });
 const EMBASSY_FIELDS = [
   'owner_status',
   'agent_maker',
+  'tools',
   'first_write',
   'agent_id',
   'search_window',
@@ -3220,6 +3221,106 @@ describe("requests and grants refuse with the contract's codes", () => {
     });
     // Only a person signed in: never anyone else.
     expect((await new Browser(() => app).request(access)).status).toBe(401);
+  });
+
+  test('each tool on each account: for all agents on the connection, and per agent (D263)', async () => {
+    const tools = async () =>
+      (
+        (await body(await owner.request('/v1/connections'), 200)) as unknown as {
+          id: string;
+          tools: Record<string, unknown>[];
+        }[]
+      ).find((c) => c.id === calendarId)!.tools;
+    // Each tool the calendar has, with the built-in default.
+    expect(await tools()).toEqual(
+      expect.arrayContaining([
+        {
+          id: 'calendar.events',
+          label: 'See busy times',
+          effect: 'read',
+          state: 'allowed',
+          default: true,
+        },
+        {
+          id: 'calendar.events:details',
+          label: 'Read event details',
+          effect: 'read',
+          state: 'allowed',
+          default: true,
+        },
+        expect.objectContaining({ effect: 'write', state: 'ask', default: true }),
+      ]),
+    );
+    const details = encodeURIComponent('calendar.events:details');
+    const set = await body(
+      await put(`/v1/connections/${calendarId}/tools/${details}`, { state: 'ask' }),
+      200,
+    );
+    expect(
+      (set.tools as Record<string, unknown>[]).find((t) => t.id === 'calendar.events:details'),
+    ).toMatchObject({ state: 'ask', default: false });
+    expect(
+      await body(
+        await put(`/v1/connections/${calendarId}/tools/email.send`, { state: 'ask' }),
+        404,
+      ),
+    ).toMatchObject({ reason: 'tool_not_found' });
+    expect(
+      await body(
+        await put(`/v1/connections/${calendarId}/tools/${details}`, { state: 'maybe' }),
+        422,
+      ),
+    ).toMatchObject({ reason: 'schema_validation_failed' });
+    // Someone else's connection is not found.
+    expect(
+      await body(
+        await put(`/v1/connections/${calendarId}/tools/${details}`, { state: 'blocked' }, member),
+        404,
+      ),
+    ).toMatchObject({ reason: 'connection_not_found' });
+
+    // One agent: every account, its kinds inside, each tool as it has it.
+    const { credentialId } = await assistant('Claude', { userId: ownerId, browser: owner });
+    const agent = `/v1/credentials/${credentialId}/tools`;
+    const listed = (await body(await owner.request(agent), 200)) as unknown as {
+      accounts: { account: string; provider: string; kinds: Record<string, unknown>[] }[];
+    };
+    const account = listed.accounts.find((a) => a.account === 'owner@gmail.com')!;
+    expect(account.provider).toBe('Google');
+    const calendar = account.kinds.find((k) => k.connection_id === calendarId)!;
+    expect(calendar).toMatchObject({ kind: 'calendar', kind_name: 'Calendar' });
+    expect(calendar.tools).toContainEqual({
+      id: 'calendar.events:details',
+      label: 'Read event details',
+      effect: 'read',
+      state: 'ask',
+      default_state: 'ask',
+      override: false,
+    });
+    // Its own setting wins over the one for all agents, and null takes it off.
+    const own = await body(
+      await put(`${agent}/${calendarId}/${details}`, { state: 'allowed' }),
+      200,
+    );
+    expect(
+      (own.tools as Record<string, unknown>[]).find((t) => t.id === 'calendar.events:details'),
+    ).toMatchObject({ state: 'allowed', default_state: 'ask', override: true });
+    const back = await body(await put(`${agent}/${calendarId}/${details}`, { state: null }), 200);
+    expect(
+      (back.tools as Record<string, unknown>[]).find((t) => t.id === 'calendar.events:details'),
+    ).toMatchObject({ state: 'ask', override: false });
+    expect(await body(await member.request(agent), 404)).toMatchObject({
+      reason: 'credential_not_found',
+    });
+    expect(
+      await body(await put(`${agent}/${crypto.randomUUID()}/${details}`, { state: 'ask' }), 404),
+    ).toMatchObject({ reason: 'connector_not_found' });
+    // Back to the built-in default for all agents.
+    await body(await put(`/v1/connections/${calendarId}/tools/${details}`, { state: null }), 200);
+    expect((await tools()).find((t) => t.id === 'calendar.events:details')).toMatchObject({
+      state: 'allowed',
+      default: true,
+    });
   });
 
   test("what someone shares has no agent settings, and older apps' routes for them say so (D263)", async () => {

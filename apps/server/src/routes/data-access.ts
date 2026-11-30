@@ -12,12 +12,17 @@
  * `agent_settings_removed`. Only a person signed in reaches `/v1`, never an
  * agent's token, and only for their own agents.
  */
-import type { AgentAccessState, OwnAccessOut } from '@embassys/contracts';
-import { stateOf, toolsOf, type Tool } from '@embassys/core';
+import type {
+  AgentAccessState,
+  AgentAccountToolsOut,
+  AgentKindToolsOut,
+  OwnAccessOut,
+} from '@embassys/contracts';
+import { defaultOf, stateOf } from '@embassys/core';
 import type { Id, ToolSetting } from '@embassys/storage';
 import * as z from 'zod';
 import { ApiError } from '../api.ts';
-import { productViews, type ProductView } from '../connections-api.ts';
+import { productViews, toolStateBody, type ProductView } from '../connections-api.ts';
 import { assistantsOf } from '../credentials.ts';
 import { parseBody, parseValue } from '../errors.ts';
 import { userOf } from '../principal.ts';
@@ -59,13 +64,6 @@ async function lastUses(s: Services, userId: Id<'user'>, clientIds: string[]) {
   return last;
 }
 
-/** The tools of one kind of data on one account, as its connector has them. */
-function toolsOn(s: Services, view: ProductView): Tool[] {
-  return (s.registry.get(view.connection.connector)?.definition.capabilities ?? [])
-    .filter((c) => c.kind === view.product.kind)
-    .flatMap(toolsOf);
-}
-
 const strictness: Record<AgentAccessState, number> = { allowed: 0, ask: 1, blocked: 2 };
 
 /** The person's connected kinds of data, by kind's name and then account. */
@@ -88,7 +86,7 @@ function ownItem(
 ): OwnAccessOut {
   const { kind } = view.product;
   let state: AgentAccessState = 'allowed';
-  for (const tool of toolsOn(s, view))
+  for (const tool of view.tools)
     if (tool.effect === 'read') {
       const on = stateOf(settings, clientId, view.connection.id, tool);
       if (strictness[on] > strictness[state]) state = on;
@@ -105,7 +103,89 @@ function ownItem(
   };
 }
 
+/** One kind of data on one account with each tool as this agent has it (D263). */
+function kindTools(
+  s: Services,
+  view: ProductView,
+  clientId: string,
+  settings: readonly ToolSetting[],
+): AgentKindToolsOut {
+  return {
+    connection_id: view.id,
+    kind: view.product.kind,
+    kind_name: kindName(s, view.product.kind),
+    connector_slug: view.slug,
+    tools: view.tools.map((tool) => ({
+      id: tool.id,
+      label: tool.label,
+      effect: tool.effect,
+      state: stateOf(settings, clientId, view.connection.id, tool),
+      default_state: defaultOf(settings, view.connection.id, tool),
+      override: settings.some(
+        (x) =>
+          x.clientId === clientId && x.connectionId === view.connection.id && x.tool === tool.id,
+      ),
+    })),
+  };
+}
+
+/** The person's connected accounts, each with its kinds of data, as this agent has them. */
+function accountTools(
+  s: Services,
+  views: ProductView[],
+  clientId: string,
+  settings: readonly ToolSetting[],
+): AgentAccountToolsOut[] {
+  const accounts = new Map<string, AgentAccountToolsOut>();
+  for (const view of views) {
+    const key = view.connection.id;
+    if (!accounts.has(key))
+      accounts.set(key, {
+        account: view.connection.label,
+        provider:
+          s.registry.get(view.connection.connector)?.definition.displayName ??
+          view.connection.connector,
+        kinds: [],
+      });
+    accounts.get(key)!.kinds.push(kindTools(s, view, clientId, settings));
+  }
+  return [...accounts.values()].sort(
+    (a, b) => a.provider.localeCompare(b.provider) || a.account.localeCompare(b.account),
+  );
+}
+
 export const dataAccessRoutes: RouteModule = (app, s) => {
+  // What one of the person's agents may do with each tool on each of their
+  // accounts (D263): one section per account, its kinds of data inside.
+  app.get('/v1/credentials/:id/tools', async (c) => {
+    const userId = userOf(c).userId;
+    const { clientId } = await ownAssistant(s, userId, c.req.param('id'));
+    const [views, settings] = await Promise.all([
+      connected(s, userId),
+      s.storage.as(userId).permissions.toolSettings(clientId),
+    ]);
+    return c.json({ accounts: accountTools(s, views, clientId, settings) });
+  });
+
+  // One tool on one kind of data on one account for this agent; null takes
+  // its own setting off, so the setting for all agents applies.
+  app.put('/v1/credentials/:id/tools/:connection/:tool', async (c) => {
+    const userId = userOf(c).userId;
+    const body = await parseBody(c, toolStateBody);
+    const { clientId, settingClientIds } = await ownAssistant(s, userId, c.req.param('id'));
+    const view = (await connected(s, userId)).find((v) => v.id === c.req.param('connection'));
+    if (!view)
+      throw new ApiError(404, 'connector_not_found', 'no such kind of data on your accounts');
+    const tool = view.tools.find((t) => t.id === c.req.param('tool'));
+    if (!tool) throw new ApiError(404, 'tool_not_found', 'no such tool on this connection');
+    const mine = s.storage.as(userId).permissions;
+    const now = new Date();
+    // Every install of a local agent at once (D239).
+    for (const id of settingClientIds)
+      await mine.setToolSetting(id, view.connection.id, tool.id, body.state, now);
+    return c.json(kindTools(s, view, clientId, await mine.toolSettings(clientId)));
+  });
+
   app.get('/v1/credentials/:id/data-access', async (c) => {
     const userId = userOf(c).userId;
     const { clientId, clientIds } = await ownAssistant(s, userId, c.req.param('id'));
@@ -141,7 +221,7 @@ export const dataAccessRoutes: RouteModule = (app, s) => {
     // Every tool of the kind, for every install of a local agent at once (D239).
     const state = body.state === 'allowed' ? null : body.state;
     for (const id of settingClientIds)
-      for (const tool of toolsOn(s, view))
+      for (const tool of view.tools)
         await mine.setToolSetting(id, view.connection.id, tool.id, state, now);
     const [settings, used] = await Promise.all([
       mine.toolSettings(clientId),

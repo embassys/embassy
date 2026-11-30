@@ -7,8 +7,15 @@
  * The routes are in `./routes/connections.ts`.
  */
 import { isCustomId } from './custom-connectors.ts';
-import type { Id } from '@embassys/storage';
-import { SERVICE_OFF_MESSAGE, type Connections, type OwnedProduct } from '@embassys/core';
+import type { Id, ToolSetting } from '@embassys/storage';
+import {
+  defaultOf,
+  SERVICE_OFF_MESSAGE,
+  toolsOf,
+  type Connections,
+  type OwnedProduct,
+  type Tool,
+} from '@embassys/core';
 import {
   deviceOf,
   oauthOf,
@@ -37,6 +44,8 @@ export interface ProductView extends OwnedProduct {
   device: boolean;
   /** What its records' time is, when its searches can keep to a window (D249); null when they cannot. */
   windowField: WindowField | null;
+  /** What an agent can do with it (D263), as its account's own connector has it. */
+  tools: Tool[];
 }
 
 /** What a connector's reads of one kind keep to a window by (D249): their records' time, or null. */
@@ -49,6 +58,11 @@ export function windowFieldOf(
   );
   return read?.window?.field ?? null;
 }
+
+/** The client API's `ToolStateIn` (D263): a state, or null for the default. */
+export const toolStateBody = z.strictObject({
+  state: z.enum(['allowed', 'ask', 'blocked']).nullable(),
+});
 
 /** The header the Embassys phone apps name their install in (docs/compatibility.md). */
 const INSTALL_HEADER = 'x-envoy-install';
@@ -125,19 +139,24 @@ export async function productViews(
         name,
         device: definition !== undefined && deviceOf(definition) !== null,
         windowField: windowFieldOf(definition, owned.product.kind),
+        tools: (definition?.capabilities ?? [])
+          .filter((c) => c.kind === owned.product.kind)
+          .flatMap(toolsOf),
       };
     }),
   );
 }
 
 /**
- * The client API's `ConnectionOut`; `off` holds the slugs the admin turned off, and
- * `install` is the calling app's install, which a device of its own is.
+ * The client API's `ConnectionOut`; `off` holds the slugs the admin turned off,
+ * `install` is the calling app's install, which a device of its own is, and
+ * `settings` the owner's tool settings (D263).
  */
 export function connectionOut(
   view: ProductView,
   off: ReadonlySet<string> = new Set(),
   install: string | null = null,
+  settings: readonly ToolSetting[] = [],
 ) {
   return {
     id: view.id,
@@ -162,7 +181,25 @@ export function connectionOut(
     visible_on_profile: view.product.visibleOnProfile,
     // Embassy's own (D249): the time its searches keep to, as set and as it is today; null when it cannot keep to one.
     search_window: searchWindowOut(view),
+    // Embassy's own (D263): each tool and what all the owner's agents get with it.
+    tools: toolsOut(view, settings),
   };
+}
+
+/** The client API's `ToolOut` for each tool of one kind of data on one account (D263). */
+export function toolsOut(
+  view: Pick<ProductView, 'connection' | 'tools'>,
+  settings: readonly ToolSetting[],
+) {
+  return view.tools.map((tool) => ({
+    id: tool.id,
+    label: tool.label,
+    effect: tool.effect,
+    state: defaultOf(settings, view.connection.id, tool),
+    default: !settings.some(
+      (s) => s.clientId === null && s.connectionId === view.connection.id && s.tool === tool.id,
+    ),
+  }));
 }
 
 /**

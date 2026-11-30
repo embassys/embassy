@@ -22,6 +22,7 @@ import {
   productId,
   productViews,
   startProduct,
+  toolStateBody,
   type ProductView,
 } from '../connections-api.ts';
 import { parseBody, parseQuery } from '../errors.ts';
@@ -161,7 +162,8 @@ export const connectionRoutes: RouteModule = (app, s) => {
     const views = (await productViews(s, user.userId))
       .filter((v) => query.include_revoked === 'true' || v.product.status === 'connected')
       .sort((a, b) => b.product.createdAt.getTime() - a.product.createdAt.getTime());
-    return c.json(views.map((view) => connectionOut(view, off, installId(c))));
+    const settings = await storage.as(user.userId).permissions.toolSettings();
+    return c.json(views.map((view) => connectionOut(view, off, installId(c), settings)));
   });
 
   // Connecting one kind of data from the app.
@@ -230,7 +232,9 @@ export const connectionRoutes: RouteModule = (app, s) => {
     const views = await productViews(s, user.userId);
     const view = views.find((v) => v.id === id);
     if (!view) return apiError(c, 422, 'handshake_unknown', 'handshake_unknown');
-    return c.json(connectionOut(view, off));
+    return c.json(
+      connectionOut(view, off, null, await storage.as(user.userId).permissions.toolSettings()),
+    );
   });
 
   app.patch('/v1/connections/:id', async (c) => {
@@ -275,7 +279,20 @@ export const connectionRoutes: RouteModule = (app, s) => {
           .connections.updateProduct(view.connection.id, view.product.kind, change, new Date())
       : view.product;
     if (!product) return apiError(c, 404, 'connection_not_found', 'no such connection');
-    return c.json(connectionOut({ ...view, product }, off, installId(c)));
+    const settings = await storage.as(user.id).permissions.toolSettings();
+    return c.json(connectionOut({ ...view, product }, off, installId(c), settings));
+  });
+
+  // What all the owner's agents may do with one tool on this kind of data
+  // on this account (D263); null takes their setting off, back to the built-in default.
+  app.put('/v1/connections/:id/tools/:tool', async (c) => {
+    const { view, user } = await named(c);
+    const body = await parseBody(c, toolStateBody);
+    const tool = view.tools.find((t) => t.id === c.req.param('tool'));
+    if (!tool) return apiError(c, 404, 'tool_not_found', 'no such tool on this connection');
+    const mine = storage.as(user.id).permissions;
+    await mine.setToolSetting(null, view.connection.id, tool.id, body.state, new Date());
+    return c.json(connectionOut(view, off, installId(c), await mine.toolSettings()));
   });
 
   // Disconnect: the permissions stay and pause until the owner connects it again.
