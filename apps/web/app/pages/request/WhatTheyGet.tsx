@@ -13,7 +13,7 @@ import { requestThing } from "../assistants";
 import { noun } from "../preview";
 import type { Sheet } from "./sheet";
 import { MissingAccount } from "./account-choice";
-import { ActionTimes, FirstAction } from "./action";
+import { ActionTimes, ChangeAction, FirstAction } from "./action";
 import { DocWritePart } from "./document";
 import { Limits } from "./read";
 import { CardTerms } from "./Terms";
@@ -82,7 +82,7 @@ function Headline({ s }: { s: Sheet }) {
 }
 
 export function WhatTheyGet({ s, askedBy = null }: { s: Sheet; askedBy?: ReactNode }) {
-  const { r, first, their, located, mutation, search, docSearch, docWrite, scopedAction, approveIds, kind, accountLabel } = s;
+  const { r, first, their, located, mutation, search, docSearch, docWrite, changes, changeKind, scopedAction, approveIds, kind, accountLabel } = s;
   // A search too intricate for the headline keeps its chips under it.
   const chips = (search && !plainSearch(search)) || (docSearch && !plainSearch(docSearch));
   return (
@@ -90,7 +90,7 @@ export function WhatTheyGet({ s, askedBy = null }: { s: Sheet; askedBy?: ReactNo
       {askedBy && <div className="rq-rows rq-asked">{askedBy}</div>}
       <div className="rq-ch">
         <span className="rq-ic" aria-hidden="true">
-          <Icon name={mutation && kind === "email" ? "send" : kindIcon(r.connector_slug)} />
+          <Icon name={mutation && kind === "email" && !changes ? "send" : kindIcon(r.connector_slug)} />
         </span>
         <div className="rq-cht">
           <small>{mutation ? `What ${their} would do` : `What ${first} would get`}</small>
@@ -107,6 +107,7 @@ export function WhatTheyGet({ s, askedBy = null }: { s: Sheet; askedBy?: ReactNo
       )}
       <Limits s={s} />
       <FirstAction s={s} />
+      <ChangeAction s={s} />
       <ActionTimes s={s} />
       <DocWritePart s={s} />
       <MissingAccount s={s} />
@@ -120,7 +121,7 @@ export function WhatTheyGet({ s, askedBy = null }: { s: Sheet; askedBy?: ReactNo
             : scopedAction
               ? `Approval lets the agent ${kind === "email" ? "send this email" : "add this event"} from the account it names.`
               : mutation
-                ? `Approval lets the agent ${kind === "email" ? "send this email" : kind === "event" ? "add this event" : "do this"}. It does not do it immediately.`
+                ? `Approval lets the agent ${changes ? (changeKind === "email" ? "make this change to your emails" : r.params.delete === true ? "delete this event" : "change this event") : kind === "email" ? "send this email" : kind === "event" ? "add this event" : "do this"}. It does not do it immediately.`
                 : `Each time ${their} asks, ${brand().name} asks ${accountLabel || "your device"} where you are. Nothing is kept between asks.`}
         </p>
       )}

@@ -302,8 +302,12 @@ export interface PreviewResult {
 /** A preview is a few records, from a few small pages at most. */
 const PREVIEW_RECORDS = 3;
 const PREVIEW_PAGES = 5;
+/** A change's preview shows everything it names, up to this many records (D261). */
+const PREVIEW_TARGETS = 25;
 const PREVIEW_NOTES = {
   action: 'Review the exact inputs above. Actions are never run to preview them.',
+  targets: 'What this change would touch in your account, as it is now, shown only to you.',
+  targetsNone: 'None of what this change names is in this account.',
   results: 'Your own results for this request, shown only to you.',
   none: 'Nothing matches this request right now.',
   noneRecent: 'Nothing matches among your most recent items.',
@@ -1033,7 +1037,8 @@ export class Access {
    */
   async preview(request: PreviewRequest): Promise<PreviewResult> {
     const capability = this.capability(request.capability);
-    if (capability.effect !== 'read')
+    // A change to records the owner has shows them as they are now (D261); any other write, its inputs only.
+    if (capability.effect !== 'read' && !capability.targets)
       return { outcome: 'action', count: null, sample: [], note: PREVIEW_NOTES.action };
     const unavailable: PreviewResult = {
       outcome: 'unavailable',
@@ -1047,6 +1052,7 @@ export class Access {
     const row = serving.find((r) => r.id === request.connectionId);
     if (!row) throw new AccessError('not_connected', request.capability);
     if (row.status !== 'active') throw new AccessError('reconnect_required', row.label);
+    if (capability.effect !== 'read') return this.previewTargets(request, row, unavailable);
     const list = capability.list;
     let input = {
       ...(request.input as Record<string, unknown>),
@@ -1095,6 +1101,43 @@ export class Access {
     } catch (error) {
       // The reason only, never provider data. Anything else is logged, and the
       // owner still sees the request.
+      const failure = asFailure(error);
+      if (failure) console.warn('owner preview unavailable', request.capability, failure.reason);
+      else console.error('owner preview failed', request.capability, error);
+      return unavailable;
+    }
+  }
+
+  /**
+   * What a change would touch, read from one of the owner's own accounts for
+   * the owner alone (D261): the capability's `targets` with the request's
+   * exact inputs, nothing logged or kept, and nothing changed.
+   */
+  private async previewTargets(
+    request: PreviewRequest,
+    row: Connection,
+    unavailable: PreviewResult,
+  ): Promise<PreviewResult> {
+    try {
+      const terms = request.bindings ? { bindings: request.bindings } : {};
+      const records = await this.withAccount(
+        row,
+        { ...request, terms },
+        async (context, capability) => {
+          const parsed = capability.input.safeParse(request.input);
+          if (!parsed.success) throw new AccessError('invalid_input', parsed.error.message);
+          return capability.targets ? await capability.targets(context, parsed.data) : [];
+        },
+      );
+      if (!records.length)
+        return { outcome: 'none', count: 0, sample: [], note: PREVIEW_NOTES.targetsNone };
+      return {
+        outcome: 'results',
+        count: records.length,
+        sample: records.slice(0, PREVIEW_TARGETS),
+        note: PREVIEW_NOTES.targets,
+      };
+    } catch (error) {
       const failure = asFailure(error);
       if (failure) console.warn('owner preview unavailable', request.capability, failure.reason);
       else console.error('owner preview failed', request.capability, error);

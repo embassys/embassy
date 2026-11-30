@@ -40,6 +40,43 @@ export const isDocSearch = (ref: string) => templateSlug(ref) === "docs.search";
 /** One exact change to a document, approved on its own: create, add text, replace text or comment. */
 export const isDocWrite = (ref: string) => ["docs.create", "docs.append", "docs.replace", "docs.comment"].includes(templateSlug(ref));
 
+/**
+ * Embassy's addition (D261): a change to an event or to emails the owner
+ * already has, whose request shows them as they are now.
+ */
+export const isChange = (ref: string) => ["calendar.update", "email.update"].includes(templateSlug(ref));
+
+/**
+ * What a change does and to what, as rows, from the request's own inputs
+ * (D261): the contract's preview in the app's words. Null for any other request.
+ */
+export function changeLines(ref: string, params: Record<string, unknown>): { action: string; rows: [string, string][] } | null {
+  const p = params || {};
+  const text = (k: string) => (typeof p[k] === "string" ? (p[k] as string) : "");
+  const list = (k: string) => (Array.isArray(p[k]) ? (p[k] as unknown[]).map(String) : []);
+  const at = (k: string) => (text(k) ? new Date(text(k)).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
+  if (templateSlug(ref) === "calendar.update") {
+    if (p.delete === true) return { action: "Delete this event", rows: [] };
+    const rows: [string, string][] = [];
+    if (text("title")) rows.push(["New title", text("title")]);
+    if (text("from") && text("to")) rows.push(["New time", `${at("from")} – ${at("to")}${text("timezone") ? ` (${text("timezone")})` : ""}`]);
+    if (typeof p.location === "string") rows.push(["Where", text("location") || "Remove the place"]);
+    if (typeof p.description === "string") rows.push(["Notes", text("description") || "Remove the notes"]);
+    return { action: "Change this event", rows };
+  }
+  if (templateSlug(ref) === "email.update") {
+    const count = list("message_ids").length;
+    const what = count === 1 ? "this message" : `these ${count} messages`;
+    const action = p.archive === true ? `Archive ${what}` : p.trash === true ? `Move ${what} to the trash` : p.inbox === true ? `Move ${what} to the inbox` : `Change ${what}`;
+    const rows: [string, string][] = [];
+    if (list("add_labels").length) rows.push(["Add labels", list("add_labels").join(", ")]);
+    if (list("remove_labels").length) rows.push(["Remove labels", list("remove_labels").join(", ")]);
+    if (typeof p.read === "boolean") rows.push(["Mark", p.read ? "Read" : "Unread"]);
+    return { action, rows };
+  }
+  return null;
+}
+
 /** A document's address at its service (the catalog's `link`), for "Open in …"; a write names no title. */
 export const docLink = (id: unknown, ref: string, setup?: Setup | null) => connectorLink(templateConnector(ref, setup), id);
 

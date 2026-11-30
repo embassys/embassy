@@ -1,7 +1,7 @@
 /**
  * A calendar provider as an interface (D153): a connector for another
  * calendar service implements `CalendarProvider` and `defineCalendar` builds
- * `read_calendar` and `write_calendar` from it. The SDK keeps the range and
+ * `read_calendar`, `write_calendar` and `update_calendar` (D261) from it. The SDK keeps the range and
  * its 30-day limit, busy times that never carry more than when and whether,
  * a page token that repeats, and reading a kept result again by ID.
  */
@@ -14,10 +14,14 @@ import {
 } from '../connector.ts';
 import {
   calendarEventsTool,
+  calendarUpdateTool,
   calendarWriteTool,
   eventsInput,
   window,
+  type EventChanges,
   type eventsOutput,
+  type updateInput,
+  type updateOutput,
   type writeInput,
   type writeOutput,
 } from '../contracts/calendar.ts';
@@ -73,12 +77,27 @@ export interface CalendarProvider<Settings> {
    */
   added?: (context: RunContext<Settings>, operationId: string) => Promise<CalendarEvent | null>;
   /**
+   * Changes one event by the ID a read listed (`eventIdOn`): each field
+   * given replaces the event's own, the rest stay; returns the event as it
+   * now is. Refuses an event the account has not got with
+   * `EVENT_NOT_FOUND`, before changing anything. With `remove`; left out,
+   * no `update_calendar` (D261).
+   */
+  update?: (
+    context: RunContext<Settings>,
+    id: string,
+    changes: EventChanges,
+  ) => Promise<CalendarEvent>;
+  /** Deletes one event by the ID a read listed; refuses one it has not got with `EVENT_NOT_FOUND`. */
+  remove?: (context: RunContext<Settings>, id: string) => Promise<void>;
+  /**
    * Choices the owner makes on approving, which the runs read with
    * `context.binding`: `CALENDARS`, which calendar an added event goes on,
-   * and `SEND_UPDATES`, where the provider has them. A read covers every
-   * calendar of the account (`mergedPage`, D242) and takes none.
+   * and `SEND_UPDATES`, where the provider has them, for adding and for
+   * changing. A read covers every calendar of the account (`mergedPage`,
+   * D242) and takes none.
    */
-  bindings?: { read?: BindingOption[]; write?: BindingOption[] };
+  bindings?: { read?: BindingOption[]; write?: BindingOption[]; update?: BindingOption[] };
 }
 
 /** An event as a read releases it: busy times keep only when and whether. */
@@ -86,11 +105,14 @@ function shaped(event: CalendarEvent, titles: boolean): CalendarEvent | BusyBloc
   return titles ? event : { id: event.id, time: event.time, status: event.status };
 }
 
-/** `read_calendar`, and `write_calendar` when the provider adds events, for one calendar service. */
+/**
+ * `read_calendar`, `write_calendar` when the provider adds events and
+ * `update_calendar` when it changes and deletes them, for one calendar service.
+ */
 export function defineCalendar<Settings>(
   provider: CalendarProvider<Settings>,
 ): Capability<Settings, z.ZodObject, z.ZodObject>[] {
-  const { get, create, added } = provider;
+  const { get, create, added, update, remove } = provider;
   const query = (context: RunContext<Settings>, input: z.infer<typeof eventsInput>) => {
     const range = window(input, context.now());
     return { from: range.from, to: range.to, titles: input.show_titles };
@@ -152,7 +174,37 @@ export function defineCalendar<Settings>(
       },
     }),
   });
-  if (!create) return [read];
+  const changes =
+    update && remove
+      ? [
+          defineCapability<Settings, typeof updateInput, typeof updateOutput>({
+            ...calendarUpdateTool,
+            ...(provider.bindings?.update && { bindings: provider.bindings.update }),
+            async run(context, input) {
+              if (input.delete === true) {
+                await remove(context, input.event_id);
+                return { status: 'deleted' as const, event_id: input.event_id, event: null };
+              }
+              const { event_id: id, delete: _, ...fields } = input;
+              const event = await update(context, id, fields);
+              return { status: 'updated' as const, event_id: id, event: { ...event, id } };
+            },
+            // The event as it is now, for the owner's preview of a request (D261).
+            ...(get && {
+              async targets(context: RunContext<Settings>, input: z.output<typeof updateInput>) {
+                const now = context.now();
+                const event = await get(context, input.event_id, {
+                  from: now,
+                  to: now,
+                  titles: true,
+                });
+                return event ? [event] : [];
+              },
+            }),
+          }),
+        ]
+      : [];
+  if (!create) return [read, ...changes];
 
   return [
     read,
@@ -173,5 +225,6 @@ export function defineCalendar<Settings>(
         },
       }),
     }),
+    ...changes,
   ];
 }

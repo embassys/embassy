@@ -14,6 +14,23 @@ export interface ConfiguredConnector<Settings = unknown> {
   brokered?: boolean;
 }
 
+/**
+ * The connector as it serves these settings: without the capabilities whose
+ * `offered` says no, or, with no settings, without any that has `offered`.
+ * The same definition when it leaves none out.
+ */
+function servedWith<Settings>(
+  definition: ConnectorDefinition<Settings>,
+  settings: Settings | undefined,
+): ConnectorDefinition<Settings> {
+  const served = definition.capabilities.filter(
+    (capability) => !capability.offered || (settings !== undefined && capability.offered(settings)),
+  );
+  return served.length === definition.capabilities.length
+    ? definition
+    : { ...definition, capabilities: served };
+}
+
 /** A schema without what wraps it: optional, nullable, a default, readonly. */
 function bare(schema: z.ZodType): z.ZodType {
   let current = schema;
@@ -166,7 +183,10 @@ export class ConnectorRegistry {
       );
     }
     this.admit(definition as ConnectorDefinition<unknown>);
-    this.byId.set(definition.id, { definition, settings: parsed.data } as ConfiguredConnector);
+    this.byId.set(definition.id, {
+      definition: servedWith(definition, parsed.data),
+      settings: parsed.data,
+    } as ConfiguredConnector);
     return this;
   }
 
@@ -180,7 +200,7 @@ export class ConnectorRegistry {
     this.check(definition as ConnectorDefinition<unknown>);
     this.admit(definition as ConnectorDefinition<unknown>);
     this.byId.set(definition.id, {
-      definition,
+      definition: servedWith(definition, undefined),
       settings: undefined,
       brokered: true,
     } as ConfiguredConnector);
@@ -194,7 +214,10 @@ export class ConnectorRegistry {
   offer<Settings>(definition: ConnectorDefinition<Settings>): this {
     this.check(definition as ConnectorDefinition<unknown>);
     this.admit(definition as ConnectorDefinition<unknown>);
-    this.unconfigured.set(definition.id, definition as ConnectorDefinition<unknown>);
+    this.unconfigured.set(
+      definition.id,
+      servedWith(definition as ConnectorDefinition<unknown>, undefined),
+    );
     return this;
   }
 

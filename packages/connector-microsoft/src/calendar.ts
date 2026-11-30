@@ -1,13 +1,14 @@
 /**
  * Outlook calendar over Microsoft Graph v1.0 as a `CalendarProvider`:
  * `calendars` lists the owner's calendars, each one's `calendarView` lists
- * its events (recurring events expanded), `events/{id}` reads one again and
- * `events` adds one. The tools are built by `defineCalendar` in
+ * its events (recurring events expanded), `events/{id}` reads one again,
+ * changes or deletes it (D261) and `events` adds one. The tools are built by `defineCalendar` in
  * `@embassys/connector-sdk`.
  */
 import {
   CALENDARS,
   ConnectorError,
+  EVENT_NOT_FOUND,
   eventIdOn,
   eventIdParts,
   flattenMarkup,
@@ -22,7 +23,7 @@ import {
   type RunContext,
 } from '@embassys/connector-sdk';
 import * as z from 'zod';
-import { GRAPH, inMailbox, pageQuery, pageToken, segmentId } from './api.ts';
+import { GRAPH, inMailbox, malformedId, pageQuery, pageToken, segmentId } from './api.ts';
 import type { MicrosoftSettings } from './settings.ts';
 import { WINDOWS_ZONES } from './windows-zones.ts';
 
@@ -216,7 +217,17 @@ function utcDateTime(value: string): string {
   return new Date(value).toISOString().slice(0, 19);
 }
 
-/** Outlook calendar as a calendar provider: the SDK builds `read_calendar` and `write_calendar` from it. */
+/** An event's Graph ID from the ID a read listed, refused as not found when it cannot be one. */
+function graphEventId(listedId: string): string {
+  const { id } = eventIdParts(listedId);
+  if (!segmentId(id)) throw new ConnectorError('refused', { code: EVENT_NOT_FOUND });
+  return id;
+}
+
+/**
+ * Outlook calendar as a calendar provider: the SDK builds `read_calendar`,
+ * `write_calendar` and `update_calendar` from it.
+ */
 export const outlookCalendar: CalendarProvider<MicrosoftSettings> = {
   // A read covers every calendar of the account (D242); an added event goes
   // on the one the owner chose. Outlook invites nobody for an event without
@@ -289,6 +300,60 @@ export const outlookCalendar: CalendarProvider<MicrosoftSettings> = {
       : undefined;
     const event = toCalendarEvent(item, calendar);
     return event && { ...event, id: listedId };
+  },
+
+  // Graph knows an event by its ID on any calendar. Outlook tells a meeting's
+  // attendees of the organizer's change or deletion itself.
+  async update(context, listedId, changes) {
+    const id = graphEventId(listedId);
+    const raw = await inMailbox(context, () =>
+      context.http.json(`${GRAPH}/me/events/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { prefer: PREFER },
+        json: {
+          ...(changes.title !== undefined && { subject: changes.title }),
+          ...(changes.description !== undefined && {
+            body: { contentType: 'text', content: changes.description },
+          }),
+          ...(changes.location !== undefined && { location: { displayName: changes.location } }),
+          ...(changes.from &&
+            changes.to && {
+              start: { dateTime: utcDateTime(changes.from), timeZone: 'UTC' },
+              end: { dateTime: utcDateTime(changes.to), timeZone: 'UTC' },
+            }),
+        },
+        gone: 'null',
+        what: 'events.update',
+      }),
+    ).catch((error: unknown) => {
+      if (malformedId(error)) return null;
+      throw error;
+    });
+    if (raw === null) throw new ConnectorError('refused', { code: EVENT_NOT_FOUND });
+    const changed = graphEvent.safeParse(raw);
+    const event = changed.success ? toCalendarEvent(changed.data) : null;
+    if (!event) throw new ConnectorError('invalid_response', 'events.update');
+    // New times were given in UTC; their zone is the one asked for.
+    const time =
+      event.time.kind === 'timed' && changes.timezone
+        ? { ...event.time, timezone: changes.timezone }
+        : event.time;
+    return { ...event, time, id: listedId };
+  },
+
+  async remove(context, listedId) {
+    const id = graphEventId(listedId);
+    const gone = await inMailbox(context, () =>
+      context.http.json(`${GRAPH}/me/events/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        gone: 'null',
+        what: 'events.delete',
+      }),
+    ).catch((error: unknown) => {
+      if (malformedId(error)) return null;
+      throw error;
+    });
+    if (gone === null) throw new ConnectorError('refused', { code: EVENT_NOT_FOUND });
   },
 
   async create(context, input) {

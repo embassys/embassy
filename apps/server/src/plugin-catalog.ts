@@ -40,6 +40,8 @@ export interface CapabilityEntry {
   connectors: string[];
   renderer: string;
   mcp: { tool: string };
+  /** The owner's choices on approving, as Envoy's catalog describes them (D261). */
+  options?: CatalogOption[];
   present: {
     purpose: string;
     asks: string;
@@ -51,6 +53,9 @@ export interface CapabilityEntry {
     shared?: Plural;
   };
 }
+
+/** One of the owner's choices, in Envoy's catalog's shape, for the services named. */
+export type CatalogOption = Record<string, unknown> & { name: string; connectors: string[] };
 
 export interface ConnectorEntry {
   slug: string;
@@ -108,6 +113,25 @@ const OFF_IN_ENVOY = new Set(
   catalog.connectors.filter((c) => c.availability === 'disabled').map((c) => c.slug),
 );
 const KNOWN_CAPABILITIES = new Set(catalog.capabilities.map((c) => c.id));
+
+/**
+ * The owner's choices Envoy's catalog describes, by their binding's name
+ * (`send_updates`, `calendars`): a capability a plugin adds that takes the
+ * same choice is described the same way, so the apps ask it on approving
+ * (D261: changing an event asks for the invitations as adding one does).
+ */
+const ENVOY_OPTIONS = new Map<string, Record<string, unknown> & { name: string }>();
+for (const capability of catalog.capabilities as { options?: { name: string }[] }[])
+  for (const option of capability.options ?? [])
+    if (!ENVOY_OPTIONS.has(option.name)) ENVOY_OPTIONS.set(option.name, option);
+
+/** A plugin capability's choices Envoy's catalog describes, for the service `slug`. */
+function optionsOf(capability: { bindings?: { name: string }[] }, slug: string): CatalogOption[] {
+  return (capability.bindings ?? []).flatMap((binding) => {
+    const option = ENVOY_OPTIONS.get(binding.name);
+    return option ? [{ ...option, connectors: [slug] }] : [];
+  });
+}
 /** After Envoy's kinds, in the order the plugins give them. */
 const FIRST_ORDER = 100;
 /** Envoy's for every contract. */
@@ -262,8 +286,15 @@ export function pluginCatalog(
       const known = out.capabilities.find((c) => c.id === capability.id);
       if (known) {
         if (!known.connectors.includes(slug)) known.connectors.push(slug);
+        for (const option of optionsOf(capability, slug)) {
+          const options = (known.options ??= []);
+          const same = options.find((o) => o.name === option.name);
+          if (!same) options.push(option);
+          else if (!same.connectors.includes(slug)) same.connectors.push(slug);
+        }
         continue;
       }
+      const options = optionsOf(capability, slug);
 
       const asks = approval.asks.replace(/^wants to /, '');
       const noun = kind ? kindEntry(kind, 0).noun : { one: 'record', other: 'records' };
@@ -276,6 +307,7 @@ export function pluginCatalog(
         connectors: [slug],
         renderer: 'generic',
         mcp: { tool: capability.toolName },
+        ...(options.length ? { options } : {}),
         present: {
           purpose: approval.purpose,
           asks,

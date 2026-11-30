@@ -2,7 +2,9 @@
 // be sent or sit in the calendar.
 import { useEffect, useRef } from "react";
 import { dayIn, hourIn, knownZone, paramFacts } from "../../format";
+import { changeLines } from "../../plain";
 import { Icon } from "../../ui/icons";
+import { ExampleCard } from "./read";
 import type { Sheet } from "./sheet";
 
 /**
@@ -11,8 +13,8 @@ import type { Sheet } from "./sheet";
  * values, with when it happens.
  */
 export function FirstAction({ s }: { s: Sheet }) {
-  const { mutation, docWrite, eventAction, scopedAction, approveIds, kind, rows, firstParams } = s;
-  if (!mutation || docWrite) return null;
+  const { mutation, docWrite, changes, eventAction, scopedAction, approveIds, kind, rows, firstParams } = s;
+  if (!mutation || docWrite || changes) return null;
   const now = scopedAction && approveIds.length <= 1;
   const thing = kind === "email" ? "message" : kind === "event" ? "event" : "action";
   const when = now ? (kind === "email" ? "Sent when you approve" : kind === "event" ? "Added when you approve" : "Done when you approve") : "";
@@ -40,6 +42,49 @@ export function FirstAction({ s }: { s: Sheet }) {
           </dl>
           {body && <p className="rq-fb">{body.value}</p>}
         </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A change to an event or emails the owner already has (D261): what it
+ * does, then what it would touch, read from the chosen account as it is
+ * now and shown only to the owner.
+ */
+export function ChangeAction({ s }: { s: Sheet }) {
+  const { r, changes, changeKind: kind, targets, waiting, loaded } = s;
+  const lines = changes ? changeLines(r.template_ref, r.params) : null;
+  if (!lines) return null;
+  const these = kind === "email" ? (targets.length === 1 ? "This message" : "These messages") : "This event";
+  return (
+    <div className="rq-first" data-change-action>
+      <div className="rq-fh">
+        <b>{lines.action}</b>
+      </div>
+      {lines.rows.length > 0 && (
+        <dl className="rq-fl">
+          {lines.rows.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="req-results" data-change-targets>
+        {waiting ? (
+          <p className="pp-foot" role="status">
+            Loading what it changes…
+          </p>
+        ) : (
+          targets.map((x, i) => <ExampleCard key={i} kind={kind} result={x} />)
+        )}
+      </div>
+      {!waiting && (
+        <p className="pp-foot">
+          {targets.length ? `${these} in your account as ${targets.length === 1 && kind !== "email" ? "it is" : "they are"} now, shown only to you.` : loaded?.note ?? "What it changes could not be loaded."}
+        </p>
       )}
     </div>
   );

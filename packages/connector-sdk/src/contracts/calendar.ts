@@ -1,6 +1,7 @@
 /**
  * The calendar tools every calendar connector serves: `read_calendar`
- * (`calendar.events`) and `write_calendar` (`calendar.write`), with the same
+ * (`calendar.events`), `write_calendar` (`calendar.write`) and
+ * `update_calendar` (`calendar.update`, D261), with the same
  * inputs, outputs, paging and approval whichever account answers, so a
  * device calendar serves the Google Calendar contracts, and the owner's
  * choices a provider's calendar takes (`CALENDARS`, `SEND_UPDATES`). A
@@ -195,6 +196,141 @@ export const calendarWriteTool: CapabilityContract<typeof writeInput, typeof wri
   view: { kind: () => 'calendar.create_event' },
 };
 
+export const updateInput = z
+  .object({
+    event_id: z
+      .string()
+      .trim()
+      .min(1)
+      .max(1024)
+      .describe("The event's id, from read_calendar or write_calendar."),
+    delete: z
+      .boolean()
+      .optional()
+      .describe('true deletes the event. Give no other change with it.'),
+    title: z.string().trim().min(1).max(1024).optional().describe('A new title.'),
+    from: z.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe('A new start: an ISO 8601 date-time with an offset. Give to with it.'),
+    to: z.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe('A new end: an ISO 8601 date-time with an offset. Give from with it.'),
+    timezone: z
+      .string()
+      .max(64)
+      .refine(knownZone, 'an IANA time zone, for example Europe/London')
+      .optional()
+      .describe('IANA time zone of the new from and to, for example Europe/London.'),
+    location: z
+      .string()
+      .max(1024)
+      .optional()
+      .describe('A new place, in place of the old one; an empty string removes it.'),
+    description: z
+      .string()
+      .max(8000)
+      .optional()
+      .describe('New notes, in place of the old ones; an empty string removes them.'),
+  })
+  .superRefine((input, ctx) => {
+    // Refused before anyone is asked to approve it.
+    const refuse = (message: string) => ctx.addIssue({ code: 'custom', message });
+    // The changes by name: a tool's own inputs (`target`, `purpose`) sit beside them.
+    const changing = [
+      input.title,
+      input.from,
+      input.to,
+      input.timezone,
+      input.location,
+      input.description,
+    ].some((value) => value !== undefined);
+    if (input.delete === true && changing) refuse('delete_alone');
+    if (input.delete !== true && !changing) refuse('change_required');
+    if ((input.from === undefined) !== (input.to === undefined)) refuse('from_and_to');
+    if (input.timezone !== undefined && input.from === undefined) refuse('from_and_to');
+    if (input.from && input.to && new Date(input.to) <= new Date(input.from))
+      refuse('to_after_from');
+  });
+
+export const updateOutput = z.object({
+  status: z.enum(['updated', 'deleted']),
+  /** The receipt field the client API names. */
+  event_id: z.string(),
+  /** The event as it now is; null once deleted. */
+  event: calendarEvent.nullable(),
+});
+
+/** A change to an event, as a provider applies it: each field given replaces the event's own. */
+export type EventChanges = Omit<z.output<typeof updateInput>, 'event_id' | 'delete'>;
+
+/**
+ * What the owner sees before confirming a change: what it does and each new
+ * value, from the inputs alone (D240). The event itself, as it is now, is
+ * the owner's preview of the request, read from their account (D261).
+ */
+export function calendarUpdatePreview(input: Record<string, unknown>) {
+  const text = (key: string) => (typeof input[key] === 'string' ? input[key] : '');
+  const given = (key: string) => typeof input[key] === 'string';
+  if (input.delete === true)
+    return [
+      { label: 'Action', value: 'Delete the event' },
+      { label: 'Event', value: text('event_id') },
+    ];
+  return [
+    { label: 'Action', value: 'Change the event' },
+    { label: 'Event', value: text('event_id') },
+    ...(text('title') ? [{ label: 'New title', value: text('title') }] : []),
+    ...(text('from') ? [{ label: 'From', value: text('from') }] : []),
+    ...(text('to') ? [{ label: 'To', value: text('to') }] : []),
+    ...(text('timezone') ? [{ label: 'Time zone', value: text('timezone') }] : []),
+    ...(given('location')
+      ? [{ label: 'Where', value: text('location') || 'Remove the place' }]
+      : []),
+    ...(given('description')
+      ? [{ label: 'Description', value: text('description') || 'Remove the notes' }]
+      : []),
+  ];
+}
+
+/** `update_calendar`, as every calendar connector that changes events serves it (D261). */
+export const calendarUpdateTool: CapabilityContract<typeof updateInput, typeof updateOutput> = {
+  id: 'calendar.update',
+  toolName: 'update_calendar',
+  kind: 'calendar',
+  effect: 'write',
+  title: 'Change or delete a calendar event',
+  description:
+    "Changes or deletes one event on the owner's calendar, named by event_id from read_calendar or " +
+    'write_calendar: a new title, from and to (together, ISO 8601 date-times with an offset) with ' +
+    'their timezone, location or description (an empty string removes them), or delete true to ' +
+    'delete it. Fields left out stay as they are. Returns the event as it now is, or null once deleted.',
+  skill: {
+    order: 45,
+    use: '(`event_id` from `read_calendar`, and what changes, or `delete: true`)',
+    does: 'change or delete events',
+  },
+  input: updateInput,
+  output: updateOutput,
+  approval: {
+    rule: { match: 'exact' },
+    asks: 'wants to change or delete an event in your calendar',
+    purpose: 'Change or delete an event in your calendar',
+    preview: calendarUpdatePreview,
+  },
+  view: {
+    kind: (input) => (input.delete === true ? 'calendar.delete_event' : 'calendar.update_event'),
+    written: (_input, receipt) => ({
+      ...((receipt.event as Record<string, unknown> | null) ?? {}),
+      id: receipt.event_id,
+    }),
+  },
+};
+
+/** An event a change names that the account has not got. */
+export const EVENT_NOT_FOUND = declaredRefusal('event_not_found');
+
 /**
  * Which calendar an added event goes on, chosen on approving for each
  * account: the client API's `calendars` binding (`contracts/catalog`). A read
@@ -225,4 +361,7 @@ export const calendarClientNames: Record<string, ClientCapabilityNames> = {
     window: { from: 'from', to: 'to' },
   },
   'calendar.write': { template: { ref: 'calendar.write@1', name: 'Add calendar events' } },
+  'calendar.update': {
+    template: { ref: 'calendar.update@1', name: 'Change or delete calendar events' },
+  },
 };

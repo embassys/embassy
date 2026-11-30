@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import { capital, DAY, firstName, kindIcon, kindOf, num, possessive, reviewConnector, templateName, templateSlug, when } from "../format";
-import { decidedWords, reviewText } from "../plain";
+import { decidedWords, isChange, reviewText } from "../plain";
 import { useInbox } from "../App";
 import { Link, navigate, paths } from "../router";
 import { useReady } from "../session";
@@ -80,8 +80,9 @@ function useSnapshot(r: ReviewItem, connector: string) {
 /** What doing it means, for a write: "Send an email as you". */
 const doing = (template: string) => capital(reviewText(template, true).replace(/^wants to /, ""));
 
-/** The words on a write's two buttons, by what it does. */
-function writeWords(connector: string): [string, string] {
+/** The words on a write's two buttons, by what it does: a change to an event or emails (D261) says so. */
+function writeWords(connector: string, template = "", content?: Record<string, unknown>): [string, string] {
+  if (isChange(template)) return content?.delete === true ? ["Don’t delete", "Delete"] : ["Don’t change", "Change"];
   switch (kindOf(connector)) {
     case "mail":
       return ["Don’t send", "Send"];
@@ -209,7 +210,7 @@ function OwnerCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
       onDone?.();
     });
 
-  const [no, yes] = mutation ? writeWords(connector) : ["Don’t send", `Send to ${first}`];
+  const [no, yes] = mutation ? writeWords(connector, r.template, snapshot?.content) : ["Don’t send", `Send to ${first}`];
   return (
     <article className={"rq rv5" + (leaving ? (leaving.ok ? " sail" : " sink") : "")} data-review={r.review_id} aria-label={`${mutation ? "Action to confirm" : "Results to check"}: ${templateName(setup, r.template)}`}>
       <RequestHead

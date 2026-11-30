@@ -122,7 +122,7 @@ export const setup: SetupGuide = {
       link: { label: 'Open Data access', url: `${CONSOLE}/auth/scopes?project={project}` },
       copy: [
         { label: 'Read events', value: CALENDAR_READ },
-        { label: 'Add events to your own calendars', value: CALENDAR_EVENTS },
+        { label: 'Add, change and delete events on your own calendars', value: CALENDAR_EVENTS },
         { label: 'List your calendars', value: CALENDAR_LIST },
         { label: 'Read email', value: GMAIL_READ },
         { label: 'Send email', value: GMAIL_SEND },

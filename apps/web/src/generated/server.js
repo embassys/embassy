@@ -3836,7 +3836,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/servers/return"
 			],
 			preloads: [
-				"/assets/app/js/index-4bkszAaT.js",
+				"/assets/app/js/index-1YtVL9kv.js",
 				"/assets/app/js/jsx-runtime-DyZJNswf.js",
 				"/assets/app/js/useSelector-LDjDhh_w.js",
 				"/assets/app/js/router-VxH1h2VP.js",
@@ -3854,20 +3854,20 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/assets/app/js/esm-DOcbvtBj.js",
 				"/assets/app/js/session-CH2i741u.js",
 				"/assets/app/js/format-B3tpqWqh.js",
-				"/assets/app/js/Search-RDw2sXSx.js",
-				"/assets/app/js/types-DvJ8Dpmg.js",
+				"/assets/app/js/plain-BsFPSRCw.js",
+				"/assets/app/js/types-cDIqxDMH.js",
 				"/assets/app/js/queries-BrhV8Zi8.js",
 				"/assets/app/js/entities-OCYUjZyW.js",
 				"/assets/app/js/title-CcwLwIGD.js",
 				"/assets/app/js/searchWindow-30w9fpMa.js",
-				"/assets/app/js/model-Dd_RCgYi.js",
-				"/assets/app/js/preview-C74-yBJ4.js",
+				"/assets/app/js/model-B2dPc3QI.js",
+				"/assets/app/js/preview-CzDu520y.js",
 				"/assets/app/js/lists-DyfrlHG1.js"
 			],
 			scripts: [{ attrs: {
 				type: "module",
 				async: !0,
-				src: "/assets/app/js/index-4bkszAaT.js"
+				src: "/assets/app/js/index-1YtVL9kv.js"
 			} }]
 		},
 		"/$": {
@@ -3909,22 +3909,22 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/connections/assistants/$id/",
 				"/_workspace/developers/connectors/$id/"
 			],
-			preloads: ["/assets/app/js/_workspace-C84zXtfk.js"]
+			preloads: ["/assets/app/js/_workspace-B2lLvVbg.js"]
 		},
 		"/consent": {
 			filePath: "/start/routes/consent.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/consent-CFtGiwgU.js"]
+			preloads: ["/assets/app/js/consent-BjlwKM4V.js"]
 		},
 		"/guest": {
 			filePath: "/start/routes/guest.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/guest-CmKNBs-7.js"]
+			preloads: ["/assets/app/js/guest-B7DqiwTL.js"]
 		},
 		"/login": {
 			filePath: "/start/routes/login.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/login-DTvXdEVR.js"]
+			preloads: ["/assets/app/js/login-C4KF4478.js"]
 		},
 		"/recover": {
 			filePath: "/start/routes/recover.tsx",
@@ -3934,17 +3934,17 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/reset-password": {
 			filePath: "/start/routes/reset-password.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/reset-password-BFr3sSyQ.js"]
+			preloads: ["/assets/app/js/reset-password-V46ovxLz.js"]
 		},
 		"/setup": {
 			filePath: "/start/routes/setup.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/setup-pPTszVfH.js"]
+			preloads: ["/assets/app/js/setup-zS_z-CPB.js"]
 		},
 		"/share": {
 			filePath: "/start/routes/share.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/share-BDE50SSE.js", "/assets/app/js/Records-DZObPwft.js"]
+			preloads: ["/assets/app/js/share-B4wwUOn0.js", "/assets/app/js/Records-B3R4mVmD.js"]
 		},
 		"/_workspace/account": {
 			filePath: "/start/routes/_workspace/account.tsx",
@@ -3954,7 +3954,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity": {
 			filePath: "/start/routes/_workspace/activity.tsx",
 			children: ["/_workspace/activity/$id", "/_workspace/activity/"],
-			preloads: ["/assets/app/js/activity-CM2Fibwg.js"]
+			preloads: ["/assets/app/js/activity-CgB4ZUs5.js"]
 		},
 		"/_workspace/admin": {
 			filePath: "/start/routes/_workspace/admin.tsx",
@@ -3968,52 +3968,52 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/admin/sign-in",
 				"/_workspace/admin/"
 			],
-			preloads: ["/assets/app/js/admin-B9kkHlRN.js"]
+			preloads: ["/assets/app/js/admin-b-yeMx2c.js"]
 		},
 		"/_workspace/agents": {
 			filePath: "/start/routes/_workspace/agents.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/agents-h1XUz8XZ.js"]
+			preloads: ["/assets/app/js/agents-Dg5Akb2-.js"]
 		},
 		"/_workspace/home": {
 			filePath: "/start/routes/_workspace/home.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/home-Cyn_OFWs.js",
-				"/assets/app/js/Home-B6ebi9my.js",
-				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/home-BeA2g8a9.js",
+				"/assets/app/js/Home-DQDVkQMh.js",
+				"/assets/app/js/Person-CvoFkaaq.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CvqXf4lD.js",
-				"/assets/app/js/PermLayout-DlvBUv91.js",
-				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-jqxSuiDH.js",
-				"/assets/app/js/accounts-Dzy4vZNc.js"
+				"/assets/app/js/SentRequest-CowLtiTq.js",
+				"/assets/app/js/PermLayout-C_S9w_Dj.js",
+				"/assets/app/js/Records-B3R4mVmD.js",
+				"/assets/app/js/rows-TGb59toq.js",
+				"/assets/app/js/accounts-DNBt3Gu6.js"
 			]
 		},
 		"/_workspace/people": {
 			filePath: "/start/routes/_workspace/people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/people-DjSMSUxf.js"]
+			preloads: ["/assets/app/js/people-EvC8Kip4.js"]
 		},
 		"/_workspace/privacy": {
 			filePath: "/start/routes/_workspace/privacy.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/privacy-B3hUK9oV.js"]
+			preloads: ["/assets/app/js/privacy-CpdKTklH.js"]
 		},
 		"/_workspace/terms": {
 			filePath: "/start/routes/_workspace/terms.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/terms-CGFAtIyp.js"]
+			preloads: ["/assets/app/js/terms-BO3niXmt.js"]
 		},
 		"/connections/callback": {
 			filePath: "/start/routes/connections.callback.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.callback-C4v1Nd-H.js", "/assets/app/js/accounts-Dzy4vZNc.js"]
+			preloads: ["/assets/app/js/connections.callback-BPnGU09W.js", "/assets/app/js/accounts-DNBt3Gu6.js"]
 		},
 		"/invite/$token": {
 			filePath: "/start/routes/invite.$token.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/invite._token-BnKzO7Xl.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
+			preloads: ["/assets/app/js/invite._token-BHPnX8Ow.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
 		},
 		"/servers/add": {
 			filePath: "/start/routes/servers.add.tsx",
@@ -4033,42 +4033,42 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity/$id": {
 			filePath: "/start/routes/_workspace/activity.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity._id-ChAdBHg5.js"]
+			preloads: ["/assets/app/js/activity._id-RmwMTy8-.js"]
 		},
 		"/_workspace/admin/$connector": {
 			filePath: "/start/routes/_workspace/admin.$connector.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._connector-CnAHvotb.js"]
+			preloads: ["/assets/app/js/admin._connector-MLu-2EMr.js"]
 		},
 		"/_workspace/admin/access": {
 			filePath: "/start/routes/_workspace/admin.access.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.access-aXUzpZln.js"]
+			preloads: ["/assets/app/js/admin.access-3ThVvtUZ.js"]
 		},
 		"/_workspace/admin/email": {
 			filePath: "/start/routes/_workspace/admin.email.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.email-Ct5fBadt.js"]
+			preloads: ["/assets/app/js/admin.email-7faeuYJd.js"]
 		},
 		"/_workspace/admin/people": {
 			filePath: "/start/routes/_workspace/admin.people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.people-DMBRzAuN.js"]
+			preloads: ["/assets/app/js/admin.people-DrqQcwRn.js"]
 		},
 		"/_workspace/admin/server": {
 			filePath: "/start/routes/_workspace/admin.[server].tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._server_-DnZT1A1N.js"]
+			preloads: ["/assets/app/js/admin._server_-D6ixVJEK.js"]
 		},
 		"/_workspace/admin/services": {
 			filePath: "/start/routes/_workspace/admin.services.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.services-D7zK-SXc.js"]
+			preloads: ["/assets/app/js/admin.services-DYXpjA8O.js"]
 		},
 		"/_workspace/admin/sign-in": {
 			filePath: "/start/routes/_workspace/admin.sign-in.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.sign-in-D5n-fK9I.js"]
+			preloads: ["/assets/app/js/admin.sign-in-D04vwyYq.js"]
 		},
 		"/_workspace/developers/new": {
 			filePath: "/start/routes/_workspace/developers.new.tsx",
@@ -4079,53 +4079,53 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/questions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/questions._id-DPs5DNYx.js",
-				"/assets/app/js/Home-B6ebi9my.js",
-				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/questions._id-DDGojffK.js",
+				"/assets/app/js/Home-DQDVkQMh.js",
+				"/assets/app/js/Person-CvoFkaaq.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CvqXf4lD.js",
-				"/assets/app/js/PermLayout-DlvBUv91.js",
-				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-jqxSuiDH.js",
-				"/assets/app/js/accounts-Dzy4vZNc.js"
+				"/assets/app/js/SentRequest-CowLtiTq.js",
+				"/assets/app/js/PermLayout-C_S9w_Dj.js",
+				"/assets/app/js/Records-B3R4mVmD.js",
+				"/assets/app/js/rows-TGb59toq.js",
+				"/assets/app/js/accounts-DNBt3Gu6.js"
 			]
 		},
 		"/_workspace/requests/$id": {
 			filePath: "/start/routes/_workspace/requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/requests._id-5NYAm1nj.js",
-				"/assets/app/js/Home-B6ebi9my.js",
-				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/requests._id-DX2w9qk5.js",
+				"/assets/app/js/Home-DQDVkQMh.js",
+				"/assets/app/js/Person-CvoFkaaq.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CvqXf4lD.js",
-				"/assets/app/js/PermLayout-DlvBUv91.js",
-				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-jqxSuiDH.js",
-				"/assets/app/js/accounts-Dzy4vZNc.js"
+				"/assets/app/js/SentRequest-CowLtiTq.js",
+				"/assets/app/js/PermLayout-C_S9w_Dj.js",
+				"/assets/app/js/Records-B3R4mVmD.js",
+				"/assets/app/js/rows-TGb59toq.js",
+				"/assets/app/js/accounts-DNBt3Gu6.js"
 			]
 		},
 		"/_workspace/reviews/$id": {
 			filePath: "/start/routes/_workspace/reviews.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/reviews._id-BXsPnti9.js",
-				"/assets/app/js/Home-B6ebi9my.js",
-				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/reviews._id-C3fojtR4.js",
+				"/assets/app/js/Home-DQDVkQMh.js",
+				"/assets/app/js/Person-CvoFkaaq.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CvqXf4lD.js",
-				"/assets/app/js/PermLayout-DlvBUv91.js",
-				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-jqxSuiDH.js",
-				"/assets/app/js/accounts-Dzy4vZNc.js"
+				"/assets/app/js/SentRequest-CowLtiTq.js",
+				"/assets/app/js/PermLayout-C_S9w_Dj.js",
+				"/assets/app/js/Records-B3R4mVmD.js",
+				"/assets/app/js/rows-TGb59toq.js",
+				"/assets/app/js/accounts-DNBt3Gu6.js"
 			]
 		},
 		"/_workspace/shared/links": {
 			filePath: "/start/routes/_workspace/shared.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.links-93Jsumrd.js",
-				"/assets/app/js/Links-BxOkQP6q.js",
+				"/assets/app/js/shared.links-9EPE02oW.js",
+				"/assets/app/js/Links-Bb_054Kv.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
@@ -4133,25 +4133,25 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.links-CNMWNAVw.js",
-				"/assets/app/js/Links-BxOkQP6q.js",
+				"/assets/app/js/you-share.links-DxVJvy5_.js",
+				"/assets/app/js/Links-Bb_054Kv.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
 		"/_workspace/activity/": {
 			filePath: "/start/routes/_workspace/activity.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity.index-Bra-l7qi.js"]
+			preloads: ["/assets/app/js/activity.index-302Hw0TH.js"]
 		},
 		"/_workspace/admin/": {
 			filePath: "/start/routes/_workspace/admin.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.index-DtNNh2wj.js"]
+			preloads: ["/assets/app/js/admin.index-2FMU6jE6.js"]
 		},
 		"/_workspace/connections/": {
 			filePath: "/start/routes/_workspace/connections.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.index-DRDY3N19.js"]
+			preloads: ["/assets/app/js/connections.index-CZMsN5tH.js"]
 		},
 		"/_workspace/developers/": {
 			filePath: "/start/routes/_workspace/developers.index.tsx",
@@ -4161,14 +4161,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/connections/accounts/$id": {
 			filePath: "/start/routes/_workspace/connections.accounts.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.accounts._id-DuVZRo82.js"]
+			preloads: ["/assets/app/js/connections.accounts._id-0H2Jk4iC.js"]
 		},
 		"/_workspace/shared/people/$id": {
 			filePath: "/start/routes/_workspace/shared.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.people._id-Cc-gatdM.js",
-				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/shared.people._id-BU2ozE9k.js",
+				"/assets/app/js/Person-CvoFkaaq.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
@@ -4176,39 +4176,39 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.permissions._id-B1nZDGhh.js",
-				"/assets/app/js/Permission-DJ1hhOzl.js",
-				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/shared.permissions._id-Q1IQIPul.js",
+				"/assets/app/js/Permission-Dj6YCIGk.js",
+				"/assets/app/js/Person-CvoFkaaq.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/PermLayout-DlvBUv91.js",
-				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-jqxSuiDH.js",
-				"/assets/app/js/accounts-Dzy4vZNc.js"
+				"/assets/app/js/PermLayout-C_S9w_Dj.js",
+				"/assets/app/js/Records-B3R4mVmD.js",
+				"/assets/app/js/rows-TGb59toq.js",
+				"/assets/app/js/accounts-DNBt3Gu6.js"
 			]
 		},
 		"/_workspace/shared/requests/$id": {
 			filePath: "/start/routes/_workspace/shared.requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.requests._id-B-YgZOMT.js",
-				"/assets/app/js/SentRequest-CvqXf4lD.js",
-				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/shared.requests._id-Cz2ocNXE.js",
+				"/assets/app/js/SentRequest-CowLtiTq.js",
+				"/assets/app/js/Person-CvoFkaaq.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/PermLayout-DlvBUv91.js",
-				"/assets/app/js/Records-DZObPwft.js"
+				"/assets/app/js/PermLayout-C_S9w_Dj.js",
+				"/assets/app/js/Records-B3R4mVmD.js"
 			]
 		},
 		"/_workspace/shared/templates/$id": {
 			filePath: "/start/routes/_workspace/shared.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/shared.templates._id-Ch00_TS1.js"]
+			preloads: ["/assets/app/js/shared.templates._id-PsTGGZxj.js"]
 		},
 		"/_workspace/you-share/people/$id": {
 			filePath: "/start/routes/_workspace/you-share.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.people._id-DM2nDWBQ.js",
-				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/you-share.people._id-DMt1LMT7.js",
+				"/assets/app/js/Person-CvoFkaaq.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js"
 			]
 		},
@@ -4216,40 +4216,40 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.permissions._id-C5Xpr7eX.js",
-				"/assets/app/js/Permission-DJ1hhOzl.js",
-				"/assets/app/js/Person-D1UbX2iS.js",
+				"/assets/app/js/you-share.permissions._id-BeJu7h2G.js",
+				"/assets/app/js/Permission-Dj6YCIGk.js",
+				"/assets/app/js/Person-CvoFkaaq.js",
 				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/PermLayout-DlvBUv91.js",
-				"/assets/app/js/Records-DZObPwft.js",
-				"/assets/app/js/rows-jqxSuiDH.js",
-				"/assets/app/js/accounts-Dzy4vZNc.js"
+				"/assets/app/js/PermLayout-C_S9w_Dj.js",
+				"/assets/app/js/Records-B3R4mVmD.js",
+				"/assets/app/js/rows-TGb59toq.js",
+				"/assets/app/js/accounts-DNBt3Gu6.js"
 			]
 		},
 		"/_workspace/you-share/templates/$id": {
 			filePath: "/start/routes/_workspace/you-share.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/you-share.templates._id-DKZzG3p_.js"]
+			preloads: ["/assets/app/js/you-share.templates._id-M9_7EsIj.js"]
 		},
 		"/_workspace/connections/assistants/$id/allow": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.allow.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.allow-CxxxcCNr.js", "/assets/app/js/Assistant-Ba3c2wPY.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.allow-Dj_-8A7z.js", "/assets/app/js/Assistant-CkVHoUU5.js"]
 		},
 		"/_workspace/developers/connectors/$id/edit": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.edit.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.edit-DFkpsI3-.js", "/assets/app/js/developers-B68BH_pt.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.edit-Fn_VQlHQ.js", "/assets/app/js/developers-B68BH_pt.js"]
 		},
 		"/_workspace/connections/assistants/$id/": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.index-Da4eCUKg.js", "/assets/app/js/Assistant-Ba3c2wPY.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.index-B4L7XNzU.js", "/assets/app/js/Assistant-CkVHoUU5.js"]
 		},
 		"/_workspace/developers/connectors/$id/": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.index-CsHVGssf.js", "/assets/app/js/developers-B68BH_pt.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.index-Cjv6zZX9.js", "/assets/app/js/developers-B68BH_pt.js"]
 		}
 	} });
 }));
@@ -15277,193 +15277,6 @@ var init_format = __esmMin((() => {
 	firstName = (name) => name.split(/\s+/)[0] || name;
 }));
 //#endregion
-//#region ../../packages/design/src/links.ts
-/**
-* A web address without the punctuation that ends the sentence around it:
-* `(see https://example.com/a).` keeps `https://example.com/a`, while a closing
-* bracket the address opened itself (`https://example.com/wiki/A_(b)`) stays.
-*/
-function trimmed(found) {
-	let end = found.length;
-	while (end > 0) {
-		const last = found[end - 1];
-		if (/[.,;:!?'"*_~]/.test(last)) {
-			end--;
-			continue;
-		}
-		const opening = CLOSING[last];
-		if (opening) {
-			const head = found.slice(0, end);
-			if (head.split(opening).length - 1 < head.split(last).length - 1) {
-				end--;
-				continue;
-			}
-		}
-		break;
-	}
-	return found.slice(0, end);
-}
-/** Where a link may lead: http(s) and mail addresses only, as the browser parses them. */
-function safeHref(value) {
-	try {
-		const url = new URL(value);
-		return [
-			"http:",
-			"https:",
-			"mailto:"
-		].includes(url.protocol) ? url.href : void 0;
-	} catch {
-		return;
-	}
-}
-/**
-* An address as a reader needs to see it: a mail address as itself, a web
-* address as its host and the start of its path, `example.com/news/…`, so a
-* long tracking address never fills the message. The title keeps it whole.
-*/
-function shortAddress(href) {
-	let url;
-	try {
-		url = new URL(href);
-	} catch {
-		return href;
-	}
-	if (url.protocol === "mailto:") return decodeURIComponent(url.pathname);
-	const host = url.host.replace(/^www\./i, "");
-	const [first, ...rest] = url.pathname.split("/").filter(Boolean);
-	const more = rest.length > 0 || !!url.search || !!url.hash;
-	if (!first) return more ? `${host}/…` : host;
-	let start = first;
-	try {
-		start = decodeURIComponent(first);
-	} catch {}
-	if (start.length > 24) return `${host}/${start.slice(0, 20)}…`;
-	return `${host}/${start}${more ? "/…" : ""}`;
-}
-/**
-* The words a Markdown link shows. Words that look like an address but are not
-* where it leads (`[bank.example](https://elsewhere.example)`) are replaced by
-* the real one, shortened, so a link never shows one place and opens another.
-*/
-function shownWords(words, href) {
-	if (!ADDRESS_LIKE.test(words)) return words;
-	return bareOf(words) === bareOf(href) || bareOf(`mailto:${words}`) === bareOf(href) ? words : shortAddress(href);
-}
-/** Text split into its words and its links, in order. */
-function linkParts(text) {
-	const parts = [];
-	let last = 0;
-	const push = (at, end, link) => {
-		if (at > last) parts.push(text.slice(last, at));
-		parts.push(link);
-		last = end;
-	};
-	for (const match of text.matchAll(FOUND)) {
-		const [found, words, target] = match;
-		const at = match.index;
-		if (words !== void 0 && target !== void 0) {
-			const href = safeHref(target);
-			if (!href) continue;
-			push(at, at + found.length, {
-				text: shownWords(words.replace(/\\([\\[\]])/g, "$1").trim(), href),
-				href,
-				title: href
-			});
-			continue;
-		}
-		const mail = !/^https?:/i.test(found);
-		const shown = mail ? found.replace(/\.+$/, "") : trimmed(found);
-		const href = safeHref(mail ? `mailto:${shown}` : shown);
-		if (!href || !shown) continue;
-		push(at, at + shown.length, {
-			text: mail ? shown : shortAddress(href),
-			href,
-			title: mail ? shown : href
-		});
-	}
-	if (last < text.length) parts.push(text.slice(last));
-	return parts;
-}
-var FOUND, CLOSING, ADDRESS_LIKE, bareOf;
-var init_links = __esmMin((() => {
-	FOUND = new RegExp([
-		/\[((?:\\[\\[\]]|[^\\[\]\n])+)\]\(((?:https?:\/\/|mailto:)[^\s()<>"'`]+)\)/.source,
-		/\bhttps?:\/\/[^\s<>"'`]+/.source,
-		/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/.source
-	].join("|"), "gi");
-	CLOSING = {
-		")": "(",
-		"]": "[",
-		"}": "{"
-	};
-	ADDRESS_LIKE = /^(?:[a-z][a-z0-9+.-]*:\/*)?(?:[^\s@/]+@)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?$/i;
-	bareOf = (value) => value.toLowerCase().replace(/^(?:https?:\/\/|mailto:)/, "").replace(/^www\./, "").replace(/\/$/, "");
-}));
-//#endregion
-//#region app/ui/Linked.tsx
-function Linked({ text }) {
-	const parts = useMemo(() => linkParts(text), [text]);
-	return /* @__PURE__ */ jsx(Fragment$1, { children: parts.map((part, i) => typeof part === "string" ? part : /* @__PURE__ */ jsx("a", {
-		href: part.href,
-		title: part.title,
-		target: "_blank",
-		rel: "noopener noreferrer",
-		children: part.text
-	}, i)) });
-}
-var init_Linked = __esmMin((() => {
-	init_links();
-}));
-//#endregion
-//#region app/ui/OpenInDocs.tsx
-/** A record's https address when a connector opens it, or "". */
-function docsHref(url) {
-	return connectorForUrl(url) ? url : "";
-}
-/** A small page with three lines of text in the service's colour, as on iOS and Android. */
-function DocsPageMark({ color }) {
-	return /* @__PURE__ */ jsxs("svg", {
-		className: "doc-open-mark",
-		viewBox: "0 0 14 18",
-		"aria-hidden": "true",
-		children: [/* @__PURE__ */ jsx("rect", {
-			width: "14",
-			height: "18",
-			rx: "2.5",
-			fill: color
-		}), /* @__PURE__ */ jsx("path", {
-			d: "M3.5 6.5h7M3.5 9.5h7M3.5 12.6h4.3",
-			stroke: "#fff",
-			strokeWidth: "1.4",
-			strokeLinecap: "round"
-		})]
-	});
-}
-/** The control, named for its record ("Open Offsite plan in Google Docs") when the title is known. */
-function OpenInDocs({ url, title }) {
-	const connector = connectorForUrl(url);
-	if (!connector?.open_label) return null;
-	const name = title?.trim();
-	const where = connector.open_label.replace(/^Open\s+/, "");
-	return /* @__PURE__ */ jsxs("a", {
-		className: "doc-open",
-		href: url,
-		target: "_blank",
-		rel: "noopener noreferrer",
-		"data-doc-link": true,
-		"aria-label": name ? `Open ${name} ${where}` : void 0,
-		children: [
-			/* @__PURE__ */ jsx(DocsPageMark, { color: connector.brand?.color ?? "#1E2A31" }),
-			connector.open_label,
-			/* @__PURE__ */ jsx(Icon, { name: "external" })
-		]
-	});
-}
-var init_OpenInDocs = __esmMin((() => {
-	init_catalog();
-	init_icons();
-}));
-//#endregion
 //#region app/ui/Search.tsx
 /** The search's summary ("sent to hello@embassys.ai") for an email search that has one, else null. */
 function searchSummary(ref, search) {
@@ -15699,6 +15512,591 @@ var init_Search = __esmMin((() => {
 	isEmailSearch = (ref) => templateSlug(ref) === "email.query";
 	valueText = (v) => v.kind === "text" ? `“${v.text}”` : v.text;
 	groupTitle = (row) => `${row.label ?? (row.join === "or" ? "Any of" : "All of")} ${row.rows?.length ?? 0}`;
+}));
+//#endregion
+//#region app/plain.ts
+/** Why a saved link can't be used, in a few words: "Revoked", "Used up", "Ended 6 Oct". */
+function savedLinkEnd(l) {
+	switch (l.status) {
+		case "revoked": return "Revoked";
+		case "exhausted": return "Used up";
+		case "not_yet_valid": return "Not started yet";
+		case "unavailable": return "Unavailable";
+		default: return "Ended " + day$1(l.expires_at);
+	}
+}
+/**
+* What a change does and to what, as rows, from the request's own inputs
+* (D261): the contract's preview in the app's words. Null for any other request.
+*/
+function changeLines(ref, params) {
+	const p = params || {};
+	const text = (k) => typeof p[k] === "string" ? p[k] : "";
+	const list = (k) => Array.isArray(p[k]) ? p[k].map(String) : [];
+	const at = (k) => text(k) ? new Date(text(k)).toLocaleString(void 0, {
+		weekday: "short",
+		day: "numeric",
+		month: "short",
+		hour: "numeric",
+		minute: "2-digit"
+	}) : "";
+	if (templateSlug(ref) === "calendar.update") {
+		if (p.delete === true) return {
+			action: "Delete this event",
+			rows: []
+		};
+		const rows = [];
+		if (text("title")) rows.push(["New title", text("title")]);
+		if (text("from") && text("to")) rows.push(["New time", `${at("from")} – ${at("to")}${text("timezone") ? ` (${text("timezone")})` : ""}`]);
+		if (typeof p.location === "string") rows.push(["Where", text("location") || "Remove the place"]);
+		if (typeof p.description === "string") rows.push(["Notes", text("description") || "Remove the notes"]);
+		return {
+			action: "Change this event",
+			rows
+		};
+	}
+	if (templateSlug(ref) === "email.update") {
+		const count = list("message_ids").length;
+		const what = count === 1 ? "this message" : `these ${count} messages`;
+		const action = p.archive === true ? `Archive ${what}` : p.trash === true ? `Move ${what} to the trash` : p.inbox === true ? `Move ${what} to the inbox` : `Change ${what}`;
+		const rows = [];
+		if (list("add_labels").length) rows.push(["Add labels", list("add_labels").join(", ")]);
+		if (list("remove_labels").length) rows.push(["Remove labels", list("remove_labels").join(", ")]);
+		if (typeof p.read === "boolean") rows.push(["Mark", p.read ? "Read" : "Unread"]);
+		return {
+			action,
+			rows
+		};
+	}
+	return null;
+}
+/** What approving a document change does, after "Approving lets … assistant": "create this document". */
+function docWriteWords(ref) {
+	switch (templateSlug(ref)) {
+		case "docs.create": return "create this document";
+		case "docs.append": return "add this text to the document";
+		case "docs.replace": return "replace this text in the document";
+		case "docs.comment": return "add this comment to the document";
+		default: return "make this change";
+	}
+}
+/** The one change a document permission makes, for Included: "Create one document". */
+function docChangeLine(ref) {
+	switch (templateSlug(ref)) {
+		case "docs.create": return "Create one document";
+		case "docs.append": return "Add text to one document";
+		case "docs.replace": return "Replace text in one document";
+		case "docs.comment": return "Comment on one document";
+		default: return "Make one change";
+	}
+}
+/** The time range a calendar permission covers, when it names one. */
+function rangeOf(scope) {
+	if (!scope || !("from" in scope) || Array.isArray(scope.to)) return null;
+	const at = (s) => typeof s === "string" && s ? new Date(s) : null;
+	return {
+		from: at(scope.from),
+		to: at(scope.to)
+	};
+}
+/**
+* Which events a calendar range covers, in plain words: "Events between 10
+* Oct and 9 Dec", "Events on 2 Nov, 10:00 – 11:00", "Events from 10 Oct on",
+* "Events from now until 9 Dec", "Events from now on". It names events, not
+* how long access lasts, which its own row says ("Ends Thu 26 Nov"). In the
+* reader's zone, or in `timeZone` when the range is an event's, named in that
+* zone beside it.
+*/
+function rangeWords(range, timeZone) {
+	const { from, to } = range;
+	const clock = (d) => hourIn(d, timeZone) + d.getSeconds() / 3600;
+	const lastDay = (d) => clock(d) ? d : /* @__PURE__ */ new Date(d.getTime() - 1);
+	const date = (d) => timeZone ? d.toLocaleDateString(void 0, {
+		day: "numeric",
+		month: "short",
+		timeZone,
+		...dayIn(d, timeZone).slice(0, 4) === String((/* @__PURE__ */ new Date()).getFullYear()) ? {} : { year: "numeric" }
+	}) : day$1(d);
+	const hm = (d) => timeZone ? d.toLocaleTimeString(void 0, {
+		hour: "numeric",
+		minute: "2-digit",
+		timeZone
+	}) : time$1(d);
+	const together = (a, b) => timeZone ? dayIn(a, timeZone) === dayIn(b, timeZone) : sameDay$1(a, b);
+	if (from && to) {
+		const end = lastDay(to);
+		if (together(from, end)) return clock(from) || clock(to) ? `Events on ${date(from)}, ${hm(from)} – ${hm(to)}` : `Events on ${date(from)}`;
+		return `Events between ${date(from)} and ${date(end)}`;
+	}
+	if (from) return `Events from ${date(from)} on`;
+	if (to) return `Events from now until ${date(lastDay(to))}`;
+	return "Events from now on";
+}
+/** A template that writes (sends an email, adds an event) rather than reads. */
+function isAction(ref, setup) {
+	const slug = templateSlug(ref);
+	const effect = capabilityOf(ref)?.effect;
+	if (effect) return effect === "mutation";
+	return (setup?.catalog.flatMap((c) => c.templates ?? []).find((x) => x.ref === ref || x.slug === slug))?.effect === "mutation";
+}
+/**
+* What a request asks, after "asks to": "read your calendar events",
+* "search your email for “Invoice”", "read your emails sent to
+* hello@embassys.ai" (an email search's words). Falls back to the template's name.
+*/
+function askText(ref, params, fallback, search) {
+	const p = params || {};
+	const slug = templateSlug(ref);
+	if (slug === "email.query" && search?.summary) return "read your emails " + search.summary;
+	if (slug === "calendar.read" && p.show_titles === false) return wordsOf("calendar.availability").asks ?? "see when you’re busy";
+	const words = wordsOf(ref);
+	return fill(words.asks_detail, p) ?? words.asks ?? fallback.replace(/^./, (c) => c.toLowerCase());
+}
+/**
+* What your assistant asked, from your side: "read their emails sent to
+* hello@embassys.ai", "see their calendar", "see when they’re busy". A
+* search's summary is its own words, so only the words before it turn around.
+*/
+function theirAsk(r) {
+	const summary = searchSummary(r.template_ref, r.search);
+	return summary ? "read their emails " + summary : theirs(askText(r.template_ref, r.params, r.template_name));
+}
+/** The same with the owner's first name: "read Ann’s emails sent to …", "see when Ben is busy". */
+function namedAsk(r, first) {
+	const summary = searchSummary(r.template_ref, r.search);
+	if (summary) return `read ${possessive(first)} emails ${summary}`;
+	return theirAsk(r).replace(/\btheir /g, possessive(first) + " ").replace(/they’re|they are/g, first + " is");
+}
+/** What a result waiting for a check, or an action waiting to be confirmed, is about. */
+function reviewText(ref, mutation) {
+	if (!mutation) return "has results for you to check";
+	return wordsOf(ref).review ?? "has an action for you to confirm";
+}
+/**
+* An account added to someone's permission (`account_added`) or removed from
+* it (`account_removed`), a change rather than a use: "You added
+* alice@work.com to Riley Chen’s permission", "You removed alice@work.com
+* from Riley Chen’s permission". The holder sees "Sam Lee added another
+* account to this permission" or "… removed an account from this permission".
+* A removed account keeps its label here after it is deleted.
+*/
+function accountChangeText(e, role = "owner", owner) {
+	const removed = e.action === "account_removed";
+	if (role === "requester") return `${owner || "The owner"} ${removed ? "removed an account from" : "added another account to"} this permission`;
+	const whose = e.requester?.display_name ? possessive(e.requester.display_name) : "a";
+	return `You ${removed ? "removed" : "added"} ${e.account || "an account"} ${removed ? "from" : "to"} ${whose} permission`;
+}
+/** The quiet line under an account change: what it means for their assistant. */
+function accountChangeNote(e, role = "owner") {
+	const whose = role === "owner" ? "Their" : "Your";
+	return e.action === "account_removed" ? `${whose} agent can’t read it through this permission any more.` : `${whose} agent can read it too, within the same limits.`;
+}
+/**
+* One use as the rest of a sentence after who used it: "read 11 calendar
+* events", "found no emails", "checked when you’re busy", "sent an email",
+* "was stopped", or "did not go through" when the service failed.
+* The template is the permission's reference, when it is known.
+*/
+function usedPhrase(e, template, role = "owner") {
+	if (e.outcome === "upstream_error") return "did not go through";
+	if (e.outcome !== "ok") return "was stopped";
+	if (e.action === "account_added") return "gained an account";
+	if (e.action === "account_removed") return "lost an account";
+	if (e.action === "download") return "downloaded a file";
+	const words = template ? wordsOf(template) : {};
+	const n = e.records_returned;
+	if (e.action === "execute") return countWords(words.done, 1) ?? "ran an action";
+	const done = role === "requester" ? words.done_theirs ?? words.done : words.done;
+	if (done) return countWords(done, n);
+	const kind = capability(e.connector_slug ?? "");
+	const noun = kind === "Documents" ? "document" : kind === "Calendar" ? "calendar event" : kind === "Email" ? "email" : "record";
+	if (!n) return noun === "record" ? "found nothing" : `found no ${noun}s`;
+	return (kind === "Documents" ? "found " : "read ") + count$1(n, noun);
+}
+/** One permission as a short phrase, for the one line a person's row has. */
+function phraseOf(ref, connector, setup) {
+	const words = wordsOf(ref);
+	if (words.short) return {
+		mine: words.short,
+		theirs: words.short_theirs ?? words.short
+	};
+	if (isAction(ref, setup)) return {
+		mine: "acts for you",
+		theirs: "acts for you"
+	};
+	const kind = (kindDef(capabilityOf(ref)?.kind)?.display_name ?? capability(connector)).toLowerCase();
+	return {
+		mine: kind,
+		theirs: "their " + kind
+	};
+}
+/**
+* What a person sees, or shares with you, in one line: "Email and calendar",
+* "When you’re busy", "Sends email for you", "Their calendar".
+*/
+function seesLine(perms, dir, setup) {
+	const phrases = [];
+	const calendarReads = perms.filter((p) => capability(p.connector) === "Calendar" && !isAction(p.template, setup));
+	const onlyBusy = calendarReads.length > 0 && calendarReads.every((p) => templateSlug(p.template) === "calendar.availability");
+	const rank = (p) => (isAction(p.template, setup) ? 10 : 0) + (["notes.search", "docs.search"].includes(templateSlug(p.template)) ? 2 : {
+		Email: 0,
+		Calendar: 1
+	}[capability(p.connector)] ?? 3);
+	for (const p of [...perms].sort((a, b) => rank(a) - rank(b))) {
+		let phrase = phraseOf(p.template, p.connector, setup);
+		if (templateSlug(p.template) === "calendar.availability" && !onlyBusy) phrase = {
+			mine: "calendar",
+			theirs: "their calendar"
+		};
+		const text = dir === "out" ? phrase.mine : phrase.theirs;
+		if (!phrases.includes(text)) phrases.push(text);
+	}
+	const shown = dir === "in" ? phrases.map((p, i) => i > 0 ? p.replace(/^their /, "") : p) : phrases;
+	return sentenceCase(joinAnd(shown));
+}
+/**
+* An assistant's name in lists. Assistants that connect themselves are all
+* created as "Connected agent", and the API has no client name, so the best
+* name is the host of a client ID that is an address ("claude.ai"); the app
+* never fetches that address. Otherwise it is just "Assistant".
+*/
+function assistantName(c) {
+	if (c.name && c.name !== "Connected agent") return c.name;
+	try {
+		const url = new URL(c.client_id ?? "");
+		if (url.protocol === "https:" || url.protocol === "http:") return url.hostname.replace(/^www\./, "");
+	} catch {}
+	return "Agent";
+}
+/**
+* From the error `GET /v1/requests/{id}` answers: an approved request is a 410
+* `request_approved` naming its permission (`details.grant_id`); any other
+* error says only that the request is not waiting.
+*/
+function approvedOutcome(e) {
+	const id = e.server?.grant_id;
+	if (e.status === 410 && e.reason === "request_approved" && typeof id === "string" && id) return {
+		kind: "approved",
+		grantId: id,
+		live: e.server?.status === "active"
+	};
+	return { kind: "gone" };
+}
+/** A request read on its own: null while it is still waiting, or how it ended. */
+function endedOutcome(r, me, now = Date.now()) {
+	if (r.requester.id !== me) return { kind: "gone" };
+	if (r.status === "pending") return new Date(r.expires_at).getTime() > now ? null : { kind: "expired" };
+	return { kind: r.status };
+}
+/** The title and line for an ended request; `name` is the other person's first name, when known. */
+function outcomeWords(o, name) {
+	switch (o.kind) {
+		case "approved": return {
+			title: "Approved",
+			line: (name ? `${name} approved this.` : "This request was approved.") + (o.live ? " Your agent can now use it." : " Your agent can’t use it now.")
+		};
+		case "denied": return {
+			title: "Declined",
+			line: name ? `${name} declined this.` : "This request was declined."
+		};
+		case "withdrawn": return {
+			title: "Withdrawn",
+			line: "This request was withdrawn."
+		};
+		case "expired": return {
+			title: "Expired",
+			line: name ? `${name} didn’t answer in time.` : "This request wasn’t answered in time."
+		};
+		default: return {
+			title: "No longer waiting",
+			line: "This request is no longer waiting."
+		};
+	}
+}
+/**
+* Why a use did not go through, by its reason, else by its outcome: a
+* failure at the service as one, never as a problem with the permission.
+*/
+function denialText(e) {
+	const code = String(e.denial_reason).split(":")[0] ?? "";
+	const text = denials[code] ?? failures[code] ?? inactive[code] ?? (failedUpstream(e) ? failures.upstream_error : e.outcome === "grant_inactive" ? denials.permission_inactive : e.outcome === "rate_limited" ? denials.rate_limited : void 0);
+	return text ? text.replaceAll("{brand}", brand().name) : "This use could not be completed under the current permission.";
+}
+var plainName, savedLinkName, isDocWrite, isChange, docLink, ACTION_TOOLS, isActionTool, ownerChoosesEnd, busyOnly, strings, recipientsOf, theirs, count$1, joinAnd, sentenceCase, longWeekday, decideBy, denials, failures, inactive, failedUpstream, WRITE_UNKNOWN, decidedWords;
+var init_plain = __esmMin((() => {
+	init_brand$2();
+	init_catalog();
+	init_format();
+	init_Search();
+	plainName = (ref, fallback, search) => templateSlug(ref) === "email.query" && search?.summary ? "Emails " + search.summary : wordsOf(ref).name ?? fallback;
+	savedLinkName = (l) => (l.template ? plainName(l.template, l.template_name ?? "") : l.template_name) || "Shared link";
+	isDocWrite = (ref) => [
+		"docs.create",
+		"docs.append",
+		"docs.replace",
+		"docs.comment"
+	].includes(templateSlug(ref));
+	isChange = (ref) => ["calendar.update", "email.update"].includes(templateSlug(ref));
+	docLink = (id, ref, setup) => connectorLink(templateConnector(ref, setup), id);
+	ACTION_TOOLS = /* @__PURE__ */ new Set([
+		"email.query",
+		"email.send_to",
+		"calendar.read",
+		"calendar.write",
+		"location.read"
+	]);
+	isActionTool = (ref) => ACTION_TOOLS.has(templateSlug(ref));
+	ownerChoosesEnd = (ref) => isActionTool(ref) || templateSlug(ref).startsWith("docs.");
+	busyOnly = (ref, params, scope) => templateSlug(ref) === "calendar.read" && (scope?.show_titles ?? params?.show_titles) === false;
+	strings = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === "string" && !!x.trim());
+	recipientsOf = (scope, params) => {
+		const scoped = strings(scope?.to);
+		return scoped.length ? scoped : strings(params?.to);
+	};
+	theirs = (ask) => ask.replace(/\byour\b/g, "their").replace(/you’re/g, "they’re").replace(/\byou are\b/g, "they are").replace(/\bfor you\b/g, "for them");
+	count$1 = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+	joinAnd = (items) => items.length <= 1 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items.at(-1);
+	sentenceCase = (s) => s.replace(/^./, (c) => c.toUpperCase());
+	longWeekday = (d) => d.toLocaleDateString(void 0, { weekday: "long" });
+	decideBy = (s) => "Decide by " + when(s);
+	denials = {
+		param_not_narrowable: "The agent asked for more than this permission allows, such as other dates or another search.",
+		assistant_blocked: "You’ve blocked this agent from using this permission.",
+		own_agent_blocked: "You’ve blocked this agent from using this permission.",
+		credential_missing_scope: "This agent does not have the required access.",
+		not_requester: "This permission belongs to a different person.",
+		grant_revoked: "The access was ended.",
+		grant_expired: "This permission has ended.",
+		grant_suspended: "This permission is paused. The account may need reconnecting.",
+		grant_not_yet_valid: "This permission has not started yet.",
+		grant_not_found: "This permission is no longer available.",
+		permission_inactive: "This permission is no longer active.",
+		account_inactive: "The account is disconnected or needs reconnecting.",
+		credential_inactive: "The agent's connection was revoked.",
+		connection_inactive: "The account is disconnected or needs reconnecting.",
+		connection_missing_scopes: "The account has not allowed this type of access.",
+		connection_not_authorised: "The account has not allowed this type of access.",
+		connector_expired: "The account's access period has ended. Its owner needs to remove it and connect it again.",
+		connector_not_covered: "This permission does not cover that account.",
+		connector_set_empty: "This permission no longer covers any account.",
+		permission_exhausted: "This permission has been used the maximum number of times.",
+		window_empty: "The requested dates are outside the approved window.",
+		window_invalid: "The requested date range is invalid.",
+		cursor_invalid: "The saved page has expired. The agent needs to start the read again.",
+		cursor_mismatch: "The saved page belongs to a different query.",
+		param_invalid: "The agent supplied an invalid filter.",
+		rate_limited: "The reading limit was reached. The agent needs to wait before retrying.",
+		execution_quota_exceeded: "The usage limit for this permission was reached.",
+		reauth_required: "The account needs to be reconnected.",
+		link_not_found: "This share link is no longer valid.",
+		link_exhausted: "This share link has been used the maximum number of times.",
+		integration_disabled: "This server’s admin had turned this service off.",
+		provider_contract_changed: "The service changed how it works. {brand} stopped this use until the change is checked; nothing was shared."
+	};
+	failures = {
+		temporarily_unavailable: "The service was temporarily unavailable, so this did not go through. The agent can try again.",
+		upstream_error: "The service could not complete this. The agent can try again.",
+		error: "The service could not complete this. The agent can try again.",
+		provider_configuration_error: "This service is not set up correctly on this server. Contact your administrator.",
+		response_too_large: "The service’s answer was too large to pass on.",
+		invalid_response: "The service gave an answer {brand} could not read."
+	};
+	inactive = {
+		reconnect_required: "The account needs to be reconnected.",
+		insufficient_scope: "The account has not allowed this type of access.",
+		not_connected: "The account is disconnected or needs reconnecting.",
+		review_expired: "Nobody checked this in time."
+	};
+	failedUpstream = (e) => e.outcome === "upstream_error";
+	WRITE_UNKNOWN = "Sent, but we couldn’t confirm it went through. Check before trying again.";
+	decidedWords = (status, otherwise) => status === "unknown" ? WRITE_UNKNOWN : otherwise;
+}));
+//#endregion
+//#region ../../packages/design/src/links.ts
+/**
+* A web address without the punctuation that ends the sentence around it:
+* `(see https://example.com/a).` keeps `https://example.com/a`, while a closing
+* bracket the address opened itself (`https://example.com/wiki/A_(b)`) stays.
+*/
+function trimmed(found) {
+	let end = found.length;
+	while (end > 0) {
+		const last = found[end - 1];
+		if (/[.,;:!?'"*_~]/.test(last)) {
+			end--;
+			continue;
+		}
+		const opening = CLOSING[last];
+		if (opening) {
+			const head = found.slice(0, end);
+			if (head.split(opening).length - 1 < head.split(last).length - 1) {
+				end--;
+				continue;
+			}
+		}
+		break;
+	}
+	return found.slice(0, end);
+}
+/** Where a link may lead: http(s) and mail addresses only, as the browser parses them. */
+function safeHref(value) {
+	try {
+		const url = new URL(value);
+		return [
+			"http:",
+			"https:",
+			"mailto:"
+		].includes(url.protocol) ? url.href : void 0;
+	} catch {
+		return;
+	}
+}
+/**
+* An address as a reader needs to see it: a mail address as itself, a web
+* address as its host and the start of its path, `example.com/news/…`, so a
+* long tracking address never fills the message. The title keeps it whole.
+*/
+function shortAddress(href) {
+	let url;
+	try {
+		url = new URL(href);
+	} catch {
+		return href;
+	}
+	if (url.protocol === "mailto:") return decodeURIComponent(url.pathname);
+	const host = url.host.replace(/^www\./i, "");
+	const [first, ...rest] = url.pathname.split("/").filter(Boolean);
+	const more = rest.length > 0 || !!url.search || !!url.hash;
+	if (!first) return more ? `${host}/…` : host;
+	let start = first;
+	try {
+		start = decodeURIComponent(first);
+	} catch {}
+	if (start.length > 24) return `${host}/${start.slice(0, 20)}…`;
+	return `${host}/${start}${more ? "/…" : ""}`;
+}
+/**
+* The words a Markdown link shows. Words that look like an address but are not
+* where it leads (`[bank.example](https://elsewhere.example)`) are replaced by
+* the real one, shortened, so a link never shows one place and opens another.
+*/
+function shownWords(words, href) {
+	if (!ADDRESS_LIKE.test(words)) return words;
+	return bareOf(words) === bareOf(href) || bareOf(`mailto:${words}`) === bareOf(href) ? words : shortAddress(href);
+}
+/** Text split into its words and its links, in order. */
+function linkParts(text) {
+	const parts = [];
+	let last = 0;
+	const push = (at, end, link) => {
+		if (at > last) parts.push(text.slice(last, at));
+		parts.push(link);
+		last = end;
+	};
+	for (const match of text.matchAll(FOUND)) {
+		const [found, words, target] = match;
+		const at = match.index;
+		if (words !== void 0 && target !== void 0) {
+			const href = safeHref(target);
+			if (!href) continue;
+			push(at, at + found.length, {
+				text: shownWords(words.replace(/\\([\\[\]])/g, "$1").trim(), href),
+				href,
+				title: href
+			});
+			continue;
+		}
+		const mail = !/^https?:/i.test(found);
+		const shown = mail ? found.replace(/\.+$/, "") : trimmed(found);
+		const href = safeHref(mail ? `mailto:${shown}` : shown);
+		if (!href || !shown) continue;
+		push(at, at + shown.length, {
+			text: mail ? shown : shortAddress(href),
+			href,
+			title: mail ? shown : href
+		});
+	}
+	if (last < text.length) parts.push(text.slice(last));
+	return parts;
+}
+var FOUND, CLOSING, ADDRESS_LIKE, bareOf;
+var init_links = __esmMin((() => {
+	FOUND = new RegExp([
+		/\[((?:\\[\\[\]]|[^\\[\]\n])+)\]\(((?:https?:\/\/|mailto:)[^\s()<>"'`]+)\)/.source,
+		/\bhttps?:\/\/[^\s<>"'`]+/.source,
+		/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/.source
+	].join("|"), "gi");
+	CLOSING = {
+		")": "(",
+		"]": "[",
+		"}": "{"
+	};
+	ADDRESS_LIKE = /^(?:[a-z][a-z0-9+.-]*:\/*)?(?:[^\s@/]+@)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?$/i;
+	bareOf = (value) => value.toLowerCase().replace(/^(?:https?:\/\/|mailto:)/, "").replace(/^www\./, "").replace(/\/$/, "");
+}));
+//#endregion
+//#region app/ui/Linked.tsx
+function Linked({ text }) {
+	const parts = useMemo(() => linkParts(text), [text]);
+	return /* @__PURE__ */ jsx(Fragment$1, { children: parts.map((part, i) => typeof part === "string" ? part : /* @__PURE__ */ jsx("a", {
+		href: part.href,
+		title: part.title,
+		target: "_blank",
+		rel: "noopener noreferrer",
+		children: part.text
+	}, i)) });
+}
+var init_Linked = __esmMin((() => {
+	init_links();
+}));
+//#endregion
+//#region app/ui/OpenInDocs.tsx
+/** A record's https address when a connector opens it, or "". */
+function docsHref(url) {
+	return connectorForUrl(url) ? url : "";
+}
+/** A small page with three lines of text in the service's colour, as on iOS and Android. */
+function DocsPageMark({ color }) {
+	return /* @__PURE__ */ jsxs("svg", {
+		className: "doc-open-mark",
+		viewBox: "0 0 14 18",
+		"aria-hidden": "true",
+		children: [/* @__PURE__ */ jsx("rect", {
+			width: "14",
+			height: "18",
+			rx: "2.5",
+			fill: color
+		}), /* @__PURE__ */ jsx("path", {
+			d: "M3.5 6.5h7M3.5 9.5h7M3.5 12.6h4.3",
+			stroke: "#fff",
+			strokeWidth: "1.4",
+			strokeLinecap: "round"
+		})]
+	});
+}
+/** The control, named for its record ("Open Offsite plan in Google Docs") when the title is known. */
+function OpenInDocs({ url, title }) {
+	const connector = connectorForUrl(url);
+	if (!connector?.open_label) return null;
+	const name = title?.trim();
+	const where = connector.open_label.replace(/^Open\s+/, "");
+	return /* @__PURE__ */ jsxs("a", {
+		className: "doc-open",
+		href: url,
+		target: "_blank",
+		rel: "noopener noreferrer",
+		"data-doc-link": true,
+		"aria-label": name ? `Open ${name} ${where}` : void 0,
+		children: [
+			/* @__PURE__ */ jsx(DocsPageMark, { color: connector.brand?.color ?? "#1E2A31" }),
+			connector.open_label,
+			/* @__PURE__ */ jsx(Icon, { name: "external" })
+		]
+	});
+}
+var init_OpenInDocs = __esmMin((() => {
+	init_catalog();
+	init_icons();
 }));
 //#endregion
 //#region app/pages/preview.ts
@@ -16763,6 +17161,22 @@ function ActionContent({ content, bindings, template = "", setup }) {
 		...content,
 		...bindings
 	};
+	const change = changeLines(template, content);
+	if (change) return /* @__PURE__ */ jsxs("div", {
+		className: "review-content",
+		"data-review-results": true,
+		"data-kind": "change",
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "xcard",
+			children: [/* @__PURE__ */ jsx("b", {
+				className: "xt",
+				children: change.action
+			}), change.rows.length > 0 && /* @__PURE__ */ jsx(Rows$1, { rows: change.rows })]
+		}), settings.length > 0 && /* @__PURE__ */ jsx("div", {
+			className: "rc-settings",
+			children: /* @__PURE__ */ jsx(Rows$1, { rows: settings })
+		})]
+	});
 	if (kind !== "email" && kind !== "event" && kind !== "availability") return /* @__PURE__ */ jsx("div", {
 		className: "review-content",
 		"data-review-results": true,
@@ -16788,6 +17202,7 @@ function ActionContent({ content, bindings, template = "", setup }) {
 var str, isEmpty, date, thisYear, dayText, clock, stamp, sameDay, viewerZone, words, sameWords, size, EMAIL_FIELDS, EVENT_FIELDS, CONTACT_FIELDS, DOCUMENT_FIELDS, LOCATION_FIELDS, nouns, BINDING_LABELS, calendarName, SEND_UPDATES;
 var init_Records = __esmMin((() => {
 	init_format();
+	init_plain();
 	init_bits();
 	init_icons();
 	init_Linked();
@@ -17051,358 +17466,6 @@ var $$splitComponentImporter$42, Route$44;
 var init_account = __esmMin((() => {
 	$$splitComponentImporter$42 = () => Promise.resolve().then(() => (init_account$1(), account_exports));
 	Route$44 = createFileRoute("/_workspace/account")({ component: lazyRouteComponent($$splitComponentImporter$42, "component") });
-}));
-//#endregion
-//#region app/plain.ts
-/** Why a saved link can't be used, in a few words: "Revoked", "Used up", "Ended 6 Oct". */
-function savedLinkEnd(l) {
-	switch (l.status) {
-		case "revoked": return "Revoked";
-		case "exhausted": return "Used up";
-		case "not_yet_valid": return "Not started yet";
-		case "unavailable": return "Unavailable";
-		default: return "Ended " + day$1(l.expires_at);
-	}
-}
-/** What approving a document change does, after "Approving lets … assistant": "create this document". */
-function docWriteWords(ref) {
-	switch (templateSlug(ref)) {
-		case "docs.create": return "create this document";
-		case "docs.append": return "add this text to the document";
-		case "docs.replace": return "replace this text in the document";
-		case "docs.comment": return "add this comment to the document";
-		default: return "make this change";
-	}
-}
-/** The one change a document permission makes, for Included: "Create one document". */
-function docChangeLine(ref) {
-	switch (templateSlug(ref)) {
-		case "docs.create": return "Create one document";
-		case "docs.append": return "Add text to one document";
-		case "docs.replace": return "Replace text in one document";
-		case "docs.comment": return "Comment on one document";
-		default: return "Make one change";
-	}
-}
-/** The time range a calendar permission covers, when it names one. */
-function rangeOf(scope) {
-	if (!scope || !("from" in scope) || Array.isArray(scope.to)) return null;
-	const at = (s) => typeof s === "string" && s ? new Date(s) : null;
-	return {
-		from: at(scope.from),
-		to: at(scope.to)
-	};
-}
-/**
-* Which events a calendar range covers, in plain words: "Events between 10
-* Oct and 9 Dec", "Events on 2 Nov, 10:00 – 11:00", "Events from 10 Oct on",
-* "Events from now until 9 Dec", "Events from now on". It names events, not
-* how long access lasts, which its own row says ("Ends Thu 26 Nov"). In the
-* reader's zone, or in `timeZone` when the range is an event's, named in that
-* zone beside it.
-*/
-function rangeWords(range, timeZone) {
-	const { from, to } = range;
-	const clock = (d) => hourIn(d, timeZone) + d.getSeconds() / 3600;
-	const lastDay = (d) => clock(d) ? d : /* @__PURE__ */ new Date(d.getTime() - 1);
-	const date = (d) => timeZone ? d.toLocaleDateString(void 0, {
-		day: "numeric",
-		month: "short",
-		timeZone,
-		...dayIn(d, timeZone).slice(0, 4) === String((/* @__PURE__ */ new Date()).getFullYear()) ? {} : { year: "numeric" }
-	}) : day$1(d);
-	const hm = (d) => timeZone ? d.toLocaleTimeString(void 0, {
-		hour: "numeric",
-		minute: "2-digit",
-		timeZone
-	}) : time$1(d);
-	const together = (a, b) => timeZone ? dayIn(a, timeZone) === dayIn(b, timeZone) : sameDay$1(a, b);
-	if (from && to) {
-		const end = lastDay(to);
-		if (together(from, end)) return clock(from) || clock(to) ? `Events on ${date(from)}, ${hm(from)} – ${hm(to)}` : `Events on ${date(from)}`;
-		return `Events between ${date(from)} and ${date(end)}`;
-	}
-	if (from) return `Events from ${date(from)} on`;
-	if (to) return `Events from now until ${date(lastDay(to))}`;
-	return "Events from now on";
-}
-/** A template that writes (sends an email, adds an event) rather than reads. */
-function isAction(ref, setup) {
-	const slug = templateSlug(ref);
-	const effect = capabilityOf(ref)?.effect;
-	if (effect) return effect === "mutation";
-	return (setup?.catalog.flatMap((c) => c.templates ?? []).find((x) => x.ref === ref || x.slug === slug))?.effect === "mutation";
-}
-/**
-* What a request asks, after "asks to": "read your calendar events",
-* "search your email for “Invoice”", "read your emails sent to
-* hello@embassys.ai" (an email search's words). Falls back to the template's name.
-*/
-function askText(ref, params, fallback, search) {
-	const p = params || {};
-	const slug = templateSlug(ref);
-	if (slug === "email.query" && search?.summary) return "read your emails " + search.summary;
-	if (slug === "calendar.read" && p.show_titles === false) return wordsOf("calendar.availability").asks ?? "see when you’re busy";
-	const words = wordsOf(ref);
-	return fill(words.asks_detail, p) ?? words.asks ?? fallback.replace(/^./, (c) => c.toLowerCase());
-}
-/**
-* What your assistant asked, from your side: "read their emails sent to
-* hello@embassys.ai", "see their calendar", "see when they’re busy". A
-* search's summary is its own words, so only the words before it turn around.
-*/
-function theirAsk(r) {
-	const summary = searchSummary(r.template_ref, r.search);
-	return summary ? "read their emails " + summary : theirs(askText(r.template_ref, r.params, r.template_name));
-}
-/** The same with the owner's first name: "read Ann’s emails sent to …", "see when Ben is busy". */
-function namedAsk(r, first) {
-	const summary = searchSummary(r.template_ref, r.search);
-	if (summary) return `read ${possessive(first)} emails ${summary}`;
-	return theirAsk(r).replace(/\btheir /g, possessive(first) + " ").replace(/they’re|they are/g, first + " is");
-}
-/** What a result waiting for a check, or an action waiting to be confirmed, is about. */
-function reviewText(ref, mutation) {
-	if (!mutation) return "has results for you to check";
-	return wordsOf(ref).review ?? "has an action for you to confirm";
-}
-/**
-* An account added to someone's permission (`account_added`) or removed from
-* it (`account_removed`), a change rather than a use: "You added
-* alice@work.com to Riley Chen’s permission", "You removed alice@work.com
-* from Riley Chen’s permission". The holder sees "Sam Lee added another
-* account to this permission" or "… removed an account from this permission".
-* A removed account keeps its label here after it is deleted.
-*/
-function accountChangeText(e, role = "owner", owner) {
-	const removed = e.action === "account_removed";
-	if (role === "requester") return `${owner || "The owner"} ${removed ? "removed an account from" : "added another account to"} this permission`;
-	const whose = e.requester?.display_name ? possessive(e.requester.display_name) : "a";
-	return `You ${removed ? "removed" : "added"} ${e.account || "an account"} ${removed ? "from" : "to"} ${whose} permission`;
-}
-/** The quiet line under an account change: what it means for their assistant. */
-function accountChangeNote(e, role = "owner") {
-	const whose = role === "owner" ? "Their" : "Your";
-	return e.action === "account_removed" ? `${whose} agent can’t read it through this permission any more.` : `${whose} agent can read it too, within the same limits.`;
-}
-/**
-* One use as the rest of a sentence after who used it: "read 11 calendar
-* events", "found no emails", "checked when you’re busy", "sent an email",
-* "was stopped", or "did not go through" when the service failed.
-* The template is the permission's reference, when it is known.
-*/
-function usedPhrase(e, template, role = "owner") {
-	if (e.outcome === "upstream_error") return "did not go through";
-	if (e.outcome !== "ok") return "was stopped";
-	if (e.action === "account_added") return "gained an account";
-	if (e.action === "account_removed") return "lost an account";
-	if (e.action === "download") return "downloaded a file";
-	const words = template ? wordsOf(template) : {};
-	const n = e.records_returned;
-	if (e.action === "execute") return countWords(words.done, 1) ?? "ran an action";
-	const done = role === "requester" ? words.done_theirs ?? words.done : words.done;
-	if (done) return countWords(done, n);
-	const kind = capability(e.connector_slug ?? "");
-	const noun = kind === "Documents" ? "document" : kind === "Calendar" ? "calendar event" : kind === "Email" ? "email" : "record";
-	if (!n) return noun === "record" ? "found nothing" : `found no ${noun}s`;
-	return (kind === "Documents" ? "found " : "read ") + count$1(n, noun);
-}
-/** One permission as a short phrase, for the one line a person's row has. */
-function phraseOf(ref, connector, setup) {
-	const words = wordsOf(ref);
-	if (words.short) return {
-		mine: words.short,
-		theirs: words.short_theirs ?? words.short
-	};
-	if (isAction(ref, setup)) return {
-		mine: "acts for you",
-		theirs: "acts for you"
-	};
-	const kind = (kindDef(capabilityOf(ref)?.kind)?.display_name ?? capability(connector)).toLowerCase();
-	return {
-		mine: kind,
-		theirs: "their " + kind
-	};
-}
-/**
-* What a person sees, or shares with you, in one line: "Email and calendar",
-* "When you’re busy", "Sends email for you", "Their calendar".
-*/
-function seesLine(perms, dir, setup) {
-	const phrases = [];
-	const calendarReads = perms.filter((p) => capability(p.connector) === "Calendar" && !isAction(p.template, setup));
-	const onlyBusy = calendarReads.length > 0 && calendarReads.every((p) => templateSlug(p.template) === "calendar.availability");
-	const rank = (p) => (isAction(p.template, setup) ? 10 : 0) + (["notes.search", "docs.search"].includes(templateSlug(p.template)) ? 2 : {
-		Email: 0,
-		Calendar: 1
-	}[capability(p.connector)] ?? 3);
-	for (const p of [...perms].sort((a, b) => rank(a) - rank(b))) {
-		let phrase = phraseOf(p.template, p.connector, setup);
-		if (templateSlug(p.template) === "calendar.availability" && !onlyBusy) phrase = {
-			mine: "calendar",
-			theirs: "their calendar"
-		};
-		const text = dir === "out" ? phrase.mine : phrase.theirs;
-		if (!phrases.includes(text)) phrases.push(text);
-	}
-	const shown = dir === "in" ? phrases.map((p, i) => i > 0 ? p.replace(/^their /, "") : p) : phrases;
-	return sentenceCase(joinAnd(shown));
-}
-/**
-* An assistant's name in lists. Assistants that connect themselves are all
-* created as "Connected agent", and the API has no client name, so the best
-* name is the host of a client ID that is an address ("claude.ai"); the app
-* never fetches that address. Otherwise it is just "Assistant".
-*/
-function assistantName(c) {
-	if (c.name && c.name !== "Connected agent") return c.name;
-	try {
-		const url = new URL(c.client_id ?? "");
-		if (url.protocol === "https:" || url.protocol === "http:") return url.hostname.replace(/^www\./, "");
-	} catch {}
-	return "Agent";
-}
-/**
-* From the error `GET /v1/requests/{id}` answers: an approved request is a 410
-* `request_approved` naming its permission (`details.grant_id`); any other
-* error says only that the request is not waiting.
-*/
-function approvedOutcome(e) {
-	const id = e.server?.grant_id;
-	if (e.status === 410 && e.reason === "request_approved" && typeof id === "string" && id) return {
-		kind: "approved",
-		grantId: id,
-		live: e.server?.status === "active"
-	};
-	return { kind: "gone" };
-}
-/** A request read on its own: null while it is still waiting, or how it ended. */
-function endedOutcome(r, me, now = Date.now()) {
-	if (r.requester.id !== me) return { kind: "gone" };
-	if (r.status === "pending") return new Date(r.expires_at).getTime() > now ? null : { kind: "expired" };
-	return { kind: r.status };
-}
-/** The title and line for an ended request; `name` is the other person's first name, when known. */
-function outcomeWords(o, name) {
-	switch (o.kind) {
-		case "approved": return {
-			title: "Approved",
-			line: (name ? `${name} approved this.` : "This request was approved.") + (o.live ? " Your agent can now use it." : " Your agent can’t use it now.")
-		};
-		case "denied": return {
-			title: "Declined",
-			line: name ? `${name} declined this.` : "This request was declined."
-		};
-		case "withdrawn": return {
-			title: "Withdrawn",
-			line: "This request was withdrawn."
-		};
-		case "expired": return {
-			title: "Expired",
-			line: name ? `${name} didn’t answer in time.` : "This request wasn’t answered in time."
-		};
-		default: return {
-			title: "No longer waiting",
-			line: "This request is no longer waiting."
-		};
-	}
-}
-/**
-* Why a use did not go through, by its reason, else by its outcome: a
-* failure at the service as one, never as a problem with the permission.
-*/
-function denialText(e) {
-	const code = String(e.denial_reason).split(":")[0] ?? "";
-	const text = denials[code] ?? failures[code] ?? inactive[code] ?? (failedUpstream(e) ? failures.upstream_error : e.outcome === "grant_inactive" ? denials.permission_inactive : e.outcome === "rate_limited" ? denials.rate_limited : void 0);
-	return text ? text.replaceAll("{brand}", brand().name) : "This use could not be completed under the current permission.";
-}
-var plainName, savedLinkName, isDocWrite, docLink, ACTION_TOOLS, isActionTool, ownerChoosesEnd, busyOnly, strings, recipientsOf, theirs, count$1, joinAnd, sentenceCase, longWeekday, decideBy, denials, failures, inactive, failedUpstream, WRITE_UNKNOWN, decidedWords;
-var init_plain = __esmMin((() => {
-	init_brand$2();
-	init_catalog();
-	init_format();
-	init_Search();
-	plainName = (ref, fallback, search) => templateSlug(ref) === "email.query" && search?.summary ? "Emails " + search.summary : wordsOf(ref).name ?? fallback;
-	savedLinkName = (l) => (l.template ? plainName(l.template, l.template_name ?? "") : l.template_name) || "Shared link";
-	isDocWrite = (ref) => [
-		"docs.create",
-		"docs.append",
-		"docs.replace",
-		"docs.comment"
-	].includes(templateSlug(ref));
-	docLink = (id, ref, setup) => connectorLink(templateConnector(ref, setup), id);
-	ACTION_TOOLS = /* @__PURE__ */ new Set([
-		"email.query",
-		"email.send_to",
-		"calendar.read",
-		"calendar.write",
-		"location.read"
-	]);
-	isActionTool = (ref) => ACTION_TOOLS.has(templateSlug(ref));
-	ownerChoosesEnd = (ref) => isActionTool(ref) || templateSlug(ref).startsWith("docs.");
-	busyOnly = (ref, params, scope) => templateSlug(ref) === "calendar.read" && (scope?.show_titles ?? params?.show_titles) === false;
-	strings = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === "string" && !!x.trim());
-	recipientsOf = (scope, params) => {
-		const scoped = strings(scope?.to);
-		return scoped.length ? scoped : strings(params?.to);
-	};
-	theirs = (ask) => ask.replace(/\byour\b/g, "their").replace(/you’re/g, "they’re").replace(/\byou are\b/g, "they are").replace(/\bfor you\b/g, "for them");
-	count$1 = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
-	joinAnd = (items) => items.length <= 1 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items.at(-1);
-	sentenceCase = (s) => s.replace(/^./, (c) => c.toUpperCase());
-	longWeekday = (d) => d.toLocaleDateString(void 0, { weekday: "long" });
-	decideBy = (s) => "Decide by " + when(s);
-	denials = {
-		param_not_narrowable: "The agent asked for more than this permission allows, such as other dates or another search.",
-		assistant_blocked: "You’ve blocked this agent from using this permission.",
-		own_agent_blocked: "You’ve blocked this agent from using this permission.",
-		credential_missing_scope: "This agent does not have the required access.",
-		not_requester: "This permission belongs to a different person.",
-		grant_revoked: "The access was ended.",
-		grant_expired: "This permission has ended.",
-		grant_suspended: "This permission is paused. The account may need reconnecting.",
-		grant_not_yet_valid: "This permission has not started yet.",
-		grant_not_found: "This permission is no longer available.",
-		permission_inactive: "This permission is no longer active.",
-		account_inactive: "The account is disconnected or needs reconnecting.",
-		credential_inactive: "The agent's connection was revoked.",
-		connection_inactive: "The account is disconnected or needs reconnecting.",
-		connection_missing_scopes: "The account has not allowed this type of access.",
-		connection_not_authorised: "The account has not allowed this type of access.",
-		connector_expired: "The account's access period has ended. Its owner needs to remove it and connect it again.",
-		connector_not_covered: "This permission does not cover that account.",
-		connector_set_empty: "This permission no longer covers any account.",
-		permission_exhausted: "This permission has been used the maximum number of times.",
-		window_empty: "The requested dates are outside the approved window.",
-		window_invalid: "The requested date range is invalid.",
-		cursor_invalid: "The saved page has expired. The agent needs to start the read again.",
-		cursor_mismatch: "The saved page belongs to a different query.",
-		param_invalid: "The agent supplied an invalid filter.",
-		rate_limited: "The reading limit was reached. The agent needs to wait before retrying.",
-		execution_quota_exceeded: "The usage limit for this permission was reached.",
-		reauth_required: "The account needs to be reconnected.",
-		link_not_found: "This share link is no longer valid.",
-		link_exhausted: "This share link has been used the maximum number of times.",
-		integration_disabled: "This server’s admin had turned this service off.",
-		provider_contract_changed: "The service changed how it works. {brand} stopped this use until the change is checked; nothing was shared."
-	};
-	failures = {
-		temporarily_unavailable: "The service was temporarily unavailable, so this did not go through. The agent can try again.",
-		upstream_error: "The service could not complete this. The agent can try again.",
-		error: "The service could not complete this. The agent can try again.",
-		provider_configuration_error: "This service is not set up correctly on this server. Contact your administrator.",
-		response_too_large: "The service’s answer was too large to pass on.",
-		invalid_response: "The service gave an answer {brand} could not read."
-	};
-	inactive = {
-		reconnect_required: "The account needs to be reconnected.",
-		insufficient_scope: "The account has not allowed this type of access.",
-		not_connected: "The account is disconnected or needs reconnecting.",
-		review_expired: "Nobody checked this in time."
-	};
-	failedUpstream = (e) => e.outcome === "upstream_error";
-	WRITE_UNKNOWN = "Sent, but we couldn’t confirm it went through. Check before trying again.";
-	decidedWords = (status, otherwise) => status === "unknown" ? WRITE_UNKNOWN : otherwise;
 }));
 //#endregion
 //#region start/queries.ts
@@ -24000,6 +24063,7 @@ function useSheet(r) {
 	const search = searchQuery(r.template_ref, r.params);
 	const docSearch = docQuery(r.template_ref, r.params);
 	const docWrite = mutation && isDocWrite(r.template_ref);
+	const changes = mutation && isChange(r.template_ref);
 	const located = kind === "location";
 	const option = (name) => capabilityOf(r.template_ref)?.options?.find((o) => o.name === name);
 	const calendarsOption = option("calendars");
@@ -24012,7 +24076,7 @@ function useSheet(r) {
 	const canAttach = !!attachOption?.requires_field && chosen.includes(attachOption.requires_field);
 	const calendarList = calendars.split(/\n/).map((s) => s.trim()).filter(Boolean);
 	const asksDevice = isDeviceCalendar(accounts.find((c) => c.id === chosenAccount)?.connector_slug);
-	const previewKey = template && !mutation && !located && !asksDevice && chosenAccount ? [chosenAccount, ...googleCalendar && guarded ? calendarList : []].join("\n") : "";
+	const previewKey = template && (!mutation || changes) && !located && !asksDevice && chosenAccount ? [chosenAccount, ...googleCalendar && guarded ? calendarList : []].join("\n") : "";
 	useEffect(() => {
 		if (!previewKey) return;
 		let current = true;
@@ -24054,7 +24118,7 @@ function useSheet(r) {
 				returned_fields: mutation ? template.returned_fields : chosen,
 				...canAttach ? { attachment_downloads: downloads } : {},
 				...guarded ? {
-					guardrails: { [guardKey]: !docWrite && (scopedAction || guard === "true") },
+					guardrails: { [guardKey]: !docWrite && !changes && (scopedAction || guard === "true") },
 					bindings: {
 						...takes(calendarsOption) ? { calendars: googleCalendar ? calendarList : calendarsOption.otherwise } : {},
 						...takes(invitesOption) ? { send_updates: asksInvites ? invites : invitesOption.otherwise } : {}
@@ -24065,7 +24129,7 @@ function useSheet(r) {
 			});
 			const ran = grant.execution?.status;
 			const lastsWords = grant.once ? "once" : grant.valid_until ? "until " + when(grant.valid_until) : "with no end date";
-			toast(scopedAction && ran ? ran === "unknown" ? "Approved. " + WRITE_UNKNOWN : ran === "succeeded" ? kind === "email" ? "Approved and sent. Later emails come here for you to confirm." : "Approved and added. Later events come here for you to confirm." : `Approved, but the ${kind === "email" ? "email could not be sent" : "event could not be added"}. ${firstName(person)}’s agent can try again.` : docWrite ? `Approved. ${possessive(firstName(person))} agent can now ${docWriteWords(r.template_ref)}.` : mutation ? "Approved. The agent can now send the action." : guard === "true" ? "Approved. Results come here for your check before they are shared." : "Approved. " + firstName(person) + "’s agent can use it " + lastsWords + ".", "happy");
+			toast(scopedAction && ran ? ran === "unknown" ? "Approved. " + WRITE_UNKNOWN : ran === "succeeded" ? kind === "email" ? "Approved and sent. Later emails come here for you to confirm." : "Approved and added. Later events come here for you to confirm." : `Approved, but the ${kind === "email" ? "email could not be sent" : "event could not be added"}. ${firstName(person)}’s agent can try again.` : docWrite ? `Approved. ${possessive(firstName(person))} agent can now ${docWriteWords(r.template_ref)}.` : changes ? `Approved. ${possessive(firstName(person))} agent can now ${changeKind === "email" ? "make this change to your emails" : r.params.delete === true ? "delete this event" : "change this event"}.` : mutation ? "Approved. The agent can now send the action." : guard === "true" ? "Approved. Results come here for your check before they are shared." : "Approved. " + firstName(person) + "’s agent can use it " + lastsWords + ".", "happy");
 			inbox.settle(r.id);
 			changed();
 			if (beside) navigate(paths$1.home());
@@ -24108,7 +24172,9 @@ function useSheet(r) {
 	}
 	const windowLabel = window_ && !mutation && !tool ? windowText(window_) : "";
 	const rangeLabel = range ? rangeWords(range, mutation ? knownZone(r.params.timezone) : void 0) : "";
-	const real = loaded?.outcome === "results" ? fromRecords(kind, loaded.sample) : [];
+	const real = loaded?.outcome === "results" && !mutation ? fromRecords(kind, loaded.sample) : [];
+	const changeKind = templateSlug(r.template_ref) === "email.update" ? "email" : "event";
+	const targets = changes && loaded?.outcome === "results" ? fromRecords(changeKind, loaded.sample) : [];
 	const nothing = loaded?.outcome === "none";
 	const waiting = !!previewKey && loaded === void 0;
 	const example = real.length ? real : examples(kind, r.params, accountLabel || "you@example.test", r.search);
@@ -24140,7 +24206,7 @@ function useSheet(r) {
 	const their = own ? first : `${possessive(first)} agent`;
 	const pickedEnd = endAt();
 	const lastsText = end === "once" ? "Just once" : pickedEnd ? day$1(pickedEnd) : "Pick a date";
-	const reviewed = guarded && !docWrite;
+	const reviewed = guarded && !docWrite && !changes;
 	return {
 		withPasskey,
 		r,
@@ -24239,6 +24305,9 @@ function useSheet(r) {
 		real,
 		nothing,
 		waiting,
+		changes,
+		changeKind,
+		targets,
 		example,
 		action,
 		parts,
@@ -24303,162 +24372,6 @@ var init_sheet = __esmMin((() => {
 	init_account_choice();
 	init_location();
 	localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}));
-//#endregion
-//#region app/pages/request/action.tsx
-/**
-* The action approving lets the agent take: the first message as it would be
-* sent, the event as it would sit in the calendar, or any other action's
-* values, with when it happens.
-*/
-function FirstAction({ s }) {
-	const { mutation, docWrite, eventAction, scopedAction, approveIds, kind, rows, firstParams } = s;
-	if (!mutation || docWrite) return null;
-	const now = scopedAction && approveIds.length <= 1;
-	const thing = kind === "email" ? "message" : kind === "event" ? "event" : "action";
-	const when = now ? kind === "email" ? "Sent when you approve" : kind === "event" ? "Added when you approve" : "Done when you approve" : "";
-	const shown = rows.filter((x) => x.asked);
-	const body = shown.find((x) => x.p.roles.some((role) => role === "body" || role === "description"));
-	return /* @__PURE__ */ jsxs("div", {
-		className: "rq-first",
-		"data-first-action": true,
-		children: [/* @__PURE__ */ jsxs("div", {
-			className: "rq-fh",
-			children: [/* @__PURE__ */ jsx("b", { children: scopedAction ? `The first ${thing}` : `The ${thing}` }), when && /* @__PURE__ */ jsx("span", { children: when })]
-		}), eventAction ? /* @__PURE__ */ jsx(EventDay, { params: firstParams }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("dl", {
-			className: "rq-fl",
-			children: shown.filter((x) => x !== body).map((x) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: x.p.label }), /* @__PURE__ */ jsx("dd", { children: x.value })] }, x.p.label))
-		}), body && /* @__PURE__ */ jsx("p", {
-			className: "rq-fb",
-			children: body.value
-		})] })]
-	});
-}
-/**
-* An action's times are shown in the reader's format; the exact values stay
-* on the page so the consent can be checked exactly.
-*/
-function ActionTimes({ s }) {
-	const { r, mutation } = s;
-	return /* @__PURE__ */ jsx(Fragment$1, { children: mutation && paramFacts(r.params).filter((f) => f.datetime).map((f) => /* @__PURE__ */ jsx("time", {
-		dateTime: f.datetime,
-		hidden: true
-	}, f.label)) });
-}
-/**
-* The event an assistant would add, as it would sit in the day: an hour
-* before and after it, and the event as a block over its time. Other events
-* on that day are not read for a request, so the block stands alone.
-*/
-function EventDay({ params }) {
-	const start = typeof params.start === "string" ? new Date(params.start) : null;
-	const end = typeof params.end === "string" ? new Date(params.end) : null;
-	const block = useRef(null);
-	const valid = !!start && !!end && !isNaN(start.getTime()) && !isNaN(end.getTime());
-	const timeZone = knownZone(params.timezone);
-	const atHour = (d) => hourIn(d, timeZone);
-	const from = valid ? Math.max(0, Math.floor(atHour(start)) - 1) : 0;
-	const to = valid ? Math.min(24, Math.max(from + 3, Math.ceil(atHour(end) + (dayIn(end, timeZone) !== dayIn(start, timeZone) ? 24 : 0)) + 1)) : 0;
-	useEffect(() => {
-		if (!block.current || !valid) return;
-		const top = (atHour(start) - from) * HOUR;
-		const length = Math.max(.5, (end.getTime() - start.getTime()) / 36e5) * HOUR;
-		block.current.style.top = top + "px";
-		block.current.style.height = Math.max(56, Math.min(length, (to - from) * HOUR - top) - 2) + "px";
-	});
-	const text = (k) => typeof params[k] === "string" ? params[k] : Array.isArray(params[k]) ? params[k].join(", ") : "";
-	const guests = Array.isArray(params.attendees) ? params.attendees : text("attendees") ? text("attendees").split(/,\s*/) : [];
-	const hm = (d) => d.toLocaleTimeString(void 0, {
-		hour: "numeric",
-		minute: "2-digit",
-		timeZone
-	});
-	const hour = (h) => new Date(2e3, 0, 1, h).toLocaleTimeString(void 0, {
-		hour: "numeric",
-		minute: "2-digit"
-	});
-	return /* @__PURE__ */ jsxs("div", {
-		className: "rq-event",
-		"data-event": true,
-		children: [
-			valid && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("div", {
-				className: "rq-day",
-				children: [/* @__PURE__ */ jsx("b", { children: start.toLocaleDateString(void 0, {
-					weekday: "long",
-					day: "numeric",
-					month: "long",
-					timeZone
-				}) }), timeZone && /* @__PURE__ */ jsx("span", {
-					"data-event-zone": true,
-					children: timeZone
-				})]
-			}), /* @__PURE__ */ jsxs("div", {
-				className: "rq-hours",
-				ref: (el) => {
-					if (el) el.style.height = (to - from) * HOUR + "px";
-				},
-				children: [Array.from({ length: to - from }, (_, i) => /* @__PURE__ */ jsx("span", {
-					className: "rq-hr",
-					children: hour(from + i)
-				}, i)), /* @__PURE__ */ jsxs("div", {
-					className: "rq-block",
-					ref: block,
-					children: [
-						/* @__PURE__ */ jsx("b", { children: text("title") || "Untitled event" }),
-						/* @__PURE__ */ jsxs("span", {
-							"data-event-time": true,
-							children: [
-								hm(start),
-								" – ",
-								hm(end)
-							]
-						}),
-						text("location") && /* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx(Icon, { name: "pin" }), text("location")] })
-					]
-				})]
-			})] }),
-			!valid && /* @__PURE__ */ jsx("b", { children: text("title") }),
-			/* @__PURE__ */ jsxs("ul", {
-				className: "rq-ev-more",
-				children: [
-					guests.length > 0 && /* @__PURE__ */ jsx("li", {
-						className: "rq-guests",
-						children: guests.map((g) => /* @__PURE__ */ jsxs("span", {
-							className: "rq-at",
-							children: [/* @__PURE__ */ jsx(Icon, { name: "at" }), g]
-						}, g))
-					}),
-					text("description") && /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx(Icon, { name: "notes" }), text("description")] }),
-					!text("link") ? /* @__PURE__ */ jsxs("li", {
-						className: "muted",
-						children: [/* @__PURE__ */ jsx(Icon, { name: "cross" }), "No meeting link"]
-					}) : /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx(Icon, { name: "link" }), text("link")] })
-				]
-			})
-		]
-	});
-}
-var HOUR;
-var init_action = __esmMin((() => {
-	init_format();
-	init_icons();
-	HOUR = 44;
-}));
-//#endregion
-//#region app/pages/request/document.tsx
-/** The change, as the document would show it. */
-function DocWritePart({ s }) {
-	const { r, docWrite } = s;
-	return /* @__PURE__ */ jsx(Fragment$1, { children: docWrite && /* @__PURE__ */ jsx("div", {
-		className: "pp-doc",
-		children: /* @__PURE__ */ jsx(DocChange, {
-			template: r.template_ref,
-			params: r.params
-		})
-	}) });
-}
-var init_document = __esmMin((() => {
-	init_Docs();
 }));
 //#endregion
 //#region app/pages/request/read.tsx
@@ -24661,6 +24574,205 @@ var init_read = __esmMin((() => {
 	init_preview();
 	init_Linked();
 	notLoaded = (note) => note && /changed how it works/.test(note) ? note : "Your own results could not be loaded.";
+}));
+//#endregion
+//#region app/pages/request/action.tsx
+/**
+* The action approving lets the agent take: the first message as it would be
+* sent, the event as it would sit in the calendar, or any other action's
+* values, with when it happens.
+*/
+function FirstAction({ s }) {
+	const { mutation, docWrite, changes, eventAction, scopedAction, approveIds, kind, rows, firstParams } = s;
+	if (!mutation || docWrite || changes) return null;
+	const now = scopedAction && approveIds.length <= 1;
+	const thing = kind === "email" ? "message" : kind === "event" ? "event" : "action";
+	const when = now ? kind === "email" ? "Sent when you approve" : kind === "event" ? "Added when you approve" : "Done when you approve" : "";
+	const shown = rows.filter((x) => x.asked);
+	const body = shown.find((x) => x.p.roles.some((role) => role === "body" || role === "description"));
+	return /* @__PURE__ */ jsxs("div", {
+		className: "rq-first",
+		"data-first-action": true,
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "rq-fh",
+			children: [/* @__PURE__ */ jsx("b", { children: scopedAction ? `The first ${thing}` : `The ${thing}` }), when && /* @__PURE__ */ jsx("span", { children: when })]
+		}), eventAction ? /* @__PURE__ */ jsx(EventDay, { params: firstParams }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("dl", {
+			className: "rq-fl",
+			children: shown.filter((x) => x !== body).map((x) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: x.p.label }), /* @__PURE__ */ jsx("dd", { children: x.value })] }, x.p.label))
+		}), body && /* @__PURE__ */ jsx("p", {
+			className: "rq-fb",
+			children: body.value
+		})] })]
+	});
+}
+/**
+* A change to an event or emails the owner already has (D261): what it
+* does, then what it would touch, read from the chosen account as it is
+* now and shown only to the owner.
+*/
+function ChangeAction({ s }) {
+	const { r, changes, changeKind: kind, targets, waiting, loaded } = s;
+	const lines = changes ? changeLines(r.template_ref, r.params) : null;
+	if (!lines) return null;
+	const these = kind === "email" ? targets.length === 1 ? "This message" : "These messages" : "This event";
+	return /* @__PURE__ */ jsxs("div", {
+		className: "rq-first",
+		"data-change-action": true,
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				className: "rq-fh",
+				children: /* @__PURE__ */ jsx("b", { children: lines.action })
+			}),
+			lines.rows.length > 0 && /* @__PURE__ */ jsx("dl", {
+				className: "rq-fl",
+				children: lines.rows.map(([label, value]) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: label }), /* @__PURE__ */ jsx("dd", { children: value })] }, label))
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "req-results",
+				"data-change-targets": true,
+				children: waiting ? /* @__PURE__ */ jsx("p", {
+					className: "pp-foot",
+					role: "status",
+					children: "Loading what it changes…"
+				}) : targets.map((x, i) => /* @__PURE__ */ jsx(ExampleCard, {
+					kind,
+					result: x
+				}, i))
+			}),
+			!waiting && /* @__PURE__ */ jsx("p", {
+				className: "pp-foot",
+				children: targets.length ? `${these} in your account as ${targets.length === 1 && kind !== "email" ? "it is" : "they are"} now, shown only to you.` : loaded?.note ?? "What it changes could not be loaded."
+			})
+		]
+	});
+}
+/**
+* An action's times are shown in the reader's format; the exact values stay
+* on the page so the consent can be checked exactly.
+*/
+function ActionTimes({ s }) {
+	const { r, mutation } = s;
+	return /* @__PURE__ */ jsx(Fragment$1, { children: mutation && paramFacts(r.params).filter((f) => f.datetime).map((f) => /* @__PURE__ */ jsx("time", {
+		dateTime: f.datetime,
+		hidden: true
+	}, f.label)) });
+}
+/**
+* The event an assistant would add, as it would sit in the day: an hour
+* before and after it, and the event as a block over its time. Other events
+* on that day are not read for a request, so the block stands alone.
+*/
+function EventDay({ params }) {
+	const start = typeof params.start === "string" ? new Date(params.start) : null;
+	const end = typeof params.end === "string" ? new Date(params.end) : null;
+	const block = useRef(null);
+	const valid = !!start && !!end && !isNaN(start.getTime()) && !isNaN(end.getTime());
+	const timeZone = knownZone(params.timezone);
+	const atHour = (d) => hourIn(d, timeZone);
+	const from = valid ? Math.max(0, Math.floor(atHour(start)) - 1) : 0;
+	const to = valid ? Math.min(24, Math.max(from + 3, Math.ceil(atHour(end) + (dayIn(end, timeZone) !== dayIn(start, timeZone) ? 24 : 0)) + 1)) : 0;
+	useEffect(() => {
+		if (!block.current || !valid) return;
+		const top = (atHour(start) - from) * HOUR;
+		const length = Math.max(.5, (end.getTime() - start.getTime()) / 36e5) * HOUR;
+		block.current.style.top = top + "px";
+		block.current.style.height = Math.max(56, Math.min(length, (to - from) * HOUR - top) - 2) + "px";
+	});
+	const text = (k) => typeof params[k] === "string" ? params[k] : Array.isArray(params[k]) ? params[k].join(", ") : "";
+	const guests = Array.isArray(params.attendees) ? params.attendees : text("attendees") ? text("attendees").split(/,\s*/) : [];
+	const hm = (d) => d.toLocaleTimeString(void 0, {
+		hour: "numeric",
+		minute: "2-digit",
+		timeZone
+	});
+	const hour = (h) => new Date(2e3, 0, 1, h).toLocaleTimeString(void 0, {
+		hour: "numeric",
+		minute: "2-digit"
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "rq-event",
+		"data-event": true,
+		children: [
+			valid && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("div", {
+				className: "rq-day",
+				children: [/* @__PURE__ */ jsx("b", { children: start.toLocaleDateString(void 0, {
+					weekday: "long",
+					day: "numeric",
+					month: "long",
+					timeZone
+				}) }), timeZone && /* @__PURE__ */ jsx("span", {
+					"data-event-zone": true,
+					children: timeZone
+				})]
+			}), /* @__PURE__ */ jsxs("div", {
+				className: "rq-hours",
+				ref: (el) => {
+					if (el) el.style.height = (to - from) * HOUR + "px";
+				},
+				children: [Array.from({ length: to - from }, (_, i) => /* @__PURE__ */ jsx("span", {
+					className: "rq-hr",
+					children: hour(from + i)
+				}, i)), /* @__PURE__ */ jsxs("div", {
+					className: "rq-block",
+					ref: block,
+					children: [
+						/* @__PURE__ */ jsx("b", { children: text("title") || "Untitled event" }),
+						/* @__PURE__ */ jsxs("span", {
+							"data-event-time": true,
+							children: [
+								hm(start),
+								" – ",
+								hm(end)
+							]
+						}),
+						text("location") && /* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx(Icon, { name: "pin" }), text("location")] })
+					]
+				})]
+			})] }),
+			!valid && /* @__PURE__ */ jsx("b", { children: text("title") }),
+			/* @__PURE__ */ jsxs("ul", {
+				className: "rq-ev-more",
+				children: [
+					guests.length > 0 && /* @__PURE__ */ jsx("li", {
+						className: "rq-guests",
+						children: guests.map((g) => /* @__PURE__ */ jsxs("span", {
+							className: "rq-at",
+							children: [/* @__PURE__ */ jsx(Icon, { name: "at" }), g]
+						}, g))
+					}),
+					text("description") && /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx(Icon, { name: "notes" }), text("description")] }),
+					!text("link") ? /* @__PURE__ */ jsxs("li", {
+						className: "muted",
+						children: [/* @__PURE__ */ jsx(Icon, { name: "cross" }), "No meeting link"]
+					}) : /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx(Icon, { name: "link" }), text("link")] })
+				]
+			})
+		]
+	});
+}
+var HOUR;
+var init_action = __esmMin((() => {
+	init_format();
+	init_plain();
+	init_icons();
+	init_read();
+	HOUR = 44;
+}));
+//#endregion
+//#region app/pages/request/document.tsx
+/** The change, as the document would show it. */
+function DocWritePart({ s }) {
+	const { r, docWrite } = s;
+	return /* @__PURE__ */ jsx(Fragment$1, { children: docWrite && /* @__PURE__ */ jsx("div", {
+		className: "pp-doc",
+		children: /* @__PURE__ */ jsx(DocChange, {
+			template: r.template_ref,
+			params: r.params
+		})
+	}) });
+}
+var init_document = __esmMin((() => {
+	init_Docs();
 }));
 //#endregion
 //#region app/pages/accounts.tsx
@@ -25682,7 +25794,7 @@ function Headline({ s }) {
 	] });
 }
 function WhatTheyGet({ s, askedBy = null }) {
-	const { r, first, their, located, mutation, search, docSearch, docWrite, scopedAction, approveIds, kind, accountLabel } = s;
+	const { r, first, their, located, mutation, search, docSearch, docWrite, changes, changeKind, scopedAction, approveIds, kind, accountLabel } = s;
 	const chips = search && !plainSearch(search) || docSearch && !plainSearch(docSearch);
 	return /* @__PURE__ */ jsxs("section", {
 		className: "card rq-card",
@@ -25698,7 +25810,7 @@ function WhatTheyGet({ s, askedBy = null }) {
 				children: [/* @__PURE__ */ jsx("span", {
 					className: "rq-ic",
 					"aria-hidden": "true",
-					children: /* @__PURE__ */ jsx(Icon, { name: mutation && kind === "email" ? "send" : kindIcon(r.connector_slug) })
+					children: /* @__PURE__ */ jsx(Icon, { name: mutation && kind === "email" && !changes ? "send" : kindIcon(r.connector_slug) })
 				}), /* @__PURE__ */ jsxs("div", {
 					className: "rq-cht",
 					children: [/* @__PURE__ */ jsx("small", { children: mutation ? `What ${their} would do` : `What ${first} would get` }), /* @__PURE__ */ jsx("h2", {
@@ -25716,13 +25828,14 @@ function WhatTheyGet({ s, askedBy = null }) {
 			}),
 			/* @__PURE__ */ jsx(Limits$1, { s }),
 			/* @__PURE__ */ jsx(FirstAction, { s }),
+			/* @__PURE__ */ jsx(ChangeAction, { s }),
 			/* @__PURE__ */ jsx(ActionTimes, { s }),
 			/* @__PURE__ */ jsx(DocWritePart, { s }),
 			/* @__PURE__ */ jsx(MissingAccount, { s }),
 			/* @__PURE__ */ jsx(CardTerms, { s }),
 			(docWrite || mutation && !scopedAction || scopedAction && approveIds.length > 1 || located) && /* @__PURE__ */ jsx("p", {
 				className: "rq-foot req-foot",
-				children: docWrite ? fill(wordsOf(r.template_ref).footer, { requester: first }) ?? `Approving lets ${their} ${docWriteWords(r.template_ref)} now. Nothing else in your documents changes.` : scopedAction ? `Approval lets the agent ${kind === "email" ? "send this email" : "add this event"} from the account it names.` : mutation ? `Approval lets the agent ${kind === "email" ? "send this email" : kind === "event" ? "add this event" : "do this"}. It does not do it immediately.` : `Each time ${their} asks, ${brand().name} asks ${accountLabel || "your device"} where you are. Nothing is kept between asks.`
+				children: docWrite ? fill(wordsOf(r.template_ref).footer, { requester: first }) ?? `Approving lets ${their} ${docWriteWords(r.template_ref)} now. Nothing else in your documents changes.` : scopedAction ? `Approval lets the agent ${kind === "email" ? "send this email" : "add this event"} from the account it names.` : mutation ? `Approval lets the agent ${changes ? changeKind === "email" ? "make this change to your emails" : r.params.delete === true ? "delete this event" : "change this event" : kind === "email" ? "send this email" : kind === "event" ? "add this event" : "do this"}. It does not do it immediately.` : `Each time ${their} asks, ${brand().name} asks ${accountLabel || "your device"} where you are. Nothing is kept between asks.`
 			})
 		]
 	});
@@ -26303,8 +26416,9 @@ function useSnapshot(r, connector) {
 		things
 	};
 }
-/** The words on a write's two buttons, by what it does. */
-function writeWords(connector) {
+/** The words on a write's two buttons, by what it does: a change to an event or emails (D261) says so. */
+function writeWords(connector, template = "", content) {
+	if (isChange(template)) return content?.delete === true ? ["Don’t delete", "Delete"] : ["Don’t change", "Change"];
 	switch (kindOf$3(connector)) {
 		case "mail": return ["Don’t send", "Send"];
 		case "calendar": return ["Don’t add", "Add"];
@@ -26458,7 +26572,7 @@ function OwnerCard({ review: r, onDone }) {
 		leave(approve, "");
 		onDone?.();
 	});
-	const [no, yes] = mutation ? writeWords(connector) : ["Don’t send", `Send to ${first}`];
+	const [no, yes] = mutation ? writeWords(connector, r.template, snapshot?.content) : ["Don’t send", `Send to ${first}`];
 	return /* @__PURE__ */ jsxs("article", {
 		className: "rq rv5" + (leaving ? leaving.ok ? " sail" : " sink" : ""),
 		"data-review": r.review_id,

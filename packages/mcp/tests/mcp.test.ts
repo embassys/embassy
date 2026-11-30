@@ -673,6 +673,7 @@ describe('a connector without settings', () => {
     expect(tools.map((t) => t.name)).toEqual([
       'read_calendar',
       'write_calendar',
+      'update_calendar',
       'read_email',
       'send_email',
       'read_doc',
@@ -819,6 +820,7 @@ describe('2025-era clients', () => {
     expect((list.result!.tools as { name: string }[]).map((t) => t.name)).toEqual([
       'read_calendar',
       'write_calendar',
+      'update_calendar',
       'read_email',
       'send_email',
       'read_doc',

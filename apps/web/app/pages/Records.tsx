@@ -10,6 +10,7 @@
 // field list, as before 2026-10-08, when every record was drawn that way.
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { asText, capital, human, num, templateConnector } from "../format";
+import { changeLines } from "../plain";
 import type { Setup } from "../types";
 import { Avatar } from "../ui/bits";
 import { Icon } from "../ui/icons";
@@ -630,6 +631,22 @@ export function ActionContent({ content, bindings, template = "", setup }: { con
     .filter(([, v]) => !isEmpty(v))
     .map(([k, v]) => [BINDING_LABELS[k] ?? capital(human(k)), k === "send_updates" ? SEND_UPDATES[String(v)] ?? exact(v) : names(v).map((n) => (k.startsWith("calendar") ? calendarName(n) : n)).join(", ") || exact(v)]);
   const all = { ...content, ...bindings };
+  // A change to an event or emails the owner has (D261): what it does, in the request page's words.
+  const change = changeLines(template, content);
+  if (change)
+    return (
+      <div className="review-content" data-review-results data-kind="change">
+        <div className="xcard">
+          <b className="xt">{change.action}</b>
+          {change.rows.length > 0 && <Rows rows={change.rows} />}
+        </div>
+        {settings.length > 0 && (
+          <div className="rc-settings">
+            <Rows rows={settings} />
+          </div>
+        )}
+      </div>
+    );
   if (kind !== "email" && kind !== "event" && kind !== "availability")
     return (
       <div className="review-content" data-review-results data-kind="other">

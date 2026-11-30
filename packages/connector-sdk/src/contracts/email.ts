@@ -1,9 +1,12 @@
 /**
  * The email contracts: `read_email` (`email.search`), a search kept as it was
- * approved, and `send_email` (`email.send`) to recipients the owner approved.
+ * approved, `send_email` (`email.send`) to recipients the owner approved, and
+ * `update_email` (`email.update`), which archives, deletes, labels and marks
+ * messages, each change approved exactly (D261).
  */
 import * as z from 'zod';
 import type { CapabilityContract } from '../connector.ts';
+import { declaredRefusal } from '../errors.ts';
 import { emailMessage } from '../kinds.ts';
 import type { ClientCapabilityNames } from '../plugin.ts';
 import { emailSearch, parseSearch, searchMatches, type SearchNode } from '../search.ts';
@@ -182,6 +185,168 @@ export const emailSendContract: CapabilityContract<typeof sendInput, typeof send
   },
 };
 
+/** One change names at most this many messages. */
+export const MAX_CHANGED_MESSAGES = 25;
+/** And at most this many labels to add, and as many to take off. */
+export const MAX_CHANGED_LABELS = 10;
+
+const labelNames = z.array(z.string().trim().min(1).max(100)).max(MAX_CHANGED_LABELS);
+
+export const updateInput = z
+  .object({
+    message_ids: z
+      .array(z.string().trim().min(1).max(1024))
+      .min(1)
+      .max(MAX_CHANGED_MESSAGES)
+      .describe('The messages to change, by their ids from read_email.'),
+    archive: z
+      .boolean()
+      .optional()
+      .describe('true takes the messages out of the inbox and keeps them in the mailbox.'),
+    trash: z
+      .boolean()
+      .optional()
+      .describe(
+        'true moves the messages to the trash (Deleted Items in Outlook), which the provider ' +
+          'empties later: this is how messages are deleted.',
+      ),
+    inbox: z
+      .boolean()
+      .optional()
+      .describe('true moves the messages back to the inbox, from the archive or the trash.'),
+    add_labels: labelNames
+      .optional()
+      .describe(
+        "Labels to put on the messages by name: Gmail's labels, Outlook's categories. A Gmail " +
+          'label the owner has not got yet is made.',
+      ),
+    remove_labels: labelNames.optional().describe('Labels to take off the messages, by name.'),
+    read: z.boolean().optional().describe('true marks the messages read; false, unread.'),
+  })
+  .superRefine((input, ctx) => {
+    // Refused before anyone is asked to approve it.
+    const refuse = (message: string) => ctx.addIssue({ code: 'custom', message });
+    const moves = [input.archive, input.trash, input.inbox].filter((v) => v === true).length;
+    if (moves > 1) refuse('one_move');
+    const adding = (input.add_labels ?? []).map((l) => l.toLowerCase());
+    if ((input.remove_labels ?? []).some((l) => adding.includes(l.toLowerCase())))
+      refuse('label_added_and_removed');
+    if (moves === 0 && !adding.length && !input.remove_labels?.length && input.read === undefined)
+      refuse('change_required');
+  });
+
+export const updateOutput = z.object({
+  status: z.literal('updated'),
+  /**
+   * The receipt field the client API names: each message's id after the
+   * change, in the order given. Outlook gives a message it moves a new id.
+   */
+  message_ids: z.array(z.string()),
+});
+
+/** Where a change moves the messages, if anywhere. */
+export type MessageMove = 'archive' | 'trash' | 'inbox';
+
+/** A change to messages, as a provider applies it (D261). */
+export interface MessageChanges {
+  move: MessageMove | null;
+  /** Label names, as given, without repeats; a Gmail label not there yet is made. */
+  addLabels: string[];
+  removeLabels: string[];
+  /** True marks them read, false unread, null leaves them. */
+  read: boolean | null;
+}
+
+/** The change an update's input asks for. */
+export function messageChanges(input: z.output<typeof updateInput>): MessageChanges {
+  const unique = (names: string[] | undefined) => [
+    ...new Map((names ?? []).map((name) => [name.toLowerCase(), name])).values(),
+  ];
+  return {
+    move:
+      input.archive === true
+        ? 'archive'
+        : input.trash === true
+          ? 'trash'
+          : input.inbox === true
+            ? 'inbox'
+            : null,
+    addLabels: unique(input.add_labels),
+    removeLabels: unique(input.remove_labels),
+    read: input.read ?? null,
+  };
+}
+
+const MOVES: Record<MessageMove, string> = {
+  archive: 'Archive',
+  trash: 'Move to the trash',
+  inbox: 'Move to the inbox',
+};
+
+/**
+ * What the owner sees before confirming a change: what it does to how many
+ * messages, from the inputs alone (D240). The messages themselves, their
+ * senders and subjects, are the owner's preview of the request, read from
+ * their account (D261).
+ */
+export function emailUpdatePreview(input: Record<string, unknown>) {
+  const names = (key: string) =>
+    Array.isArray(input[key]) ? (input[key] as unknown[]).map(String) : [];
+  const ids = names('message_ids');
+  const move =
+    input.archive === true
+      ? MOVES.archive
+      : input.trash === true
+        ? MOVES.trash
+        : input.inbox === true
+          ? MOVES.inbox
+          : '';
+  return [
+    ...(move ? [{ label: 'Action', value: move }] : []),
+    { label: 'Messages', value: `${ids.length} ${ids.length === 1 ? 'message' : 'messages'}` },
+    ...(names('add_labels').length
+      ? [{ label: 'Add labels', value: names('add_labels').join(', ') }]
+      : []),
+    ...(names('remove_labels').length
+      ? [{ label: 'Remove labels', value: names('remove_labels').join(', ') }]
+      : []),
+    ...(typeof input.read === 'boolean'
+      ? [{ label: 'Mark', value: input.read ? 'Read' : 'Unread' }]
+      : []),
+  ];
+}
+
+export const emailUpdateContract: CapabilityContract<typeof updateInput, typeof updateOutput> = {
+  id: 'email.update',
+  toolName: 'update_email',
+  kind: 'email',
+  effect: 'write',
+  title: 'Change email',
+  description:
+    "Changes some of the owner's emails, named by their ids from read_email: archive true takes them " +
+    'out of the inbox, trash true moves them to the trash (how messages are deleted), inbox true ' +
+    'moves them back to the inbox; add_labels and remove_labels put labels on and take them off by ' +
+    'name; read true or false marks them read or unread. At most one of archive, trash and inbox. ' +
+    "Returns each message's id after the change.",
+  skill: {
+    order: 25,
+    use: '(`message_ids` from `read_email`, and `archive`, `trash`, labels or `read`)',
+    does: 'archive, delete and label email',
+  },
+  input: updateInput,
+  output: updateOutput,
+  approval: {
+    rule: { match: 'exact' },
+    asks: 'wants to archive, delete or label emails in your mailbox',
+    purpose: 'Archive, delete or label your emails',
+    preview: emailUpdatePreview,
+  },
+  view: { kind: () => 'email.update' },
+};
+
+/** A message a change names that the account has not got. */
+export const MESSAGE_NOT_FOUND = declaredRefusal('message_not_found');
+
 /** The client API's names for the email contracts, for every connector that serves them. */
 export const emailClientNames: Record<string, ClientCapabilityNames> = {
   'email.search': {
@@ -189,4 +354,5 @@ export const emailClientNames: Record<string, ClientCapabilityNames> = {
     params: { query_search: 'query' },
   },
   'email.send': { template: { ref: 'email.send_to@1', name: 'Send email to a recipient' } },
+  'email.update': { template: { ref: 'email.update@1', name: 'Archive, delete or label email' } },
 };

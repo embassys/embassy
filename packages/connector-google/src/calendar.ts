@@ -1,12 +1,14 @@
 /**
- * `calendar.events` and `calendar.write` over Google Calendar API v3
- * `calendarList.list`, `events.list`, `events.get` and `events.insert`, as a
+ * `calendar.events`, `calendar.write` and `calendar.update` over Google
+ * Calendar API v3 `calendarList.list`, `events.list`, `events.get`,
+ * `events.insert`, `events.patch` and `events.delete`, as a
  * `CalendarProvider`: the tools themselves are built by `defineCalendar` in
  * `@embassys/connector-sdk`.
  */
 import {
   CALENDARS,
   ConnectorError,
+  EVENT_NOT_FOUND,
   eventIdOn,
   eventIdParts,
   MAX_CALENDARS,
@@ -74,6 +76,23 @@ function segmentId(id: string): boolean {
  */
 export function addedEventId(operationId: string): string {
   return operationId.toLowerCase().replace(/[^0-9a-v]/g, '');
+}
+
+/**
+ * An event's address, on the calendar its listed ID names (`eventIdOn`),
+ * telling its guests of a change as the owner chose; refused as not found
+ * when either ID cannot be a segment of the address.
+ */
+function eventUrl(context: RunContext<GoogleSettings>, listedId: string): URL {
+  const { id, calendar: on } = eventIdParts(listedId);
+  const calendarId = on ?? 'primary';
+  if (!segmentId(id) || !segmentId(calendarId))
+    throw new ConnectorError('refused', { code: EVENT_NOT_FOUND });
+  const url = new URL(
+    `${CALENDAR_API}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(id)}`,
+  );
+  url.searchParams.set('sendUpdates', context.binding(SEND_UPDATES));
+  return url;
 }
 
 /** The calendar the owner chose for an added event, refused when its id is not one. */
@@ -259,11 +278,15 @@ function infoOf(context: RunContext<GoogleSettings>, calendarId: string) {
   return info;
 }
 
-/** Google Calendar as a calendar provider: the SDK builds `read_calendar` and `write_calendar` from it. */
+/**
+ * Google Calendar as a calendar provider: the SDK builds `read_calendar`,
+ * `write_calendar` and `update_calendar` from it.
+ */
 export const googleCalendar: CalendarProvider<GoogleSettings> = {
   // A read covers every calendar of the account (D242); an added event goes
-  // on the one the owner chose.
-  bindings: { write: [CALENDARS, SEND_UPDATES] },
+  // on the one the owner chose. Its guests hear of an added event, a change
+  // or a deletion as the owner chose.
+  bindings: { write: [CALENDARS, SEND_UPDATES], update: [SEND_UPDATES] },
 
   async list(context, { from, to, titles, pageSize, cursor }) {
     const calendars = await calendarsOf(context);
@@ -366,6 +389,52 @@ export const googleCalendar: CalendarProvider<GoogleSettings> = {
     const event = created.success ? toCalendarEvent(created.data, input.timezone) : null;
     if (!event) throw new ConnectorError('invalid_response', 'events.insert');
     return event;
+  },
+
+  // A change or a deletion (D261) on the calendar the event's listed ID
+  // names, telling its guests as the owner chose on approving.
+  async update(context, listedId, changes) {
+    const url = eventUrl(context, listedId);
+    url.searchParams.set('fields', EVENT_FIELDS);
+    const times =
+      changes.from && changes.to
+        ? {
+            start: {
+              dateTime: changes.from,
+              ...(changes.timezone && { timeZone: changes.timezone }),
+            },
+            end: { dateTime: changes.to, ...(changes.timezone && { timeZone: changes.timezone }) },
+          }
+        : {};
+    const item = await context.http.json(url, {
+      method: 'PATCH',
+      json: {
+        ...(changes.title !== undefined && { summary: changes.title }),
+        ...(changes.description !== undefined && { description: changes.description }),
+        ...(changes.location !== undefined && { location: changes.location }),
+        ...times,
+      },
+      schema: googleEvent,
+      gone: 'null',
+      what: 'events.patch',
+    });
+    if (item === null) throw new ConnectorError('refused', { code: EVENT_NOT_FOUND });
+    const event = toCalendarEvent(item, item.start?.timeZone ?? changes.timezone ?? 'UTC');
+    if (!event) throw new ConnectorError('invalid_response', 'events.patch');
+    return { ...event, id: listedId };
+  },
+
+  async remove(context, listedId) {
+    const url = eventUrl(context, listedId);
+    try {
+      await context.http.json(url, { method: 'DELETE', what: 'events.delete' });
+    } catch (error) {
+      // 410: deleted already, as by an earlier attempt of this write.
+      if (error instanceof ConnectorError && error.detail?.startsWith('410')) return;
+      if (error instanceof ConnectorError && error.detail?.startsWith('404'))
+        throw new ConnectorError('refused', { code: EVENT_NOT_FOUND });
+      throw error;
+    }
   },
 
   async added(context, operationId) {

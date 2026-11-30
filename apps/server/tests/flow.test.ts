@@ -677,11 +677,14 @@ describe('client ID metadata document (CIMD) client', () => {
     expect((list.result!.tools as { name: string }[]).map((t) => t.name)).toEqual([
       'read_calendar',
       'write_calendar',
+      'update_calendar',
       'read_email',
       'send_email',
       'read_doc',
       'write_doc',
       'read_location',
+      // Outlook's; Gmail's needs its own setting (D261).
+      'update_email',
       'read_tasks',
       'write_task',
       'update_task',
@@ -1514,6 +1517,45 @@ describe('another person on the server', () => {
     expect(await (await member.request(`/v1/requests/${id}`)).json()).toMatchObject({
       status: 'pending',
     });
+  });
+
+  test('the owner previews a change as the event is now, and nothing changes (D261)', async () => {
+    const idFor = async (browser: Browser) =>
+      idOf('user', ((await (await browser.request('/v1/me')).json()) as { id: string }).id);
+    const { permission } = await harness.storage.system.permissions.request(
+      {
+        ownerId: await idFor(owner),
+        holderId: await idFor(member),
+        capability: 'calendar.update',
+        terms: { inputs: { event_id: 'e1', delete: true } },
+        termsKey: crypto.randomUUID(),
+        purpose: 'Clear Tuesday',
+        requestedBy: null,
+        requestExpiresAt: new Date(Date.now() + 86_400_000),
+        askedUntil: null,
+      },
+      new Date(),
+    );
+    const calendar = (
+      (await (await owner.request('/v1/connections')).json()) as {
+        id: string;
+        connector_slug: string;
+      }[]
+    ).find((c) => c.connector_slug === 'google_calendar')!;
+    const response = await owner.json(
+      `/v1/requests/${permission.id}/preview?connection_id=${calendar.id}`,
+      {},
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      outcome: 'results',
+      count: 1,
+      sample: [{ id: 'e1', title: 'Dentist' }],
+      note: 'What this change would touch in your account, as it is now, shown only to you.',
+    });
+    expect(
+      await harness.storage.system.accessLog.page({ permissionId: permission.id, limit: 5 }),
+    ).toEqual([]);
   });
 });
 

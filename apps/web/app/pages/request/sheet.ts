@@ -4,8 +4,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../../api";
 import { isConnected, isRevoked, useInbox } from "../../App";
-import { DAY, day, firstName, knownZone, paramFacts, paramWindow, possessive, when, windowText } from "../../format";
-import { busyOnly, docWriteWords, isActionTool, isDocWrite, rangeOf, rangeWords, recipientsOf, WRITE_UNKNOWN } from "../../plain";
+import { DAY, day, firstName, knownZone, paramFacts, paramWindow, possessive, templateSlug, when, windowText } from "../../format";
+import { busyOnly, docWriteWords, isActionTool, isChange, isDocWrite, rangeOf, rangeWords, recipientsOf, WRITE_UNKNOWN } from "../../plain";
 import { navigate, paths } from "../../router";
 import type { RequestAsker } from "@embassys/contracts";
 import { useLoad, useReady, useSession } from "../../session";
@@ -160,6 +160,8 @@ export function useSheet(r: PermissionRequest) {
   const docSearch = docQuery(r.template_ref, r.params);
   // One exact change to a document, approved on its own: nothing to confirm again once approved.
   const docWrite = mutation && isDocWrite(r.template_ref);
+  // A change to an event or emails the owner has (D261): the preview reads them as they are now.
+  const changes = mutation && isChange(r.template_ref);
   const located = kind === "location";
   // The owner's choices on approval, from the capability (catalog `options`):
   // Google Calendar's calendar IDs and invitations, email attachment downloads.
@@ -182,7 +184,7 @@ export function useSheet(r: PermissionRequest) {
   const calendarList = calendars.split(/\n/).map((s) => s.trim()).filter(Boolean);
   // Never for a location or a device calendar: reading it asks the owner's device, and the read is the request.
   const asksDevice = isDeviceCalendar(accounts.find((c) => c.id === chosenAccount)?.connector_slug);
-  const previewKey = template && !mutation && !located && !asksDevice && chosenAccount ? [chosenAccount, ...(googleCalendar && guarded ? calendarList : [])].join("\n") : "";
+  const previewKey = template && (!mutation || changes) && !located && !asksDevice && chosenAccount ? [chosenAccount, ...(googleCalendar && guarded ? calendarList : [])].join("\n") : "";
   useEffect(() => {
     if (!previewKey) return;
     let current = true;
@@ -236,7 +238,8 @@ export function useSheet(r: PermissionRequest) {
         ...(canAttach ? { attachment_downloads: downloads } : {}),
         ...(guarded
           ? {
-              guardrails: { [guardKey]: !docWrite && (scopedAction || guard === "true") },
+              // One exact change, read on this page (a document's, or an event's or emails' D261): nothing to confirm again.
+              guardrails: { [guardKey]: !docWrite && !changes && (scopedAction || guard === "true") },
               bindings: {
                 // An account the option is not for (a device calendar) takes its
                 // `otherwise`, but the contract still asks for the binding.
@@ -262,6 +265,8 @@ export function useSheet(r: PermissionRequest) {
             : `Approved, but the ${kind === "email" ? "email could not be sent" : "event could not be added"}. ${firstName(person)}’s agent can try again.`
           : docWrite
             ? `Approved. ${possessive(firstName(person))} agent can now ${docWriteWords(r.template_ref)}.`
+            : changes
+            ? `Approved. ${possessive(firstName(person))} agent can now ${changeKind === "email" ? "make this change to your emails" : r.params.delete === true ? "delete this event" : "change this event"}.`
             : mutation
             ? "Approved. The agent can now send the action."
             : guard === "true"
@@ -309,7 +314,11 @@ export function useSheet(r: PermissionRequest) {
   // An event to add is said in its own zone, as its preview draws it.
   const rangeLabel = range ? rangeWords(range, mutation ? knownZone(r.params.timezone) : undefined) : "";
 
-  const real = loaded?.outcome === "results" ? fromRecords(kind, loaded.sample) : [];
+  const real = loaded?.outcome === "results" && !mutation ? fromRecords(kind, loaded.sample) : [];
+  // What a change would touch, from the chosen account as it is now (D261):
+  // events or emails, whatever layout the catalog gives the change itself.
+  const changeKind: Kind = templateSlug(r.template_ref) === "email.update" ? "email" : "event";
+  const targets = changes && loaded?.outcome === "results" ? fromRecords(changeKind, loaded.sample) : [];
   // Nothing matched: say so rather than inventing results.
   const nothing = loaded?.outcome === "none";
   const waiting = !!previewKey && loaded === undefined;
@@ -347,7 +356,7 @@ export function useSheet(r: PermissionRequest) {
   const pickedEnd = endAt();
   const lastsText = end === "once" ? "Just once" : pickedEnd ? day(pickedEnd) : "Pick a date";
   // Results: the review choice, when there is one to make.
-  const reviewed = guarded && !docWrite;
+  const reviewed = guarded && !docWrite && !changes;
   const choosable = reviewed && !(required || scopedAction);
   const hasPreview = !mutation && !located;
   const open = useOpen();
@@ -361,7 +370,7 @@ export function useSheet(r: PermissionRequest) {
       : "";
 
 
-  return { withPasskey, r, setup, me, changed, inbox, toast, submit, template, setTemplate, guarded, guardKey, required, mutation, operation, ofConnector, accounts, builtIn, device, inApp, missing, unavailable, was, account, setAccount, ticked, setTicked, fields, setFields, longest, latest, end, setEnd, endDay, setEndDay, endChoices, endAt, picked, setPicked, calendars, setCalendars, invites, setInvites, downloads, setDownloads, note, setNote, askedEnd, preview, setPreview, person, guard, several, chosenIds, chosenAccount, accountLabel, approveIds, chosenDevices, everyCalendar, busy, all, chosen, kind, tool, ownerExpires, scopedAction, range, to, search, docSearch, docWrite, located, option, calendarsOption, invitesOption, attachOption, takes, chooses, googleCalendar, asksInvites, canAttach, calendarList, asksDevice, previewKey, loaded, blocker, approve, decline, window_, byRole, otherFilters, asked, windowLabel, rangeLabel, real, nothing, waiting,  example, action, parts, extras, rows, notAsked, eventAction, firstParams, toggleAll, shown,  first, own, their, pickedEnd, lastsText, reviewed, choosable,  hasPreview, open, accountOptions, needs };
+  return { withPasskey, r, setup, me, changed, inbox, toast, submit, template, setTemplate, guarded, guardKey, required, mutation, operation, ofConnector, accounts, builtIn, device, inApp, missing, unavailable, was, account, setAccount, ticked, setTicked, fields, setFields, longest, latest, end, setEnd, endDay, setEndDay, endChoices, endAt, picked, setPicked, calendars, setCalendars, invites, setInvites, downloads, setDownloads, note, setNote, askedEnd, preview, setPreview, person, guard, several, chosenIds, chosenAccount, accountLabel, approveIds, chosenDevices, everyCalendar, busy, all, chosen, kind, tool, ownerExpires, scopedAction, range, to, search, docSearch, docWrite, located, option, calendarsOption, invitesOption, attachOption, takes, chooses, googleCalendar, asksInvites, canAttach, calendarList, asksDevice, previewKey, loaded, blocker, approve, decline, window_, byRole, otherFilters, asked, windowLabel, rangeLabel, real, nothing, waiting, changes, changeKind, targets,  example, action, parts, extras, rows, notAsked, eventAction, firstParams, toggleAll, shown,  first, own, their, pickedEnd, lastsText, reviewed, choosable,  hasPreview, open, accountOptions, needs };
 }
 
 export type Sheet = ReturnType<typeof useSheet>;

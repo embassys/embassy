@@ -24,6 +24,7 @@ export { kql, outlookMail, toEmailMessage } from './mail.ts';
 export {
   CALENDARS_READ_WRITE,
   MAIL_READ,
+  MAIL_READ_WRITE,
   MAIL_SEND,
   microsoftAuth,
   SCOPES,

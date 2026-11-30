@@ -39,6 +39,9 @@ export function skillText(
     .sort((a, b) => a.skill.order - b.skill.order);
   const reads = tools.filter((c) => c.effect === 'read');
   const writes = tools.filter((c) => c.effect === 'write');
+  // A send or an add whose approval covers later ones too, and a change approved exactly as given (D261).
+  const scoped = writes.filter((c) => c.approval.rule.match !== 'exact');
+  const exact = writes.filter((c) => c.approval.rule.match === 'exact');
   const files = hasFiles(registry);
 
   const does = [
@@ -79,11 +82,17 @@ export function skillText(
     )}. Name the other person in \`target\` by exact email address or username; ask the user when it is ambiguous. Add \`purpose\` in one plain sentence, and \`expires_at\` only when the user wants the access to end at a particular time.`,
     'Ask for no more than the user needs: the narrowest search, one recipient, the shortest range. Never widen a search or range to avoid asking, and never combine permissions.',
     'Each call either returns the result, or asks the person and returns `status: "waiting"` after about a minute. When it is waiting, tell the user who is being asked and end the turn. Call the same tool again with the same inputs on a user follow-up, or under an authorized schedule: it runs once approved and never asks twice. Do not loop on it.',
-    writes.length
+    scoped.length
       ? `${listed(
-          writes.map((c) => code(c.toolName)),
+          scoped.map((c) => code(c.toolName)),
           'and',
-        )} ${writes.length > 1 ? 'are' : 'is'} confirmed by the person message by message. The first one is sent or added when they approve; later ones return \`pending_review\` until they decide. Calling again with the same message or event never sends it twice.`
+        )} ${scoped.length > 1 ? 'are' : 'is'} confirmed by the person message by message. The first one is sent or added when they approve; later ones return \`pending_review\` until they decide. Calling again with the same message or event never sends it twice.`
+      : '',
+    exact.length
+      ? `${listed(
+          exact.map((c) => code(c.toolName)),
+          'and',
+        )} ${exact.length > 1 ? 'ask' : 'asks'} the person to approve each change exactly as given, and ${exact.length > 1 ? 'make' : 'makes'} it once they do. Use the ids a read returned; never guess one.`
       : '',
     'A declined, withdrawn or lapsed request is final for that ask. Only ask again if the user asks you to.',
     '`list_grants` shows the access you hold; `revoke_grant` ends it when the user is done.' +

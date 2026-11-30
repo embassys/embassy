@@ -38,8 +38,12 @@ export interface OAuth2Config<Settings> extends AuthTraits {
    * (`client_secret_post`, the default) or as HTTP Basic (`client_secret_basic`).
    */
   clientAuth?: 'post' | 'basic';
-  /** The scopes to ask for these kinds of data. */
-  scopes(kinds: KindId[]): string[];
+  /**
+   * The scopes to ask for these kinds of data; with the settings when the
+   * consent page is made, so a setting can add a scope (Google's Gmail
+   * changes, D261). Without them, the scopes every server asks for.
+   */
+  scopes(kinds: KindId[], settings?: Settings): string[];
   /**
    * What separates scopes in the consent page's `scope` and the token
    * response's: a space, as OAuth says (the default), or the comma Todoist takes.
@@ -148,7 +152,7 @@ export function oauth2Auth<Settings>(config: OAuth2Config<Settings>): OAuthConne
         client_id: config.client(settings).id,
         redirect_uri: redirectUri,
         response_type: 'code',
-        scope: config.scopes(kinds).join(config.scopeSeparator ?? ' '),
+        scope: config.scopes(kinds, settings).join(config.scopeSeparator ?? ' '),
         state,
         code_challenge: codeChallenge,
         code_challenge_method: 'S256',

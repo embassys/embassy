@@ -15,7 +15,7 @@ export const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
 
 /** Reading events (`read_calendar`): events only, not calendar settings or sharing. */
 export const CALENDAR_READ = 'https://www.googleapis.com/auth/calendar.events.readonly';
-/** Adding events (`write_calendar`), only on calendars the owner owns. */
+/** Adding, changing and deleting events (`write_calendar`, `update_calendar`), only on calendars the owner owns. */
 export const CALENDAR_EVENTS = 'https://www.googleapis.com/auth/calendar.events.owned';
 /**
  * Listing the owner's calendars, so a read covers every one of them (D242):
@@ -26,6 +26,13 @@ export const CALENDAR_LIST = 'https://www.googleapis.com/auth/calendar.calendarl
 export const GMAIL_READ = 'https://www.googleapis.com/auth/gmail.readonly';
 /** Sending mail (`send_email`). Sensitive, not restricted. */
 export const GMAIL_SEND = 'https://www.googleapis.com/auth/gmail.send';
+/**
+ * Archiving, deleting to the trash and labelling mail (`update_email`,
+ * D261), asked for only while the settings' `gmailChanges` is on. Restricted,
+ * like reading, and verified by Google on its own; it never deletes a message
+ * for good.
+ */
+export const GMAIL_MODIFY = 'https://www.googleapis.com/auth/gmail.modify';
 /** Reading and writing documents (`read_doc`, `write_doc`). */
 export const DOCS = 'https://www.googleapis.com/auth/documents';
 /** Finding documents: a Drive search, read-only. Restricted, like Gmail. */
@@ -46,6 +53,7 @@ const KIND_SCOPES: Record<GoogleKind, string[]> = {
  * Embassys asked for the narrower ones.
  */
 const COVERED_BY: Record<string, string[]> = {
+  [GMAIL_READ]: [GMAIL_MODIFY, 'https://mail.google.com/'],
   [CALENDAR_READ]: [
     'https://www.googleapis.com/auth/calendar.readonly',
     'https://www.googleapis.com/auth/calendar.events',
@@ -59,12 +67,16 @@ const KIND_NAMES: Record<GoogleKind, string> = {
   document: 'Google Docs',
 };
 
-/** What a connection asks for: sign-in identity plus the scopes of each kind of data. */
-export function scopesFor(kinds: readonly KindId[]): string[] {
+/**
+ * What a connection asks for: sign-in identity plus the scopes of each kind
+ * of data, and Gmail's changes when the settings turn them on (D261).
+ */
+export function scopesFor(kinds: readonly KindId[], settings?: GoogleSettings): string[] {
   return [
     'openid',
     'email',
     ...kinds.flatMap((kind) => (kind in KIND_SCOPES ? KIND_SCOPES[kind as GoogleKind] : [])),
+    ...(kinds.includes('email') && settings?.gmailChanges === true ? [GMAIL_MODIFY] : []),
   ];
 }
 

@@ -74,6 +74,18 @@ export function pageQuery(cursor: string | undefined): Record<string, string> {
   throw new ConnectorError('invalid_input', 'cursor_invalid');
 }
 
+/**
+ * Whether a failed answer says an ID names nothing: Graph answers an ID
+ * that is not one of its own 400 `ErrorInvalidIdMalformed`, not 404.
+ */
+export function malformedId(error: unknown): boolean {
+  return (
+    error instanceof ConnectorError &&
+    /^400\b/.test(error.detail ?? '') &&
+    /ErrorInvalidIdMalformed/.test(error.detail ?? '')
+  );
+}
+
 /** Whether `id` can be a segment of a Graph URL: `encodeURIComponent` leaves `.` and `..`. */
 export function segmentId(id: string): boolean {
   return id !== '' && id !== '.' && id !== '..' && !id.includes('/');

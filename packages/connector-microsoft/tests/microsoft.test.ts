@@ -91,7 +91,7 @@ describe('connecting', () => {
       'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
     );
     expect(url.searchParams.get('scope')).toBe(
-      'openid email offline_access User.Read Calendars.ReadWrite Mail.Read Mail.Send',
+      'openid email offline_access User.Read Calendars.ReadWrite Mail.Read Mail.Send Mail.ReadWrite',
     );
     expect(url.searchParams.get('prompt')).toBe('select_account');
     expect(url.searchParams.get('code_challenge_method')).toBe('S256');

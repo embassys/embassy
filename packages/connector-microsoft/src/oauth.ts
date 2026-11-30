@@ -10,12 +10,14 @@ import type { MicrosoftSettings } from './settings.ts';
 
 export const LOGIN = 'https://login.microsoftonline.com';
 
-/** Reading and adding events (`read_calendar`, `write_calendar`). */
+/** Reading, adding, changing and deleting events (`read_calendar`, `write_calendar`, `update_calendar`). */
 export const CALENDARS_READ_WRITE = 'Calendars.ReadWrite';
 /** Reading mail (`read_email`). */
 export const MAIL_READ = 'Mail.Read';
 /** Sending mail (`send_email`). */
 export const MAIL_SEND = 'Mail.Send';
+/** Archiving, deleting to Deleted Items, categorizing and marking mail (`update_email`, D261). */
+export const MAIL_READ_WRITE = 'Mail.ReadWrite';
 /** Naming the account (`/me`). */
 export const USER_READ = 'User.Read';
 
@@ -24,12 +26,12 @@ type MicrosoftKind = 'calendar' | 'email';
 /** Each kind of data's Graph permissions, the first being the one reading needs. */
 const KIND_SCOPES: Record<MicrosoftKind, string[]> = {
   calendar: [CALENDARS_READ_WRITE],
-  email: [MAIL_READ, MAIL_SEND],
+  email: [MAIL_READ, MAIL_SEND, MAIL_READ_WRITE],
 };
 /** Permissions that also read the kind, should an organization's admin grant those instead. */
 const READS: Record<MicrosoftKind, string[]> = {
   calendar: ['Calendars.Read', CALENDARS_READ_WRITE],
-  email: [MAIL_READ, 'Mail.ReadWrite'],
+  email: [MAIL_READ, MAIL_READ_WRITE],
 };
 const KIND_NAMES: Record<MicrosoftKind, string> = {
   calendar: 'Outlook calendar',

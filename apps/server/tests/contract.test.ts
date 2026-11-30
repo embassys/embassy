@@ -1927,6 +1927,9 @@ const CASES: Record<string, () => Promise<void>> = {
       'calendar.write': [outlookCalendar],
       'email.query': ['microsoft_outlook'],
       'email.send_to': ['microsoft_outlook'],
+      // Changing and deleting events and changing email, which Envoy has not got (D261).
+      'calendar.update': ['google_calendar', outlookCalendar],
+      'email.update': ['google_gmail', 'microsoft_outlook'],
       // Todoist's, which Envoy has not got (D189).
       'tasks.read': ['todoist'],
       'tasks.create': ['todoist'],
@@ -1943,6 +1946,29 @@ const CASES: Record<string, () => Promise<void>> = {
       ],
       capabilities: [
         ...catalogJson.capabilities,
+        // Drawn by the apps' generic layout; the web app draws the change itself (D261).
+        expect.objectContaining({
+          id: 'calendar.update',
+          effect: 'mutation',
+          connectors: ['google_calendar', outlookCalendar],
+          mcp: { tool: 'update_calendar' },
+          renderer: 'generic',
+          // Google tells the guests as the owner chooses, in Envoy's words for adding an event.
+          options: [
+            expect.objectContaining({
+              name: 'send_updates',
+              label: 'Invitations',
+              connectors: ['google_calendar'],
+            }),
+          ],
+        }),
+        expect.objectContaining({
+          id: 'email.update',
+          effect: 'mutation',
+          connectors: ['google_gmail', 'microsoft_outlook'],
+          mcp: { tool: 'update_email' },
+          renderer: 'generic',
+        }),
         expect.objectContaining({ id: 'tasks.list', effect: 'read', connectors: ['todoist'] }),
         expect.objectContaining({
           id: 'tasks.create',
@@ -1962,6 +1988,8 @@ const CASES: Record<string, () => Promise<void>> = {
       ],
       contracts: {
         ...catalogJson.contracts,
+        'calendar.update': 'calendar.update',
+        'email.update': 'email.update',
         'tasks.read': 'tasks.list',
         'tasks.create': 'tasks.create',
         'tasks.update': 'tasks.update',
@@ -2012,10 +2040,11 @@ const CASES: Record<string, () => Promise<void>> = {
     expect(Object.fromEntries(list.map((c) => [c.slug, c.templates.map((t) => t.ref)]))).toEqual({
       envoy_calendar: ['calendar.read@1', 'calendar.write@1'],
       envoy_location: ['location.read@1'],
-      google_calendar: ['calendar.read@1', 'calendar.write@1'],
+      google_calendar: ['calendar.read@1', 'calendar.update@1', 'calendar.write@1'],
+      // Gmail's changes need their own setting (D261); Outlook's do not.
       google_gmail: ['email.query@1', 'email.send_to@1'],
-      microsoft_outlook: ['email.query@1', 'email.send_to@1'],
-      microsoft_outlook_calendar: ['calendar.read@1', 'calendar.write@1'],
+      microsoft_outlook: ['email.query@1', 'email.send_to@1', 'email.update@1'],
+      microsoft_outlook_calendar: ['calendar.read@1', 'calendar.update@1', 'calendar.write@1'],
       todoist: ['tasks.create@1', 'tasks.read@1', 'tasks.update@1'],
       google_docs: [
         'docs.append@1',

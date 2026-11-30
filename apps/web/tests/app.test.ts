@@ -417,6 +417,9 @@ async function serve(route: Route, asked: string[], session: { signedOut: boolea
       });
     if (url.pathname === '/v1/connections/key')
       return route.fulfill({ json: { id: 'conn-7', label: 'Cloudflare token 7' } });
+    // A request's preview: the test's own answer for it, when it has one (D261).
+    if (url.pathname.endsWith('/preview') && API[url.pathname] !== undefined)
+      return route.fulfill({ json: API[url.pathname] });
     // A question decided: the test's own answer for it (D259).
     if (url.pathname.startsWith('/v1/questions/') && API[url.pathname] !== undefined)
       return route.fulfill({ json: API[url.pathname] });
@@ -2548,6 +2551,112 @@ describe('Custom connectors from Home and Add a connector (D222, D232)', () => {
       expect(app.errors).toEqual([]);
     } finally {
       delete setup.developers;
+      await app.close();
+    }
+  });
+});
+
+describe('approving a change to an event (D261)', () => {
+  const kai = people.kai;
+  const me = { ...ME, target: 'user:u1' };
+  const start = new Date(Date.now() + 3 * 86_400_000);
+  start.setUTCHours(10, 0, 0, 0);
+  const request = {
+    id: 'r-change',
+    status: 'pending',
+    purpose: 'The dentist moved',
+    params: { event_id: 'e1', delete: true },
+    scope: null,
+    search: null,
+    extends: null,
+    template_ref: 'calendar.update@1',
+    template_name: 'Change or delete calendar events',
+    connector_slug: 'google_calendar',
+    connector_display_name: 'Google Calendar',
+    requested_validity_days: 30,
+    requested_expires_at: null,
+    requested_data_window: null,
+    owner_chooses_expiry: true,
+    requester: { id: 'p-kai', handle: kai.handle, display_name: kai.name, avatar_url: null },
+    owner: me,
+    expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+    decided_at: null,
+    decision_note: null,
+    grant_id: null,
+    created_at: new Date().toISOString(),
+  };
+  const calendar = {
+    id: 'c-cal',
+    connector_slug: 'google_calendar',
+    connector_display_name: 'Google Calendar',
+    external_account_label: people.olive.email,
+    backend: 'composio.sessions',
+    status: 'connected',
+    granted_scopes: [],
+    expires_at: null,
+    created_at: '2026-10-01T00:00:00Z',
+  };
+  const written = TEMPLATES.find((t) => t.ref === 'calendar.write@1')!;
+  const template = {
+    ...written,
+    ref: 'calendar.update@1',
+    slug: 'calendar.update',
+    name: 'Change or delete calendar events',
+    tool: 'update_calendar',
+    operation: 'calendar.update',
+    returned_fields: ['status', 'event_id', 'event'],
+  };
+  const preview = `/v1/requests/${request.id}/preview`;
+
+  test('shows the event as it is now, and approving asks for nothing more', async () => {
+    const setup = API['/app/api/setup'] as Record<string, unknown>;
+    setup.definitions = CATALOG;
+    API['/v1/requests'] = [request];
+    API['/v1/connections'] = [calendar];
+    API['/v1/templates/calendar.update%401'] = template;
+    API[preview] = {
+      outcome: 'results',
+      count: 1,
+      sample: [
+        {
+          id: 'e1',
+          title: 'Dentist',
+          time: {
+            kind: 'timed',
+            start: start.toISOString(),
+            end: new Date(start.getTime() + 3_600_000).toISOString(),
+            timezone: 'UTC',
+          },
+          status: 'confirmed',
+          location: 'High Street',
+        },
+      ],
+      note: 'What this change would touch in your account, as it is now, shown only to you.',
+    };
+    const app = await open(`/app/requests/${request.id}`, 'light');
+    try {
+      const change = app.page.locator('[data-change-action]');
+      await change.getByText('Delete this event').waitFor({ timeout: 10_000 });
+      await change.getByText('Dentist').waitFor();
+      await change.getByText('High Street').waitFor();
+      expect(await change.innerText()).toContain('This event in your account as it is now');
+      // The owner read the exact change: no second confirmation to switch.
+      expect(await app.page.getByRole('switch', { name: 'Confirm each one' }).count()).toBe(0);
+      posted.length = 0;
+      await app.page
+        .getByRole('form', { name: 'Approve this request' })
+        .getByRole('button', { name: 'Approve', exact: true })
+        .click();
+      await expect
+        .poll(() => posted.find((p) => p.path === `/v1/requests/${request.id}/approve`)?.body)
+        .toMatchObject({ guardrails: { before_mutation: false }, connection_ids: [calendar.id] });
+      expect(app.errors).toEqual([]);
+    } finally {
+      delete setup.definitions;
+      delete API['/v1/requests'];
+      delete API['/v1/connections'];
+      delete API['/v1/templates/calendar.update%401'];
+      delete API[preview];
       await app.close();
     }
   });
