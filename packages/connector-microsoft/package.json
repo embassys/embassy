@@ -1,6 +1,6 @@
 {
   "name": "@embassys/connector-microsoft",
-  "version": "0.55.0",
+  "version": "0.55.1",
   "description": "Outlook mail and calendar over Microsoft Graph with the tenant's own Microsoft Entra app.",
   "license": "Apache-2.0",
   "repository": {

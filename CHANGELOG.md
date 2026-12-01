@@ -2,6 +2,10 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.55.1 (2026-12-01)
+
+- Development and build dependencies: `vite-plus` 1.5.1 (and `vite` as `@voidzero-dev/vite-plus-core` 1.5.1), so the packages that name `vite-plus` as a peer (`@embassys/connector-sdk`, `@embassys/storage`, `@embassys/web`) ask for 1.5.1; `cross-spawn` 7.1.0 in the workspace (#85). No change to how the server behaves.
+
 ## 0.55.0 (2026-11-30)
 
 - Each tool on each of a person's own accounts (`Read emails`, `Send email`, `See busy times`, `Read event details`, `Create events`, `Change or delete events`…) is Allowed, Ask each time or Blocked, for all their agents on the connector's page or for one agent on its page (D263). Reads are Allowed and writes Ask each time unless the person changes them, for existing accounts too: an own agent's send or new event now waits for one confirmation, which names the tool and account and says what it does (Don't send, Send email).
