@@ -4,7 +4,7 @@
 # @types/node) the same as the root catalog's.
 
 overrides:
-  vite@*: 'npm:@voidzero-dev/vite-plus-core@1.3.0'
+  vite@*: 'npm:@voidzero-dev/vite-plus-core@1.5.1'
 
 peerDependencyRules:
   allowAny:

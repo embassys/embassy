@@ -8,7 +8,7 @@ import { QueryClient, keepPreviousData, queryOptions, useQuery, useQueryClient, 
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { WebAuthnError, browserSupportsWebAuthnAutofill, startAuthentication, startRegistration } from "@simplewebauthn/browser";
 import { encode } from "uqr";
-//#region \0rolldown/runtime.js
+// \0rolldown/runtime.js
 var __defProp = Object.defineProperty;
 var __esmMin = (fn, res, err) => () => {
 	if (err) throw err[0];
@@ -27,21 +27,18 @@ var __exportAll = (all, no_symbols) => {
 	if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return target;
 };
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+react-start-server@1.167.51_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-start-server/dist/esm/StartServer.js
+// ../../node_modules/.pnpm/@tanstack+react-start-server@1.167.51_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-start-server/dist/esm/StartServer.js
 function StartServer(props) {
 	return /* @__PURE__ */ jsx(RouterProvider, { router: props.router });
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+react-start-server@1.167.51_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-start-server/dist/esm/defaultStreamHandler.js
+// ../../node_modules/.pnpm/@tanstack+react-start-server@1.167.51_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-start-server/dist/esm/defaultStreamHandler.js
 var defaultStreamHandler = defineHandlerCallback(({ request, router, responseHeaders }) => renderRouterToStream({
 	request,
 	router,
 	responseHeaders,
 	children: /* @__PURE__ */ jsx(StartServer, { router })
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/cookie-es@3.1.1/node_modules/cookie-es/dist/index.mjs
+// ../../node_modules/.pnpm/cookie-es@3.1.1/node_modules/cookie-es/dist/index.mjs
 function parseSetCookie(str, options) {
 	const len = str.length;
 	let _endIdx = len;
@@ -193,8 +190,7 @@ var init_dist$1 = __esmMin((() => {
 	maxAgeRegExp = /^-?\d+$/;
 	_nullProto = /* @__PURE__ */ Object.getPrototypeOf({});
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/headers.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/headers.js
 init_dist$1();
 function getSetCookieValues(headers) {
 	const headersWithSetCookie = headers;
@@ -202,34 +198,29 @@ function getSetCookieValues(headers) {
 	const value = headers.get("set-cookie");
 	return value ? splitSetCookieString(value) : [];
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/not-found.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/not-found.js
 /** Determine if a value is a TanStack Router not-found error. */
 function isNotFound(obj) {
 	return obj?.isNotFound === true;
 }
 var init_not_found = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/root.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/root.js
 var rootRouteId;
 var init_root$1 = __esmMin((() => {
 	rootRouteId = "__root__";
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/redirect.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/redirect.js
 /** Check whether a value is a TanStack Router redirect Response. */
 function isRedirect(obj) {
 	return obj instanceof Response && !!obj.options;
 }
 var init_redirect = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-match-id.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-match-id.js
 function dehydrateSsrMatchId(id) {
 	return id.replaceAll("/", "#");
 }
 var init_ssr_match_id = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/sieve-cache.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/sieve-cache.js
 /**
 * A fixed-capacity cache using the SIEVE eviction algorithm
 * (https://cachemon.github.io/SIEVE-website/).
@@ -285,14 +276,12 @@ function createSieveCache(max) {
 	};
 }
 var init_sieve_cache = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/invariant.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/invariant.js
 function invariant() {
 	throw new Error("Invariant failed");
 }
 var init_invariant = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+history@1.162.5/node_modules/@tanstack/history/dist/esm/index.js
+// ../../node_modules/.pnpm/@tanstack+history@1.162.5/node_modules/@tanstack/history/dist/esm/index.js
 function normalizeProtocolRelative(url) {
 	const match = protocolRelativePrefix.exec(url);
 	return match ? "/" + url.slice(match[0].length) : url;
@@ -368,16 +357,14 @@ var init_esm$4 = __esmMin((() => {
 		}
 	};
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/load-client.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/load-client.js
 /** Return the structural lane through the first terminal render boundary. */
 function _getRenderedMatches(matches) {
 	const end = matches.findIndex((match) => match.status !== "success" || match._notFound) + 1;
 	return end && end < matches.length ? matches.slice(0, end) : matches;
 }
 var init_load_client = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/await-signal.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/await-signal.js
 function observeLate(callback, value) {
 	if (!callback) return;
 	try {
@@ -413,8 +400,7 @@ function waitForReason(value, signal, onLate, onLateError) {
 	});
 }
 var init_await_signal = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/utils.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/utils.js
 function isPromise(value) {
 	return Boolean(value && typeof value === "object" && typeof value.then === "function");
 }
@@ -493,8 +479,7 @@ var init_utils = __esmMin((() => {
 	PATH_UNSAFE_RE = /[\x00-\x1f\x7f"<>`{}]/g;
 	protocolRelativePrefixRegex = /^[\x00-\x20]*[\\/][\t\n\r]*[\\/]/;
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/manifest.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/manifest.js
 function getAssetCrossOrigin(assetCrossOrigin, kind) {
 	if (!assetCrossOrigin) return;
 	if (typeof assetCrossOrigin === "string") return assetCrossOrigin;
@@ -543,8 +528,7 @@ function createInlineCssPlaceholderAsset() {
 	return { attrs: { suppressHydrationWarning: true } };
 }
 var init_manifest = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/transformer.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/transformer.js
 /**
 * Create a strongly-typed serialization adapter for SSR hydration.
 * Use to register custom types with the router serializer.
@@ -553,8 +537,7 @@ function createSerializationAdapter(opts) {
 	return opts;
 }
 var init_transformer = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/seroval@1.6.11/node_modules/seroval/dist/index.js
+// ../../node_modules/.pnpm/seroval@1.6.11/node_modules/seroval/dist/index.js
 function createSerovalNode(t, i, s, c, m, p, e, a, f, b, o, l) {
 	return {
 		t,
@@ -3300,8 +3283,7 @@ var init_dist = __esmMin((() => {
 		}
 	};
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/makeSerovalPlugin.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/makeSerovalPlugin.js
 /** Create a Seroval plugin for client/server symmetric (de)serialization. */
 /* @__NO_SIDE_EFFECTS__ */
 function makeSerovalPlugin(serializationAdapter) {
@@ -3328,8 +3310,7 @@ function makeSerovalPlugin(serializationAdapter) {
 var init_makeSerovalPlugin = __esmMin((() => {
 	init_dist();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/RawStream.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/RawStream.js
 var RawStream;
 var init_RawStream = __esmMin((() => {
 	RawStream = class {
@@ -3339,8 +3320,7 @@ var init_RawStream = __esmMin((() => {
 		}
 	};
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/index.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/index.js
 var init_esm$3 = __esmMin((() => {
 	init_utils();
 	init_invariant();
@@ -3351,8 +3331,7 @@ var init_esm$3 = __esmMin((() => {
 	init_manifest();
 	init_transformer();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/internal-request-response.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/internal-request-response.js
 init_esm$3();
 init_dist$1();
 var GLOBAL_EVENT_STORAGE_KEY = Symbol.for("tanstack-start:event-storage");
@@ -3807,11 +3786,9 @@ function getSerializedResponseState() {
 		statusText: getHelperStatusText(state, status)
 	};
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/constants.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/constants.js
 var HEADERS = { TSS_SHELL: "X-TSS_SHELL" };
-//#endregion
-//#region \0tanstack-start-manifest:v
+// \0tanstack-start-manifest:v
 var _tanstack_start_manifest_v_exports = /* @__PURE__ */ __exportAll({ tsrStartManifest: () => tsrStartManifest });
 var tsrStartManifest;
 var init__tanstack_start_manifest_v = __esmMin((() => {
@@ -3836,38 +3813,38 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/servers/return"
 			],
 			preloads: [
-				"/assets/app/js/index-DFfImSF_.js",
+				"/assets/app/js/index-DDuSTY_d.js",
 				"/assets/app/js/jsx-runtime-DyZJNswf.js",
-				"/assets/app/js/useSelector-LDjDhh_w.js",
-				"/assets/app/js/router-VxH1h2VP.js",
-				"/assets/app/js/useMatch-nDmYwdIY.js",
+				"/assets/app/js/useSelector-Dp8dqls9.js",
+				"/assets/app/js/router-D1WHXIr-.js",
+				"/assets/app/js/useMatch-BLpMqgWk.js",
+				"/assets/app/js/App-Y8qc0Q4S.js",
 				"/assets/app/js/bits-TJlA35jp.js",
-				"/assets/app/js/App-B-MlxKWa.js",
-				"/assets/app/js/SeaPage-DdGLBepm.js",
-				"/assets/app/js/session-BMY911YY.js",
+				"/assets/app/js/session-MYZePhi0.js",
 				"/assets/app/js/catalog-C5jKjVhE.js",
 				"/assets/app/js/browser-storage-Cvw_UYhq.js",
-				"/assets/app/js/Account-DrdCx1lD.js",
-				"/assets/app/js/signin-Q6FYvRx_.js",
+				"/assets/app/js/SeaPage-CZz593kg.js",
+				"/assets/app/js/Account-CwZkuG84.js",
+				"/assets/app/js/signin-MmJpSdX6.js",
 				"/assets/app/js/queryOptions-Dfvzj6n2.js",
-				"/assets/app/js/keys-ReY1iyxx.js",
+				"/assets/app/js/keys-F3cAASNh.js",
 				"/assets/app/js/esm-DOcbvtBj.js",
-				"/assets/app/js/session-CH2i741u.js",
+				"/assets/app/js/session-DXbk6IbP.js",
 				"/assets/app/js/format-B3tpqWqh.js",
-				"/assets/app/js/plain-BmMHDNpZ.js",
+				"/assets/app/js/plain-goBfqptO.js",
 				"/assets/app/js/types-cDIqxDMH.js",
-				"/assets/app/js/queries-BrhV8Zi8.js",
-				"/assets/app/js/entities-OCYUjZyW.js",
+				"/assets/app/js/queries-D1WBdK3M.js",
+				"/assets/app/js/entities-DSRg6yCl.js",
 				"/assets/app/js/title-CcwLwIGD.js",
-				"/assets/app/js/searchWindow-30w9fpMa.js",
-				"/assets/app/js/model-6SQesFwu.js",
-				"/assets/app/js/preview-JMC12zbB.js",
-				"/assets/app/js/lists-DyfrlHG1.js"
+				"/assets/app/js/searchWindow-CplAbEdd.js",
+				"/assets/app/js/model-CWFXPSmc.js",
+				"/assets/app/js/preview-DI_YJzzW.js",
+				"/assets/app/js/lists-BAEs99BV.js"
 			],
 			scripts: [{ attrs: {
 				type: "module",
 				async: !0,
-				src: "/assets/app/js/index-DFfImSF_.js"
+				src: "/assets/app/js/index-DDuSTY_d.js"
 			} }]
 		},
 		"/$": {
@@ -3909,52 +3886,52 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/connections/assistants/$id/",
 				"/_workspace/developers/connectors/$id/"
 			],
-			preloads: ["/assets/app/js/_workspace-DJRsvt_V.js"]
+			preloads: ["/assets/app/js/_workspace-DiZmjCOX.js"]
 		},
 		"/consent": {
 			filePath: "/start/routes/consent.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/consent-D2-QP1YX.js"]
+			preloads: ["/assets/app/js/consent-BXINM8gY.js"]
 		},
 		"/guest": {
 			filePath: "/start/routes/guest.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/guest-CVvie4pO.js"]
+			preloads: ["/assets/app/js/guest-CJ-3uYEw.js"]
 		},
 		"/login": {
 			filePath: "/start/routes/login.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/login-wuR4mOJQ.js"]
+			preloads: ["/assets/app/js/login-BZvfOMwx.js"]
 		},
 		"/recover": {
 			filePath: "/start/routes/recover.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/recover-DOvwWRyv.js"]
+			preloads: ["/assets/app/js/recover-BKs9Vs-A.js"]
 		},
 		"/reset-password": {
 			filePath: "/start/routes/reset-password.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/reset-password-Ct-KSmc5.js"]
+			preloads: ["/assets/app/js/reset-password-B7pLa_zG.js"]
 		},
 		"/setup": {
 			filePath: "/start/routes/setup.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/setup-qZvE13Ap.js"]
+			preloads: ["/assets/app/js/setup-CKMEaFV-.js"]
 		},
 		"/share": {
 			filePath: "/start/routes/share.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/share-CwXwt-Y4.js", "/assets/app/js/Records-7VXt1xq5.js"]
+			preloads: ["/assets/app/js/share-C24vhj2s.js", "/assets/app/js/Records-Cr5RkBTL.js"]
 		},
 		"/_workspace/account": {
 			filePath: "/start/routes/_workspace/account.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/account-CEUnYOHr.js"]
+			preloads: ["/assets/app/js/account-mYYO9vi9.js"]
 		},
 		"/_workspace/activity": {
 			filePath: "/start/routes/_workspace/activity.tsx",
 			children: ["/_workspace/activity/$id", "/_workspace/activity/"],
-			preloads: ["/assets/app/js/activity-VKpEGqt4.js"]
+			preloads: ["/assets/app/js/activity-BlLEz-cf.js"]
 		},
 		"/_workspace/admin": {
 			filePath: "/start/routes/_workspace/admin.tsx",
@@ -3968,293 +3945,292 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/admin/sign-in",
 				"/_workspace/admin/"
 			],
-			preloads: ["/assets/app/js/admin-P92jpql6.js"]
+			preloads: ["/assets/app/js/admin-DfUg3VMr.js"]
 		},
 		"/_workspace/agents": {
 			filePath: "/start/routes/_workspace/agents.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/agents-DBWwg-FZ.js"]
+			preloads: ["/assets/app/js/agents-D5IKysGq.js"]
 		},
 		"/_workspace/home": {
 			filePath: "/start/routes/_workspace/home.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/home-yHDpUPip.js",
-				"/assets/app/js/Home-DyTct7S5.js",
-				"/assets/app/js/Person-DkqzUKv9.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CzEy5jJK.js",
-				"/assets/app/js/PermLayout-lXJkxxn1.js",
-				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-BFF9oYVY.js",
-				"/assets/app/js/accounts-DvqSxpfN.js"
+				"/assets/app/js/home-C0W3WIiB.js",
+				"/assets/app/js/Home-RVTUmrEF.js",
+				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/dialogs-DZgGC80m.js",
+				"/assets/app/js/SentRequest-D4hoghSw.js",
+				"/assets/app/js/PermLayout-Bya_Bf12.js",
+				"/assets/app/js/Records-Cr5RkBTL.js",
+				"/assets/app/js/rows-Dga6Qrpv.js",
+				"/assets/app/js/accounts-QhDYIpFA.js"
 			]
 		},
 		"/_workspace/people": {
 			filePath: "/start/routes/_workspace/people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/people-CvDJ58bh.js"]
+			preloads: ["/assets/app/js/people-CAnnFuXM.js"]
 		},
 		"/_workspace/privacy": {
 			filePath: "/start/routes/_workspace/privacy.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/privacy-CiO_Vtkl.js"]
+			preloads: ["/assets/app/js/privacy-CzHz8JKh.js"]
 		},
 		"/_workspace/terms": {
 			filePath: "/start/routes/_workspace/terms.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/terms-DmFDgVPf.js"]
+			preloads: ["/assets/app/js/terms-BtVKiovI.js"]
 		},
 		"/connections/callback": {
 			filePath: "/start/routes/connections.callback.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.callback-CUHdL7uJ.js", "/assets/app/js/accounts-DvqSxpfN.js"]
+			preloads: ["/assets/app/js/connections.callback-BTu594Wf.js", "/assets/app/js/accounts-QhDYIpFA.js"]
 		},
 		"/invite/$token": {
 			filePath: "/start/routes/invite.$token.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/invite._token-DeHNIJDk.js", "/assets/app/js/invite._token-DjgZAzdl.js"]
+			preloads: ["/assets/app/js/invite._token-Bta3yp7D.js", "/assets/app/js/invite._token-MNXdRJOw.js"]
 		},
 		"/servers/add": {
 			filePath: "/start/routes/servers.add.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/servers.add-C4KPqoYD.js"]
+			preloads: ["/assets/app/js/servers.add-CJcmA0no.js"]
 		},
 		"/servers/connect": {
 			filePath: "/start/routes/servers.connect.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/servers.connect-BphrnSzY.js"]
+			preloads: ["/assets/app/js/servers.connect-BfJOA35e.js"]
 		},
 		"/servers/return": {
 			filePath: "/start/routes/servers.return.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/servers.return-B6xyl-o4.js"]
+			preloads: ["/assets/app/js/servers.return-CMJVSq4g.js"]
 		},
 		"/_workspace/activity/$id": {
 			filePath: "/start/routes/_workspace/activity.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity._id-DdNmbRfg.js"]
+			preloads: ["/assets/app/js/activity._id-Lxn5B6fK.js"]
 		},
 		"/_workspace/admin/$connector": {
 			filePath: "/start/routes/_workspace/admin.$connector.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._connector-BgD4Pnmr.js"]
+			preloads: ["/assets/app/js/admin._connector-CtpJZGwZ.js"]
 		},
 		"/_workspace/admin/access": {
 			filePath: "/start/routes/_workspace/admin.access.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.access-DWJfGz1R.js"]
+			preloads: ["/assets/app/js/admin.access-mghAAOMK.js"]
 		},
 		"/_workspace/admin/email": {
 			filePath: "/start/routes/_workspace/admin.email.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.email-C754AI6Y.js"]
+			preloads: ["/assets/app/js/admin.email-BPXrt1eW.js"]
 		},
 		"/_workspace/admin/people": {
 			filePath: "/start/routes/_workspace/admin.people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.people-BFsQ0lcN.js"]
+			preloads: ["/assets/app/js/admin.people-BS6mEb-z.js"]
 		},
 		"/_workspace/admin/server": {
 			filePath: "/start/routes/_workspace/admin.[server].tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._server_-CzEeB_PZ.js"]
+			preloads: ["/assets/app/js/admin._server_-BRKAMCnF.js"]
 		},
 		"/_workspace/admin/services": {
 			filePath: "/start/routes/_workspace/admin.services.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.services-C_pNxV59.js"]
+			preloads: ["/assets/app/js/admin.services-CTjnyX20.js"]
 		},
 		"/_workspace/admin/sign-in": {
 			filePath: "/start/routes/_workspace/admin.sign-in.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.sign-in-BWcpTu2I.js"]
+			preloads: ["/assets/app/js/admin.sign-in-DV0R3Hmg.js"]
 		},
 		"/_workspace/developers/new": {
 			filePath: "/start/routes/_workspace/developers.new.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.new-CpL_VDTR.js", "/assets/app/js/developers-B68BH_pt.js"]
+			preloads: ["/assets/app/js/developers.new-AQBd-ldm.js", "/assets/app/js/developers-DfQVjo9-.js"]
 		},
 		"/_workspace/questions/$id": {
 			filePath: "/start/routes/_workspace/questions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/questions._id-CBP33lSQ.js",
-				"/assets/app/js/Home-DyTct7S5.js",
-				"/assets/app/js/Person-DkqzUKv9.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CzEy5jJK.js",
-				"/assets/app/js/PermLayout-lXJkxxn1.js",
-				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-BFF9oYVY.js",
-				"/assets/app/js/accounts-DvqSxpfN.js"
+				"/assets/app/js/questions._id-DySTlqRK.js",
+				"/assets/app/js/Home-RVTUmrEF.js",
+				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/dialogs-DZgGC80m.js",
+				"/assets/app/js/SentRequest-D4hoghSw.js",
+				"/assets/app/js/PermLayout-Bya_Bf12.js",
+				"/assets/app/js/Records-Cr5RkBTL.js",
+				"/assets/app/js/rows-Dga6Qrpv.js",
+				"/assets/app/js/accounts-QhDYIpFA.js"
 			]
 		},
 		"/_workspace/requests/$id": {
 			filePath: "/start/routes/_workspace/requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/requests._id-CJkuVA1g.js",
-				"/assets/app/js/Home-DyTct7S5.js",
-				"/assets/app/js/Person-DkqzUKv9.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CzEy5jJK.js",
-				"/assets/app/js/PermLayout-lXJkxxn1.js",
-				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-BFF9oYVY.js",
-				"/assets/app/js/accounts-DvqSxpfN.js"
+				"/assets/app/js/requests._id-fph9LoIO.js",
+				"/assets/app/js/Home-RVTUmrEF.js",
+				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/dialogs-DZgGC80m.js",
+				"/assets/app/js/SentRequest-D4hoghSw.js",
+				"/assets/app/js/PermLayout-Bya_Bf12.js",
+				"/assets/app/js/Records-Cr5RkBTL.js",
+				"/assets/app/js/rows-Dga6Qrpv.js",
+				"/assets/app/js/accounts-QhDYIpFA.js"
 			]
 		},
 		"/_workspace/reviews/$id": {
 			filePath: "/start/routes/_workspace/reviews.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/reviews._id-BvbjVQtG.js",
-				"/assets/app/js/Home-DyTct7S5.js",
-				"/assets/app/js/Person-DkqzUKv9.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/SentRequest-CzEy5jJK.js",
-				"/assets/app/js/PermLayout-lXJkxxn1.js",
-				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-BFF9oYVY.js",
-				"/assets/app/js/accounts-DvqSxpfN.js"
+				"/assets/app/js/reviews._id-CeqGiomd.js",
+				"/assets/app/js/Home-RVTUmrEF.js",
+				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/dialogs-DZgGC80m.js",
+				"/assets/app/js/SentRequest-D4hoghSw.js",
+				"/assets/app/js/PermLayout-Bya_Bf12.js",
+				"/assets/app/js/Records-Cr5RkBTL.js",
+				"/assets/app/js/rows-Dga6Qrpv.js",
+				"/assets/app/js/accounts-QhDYIpFA.js"
 			]
 		},
 		"/_workspace/shared/links": {
 			filePath: "/start/routes/_workspace/shared.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.links-BjgSLgpP.js",
-				"/assets/app/js/Links-B7y3GyGc.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js"
+				"/assets/app/js/shared.links-CdIKopv-.js",
+				"/assets/app/js/Links-BYi0JwRf.js",
+				"/assets/app/js/dialogs-DZgGC80m.js"
 			]
 		},
 		"/_workspace/you-share/links": {
 			filePath: "/start/routes/_workspace/you-share.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.links-DBm2-6y0.js",
-				"/assets/app/js/Links-B7y3GyGc.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js"
+				"/assets/app/js/you-share.links-pal2GBEv.js",
+				"/assets/app/js/Links-BYi0JwRf.js",
+				"/assets/app/js/dialogs-DZgGC80m.js"
 			]
 		},
 		"/_workspace/activity/": {
 			filePath: "/start/routes/_workspace/activity.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity.index-BbbnaW4f.js"]
+			preloads: ["/assets/app/js/activity.index-Cp-6IRcG.js"]
 		},
 		"/_workspace/admin/": {
 			filePath: "/start/routes/_workspace/admin.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.index-Efk8aD3B.js"]
+			preloads: ["/assets/app/js/admin.index-CozKBDGa.js"]
 		},
 		"/_workspace/connections/": {
 			filePath: "/start/routes/_workspace/connections.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.index-BLjlGWDn.js"]
+			preloads: ["/assets/app/js/connections.index-CvqKp7C_.js"]
 		},
 		"/_workspace/developers/": {
 			filePath: "/start/routes/_workspace/developers.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.index-1uaxoDyr.js", "/assets/app/js/developers-B68BH_pt.js"]
+			preloads: ["/assets/app/js/developers.index-DhIqOJXw.js", "/assets/app/js/developers-DfQVjo9-.js"]
 		},
 		"/_workspace/connections/accounts/$id": {
 			filePath: "/start/routes/_workspace/connections.accounts.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.accounts._id-D6BapNHp.js"]
+			preloads: ["/assets/app/js/connections.accounts._id-NKNtRKH7.js"]
 		},
 		"/_workspace/shared/people/$id": {
 			filePath: "/start/routes/_workspace/shared.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.people._id-DwpeGQFY.js",
-				"/assets/app/js/Person-DkqzUKv9.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js"
+				"/assets/app/js/shared.people._id-BEA6kUOR.js",
+				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/dialogs-DZgGC80m.js"
 			]
 		},
 		"/_workspace/shared/permissions/$id": {
 			filePath: "/start/routes/_workspace/shared.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.permissions._id-D108X6oM.js",
-				"/assets/app/js/Permission-DDtekxPG.js",
-				"/assets/app/js/Person-DkqzUKv9.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/PermLayout-lXJkxxn1.js",
-				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-BFF9oYVY.js",
-				"/assets/app/js/accounts-DvqSxpfN.js"
+				"/assets/app/js/shared.permissions._id-B_g14xKe.js",
+				"/assets/app/js/Permission-gYUWQrVM.js",
+				"/assets/app/js/accounts-QhDYIpFA.js",
+				"/assets/app/js/dialogs-DZgGC80m.js",
+				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/PermLayout-Bya_Bf12.js",
+				"/assets/app/js/Records-Cr5RkBTL.js",
+				"/assets/app/js/rows-Dga6Qrpv.js"
 			]
 		},
 		"/_workspace/shared/requests/$id": {
 			filePath: "/start/routes/_workspace/shared.requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.requests._id-Dbqvl1Ab.js",
-				"/assets/app/js/SentRequest-CzEy5jJK.js",
-				"/assets/app/js/Person-DkqzUKv9.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/PermLayout-lXJkxxn1.js",
-				"/assets/app/js/Records-7VXt1xq5.js"
+				"/assets/app/js/shared.requests._id-ClqFYOF_.js",
+				"/assets/app/js/SentRequest-D4hoghSw.js",
+				"/assets/app/js/PermLayout-Bya_Bf12.js",
+				"/assets/app/js/Records-Cr5RkBTL.js",
+				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/dialogs-DZgGC80m.js"
 			]
 		},
 		"/_workspace/shared/templates/$id": {
 			filePath: "/start/routes/_workspace/shared.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/shared.templates._id-Dd-nFDSp.js"]
+			preloads: ["/assets/app/js/shared.templates._id-BXumsOi5.js"]
 		},
 		"/_workspace/you-share/people/$id": {
 			filePath: "/start/routes/_workspace/you-share.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.people._id-DPpsh0Nl.js",
-				"/assets/app/js/Person-DkqzUKv9.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js"
+				"/assets/app/js/you-share.people._id-BYaiJ-12.js",
+				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/dialogs-DZgGC80m.js"
 			]
 		},
 		"/_workspace/you-share/permissions/$id": {
 			filePath: "/start/routes/_workspace/you-share.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.permissions._id-FTxpW3nA.js",
-				"/assets/app/js/Permission-DDtekxPG.js",
-				"/assets/app/js/Person-DkqzUKv9.js",
-				"/assets/app/js/dialogs-YHPxIW0X.js",
-				"/assets/app/js/PermLayout-lXJkxxn1.js",
-				"/assets/app/js/Records-7VXt1xq5.js",
-				"/assets/app/js/rows-BFF9oYVY.js",
-				"/assets/app/js/accounts-DvqSxpfN.js"
+				"/assets/app/js/you-share.permissions._id-CXqYcbmy.js",
+				"/assets/app/js/Permission-gYUWQrVM.js",
+				"/assets/app/js/accounts-QhDYIpFA.js",
+				"/assets/app/js/dialogs-DZgGC80m.js",
+				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/PermLayout-Bya_Bf12.js",
+				"/assets/app/js/Records-Cr5RkBTL.js",
+				"/assets/app/js/rows-Dga6Qrpv.js"
 			]
 		},
 		"/_workspace/you-share/templates/$id": {
 			filePath: "/start/routes/_workspace/you-share.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/you-share.templates._id-CiOoAsv-.js"]
+			preloads: ["/assets/app/js/you-share.templates._id-vq_oET5U.js"]
 		},
 		"/_workspace/connections/assistants/$id/allow": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.allow.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.allow-h6P_jr68.js", "/assets/app/js/Assistant-DfLI2SEC.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.allow-C-Yp5WKV.js", "/assets/app/js/Assistant-BzO3y45X.js"]
 		},
 		"/_workspace/developers/connectors/$id/edit": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.edit.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.edit-Bh_wUeww.js", "/assets/app/js/developers-B68BH_pt.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.edit-D79_0IRa.js", "/assets/app/js/developers-DfQVjo9-.js"]
 		},
 		"/_workspace/connections/assistants/$id/": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.index-D3DfwQ1N.js", "/assets/app/js/Assistant-DfLI2SEC.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.index-CFfA4lfw.js", "/assets/app/js/Assistant-BzO3y45X.js"]
 		},
 		"/_workspace/developers/connectors/$id/": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.index-C2P46JDT.js", "/assets/app/js/developers-B68BH_pt.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.index-Bn0bkxeT.js", "/assets/app/js/developers-DfQVjo9-.js"]
 		}
 	} });
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/router-manifest.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/router-manifest.js
 init_esm$3();
 /**
 * @description Returns the router manifest data that should be sent to the client.
@@ -4285,8 +4261,7 @@ async function getStartManifest(matchedRoutes) {
 		routes: manifestRoutes
 	};
 }
-//#endregion
-//#region \0%23tanstack-start-server-fn-resolver
+// \0%23tanstack-start-server-fn-resolver
 var manifest = {};
 async function getServerFnById(id, access) {
 	const serverFnInfo = manifest[id];
@@ -4297,8 +4272,7 @@ async function getServerFnById(id, access) {
 	if (!action) throw new Error("Server function module export not resolved for serverFn ID: " + id);
 	return action;
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/constants.js
+// ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/constants.js
 var TSS_FORMDATA_CONTEXT, TSS_SERVER_FUNCTION, X_TSS_SERIALIZED, X_TSS_RAW_RESPONSE, TSS_CONTENT_TYPE_FRAMED, MAX_FRAME_PAYLOAD_SIZE, MAX_FRAMED_STREAMS, TSS_CONTENT_TYPE_FRAMED_VERSIONED;
 var init_constants = __esmMin((() => {
 	TSS_FORMDATA_CONTEXT = "__TSS_CONTEXT";
@@ -4310,8 +4284,7 @@ var init_constants = __esmMin((() => {
 	MAX_FRAMED_STREAMS = 1024;
 	TSS_CONTENT_TYPE_FRAMED_VERSIONED = `${TSS_CONTENT_TYPE_FRAMED}; v=1`;
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-storage-context@1.167.40/node_modules/@tanstack/start-storage-context/dist/esm/async-local-storage.js
+// ../../node_modules/.pnpm/@tanstack+start-storage-context@1.167.40/node_modules/@tanstack/start-storage-context/dist/esm/async-local-storage.js
 function runWithStartContext(context, fn) {
 	return startStorage.run(context, fn);
 }
@@ -4327,20 +4300,17 @@ var init_async_local_storage = __esmMin((() => {
 	if (!globalObj[GLOBAL_STORAGE_KEY]) globalObj[GLOBAL_STORAGE_KEY] = new AsyncLocalStorage();
 	startStorage = globalObj[GLOBAL_STORAGE_KEY];
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-storage-context@1.167.40/node_modules/@tanstack/start-storage-context/dist/esm/index.js
+// ../../node_modules/.pnpm/@tanstack+start-storage-context@1.167.40/node_modules/@tanstack/start-storage-context/dist/esm/index.js
 var init_esm$2 = __esmMin((() => {
 	init_async_local_storage();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/getStartOptions.js
+// ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/getStartOptions.js
 var getStartOptions;
 var init_getStartOptions = __esmMin((() => {
 	init_esm$2();
 	getStartOptions = () => getStartContext().startOptions;
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/headers.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/headers.js
 function toHeadersInstance(init) {
 	if (init instanceof Headers) return init;
 	else if (Array.isArray(init)) return new Headers(init);
@@ -4359,8 +4329,7 @@ function mergeHeaders(...headers) {
 var init_headers = __esmMin((() => {
 	init_dist$1();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/ShallowErrorPlugin.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/ShallowErrorPlugin.js
 var ShallowErrorPlugin;
 var init_ShallowErrorPlugin = __esmMin((() => {
 	init_dist();
@@ -4388,8 +4357,7 @@ var init_ShallowErrorPlugin = __esmMin((() => {
 		}
 	});
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/rawStreamCodec.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/rawStreamCodec.js
 function toBase64(bytes) {
 	const chunks = [];
 	for (let i = 0; i < bytes.length; i += 32768) chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + 32768)));
@@ -4510,8 +4478,7 @@ var init_rawStreamCodec = __esmMin((() => {
 	});
 	textEncoder$3 = /* @__PURE__ */ new TextEncoder();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/RawStreamJSONPlugin.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/RawStreamJSONPlugin.js
 /**
 * Serializes a RawStream into JSON requests and static-cache responses.
 * The optional signal stops the source pump when the request is aborted.
@@ -4549,8 +4516,7 @@ var init_RawStreamJSONPlugin = __esmMin((() => {
 		}
 	});
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/seroval-plugins@1.6.11_seroval@1.6.11/node_modules/seroval-plugins/dist/web-CDQeyEaf.js
+// ../../node_modules/.pnpm/seroval-plugins@1.6.11_seroval@1.6.11/node_modules/seroval-plugins/dist/web-CDQeyEaf.js
 async function drainStream(stream, reader) {
 	try {
 		while (true) {
@@ -4661,13 +4627,11 @@ var init_web_CDQeyEaf = __esmMin((() => {
 		}
 	});
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/seroval-plugins@1.6.11_seroval@1.6.11/node_modules/seroval-plugins/dist/web.js
+// ../../node_modules/.pnpm/seroval-plugins@1.6.11_seroval@1.6.11/node_modules/seroval-plugins/dist/web.js
 var init_web = __esmMin((() => {
 	init_web_CDQeyEaf();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/seroval-plugins.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/seroval-plugins.js
 /**
 * Plugins for JSON transport from a client: serializes RawStream arguments
 * and reads plain JSON responses, which never carry RawStream nodes.
@@ -4688,8 +4652,7 @@ var init_seroval_plugins = __esmMin((() => {
 	defaultSerovalPlugins = /* @__PURE__ */ createDefaultSerovalPlugins();
 	defaultSerovalDeserializerPlugins = [RawStreamJSONDeserializePlugin, ...defaultSerovalPlugins];
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/RawStreamRPCPlugin.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/RawStreamRPCPlugin.js
 /**
 * Server-side RawStream plugin for multiplexed server-function responses.
 * The `hint` is ignored: framed responses always carry raw bytes.
@@ -4715,14 +4678,12 @@ var init_RawStreamRPCPlugin = __esmMin((() => {
 	init_RawStream();
 	init_dist();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/client.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/client.js
 var init_client = __esmMin((() => {
 	init_makeSerovalPlugin();
 	init_headers();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/getDefaultSerovalPlugins.js
+// ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/getDefaultSerovalPlugins.js
 /** Start's serialization adapters followed by `routerPlugins`. */
 function getSerovalPlugins(routerPlugins) {
 	return [...(getStartOptions()?.serializationAdapters)?.map(makeSerovalPlugin) ?? [], ...routerPlugins];
@@ -4731,8 +4692,7 @@ var init_getDefaultSerovalPlugins = __esmMin((() => {
 	init_getStartOptions();
 	init_client();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/frame-protocol.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/frame-protocol.js
 init_constants();
 /**
 * Binary frame protocol for multiplexing JSON and raw streams over HTTP.
@@ -4932,8 +4892,7 @@ function createMultiplexedStream(recordStream, options = {}) {
 		}
 	});
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/safeObjectMerge.js
+// ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/safeObjectMerge.js
 function isSafeKey(key) {
 	return key !== "__proto__" && key !== "constructor" && key !== "prototype";
 }
@@ -4965,8 +4924,7 @@ function createNullProtoObject(source) {
 	return source ? safeObjectMerge(source, void 0) : Object.create(null);
 }
 var init_safeObjectMerge = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/createServerFn.js
+// ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/createServerFn.js
 function flattenMiddlewares(middlewares, maxDepth = 100, seen = /* @__PURE__ */ new Set()) {
 	const flattened = [];
 	const recurse = (middleware, depth) => {
@@ -4983,8 +4941,7 @@ function flattenMiddlewares(middlewares, maxDepth = 100, seen = /* @__PURE__ */ 
 	return flattened;
 }
 var init_createServerFn = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/createMiddleware.js
+// ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/createMiddleware.js
 var createMiddleware;
 var init_createMiddleware = __esmMin((() => {
 	createMiddleware = (options, __opts) => {
@@ -5009,8 +4966,7 @@ var init_createMiddleware = __esmMin((() => {
 		};
 	};
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/createCsrfMiddleware.js
+// ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/createCsrfMiddleware.js
 function isValidationResultAllowed(result, opts) {
 	return result === true || result === void 0 && opts.allowRequestsWithoutOriginCheck === true;
 }
@@ -5083,8 +5039,7 @@ var init_createCsrfMiddleware = __esmMin((() => {
 	};
 	createCsrfMiddleware = innerCreateCsrfMiddleware;
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/getGlobalStartContext.js
+// ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/getGlobalStartContext.js
 var getGlobalStartContext;
 var init_getGlobalStartContext = __esmMin((() => {
 	init_esm$2();
@@ -5094,8 +5049,7 @@ var init_getGlobalStartContext = __esmMin((() => {
 		return context;
 	};
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/index.js
+// ../../node_modules/.pnpm/@tanstack+start-client-core@1.170.38/node_modules/@tanstack/start-client-core/dist/esm/index.js
 var init_esm$1 = __esmMin((() => {
 	init_constants();
 	init_safeObjectMerge();
@@ -5105,11 +5059,9 @@ var init_esm$1 = __esmMin((() => {
 	init_getGlobalStartContext();
 	init_client();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/constants.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/constants.js
 var GLOBAL_TSR = "$_TSR";
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/makeSsrSerovalPlugin.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/makeSsrSerovalPlugin.js
 init_dist();
 /**
 * Create a Seroval plugin for server-side serialization only. `tracker.didRun`
@@ -5130,11 +5082,9 @@ function makeSsrSerovalPlugin(serializationAdapter, tracker) {
 		deserialize: void 0
 	});
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/tsrScript.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/tsrScript.js
 var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/htmlBoundaryScanner.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/htmlBoundaryScanner.js
 var textEncoder$1 = new TextEncoder();
 var DOCUMENT_CLOSE = "</body></html>";
 var SCRIPT_CLOSE = "<\/script>";
@@ -5145,8 +5095,7 @@ textEncoder$1.encode(SCRIPT_CLOSE);
 function encodeIntoBoundedChunk(source, sourceOffset, output, outputOffset = 0) {
 	return textEncoder$1.encodeInto(sourceOffset === 0 ? source : source.slice(sourceOffset), outputOffset === 0 ? output : output.subarray(outputOffset));
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/hydrationScripts.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/hydrationScripts.js
 init_invariant();
 init_dist();
 var encoder$2 = new TextEncoder();
@@ -5523,8 +5472,7 @@ var HydrationScriptsOwner = class {
 function createHydrationScripts(nonce, initialSources) {
 	return new HydrationScriptsOwner(nonce, initialSources);
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/RawStreamSSRPlugin.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/RawStreamSSRPlugin.js
 init_RawStream();
 init_rawStreamCodec();
 init_dist();
@@ -5571,8 +5519,7 @@ var RawStreamSSRPlugin = /* @__PURE__ */ createPlugin({
 	},
 	deserialize: void 0
 });
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/seroval-plugins.ssr.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/seroval-plugins.ssr.js
 init_ShallowErrorPlugin();
 init_web();
 /** Server-only plugins for streaming hydration data into HTML. */
@@ -5581,8 +5528,7 @@ var ssrSerovalPlugins = [
 	RawStreamSSRPlugin,
 	ReadableStreamPlugin
 ];
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js
 init_utils();
 init_invariant();
 init_sieve_cache();
@@ -5927,8 +5873,7 @@ function getNormalizedURL(url, base) {
 		handledProtocolRelativeURL
 	};
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/handlerCallback.js
+// ../../node_modules/.pnpm/@tanstack+router-core@1.171.38/node_modules/@tanstack/router-core/dist/esm/ssr/handlerCallback.js
 function isSsrResponse(value) {
 	if (typeof value !== "object" || value === null || !("response" in value) || !(value.response instanceof Response) || !("serverSsrCleanup" in value)) return false;
 	if (value.serverSsrCleanup === "none") return true;
@@ -5987,8 +5932,7 @@ function stripSsrResponseBody(result, reason) {
 		serverSsrCleanup: "none"
 	};
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/server-functions-handler.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/server-functions-handler.js
 init_esm$1();
 init_esm$3();
 init_RawStreamRPCPlugin(), init_seroval_plugins();
@@ -6343,8 +6287,7 @@ function isNotFoundResponse(error) {
 	protectResponseHeaders(response, NOT_FOUND_HEADERS);
 	return response;
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/early-hints.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/early-hints.js
 init_esm$3();
 var LINK_PARAM_TOKEN_RE = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 var PRELOAD_AS_VALUES = /* @__PURE__ */ new Set([
@@ -6594,8 +6537,7 @@ function createEarlyHintsCollector(opts) {
 		}
 	};
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/transformAssetUrls.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/transformAssetUrls.js
 init_esm$3();
 function normalizeTransformAssetResult(result) {
 	if (typeof result === "string") return { href: result };
@@ -6755,8 +6697,7 @@ function buildManifest(source, opts) {
 		routes: { ...source.routes }
 	};
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/inlineCss.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/inlineCss.js
 /**
 * The inline-CSS choice that needs no handler callback: a request override
 * wins, then a static handler option, then the default. Undefined when a
@@ -6772,8 +6713,7 @@ async function resolveInlineCssForRequest(opts) {
 	if (inlineCss !== void 0) return inlineCss;
 	return await opts.handlerInlineCss({ request: opts.request });
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/finalManifest.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/finalManifest.js
 function createCachedBaseManifestLoader(loadBaseManifest) {
 	let baseManifestPromise;
 	return () => {
@@ -6903,8 +6843,7 @@ function warmupFinalManifest(opts) {
 	if (opts.onError) warmupPromise.catch(opts.onError);
 	return warmupPromise;
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/serializer/ServerFunctionSerializationAdapter.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/serializer/ServerFunctionSerializationAdapter.js
 init_esm$1();
 init_esm$3();
 var ServerFunctionSerializationAdapter = createSerializationAdapter({
@@ -6929,8 +6868,7 @@ var ServerFunctionSerializationAdapter = createSerializationAdapter({
 		return fn;
 	}
 });
-//#endregion
-//#region app/brand.ts
+// app/brand.ts
 /** The server's name, the brand's name when nothing names a brand (D113); undefined when not known. */
 function setServerName(name) {
 	if (name !== void 0) serverName = name;
@@ -6975,8 +6913,7 @@ var init_brand$2 = __esmMin((() => {
 	serverName = null;
 	titled = (title) => title ? `${brand().name} · ${title}` : brand().name;
 }));
-//#endregion
-//#region app/deployment.ts
+// app/deployment.ts
 function setAppOptions(options = {}) {
 	current$1 = options;
 	setBuildBrand(options.brand);
@@ -6987,8 +6924,7 @@ var init_deployment = __esmMin((() => {
 	current$1 = {};
 	appOptions = () => current$1;
 }));
-//#endregion
-//#region app/router.tsx
+// app/router.tsx
 function parse(path) {
 	const parts = path.replace(/\/+$/, "").split("/").slice(2);
 	const [section, kind, id] = parts;
@@ -7212,13 +7148,11 @@ var init_router$1 = __esmMin((() => {
 	};
 	router = null;
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+react-start@1.169.3_@voidzero-dev+vite-plus-core@1.3.0_@types+node@24.19.2_es_d19ae1faccee86d104f351179a6a0b56/node_modules/@tanstack/react-start/dist/esm/index.js
+// ../../node_modules/.pnpm/@tanstack+react-start@1.169.3_@voidzero-dev+vite-plus-core@1.5.1_@types+node@24.19.2_es_c931ba8daa49025f0b48c69c7f5a4e85/node_modules/@tanstack/react-start/dist/esm/index.js
 var init_esm = __esmMin((() => {
 	init_esm$1();
 }));
-//#endregion
-//#region start/context.ts
+// start/context.ts
 function context() {
 	return getGlobalStartContext();
 }
@@ -7242,8 +7176,7 @@ var init_context = __esmMin((() => {
 	pageServers = () => [...context().servers ?? []];
 	pageNonce = () => context().nonce;
 }));
-//#endregion
-//#region start/create-router.ts
+// start/create-router.ts
 /**
 * The pages read the query as plain strings. A key written more than once
 * keeps every value, so an address the router rebuilds is the one it read,
@@ -7301,8 +7234,7 @@ var init_create_router = __esmMin((() => {
 	init_router$1();
 	init_context();
 }));
-//#endregion
-//#region ../../packages/design/src/brand.ts
+// ../../packages/design/src/brand.ts
 var VIEWBOX, FLAG, BEFORE, AFTER, B_OFFSET, B, PENNANT, EYES;
 var init_brand$1 = __esmMin((() => {
 	VIEWBOX = "0 -740 4311 950";
@@ -7332,8 +7264,7 @@ var init_brand$1 = __esmMin((() => {
 		"rx": "29"
 	}];
 }));
-//#endregion
-//#region ../../packages/design/src/brandIcons.ts
+// ../../packages/design/src/brandIcons.ts
 var BRAND_ICONS;
 var init_brandIcons$1 = __esmMin((() => {
 	BRAND_ICONS = {
@@ -7352,8 +7283,7 @@ var init_brandIcons$1 = __esmMin((() => {
 		search: "<circle cx=\"10.6\" cy=\"10.6\" r=\"6.1\"/><path d=\"m19.8 19.8-4.8-4.8\"/>"
 	};
 }));
-//#endregion
-//#region ../../packages/design/src/eyes.ts
+// ../../packages/design/src/eyes.ts
 function capsule(e) {
 	const x = Number(e.x), y = Number(e.y), w = Number(e.width), h = Number(e.height), r = Number(e.rx);
 	const m = /rotate\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*\)/.exec(e.transform ?? "");
@@ -7381,8 +7311,7 @@ var init_eyes$1 = __esmMin((() => {
 	B_WITH_EYES = B + EYES.map(capsule).join("");
 }));
 var init_wordmark = __esmMin((() => {}));
-//#endregion
-//#region ../../packages/design/src/assets.ts
+// ../../packages/design/src/assets.ts
 var STYLESHEET;
 var init_assets = __esmMin((() => {
 	STYLESHEET = "/assets/app/app.49978623.css";
@@ -7396,8 +7325,7 @@ var init_src$1 = __esmMin((() => {
 	FAVICON = "/assets/app/art/server-mark.svg";
 	`${B_WITH_EYES}${PENNANT}${FLAG}`;
 }));
-//#endregion
-//#region app/diagnostics.ts
+// app/diagnostics.ts
 function requestDetails(path, method, started, response) {
 	return {
 		request: `${method} ${new URL(path, browser ? location.origin : ORIGIN).pathname}`,
@@ -7506,8 +7434,7 @@ var init_diagnostics = __esmMin((() => {
 	NONE = [];
 	noErrors = () => NONE;
 }));
-//#endregion
-//#region app/servers.ts
+// app/servers.ts
 function read$1(origin) {
 	try {
 		const held = JSON.parse(sessionStorage.getItem(SESSION + origin) || "null");
@@ -7703,8 +7630,7 @@ var init_servers = __esmMin((() => {
 		next
 	}).toString();
 }));
-//#endregion
-//#region app/api.ts
+// app/api.ts
 function savedLinkError(error) {
 	const text = error instanceof APIError && error.reason ? savedLinkReasons[error.reason] : void 0;
 	return text ? branded(text) : null;
@@ -7993,8 +7919,7 @@ var init_api = __esmMin((() => {
 		return s ? "?" + s : "";
 	};
 }));
-//#endregion
-//#region start/notice.tsx
+// start/notice.tsx
 /**
 * A notice shown above the next page, such as "Account connected", and the
 * message the sign-in screen shows after a failed sign-in. They outlive the
@@ -8044,8 +7969,7 @@ var init_notice = __esmMin((() => {
 	useNotice = () => useContext(NoticeContext);
 	CODE$1 = /^[a-zA-Z0-9_.-]{1,80}$/;
 }));
-//#endregion
-//#region app/catalog.ts
+// app/catalog.ts
 /** Set the catalog the page draws with; the session calls it with the setup's. */
 function setCatalog(catalog) {
 	current = catalog ?? null;
@@ -8118,8 +8042,7 @@ var init_catalog = __esmMin((() => {
 	contractId = (ref) => ref.split("@")[0] ?? "";
 	servedBy = (ref) => ref && current ? current.served_by?.[contractId(ref)] : void 0;
 }));
-//#endregion
-//#region app/browser-storage.ts
+// app/browser-storage.ts
 /** The two storages of this page, those the browser lets it reach. */
 function storages() {
 	const found = [];
@@ -8153,8 +8076,7 @@ var init_browser_storage = __esmMin((() => {
 	JOIN_KEY = "embassy.join";
 	KEPT = [JOIN_KEY];
 }));
-//#endregion
-//#region app/data.ts
+// app/data.ts
 /** False on the server and while the browser takes the page over; true after. */
 function useStarted() {
 	return useSyncExternalStore(never, () => true, () => false);
@@ -8242,8 +8164,7 @@ var init_data = __esmMin((() => {
 	init_diagnostics();
 	never = () => () => {};
 }));
-//#endregion
-//#region app/session.tsx
+// app/session.tsx
 /** The session, person and configuration from the API, as a starting state. */
 async function loadSession() {
 	try {
@@ -8412,8 +8333,7 @@ var init_session$1 = __esmMin((() => {
 	init_data();
 	SessionContext = createContext(null);
 }));
-//#endregion
-//#region app/ui/ErrorDetailsButton.tsx
+// app/ui/ErrorDetailsButton.tsx
 function ErrorDetailsButton({ className = "b sm" }) {
 	if (!useSyncExternalStore(subscribeErrors, errorRecords, noErrors).length) return null;
 	return /* @__PURE__ */ jsx("button", {
@@ -8426,13 +8346,11 @@ function ErrorDetailsButton({ className = "b sm" }) {
 var init_ErrorDetailsButton = __esmMin((() => {
 	init_diagnostics();
 }));
-//#endregion
-//#region app/ui/brandIcons.ts
+// app/ui/brandIcons.ts
 var init_brandIcons = __esmMin((() => {
 	init_brandIcons$1();
 }));
-//#endregion
-//#region app/ui/icons.tsx
+// app/ui/icons.tsx
 function Icon({ name, className }) {
 	return /* @__PURE__ */ jsx("svg", {
 		className,
@@ -8756,8 +8674,7 @@ var init_icons = __esmMin((() => {
 		inbox: /* @__PURE__ */ jsx("path", { d: "M6 5.5h12l2 8V19H4v-5.5z" })
 	};
 }));
-//#endregion
-//#region app/ui/Skeleton.tsx
+// app/ui/Skeleton.tsx
 /** List rows: an avatar or tile, a name and one line under it. */
 function SkRows({ n = 3, tile = false, className = "" }) {
 	return /* @__PURE__ */ jsx("div", {
@@ -8810,8 +8727,7 @@ var init_Skeleton = __esmMin((() => {
 		[56, 46]
 	];
 }));
-//#endregion
-//#region app/ui/bits.tsx
+// app/ui/bits.tsx
 function hash(s) {
 	let h = 0;
 	for (let i = 0; i < s.length; i++) h = h * 31 + s.charCodeAt(i) >>> 0;
@@ -9068,18 +8984,15 @@ var init_bits = __esmMin((() => {
 	ToastContext = createContext(() => {});
 	useToast = () => useContext(ToastContext);
 }));
-//#endregion
-//#region app/ui/brand.ts
+// app/ui/brand.ts
 var init_brand = __esmMin((() => {
 	init_brand$1();
 }));
-//#endregion
-//#region app/ui/eyes.ts
+// app/ui/eyes.ts
 var init_eyes = __esmMin((() => {
 	init_eyes$1();
 }));
-//#endregion
-//#region app/ui/Wordmark.tsx
+// app/ui/Wordmark.tsx
 function TheB() {
 	return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("path", {
 		d: B_WITH_EYES,
@@ -9144,8 +9057,7 @@ var init_Wordmark = __esmMin((() => {
 	init_brand();
 	init_eyes();
 }));
-//#endregion
-//#region app/ui/SeaPage.tsx
+// app/ui/SeaPage.tsx
 /**
 * `card` sets a long form, such as setup, on a wider card.
 * `center` centres a card that only says something, with its button.
@@ -9179,8 +9091,7 @@ var init_SeaPage = __esmMin((() => {
 	init_brand$2();
 	init_Wordmark();
 }));
-//#endregion
-//#region app/ui/AppErrorBoundary.tsx
+// app/ui/AppErrorBoundary.tsx
 var AppErrorBoundary;
 var init_AppErrorBoundary = __esmMin((() => {
 	init_diagnostics();
@@ -9215,8 +9126,7 @@ var init_AppErrorBoundary = __esmMin((() => {
 		}
 	};
 }));
-//#endregion
-//#region app/ui/RequestDiagnostics.tsx
+// app/ui/RequestDiagnostics.tsx
 function RequestDiagnostics({ details }) {
 	const fields = [
 		["Request", details.request],
@@ -9251,8 +9161,7 @@ function RequestDiagnostics({ details }) {
 	});
 }
 var init_RequestDiagnostics = __esmMin((() => {}));
-//#endregion
-//#region app/ui/ErrorReports.tsx
+// app/ui/ErrorReports.tsx
 function ErrorReports() {
 	const records = useSyncExternalStore(subscribeErrors, errorRecords, noErrors);
 	const [open, setOpen] = useState(false);
@@ -9337,8 +9246,7 @@ var init_ErrorReports = __esmMin((() => {
 	init_ErrorDetailsButton();
 	init_RequestDiagnostics();
 }));
-//#endregion
-//#region start/signin.tsx
+// start/signin.tsx
 /**
 * A JSON read from one of Embassy's own routes, through the app's client
 * (`api()`): on the server, from its own handlers as the visitor. A refusal
@@ -9855,8 +9763,7 @@ var init_signin = __esmMin((() => {
 		staleTime: 0
 	});
 }));
-//#endregion
-//#region start/session.ts
+// start/session.ts
 var sessionQuery, serversQuery;
 var init_session = __esmMin((() => {
 	init_api();
@@ -9877,8 +9784,7 @@ var init_session = __esmMin((() => {
 		staleTime: Infinity
 	});
 }));
-//#endregion
-//#region start/routes/__root.tsx
+// start/routes/__root.tsx
 function Root() {
 	const { data } = useSuspenseQuery(sessionQuery);
 	const servers = useQueryClient().getQueryData(serversQuery.queryKey);
@@ -9978,8 +9884,7 @@ var init___root = __esmMin((() => {
 		component: Root
 	});
 }));
-//#endregion
-//#region start/routes/index.tsx
+// start/routes/index.tsx
 var Route$54;
 var init_routes = __esmMin((() => {
 	Route$54 = createFileRoute("/")({ beforeLoad: () => {
@@ -9989,15 +9894,13 @@ var init_routes = __esmMin((() => {
 		});
 	} });
 }));
-//#endregion
-//#region start/routes/$.tsx?tsr-split=component
+// start/routes/$.tsx?tsr-split=component
 var $_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$20 });
 var SplitComponent$20;
 var init_$$1 = __esmMin((() => {
 	SplitComponent$20 = () => null;
 }));
-//#endregion
-//#region start/routes/$.tsx
+// start/routes/$.tsx
 var $$splitComponentImporter$51, Route$53;
 var init_$ = __esmMin((() => {
 	init_router$1();
@@ -10015,8 +9918,7 @@ var init_$ = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$51, "component")
 	});
 }));
-//#endregion
-//#region app/types.ts
+// app/types.ts
 var hasLapsed, isConnected, APPROVABLE_BACKENDS, OWN_BACKEND, isBuiltIn, isLocationDevice, isDeviceCalendar, DEVICE_CALENDAR_TEMPLATES, serves, canApproveWith, needsReconnect, isRevoked, coveredIds, hasAccountAccess, isAccountAdded, isAccountRemoved, isAccountChange, isUse, viaLink;
 var init_types = __esmMin((() => {
 	init_catalog();
@@ -10054,8 +9956,7 @@ var init_types = __esmMin((() => {
 	isUse = (e) => !isAccountChange(e);
 	viaLink = (e) => e.subject_kind === "link";
 }));
-//#endregion
-//#region app/pages/blocking.tsx
+// app/pages/blocking.tsx
 /** The server a handle is on, when it is another one. */
 function serverOf(handle) {
 	const at = handle.indexOf("@");
@@ -10342,8 +10243,7 @@ var init_blocking = __esmMin((() => {
 		["other", "Something else"]
 	];
 }));
-//#endregion
-//#region ../../packages/keys/src/bytes.ts
+// ../../packages/keys/src/bytes.ts
 function b64url(bytes) {
 	let text = "";
 	for (const byte of bytes) text += String.fromCharCode(byte);
@@ -10397,8 +10297,7 @@ var init_bytes = __esmMin((() => {
 		}
 	};
 }));
-//#endregion
-//#region ../../packages/keys/src/x25519.ts
+// ../../packages/keys/src/x25519.ts
 /** The pair whose private key is these 32 bytes (a random value or one derived from a secret). */
 async function x25519FromBytes(raw) {
 	if (raw.length !== KEY_BYTES) throw new KeyFormatError("an X25519 key has 32 bytes");
@@ -10499,8 +10398,7 @@ var init_x25519 = __esmMin((() => {
 	]);
 	X25519 = { name: "X25519" };
 }));
-//#endregion
-//#region ../../packages/keys/src/device.ts
+// ../../packages/keys/src/device.ts
 /** The device's encryption key pair from its passkey's 32-byte PRF output. */
 async function deviceKeyFromPrf(prfOutput) {
 	return x25519FromBytes(await hkdf(prfOutput, PRF_INPUT, "embassy device key"));
@@ -10589,8 +10487,7 @@ var init_device = __esmMin((() => {
 		token: (account, kind) => `row a\n${account.ownerId}\n${account.connector}\n${account.subject}\n${kind}`
 	};
 }));
-//#endregion
-//#region ../../packages/keys/src/account.ts
+// ../../packages/keys/src/account.ts
 function checked(accountKey) {
 	if (accountKey.length !== ACCOUNT_KEY_BYTES) throw new KeyFormatError("an account key has 32 bytes");
 	return copy(accountKey);
@@ -10610,8 +10507,7 @@ var init_account$2 = __esmMin((() => {
 	ACCOUNT_KEY_BYTES = 32;
 	encoder$1.encode("embassy sign-in v1");
 }));
-//#endregion
-//#region ../../packages/keys/src/root.ts
+// ../../packages/keys/src/root.ts
 async function rootOf(secret) {
 	const root = await hkdf(encoder$1.encode(secret), SALT, "embassy root key");
 	const lock = await x25519FromBytes(await hkdf(root, SALT, "embassy root: lock"));
@@ -10654,8 +10550,7 @@ var init_root = __esmMin((() => {
 		32
 	]);
 }));
-//#endregion
-//#region ../../packages/keys/src/secret.ts
+// ../../packages/keys/src/secret.ts
 async function check(body) {
 	const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", encoder$1.encode(`embassy secret v1\n${body}`)));
 	const bits = digest[0] << 2 | digest[1] >> 6;
@@ -10688,8 +10583,7 @@ var init_secret = __esmMin((() => {
 	ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 	RANDOM_CHARS = 30;
 }));
-//#endregion
-//#region ../../packages/keys/src/index.ts
+// ../../packages/keys/src/index.ts
 var init_src = __esmMin((() => {
 	init_bytes();
 	init_device();
@@ -10698,8 +10592,7 @@ var init_src = __esmMin((() => {
 	init_secret();
 	init_x25519();
 }));
-//#endregion
-//#region app/keys.ts
+// app/keys.ts
 /** The person's passkeys on this server, as Better Auth lists them. */
 async function passkeys() {
 	const response = await fetch("/api/auth/passkey/list-user-passkeys", { credentials: "same-origin" });
@@ -11019,8 +10912,7 @@ var init_keys = __esmMin((() => {
 	};
 	endPhoneAsk = () => api("/v1/keys/sign-in", "DELETE", void 0, { quiet: true });
 }));
-//#endregion
-//#region app/pages/sign-in-security.tsx
+// app/pages/sign-in-security.tsx
 async function authRead(path) {
 	const response = await fetch(`/api/auth${path}`, { credentials: "same-origin" });
 	if (!response.ok) throw new Error("Couldn’t load how you sign in. Try again.");
@@ -11427,8 +11319,7 @@ var init_sign_in_security = __esmMin((() => {
 	init_bits();
 	init_icons();
 }));
-//#endregion
-//#region app/pages/secret-key.tsx
+// app/pages/secret-key.tsx
 /** The person's root and devices, or null on another server's page. */
 function useKeys() {
 	return useLoad(keysView, []);
@@ -11800,8 +11691,7 @@ var init_secret_key = __esmMin((() => {
 	init_sign_in_security();
 	isLocked = (view) => Boolean(view?.root?.locked_at);
 }));
-//#endregion
-//#region app/pages/Account.tsx
+// app/pages/Account.tsx
 function AccountPage({ onboarding = false }) {
 	const { me } = useReady();
 	return onboarding || !me.handle_confirmed ? /* @__PURE__ */ jsx(ChooseUsername, {}) : /* @__PURE__ */ jsx(Settings, {});
@@ -12505,8 +12395,7 @@ var init_Account = __esmMin((() => {
 	init_secret_key();
 	init_sign_in_security();
 }));
-//#endregion
-//#region app/pages/Guest.tsx
+// app/pages/Guest.tsx
 /** Whether a guest can open this page: the places that need an account are left out. */
 function guestCanOpen(route) {
 	switch (route.page) {
@@ -12578,8 +12467,7 @@ var init_Guest = __esmMin((() => {
 	appDownloadUrl = () => brand().appUrl ?? "https://embassys.ai/app";
 	signUpHref = (path = "/app/home") => "/auth/login?return_to=" + encodeURIComponent(returnPath(path));
 }));
-//#endregion
-//#region app/App.tsx
+// app/App.tsx
 /**
 * Polls what waits for the owner every ten seconds while the tab is visible:
 * the first page of each list, soonest to expire first. Further pages load on
@@ -13336,8 +13224,7 @@ var init_App = __esmMin((() => {
 	REVIEWS = "/v1/reviews?limit=100";
 	same = (before, after) => JSON.stringify(before) === JSON.stringify(after) ? before : after;
 }));
-//#endregion
-//#region start/routes/_workspace.tsx?tsr-split=component
+// start/routes/_workspace.tsx?tsr-split=component
 var _workspace_exports = /* @__PURE__ */ __exportAll({ component: () => Places });
 /**
 * The signed-in places: the app's header and the current page, or the sign-in
@@ -13391,8 +13278,7 @@ var init__workspace$1 = __esmMin((() => {
 	init_SeaPage();
 	init_notice();
 }));
-//#endregion
-//#region start/routes/_workspace.tsx
+// start/routes/_workspace.tsx
 var $$splitComponentImporter$50, Route$52;
 var init__workspace = __esmMin((() => {
 	init_router$1();
@@ -13408,8 +13294,7 @@ var init__workspace = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$50, "component")
 	});
 }));
-//#endregion
-//#region app/ui/agentMark.tsx
+// app/ui/agentMark.tsx
 function MuseMark() {
 	const id = "muse" + useId().replace(/[^A-Za-z0-9_-]/g, "");
 	return /* @__PURE__ */ jsxs("svg", {
@@ -13510,8 +13395,7 @@ var init_agentMark = __esmMin((() => {
 		[1, "#0040DC"]
 	];
 }));
-//#endregion
-//#region start/routes/consent.tsx?tsr-split=component
+// start/routes/consent.tsx?tsr-split=component
 var consent_exports = /* @__PURE__ */ __exportAll({ component: () => Consent });
 function Consent() {
 	const data = Route$51.useLoaderData();
@@ -13835,8 +13719,7 @@ var init_consent$1 = __esmMin((() => {
 		["Ask people for access for you", "They see your name and its reason"]
 	];
 }));
-//#endregion
-//#region start/routes/consent.tsx
+// start/routes/consent.tsx
 var $$splitComponentImporter$49, Route$51;
 var init_consent = __esmMin((() => {
 	init_api();
@@ -13873,8 +13756,7 @@ var init_consent = __esmMin((() => {
 /** This person's locked accounts' keys, opened on this device with its passkey. */
 /** The phone this page is on, if any: its app opens the ask on a tap. */
 /** "Ann Lee · ann@example.com", or the address alone when the name is none or the same. */
-//#endregion
-//#region start/routes/guest.tsx?tsr-split=component
+// start/routes/guest.tsx?tsr-split=component
 var guest_exports = /* @__PURE__ */ __exportAll({ component: () => GuestLink });
 /**
 * An invite email's link, `/app/guest#egl_…`: the token is read from the fragment, which never reaches the
@@ -13920,8 +13802,7 @@ var init_guest$1 = __esmMin((() => {
 	init_bits();
 	init_notice();
 }));
-//#endregion
-//#region start/routes/guest.tsx
+// start/routes/guest.tsx
 var $$splitComponentImporter$48, Route$50;
 var init_guest = __esmMin((() => {
 	$$splitComponentImporter$48 = () => Promise.resolve().then(() => (init_guest$1(), guest_exports));
@@ -13930,8 +13811,7 @@ var init_guest = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$48, "component")
 	});
 }));
-//#endregion
-//#region start/routes/login.tsx?tsr-shared=1
+// start/routes/login.tsx?tsr-shared=1
 /** Where to go after signing in: a page of the app, else Home. */
 function nextOf(search) {
 	const next = search.next ?? "";
@@ -13941,8 +13821,7 @@ var PHONE_RETURN;
 var init_login$2 = __esmMin((() => {
 	PHONE_RETURN = "/app/mobile/return";
 }));
-//#endregion
-//#region start/email-sign-in.tsx
+// start/email-sign-in.tsx
 /**
 * The parts of signing in by email (D191, D194): the code's boxes, sending
 * a new code, and where a sign-in goes on to. Every step answers the same
@@ -14088,8 +13967,7 @@ var init_email_sign_in = __esmMin((() => {
 		}
 	};
 }));
-//#endregion
-//#region start/second-step.tsx
+// start/second-step.tsx
 /**
 * Two-step sign-in's second step and signing in with a passkey (D192), on
 * the sign-in page. The second step takes the authenticator app's code, or
@@ -14188,8 +14066,7 @@ var init_second_step = __esmMin((() => {
 	init_email_sign_in();
 	init_signin();
 }));
-//#endregion
-//#region start/routes/login.tsx?tsr-split=component
+// start/routes/login.tsx?tsr-split=component
 var login_exports = /* @__PURE__ */ __exportAll({ component: () => Login });
 function remembered() {
 	try {
@@ -14731,8 +14608,7 @@ var init_login$1 = __esmMin((() => {
 	];
 	EMAIL_KEY = "embassy.sign-in.email";
 }));
-//#endregion
-//#region start/routes/login.tsx
+// start/routes/login.tsx
 var $$splitComponentImporter$47, Route$49;
 var init_login = __esmMin((() => {
 	init_login$2();
@@ -14753,8 +14629,7 @@ var init_login = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$47, "component")
 	});
 }));
-//#endregion
-//#region start/routes/recover.tsx?tsr-split=component
+// start/routes/recover.tsx?tsr-split=component
 var recover_exports = /* @__PURE__ */ __exportAll({ component: () => Recover });
 /** An admin who forgot their password proves they run the server with its deploy secret. */
 function Recover() {
@@ -14790,15 +14665,13 @@ function Recover() {
 var init_recover$1 = __esmMin((() => {
 	init_signin();
 }));
-//#endregion
-//#region start/routes/recover.tsx
+// start/routes/recover.tsx
 var $$splitComponentImporter$46, Route$48;
 var init_recover = __esmMin((() => {
 	$$splitComponentImporter$46 = () => Promise.resolve().then(() => (init_recover$1(), recover_exports));
 	Route$48 = createFileRoute("/recover")({ component: lazyRouteComponent($$splitComponentImporter$46, "component") });
 }));
-//#endregion
-//#region start/routes/reset-password.tsx?tsr-split=component
+// start/routes/reset-password.tsx?tsr-split=component
 var reset_password_exports = /* @__PURE__ */ __exportAll({ component: () => Reset });
 function Reset() {
 	const info = Route$47.useLoaderData();
@@ -14842,8 +14715,7 @@ var init_reset_password$1 = __esmMin((() => {
 	init_signin();
 	init_reset_password();
 }));
-//#endregion
-//#region start/routes/reset-password.tsx
+// start/routes/reset-password.tsx
 var $$splitComponentImporter$45, Route$47;
 var init_reset_password = __esmMin((() => {
 	init_signin();
@@ -14853,8 +14725,7 @@ var init_reset_password = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$45, "component")
 	});
 }));
-//#endregion
-//#region start/routes/setup.tsx?tsr-split=component
+// start/routes/setup.tsx?tsr-split=component
 var setup_exports = /* @__PURE__ */ __exportAll({ component: () => Setup$1 });
 function hostOf(url) {
 	try {
@@ -14956,8 +14827,7 @@ var init_setup$1 = __esmMin((() => {
 	init_signin();
 	init_setup();
 }));
-//#endregion
-//#region start/routes/setup.tsx
+// start/routes/setup.tsx
 var $$splitComponentImporter$44, Route$46;
 var init_setup = __esmMin((() => {
 	init_signin();
@@ -14971,8 +14841,7 @@ var init_setup = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$44, "component")
 	});
 }));
-//#endregion
-//#region app/format.ts
+// app/format.ts
 /** "6 Oct", with the year only when it is not this year. */
 function day$1(s) {
 	if (!s) return "";
@@ -15218,8 +15087,7 @@ var init_format = __esmMin((() => {
 	possessive = (name) => name.endsWith("s") ? name + "’" : name + "’s";
 	firstName = (name) => name.split(/\s+/)[0] || name;
 }));
-//#endregion
-//#region app/ui/Search.tsx
+// app/ui/Search.tsx
 /** The search's summary ("sent to hello@embassys.ai") for an email search that has one, else null. */
 function searchSummary(ref, search) {
 	if (!isEmailSearch(ref) || !search?.summary) return null;
@@ -15455,8 +15323,7 @@ var init_Search = __esmMin((() => {
 	valueText = (v) => v.kind === "text" ? `“${v.text}”` : v.text;
 	groupTitle = (row) => `${row.label ?? (row.join === "or" ? "Any of" : "All of")} ${row.rows?.length ?? 0}`;
 }));
-//#endregion
-//#region app/plain.ts
+// app/plain.ts
 /** Why a saved link can't be used, in a few words: "Revoked", "Used up", "Ended 6 Oct". */
 function savedLinkEnd(l) {
 	switch (l.status) {
@@ -15839,8 +15706,7 @@ var init_plain = __esmMin((() => {
 	WRITE_UNKNOWN = "Sent, but we couldn’t confirm it went through. Check before trying again.";
 	decidedWords = (status, otherwise) => status === "unknown" ? WRITE_UNKNOWN : otherwise;
 }));
-//#endregion
-//#region ../../packages/design/src/links.ts
+// ../../packages/design/src/links.ts
 /**
 * A web address without the punctuation that ends the sentence around it:
 * `(see https://example.com/a).` keeps `https://example.com/a`, while a closing
@@ -15962,8 +15828,7 @@ var init_links = __esmMin((() => {
 	ADDRESS_LIKE = /^(?:[a-z][a-z0-9+.-]*:\/*)?(?:[^\s@/]+@)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?$/i;
 	bareOf = (value) => value.toLowerCase().replace(/^(?:https?:\/\/|mailto:)/, "").replace(/^www\./, "").replace(/\/$/, "");
 }));
-//#endregion
-//#region app/ui/Linked.tsx
+// app/ui/Linked.tsx
 function Linked({ text }) {
 	const parts = useMemo(() => linkParts(text), [text]);
 	return /* @__PURE__ */ jsx(Fragment$1, { children: parts.map((part, i) => typeof part === "string" ? part : /* @__PURE__ */ jsx("a", {
@@ -15977,8 +15842,7 @@ function Linked({ text }) {
 var init_Linked = __esmMin((() => {
 	init_links();
 }));
-//#endregion
-//#region app/ui/OpenInDocs.tsx
+// app/ui/OpenInDocs.tsx
 /** A record's https address when a connector opens it, or "". */
 function docsHref(url) {
 	return connectorForUrl(url) ? url : "";
@@ -16026,8 +15890,7 @@ var init_OpenInDocs = __esmMin((() => {
 	init_catalog();
 	init_icons();
 }));
-//#endregion
-//#region app/pages/preview.ts
+// app/pages/preview.ts
 /**
 * The connector's kind (`format.ts`), refined by the template and its fields.
 * `busy` marks a calendar read approved without titles (`calendar.read` with
@@ -16544,8 +16407,7 @@ var init_preview = __esmMin((() => {
 	});
 	iso = (v) => typeof v === "string" && /^\d{4}-\d\d-\d\d(T|$)/.test(v);
 }));
-//#endregion
-//#region app/pages/Records.tsx
+// app/pages/Records.tsx
 /** Names for a list: plain strings, or a person or file object's name. */
 function names(v) {
 	return (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]).map((x) => x && typeof x === "object" ? str(x.email) ?? str(x.display_name) ?? str(x.name) ?? JSON.stringify(x) : str(x)).filter((x) => !!x);
@@ -17255,8 +17117,7 @@ var init_Records = __esmMin((() => {
 		externalOnly: "Sent to guests outside your organisation"
 	};
 }));
-//#endregion
-//#region app/pages/Share.tsx
+// app/pages/Share.tsx
 function SharePage() {
 	const [records, setRecords] = useState(null);
 	const [cursor, setCursor] = useState(null);
@@ -17362,16 +17223,14 @@ var init_Share = __esmMin((() => {
 		}
 	};
 }));
-//#endregion
-//#region start/routes/share.tsx?tsr-split=component
+// start/routes/share.tsx?tsr-split=component
 var share_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$19 });
 var SplitComponent$19;
 var init_share$1 = __esmMin((() => {
 	init_Share();
 	SplitComponent$19 = SharePage;
 }));
-//#endregion
-//#region start/routes/share.tsx
+// start/routes/share.tsx
 var $$splitComponentImporter$43, Route$45;
 var init_share = __esmMin((() => {
 	$$splitComponentImporter$43 = () => Promise.resolve().then(() => (init_share$1(), share_exports));
@@ -17380,23 +17239,20 @@ var init_share = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$43, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/account.tsx?tsr-split=component
+// start/routes/_workspace/account.tsx?tsr-split=component
 var account_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$18 });
 var SplitComponent$18;
 var init_account$1 = __esmMin((() => {
 	init_Account();
 	SplitComponent$18 = AccountPage;
 }));
-//#endregion
-//#region start/routes/_workspace/account.tsx
+// start/routes/_workspace/account.tsx
 var $$splitComponentImporter$42, Route$44;
 var init_account = __esmMin((() => {
 	$$splitComponentImporter$42 = () => Promise.resolve().then(() => (init_account$1(), account_exports));
 	Route$44 = createFileRoute("/_workspace/account")({ component: lazyRouteComponent($$splitComponentImporter$42, "component") });
 }));
-//#endregion
-//#region start/queries.ts
+// start/queries.ts
 /**
 * Starts loading a page's queries for a signed-in visitor, made from whether
 * the visitor is a guest (read from the session, which the server knows for
@@ -17424,8 +17280,7 @@ var init_queries = __esmMin((() => {
 		queryFn: () => guest ? Promise.resolve([]) : api("/v1/credentials" + query)
 	});
 }));
-//#endregion
-//#region app/ui/lists.tsx
+// app/ui/lists.tsx
 /** `value`, once it has stopped changing for `ms`: typing in a search box doesn't regroup on every key. */
 function useDebounced(value, ms = 150) {
 	const [settled, setSettled] = useState(value);
@@ -17491,8 +17346,7 @@ var init_lists = __esmMin((() => {
 	moreLabel = (hidden, step = 50) => hidden <= step ? `Show ${num(hidden)} more` : `Show ${num(step)} more of ${num(hidden)}`;
 	matchesAny = (needle, ...texts) => !needle || texts.some((s) => s?.toLowerCase().includes(needle));
 }));
-//#endregion
-//#region app/ui/Scope.tsx
+// app/ui/Scope.tsx
 /**
 * The limits of a permission from one of the per-action tools: its search, its
 * recipients or its time range, from its scope. Its params are only the first
@@ -17992,8 +17846,7 @@ var init_Scope = __esmMin((() => {
 		}
 	};
 }));
-//#endregion
-//#region app/ui/title.tsx
+// app/ui/title.tsx
 /** The title and the line under it. */
 function PageTitle({ kind, title, children }) {
 	return /* @__PURE__ */ jsx("header", {
@@ -18005,8 +17858,7 @@ function PageTitle({ kind, title, children }) {
 	});
 }
 var init_title = __esmMin((() => {}));
-//#endregion
-//#region app/ui/split.tsx
+// app/ui/split.tsx
 /** Whether the screen shows two panes, kept current as the window changes. One pane while the server renders. */
 function useWide() {
 	return useSyncExternalStore(subscribe, isWide, () => false);
@@ -18047,8 +17899,7 @@ var init_split = __esmMin((() => {
 	isWide = () => typeof window !== "undefined" && window.matchMedia(WIDE).matches;
 	Beside = createContext(false);
 }));
-//#endregion
-//#region app/ui/SupportDetails.tsx
+// app/ui/SupportDetails.tsx
 function SupportDetails({ items, children }) {
 	const shown = items.filter(([, value]) => value);
 	if (!shown.length && !children) return null;
@@ -18087,8 +17938,7 @@ function CopyRow({ label, value }) {
 var init_SupportDetails = __esmMin((() => {
 	init_bits();
 }));
-//#endregion
-//#region app/pages/model.ts
+// app/pages/model.ts
 /**
 * The kinds of account (connector slugs) the owner has more than one of:
 * only then does Activity say which account a use read from.
@@ -18527,8 +18377,7 @@ var init_model = __esmMin((() => {
 		queryFn: () => loadWeek(role)
 	});
 }));
-//#endregion
-//#region app/ui/entities.tsx
+// app/ui/entities.tsx
 /**
 * The service's mark for an account: the catalog's letter and colour for its
 * connector (`brand`), else a letter in a colour set by class for the
@@ -18789,8 +18638,7 @@ var init_entities = __esmMin((() => {
 		className: on ? "on" : "off"
 	});
 }));
-//#endregion
-//#region app/pages/rows.tsx
+// app/pages/rows.tsx
 /** A permission's limits and shared parts, with who checks it when someone does. */
 function scopeOf(g, dir) {
 	const checks = g.review_requirements || {};
@@ -19148,8 +18996,7 @@ var init_rows$1 = __esmMin((() => {
 	weeks = /* @__PURE__ */ new Map();
 	emptyWeek = () => Array(7).fill(0);
 }));
-//#endregion
-//#region app/pages/ActivityEntry.tsx
+// app/pages/ActivityEntry.tsx
 /** One use, found by its address; or (`use`) by what the list beside it already knows. */
 function ActivityEntryPage({ trace, use }) {
 	const { setup } = useReady();
@@ -19316,8 +19163,7 @@ var init_ActivityEntry = __esmMin((() => {
 	init_model();
 	init_rows$1();
 }));
-//#endregion
-//#region app/pages/Activity.tsx
+// app/pages/Activity.tsx
 /** The first page's address: one account is asked of the service, a sign-in's several and an agent are kept here. */
 function usesPath(role, f = {}) {
 	const accounts = f.account ? f.account.split(",") : [];
@@ -19794,8 +19640,7 @@ var init_Activity = __esmMin((() => {
 	});
 	listSearch = "";
 }));
-//#endregion
-//#region start/routes/_workspace/activity.tsx?tsr-split=component
+// start/routes/_workspace/activity.tsx?tsr-split=component
 var activity_exports = /* @__PURE__ */ __exportAll({ component: () => Place });
 function Place() {
 	const { path } = useLocation();
@@ -19809,22 +19654,19 @@ var init_activity$1 = __esmMin((() => {
 	init_Activity();
 	init_router$1();
 }));
-//#endregion
-//#region start/routes/_workspace/activity.tsx
+// start/routes/_workspace/activity.tsx
 var $$splitComponentImporter$41, Route$43;
 var init_activity = __esmMin((() => {
 	$$splitComponentImporter$41 = () => Promise.resolve().then(() => (init_activity$1(), activity_exports));
 	Route$43 = createFileRoute("/_workspace/activity")({ component: lazyRouteComponent($$splitComponentImporter$41, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/admin.tsx?tsr-split=component
+// start/routes/_workspace/admin.tsx?tsr-split=component
 var admin_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$17 });
 var SplitComponent$17;
 var init_admin$1 = __esmMin((() => {
 	SplitComponent$17 = Outlet;
 }));
-//#endregion
-//#region start/routes/_workspace/admin.tsx
+// start/routes/_workspace/admin.tsx
 var $$splitComponentImporter$40, Route$42;
 var init_admin = __esmMin((() => {
 	init_session();
@@ -19837,8 +19679,7 @@ var init_admin = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$40, "component")
 	});
 }));
-//#endregion
-//#region app/pages/assistants.tsx
+// app/pages/assistants.tsx
 /** Where one agent is Blocked or asks you first (D187), each by the row's label on its page. */
 function accessLimits(access) {
 	const rows = [...access.own, ...access.shared];
@@ -19936,8 +19777,7 @@ var init_assistants = __esmMin((() => {
 	thingOf = (connector) => kindName$1[kindOf$3(connector)].toLowerCase();
 	requestThing = (r) => r.connector_slug.startsWith("@") && r.connector_display_name ? `${r.connector_display_name} data` : thingOf(r.connector_slug);
 }));
-//#endregion
-//#region app/pages/RequestCard.tsx
+// app/pages/RequestCard.tsx
 function useLeaving() {
 	const { changed } = useSession();
 	const [leaving, setLeaving] = useState(null);
@@ -20000,8 +19840,7 @@ var init_RequestCard = __esmMin((() => {
 	CONNECT_RETURN = "envoy.connect.return";
 	CONNECT_NEXT = "envoy.connect.next";
 }));
-//#endregion
-//#region app/pages/accountActions.tsx
+// app/pages/accountActions.tsx
 /**
 * `ask(kind, account)` opens that confirmation, `ask("disconnect", account,
 * services)` disconnects every service of a sign-in, `ask("reconnect",
@@ -20187,8 +20026,7 @@ var init_accountActions = __esmMin((() => {
 	removeThere = (pages) => pages?.length ? " The provider keeps its consent until you remove it there: " + joinAnd(pages.map((p) => `${p.url.replace(/^https:\/\//, "")} for ${p.label}`)) + "." : "";
 	keepsOthers = (n) => n === 1 ? "1 permission keeps its other accounts." : `${num(n)} permissions keep their other accounts.`;
 }));
-//#endregion
-//#region app/pages/searchWindow.tsx
+// app/pages/searchWindow.tsx
 /**
 * A period in words: "6 months", "1 year"; `span`, after Last or Next, drops
 * a single week, month or year's number ("week", "6 months"). Null for a
@@ -20504,8 +20342,7 @@ var init_searchWindow = __esmMin((() => {
 	DATE = "date";
 	NEW_MS = 9e5;
 }));
-//#endregion
-//#region app/pages/signIns.ts
+// app/pages/signIns.ts
 function bySignIn(connections) {
 	const groups = /* @__PURE__ */ new Map();
 	for (const c of connections) {
@@ -20552,8 +20389,7 @@ var init_signIns = __esmMin((() => {
 	firstOf = (s) => s.services.find(needsReconnect) ?? s.services.find((c) => c.status !== "connected") ?? s.services[0];
 	shortServices = (services, provider) => services.map((x) => (connectorOf(x.connector_slug) ? serviceName(x.connector_slug) : x.connector_display_name).replace(new RegExp(`^${provider.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} `, "i"), "")).filter((name) => name.toLowerCase() !== provider.toLowerCase()).join(", ");
 }));
-//#endregion
-//#region app/pages/People.tsx
+// app/pages/People.tsx
 /**
 * One tile per kind still asked for, then one per kind of live permission,
 * with when one of them ends, if within two days, and whether one acts.
@@ -20981,8 +20817,7 @@ var init_People = __esmMin((() => {
 	shortDay = (d) => d.toLocaleDateString(void 0, { weekday: "short" });
 	lastSearch = "";
 }));
-//#endregion
-//#region app/ui/tools.tsx
+// app/ui/tools.tsx
 /**
 * The choice for one tool, opened from its row: the three states, each
 * with what it does, saved with Save. `extra` sits under them, such as the
@@ -21072,8 +20907,7 @@ var init_tools = __esmMin((() => {
 	toolStateWord = (state) => TOOL_STATES.find((x) => x.state === state)?.title ?? state.replaceAll("_", " ").replace(/^./, (x) => x.toUpperCase());
 	toolIcon = (tool, slug) => tool.effect === "write" && kindOf$3(slug) === "mail" ? "send" : kindIcon(slug);
 }));
-//#endregion
-//#region app/pages/Connection.tsx
+// app/pages/Connection.tsx
 /** Back to where the page was opened: Shared with you, or Connectors. */
 function Back$2() {
 	const [from] = useSearchParam("from", "");
@@ -21567,8 +21401,7 @@ var init_Connection = __esmMin((() => {
 	init_tools();
 	builtIn = (tool) => tool.effect === "write" ? "ask" : "allowed";
 }));
-//#endregion
-//#region app/pages/Connections.tsx
+// app/pages/Connections.tsx
 function ConnectionsPage() {
 	const { setup } = useReady();
 	const guest = useGuest();
@@ -22118,16 +21951,14 @@ var init_Connections = __esmMin((() => {
 		}
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/agents.tsx?tsr-split=component
+// start/routes/_workspace/agents.tsx?tsr-split=component
 var agents_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$16 });
 var SplitComponent$16;
 var init_agents$1 = __esmMin((() => {
 	init_Connections();
 	SplitComponent$16 = AgentsPage;
 }));
-//#endregion
-//#region start/routes/_workspace/agents.tsx
+// start/routes/_workspace/agents.tsx
 var $$splitComponentImporter$39, Route$41;
 var init_agents = __esmMin((() => {
 	init_assistants();
@@ -22139,8 +21970,7 @@ var init_agents = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$39, "component")
 	});
 }));
-//#endregion
-//#region app/ui/Bars.tsx
+// app/ui/Bars.tsx
 /** Seven (or any number of) daily bars; the last is today and drawn darker. */
 function WeekBars({ values, label, days }) {
 	const max = Math.max(1, ...values);
@@ -22169,8 +21999,7 @@ var init_Bars = __esmMin((() => {
 		if (el) el.style.height = Math.round(h * 100) + "%";
 	};
 }));
-//#endregion
-//#region app/pages/request/who-sees.tsx
+// app/pages/request/who-sees.tsx
 /** A few words after the assistant's name: "by Anthropic", "from example.com". Empty when nothing is known. */
 function makerLabel(maker) {
 	if (!maker) return "";
@@ -22212,8 +22041,7 @@ function CompanyLine({ r, first }) {
 var init_who_sees = __esmMin((() => {
 	init_format();
 }));
-//#endregion
-//#region app/ui/Docs.tsx
+// app/ui/Docs.tsx
 /** The words a document search covers ("offsite"), or "" for any other template. */
 function docQuery(ref, params) {
 	const q = params?.query;
@@ -22346,8 +22174,7 @@ var init_Docs = __esmMin((() => {
 	init_OpenInDocs();
 	text = (v) => typeof v === "string" ? v : "";
 }));
-//#endregion
-//#region app/pages/dialogs.tsx
+// app/pages/dialogs.tsx
 /** Ending access is final: the owner and the requester can both end it. */
 function EndAccess({ perms, dir, onClose, onEnded, title: heading }) {
 	const { changed } = useSession();
@@ -22542,8 +22369,7 @@ var init_dialogs = __esmMin((() => {
 		self: p.self
 	});
 }));
-//#endregion
-//#region app/pages/Person.tsx
+// app/pages/Person.tsx
 function Back$1({ dir }) {
 	return /* @__PURE__ */ jsxs(Link, {
 		className: "back-lnk",
@@ -23006,8 +22832,7 @@ var init_Person = __esmMin((() => {
 	lastDays = () => Array.from({ length: 7 }, (_, i) => /* @__PURE__ */ new Date(Date.now() - (6 - i) * DAY));
 	FIRST = 5;
 }));
-//#endregion
-//#region app/pages/PermLayout.tsx
+// app/pages/PermLayout.tsx
 /** "today", "yesterday", "Monday", "2 Oct": when something happened, inside a sentence. */
 function dayWords(s) {
 	const d = typeof s === "string" ? new Date(s) : s;
@@ -23440,8 +23265,7 @@ var init_PermLayout = __esmMin((() => {
 	init_preview();
 	CHIP_LABEL = /^(From|To|Cc|With|Subject contains|Title contains|Titled|Subject|Mentions|Matching|At|On)\s+(.+)$/;
 }));
-//#endregion
-//#region app/pages/SentRequest.tsx
+// app/pages/SentRequest.tsx
 /**
 * How long was asked: the end the requester named ("Ends Sun 10 Jan"), the
 * owner's choice when the request left it to them, or, for a template that
@@ -23757,8 +23581,7 @@ var init_SentRequest = __esmMin((() => {
 	init_PermLayout();
 	longDay$1 = (d) => `${weekday(d)} ${day$1(d)}`;
 }));
-//#endregion
-//#region app/pages/request/Head.tsx
+// app/pages/request/Head.tsx
 function RequestHead({ title, icon, person, agent, status, why, clamp, say, more }) {
 	const heading = icon ? /* @__PURE__ */ jsxs("div", {
 		className: "rq-kind",
@@ -23954,8 +23777,7 @@ var init_Head = __esmMin((() => {
 	init_bits();
 	init_icons();
 }));
-//#endregion
-//#region app/pages/request/Decision.tsx
+// app/pages/request/Decision.tsx
 /** The decision's buttons. On a phone the bar floats in a capsule on a shelf
 * fixed to the bottom of the screen, and the page reserves its measured
 * height so the last section scrolls clear of it. */
@@ -24032,8 +23854,7 @@ var init_Decision = __esmMin((() => {
 	init_icons();
 	init_Guest();
 }));
-//#endregion
-//#region app/pages/request/account-choice.tsx
+// app/pages/request/account-choice.tsx
 /** Why nothing can approve yet, and what fixes it, said once in the card. */
 function MissingAccount({ s }) {
 	const { r, accounts, inApp, missing, unavailable, setup } = s;
@@ -24095,8 +23916,7 @@ var init_account_choice = __esmMin((() => {
 	init_router$1();
 	init_RequestCard();
 }));
-//#endregion
-//#region app/pages/request/location.tsx
+// app/pages/request/location.tsx
 /** Why no location device can answer yet. Devices are connected in the Embassys app on them, never on the web. */
 function missingDevice(devices) {
 	const quiet = devices.filter((c) => c.status === "needs_reauth");
@@ -24107,8 +23927,7 @@ function missingDevice(devices) {
 	};
 }
 var init_location = __esmMin((() => {}));
-//#endregion
-//#region app/pages/request/sheet.ts
+// app/pages/request/sheet.ts
 /**
 * Who asks as the server checked it (D139), for the header beside the name
 * they chose; null until it loads, or when the server has nothing checked.
@@ -24508,8 +24327,7 @@ var init_sheet = __esmMin((() => {
 	init_location();
 	localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }));
-//#endregion
-//#region app/pages/request/read.tsx
+// app/pages/request/read.tsx
 /** The request's own limits, under the card's headline. */
 function Limits$1({ s }) {
 	const { otherFilters, byRole, mutation } = s;
@@ -24710,8 +24528,7 @@ var init_read = __esmMin((() => {
 	init_Linked();
 	notLoaded = (note) => note && /changed how it works/.test(note) ? note : "Your own results could not be loaded.";
 }));
-//#endregion
-//#region app/pages/request/action.tsx
+// app/pages/request/action.tsx
 /**
 * The action approving lets the agent take: the first message as it would be
 * sent, the event as it would sit in the calendar, or any other action's
@@ -24892,8 +24709,7 @@ var init_action = __esmMin((() => {
 	init_read();
 	HOUR = 44;
 }));
-//#endregion
-//#region app/pages/request/document.tsx
+// app/pages/request/document.tsx
 /** The change, as the document would show it. */
 function DocWritePart({ s }) {
 	const { r, docWrite } = s;
@@ -24908,8 +24724,7 @@ function DocWritePart({ s }) {
 var init_document = __esmMin((() => {
 	init_Docs();
 }));
-//#endregion
-//#region app/pages/accounts.tsx
+// app/pages/accounts.tsx
 /**
 * A tick per account, long addresses ending in an ellipsis. With `lockLast`
 * the last ticked account cannot be unticked, and `lockedNote` says why.
@@ -25348,8 +25163,7 @@ var init_accounts = __esmMin((() => {
 	usableAccounts = (connections, slug, templateRef) => connections.filter((c) => serves(c, slug, templateRef) && isConnected(c) && canApproveWith(c));
 	PROMPT_SHOWN = 8;
 }));
-//#endregion
-//#region app/pages/request/rows.tsx
+// app/pages/request/rows.tsx
 function CardRow({ id, label, sub, value, open = false, onToggle, onOpen, onClose, inline = false, children, data }) {
 	const row = useRef(null);
 	const pop = !inline && !!onClose;
@@ -25499,8 +25313,7 @@ var init_rows = __esmMin((() => {
 		text: "When this is on, each time their agent reads something under this permission, you see the result first and approve or refuse it. Nothing is shared until you approve. If what you checked changes before their agent collects it, it isn’t sent. Without it, each read is shared straight away."
 	};
 }));
-//#endregion
-//#region app/pages/request/Terms.tsx
+// app/pages/request/Terms.tsx
 function CardTerms({ s }) {
 	const { r, mutation, located, docWrite, hasPreview, note, setNote, first, own, open } = s;
 	return /* @__PURE__ */ jsxs("div", {
@@ -25873,8 +25686,7 @@ var init_Terms = __esmMin((() => {
 	init_read();
 	init_sheet();
 }));
-//#endregion
-//#region app/pages/request/WhatTheyGet.tsx
+// app/pages/request/WhatTheyGet.tsx
 /** The card's headline, with the request's own limits in bold. */
 function Headline({ s }) {
 	const { r, kind, mutation, located, busy, search, docSearch, windowLabel, rangeLabel, to } = s;
@@ -25993,8 +25805,7 @@ var init_WhatTheyGet = __esmMin((() => {
 	init_searchWindow();
 	plainSearch = (q) => /^[\p{L}\p{N} '’.-]{1,60}$/u.test(q.trim()) && !/\b(OR|AND|NOT)\b/.test(q);
 }));
-//#endregion
-//#region app/pages/request/RequestSheet.tsx
+// app/pages/request/RequestSheet.tsx
 function RequestSheet({ request }) {
 	const s = useSheet(request);
 	const { r, person, first, own, their, was, template, approve, mutation, kind } = s;
@@ -26109,8 +25920,7 @@ var init_RequestSheet = __esmMin((() => {
 	init_who_sees();
 	init_blocking();
 }));
-//#endregion
-//#region app/pages/Request.tsx
+// app/pages/Request.tsx
 function RequestPage({ id }) {
 	const inbox = useInbox();
 	const listed = inbox.requests.find((r) => r.id === id);
@@ -26241,8 +26051,7 @@ var init_Request = __esmMin((() => {
 	init_RequestSheet();
 	init_blocking();
 }));
-//#endregion
-//#region app/pages/Question.tsx
+// app/pages/Question.tsx
 /**
 * The questions waiting for you, polled every 15 seconds while Home shows,
 * on a server that has questions on (D260). A server without them answers
@@ -26498,8 +26307,7 @@ var init_Question = __esmMin((() => {
 	PENDING = "/v1/questions?status=pending&limit=50";
 	PENDING_KEY = ["questions", "pending"];
 }));
-//#endregion
-//#region app/pages/ResultCard.tsx
+// app/pages/ResultCard.tsx
 /** A result to check, on its own page; deciding returns to the list. */
 function ReviewPage({ id }) {
 	const inbox = useInbox();
@@ -26917,8 +26725,7 @@ var init_ResultCard = __esmMin((() => {
 	init_blocking();
 	doing = (template) => capital$1(reviewText(template, true).replace(/^wants to /, ""));
 }));
-//#endregion
-//#region app/pages/YourAccounts.tsx
+// app/pages/YourAccounts.tsx
 /**
 * Your accounts as the poll lists them, with the accounts disconnected for
 * good that only the permissions' load still has; undefined until the poll
@@ -26939,8 +26746,7 @@ function useAccounts(out) {
 var init_YourAccounts = __esmMin((() => {
 	init_App();
 }));
-//#endregion
-//#region app/pages/Home.tsx
+// app/pages/Home.tsx
 /**
 * What an admin still has to set up, until it is done: a service people
 * connect their accounts with, and email. Each line opens Server admin.
@@ -27743,16 +27549,14 @@ var init_Home = __esmMin((() => {
 	NEEDS_SHOWN = 10;
 	SHOWN = 3;
 }));
-//#endregion
-//#region start/routes/_workspace/home.tsx?tsr-split=component
+// start/routes/_workspace/home.tsx?tsr-split=component
 var home_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$15 });
 var SplitComponent$15;
 var init_home$1 = __esmMin((() => {
 	init_Home();
 	SplitComponent$15 = () => /* @__PURE__ */ jsx(HomeSplit, {});
 }));
-//#endregion
-//#region start/routes/_workspace/home.tsx
+// start/routes/_workspace/home.tsx
 var $$splitComponentImporter$38, Route$40;
 var init_home = __esmMin((() => {
 	init_model();
@@ -27767,16 +27571,14 @@ var init_home = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$38, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/people.tsx?tsr-split=component
+// start/routes/_workspace/people.tsx?tsr-split=component
 var people_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$14 });
 var SplitComponent$14;
 var init_people$2 = __esmMin((() => {
 	init_People();
 	SplitComponent$14 = () => /* @__PURE__ */ jsx(PeopleSplit, {});
 }));
-//#endregion
-//#region start/routes/_workspace/people.tsx
+// start/routes/_workspace/people.tsx
 var $$splitComponentImporter$37, Route$39;
 var init_people$1 = __esmMin((() => {
 	init_model();
@@ -27787,8 +27589,7 @@ var init_people$1 = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$37, "component")
 	});
 }));
-//#endregion
-//#region app/pages/Legal.tsx
+// app/pages/Legal.tsx
 function LegalPage({ doc }) {
 	const { data, error } = useQuery(legalQuery);
 	if (error) return /* @__PURE__ */ jsx(Notice, {
@@ -27935,16 +27736,14 @@ var init_Legal = __esmMin((() => {
 		queryFn: () => api("/app/api/legal")
 	};
 }));
-//#endregion
-//#region start/routes/_workspace/privacy.tsx?tsr-split=component
+// start/routes/_workspace/privacy.tsx?tsr-split=component
 var privacy_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$13 });
 var SplitComponent$13;
 var init_privacy$1 = __esmMin((() => {
 	init_Legal();
 	SplitComponent$13 = () => /* @__PURE__ */ jsx(LegalPage, { doc: "privacy" });
 }));
-//#endregion
-//#region start/routes/_workspace/privacy.tsx
+// start/routes/_workspace/privacy.tsx
 var $$splitComponentImporter$36, Route$38;
 var init_privacy = __esmMin((() => {
 	init_Legal();
@@ -27954,16 +27753,14 @@ var init_privacy = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$36, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/terms.tsx?tsr-split=component
+// start/routes/_workspace/terms.tsx?tsr-split=component
 var terms_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$12 });
 var SplitComponent$12;
 var init_terms$1 = __esmMin((() => {
 	init_Legal();
 	SplitComponent$12 = () => /* @__PURE__ */ jsx(LegalPage, { doc: "terms" });
 }));
-//#endregion
-//#region start/routes/_workspace/terms.tsx
+// start/routes/_workspace/terms.tsx
 var $$splitComponentImporter$35, Route$37;
 var init_terms = __esmMin((() => {
 	init_Legal();
@@ -27973,8 +27770,7 @@ var init_terms = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$35, "component")
 	});
 }));
-//#endregion
-//#region start/routes/connections.callback.tsx?tsr-split=component
+// start/routes/connections.callback.tsx?tsr-split=component
 var connections_callback_exports = /* @__PURE__ */ __exportAll({ component: () => Callback });
 /** The page a connection was started from: only a path inside the app. */
 function takeReturn() {
@@ -28080,8 +27876,7 @@ var init_connections_callback$1 = __esmMin((() => {
 	init_notice();
 	CODE = /^[a-zA-Z0-9_.-]{1,80}$/;
 }));
-//#endregion
-//#region start/routes/connections.callback.tsx
+// start/routes/connections.callback.tsx
 var $$splitComponentImporter$34, Route$36;
 var init_connections_callback = __esmMin((() => {
 	$$splitComponentImporter$34 = () => Promise.resolve().then(() => (init_connections_callback$1(), connections_callback_exports));
@@ -28092,8 +27887,7 @@ var init_connections_callback = __esmMin((() => {
 }));
 /** The page a connection was started from: only a path inside the app. */
 /** The services an account's Reconnect still has to connect, taken once. */
-//#endregion
-//#region start/routes/invite.$token.tsx?tsr-split=notFoundComponent
+// start/routes/invite.$token.tsx?tsr-split=notFoundComponent
 var invite_$token_exports$1 = /* @__PURE__ */ __exportAll({ notFoundComponent: () => SplitNotFoundComponent });
 var SplitNotFoundComponent;
 var init_invite_$token$2 = __esmMin((() => {
@@ -28103,8 +27897,7 @@ var init_invite_$token$2 = __esmMin((() => {
 		text: "This invitation has expired or was used already. Ask for a new one."
 	});
 }));
-//#endregion
-//#region start/routes/invite.$token.tsx?tsr-split=component
+// start/routes/invite.$token.tsx?tsr-split=component
 var invite_$token_exports = /* @__PURE__ */ __exportAll({ component: () => Accept });
 function Accept() {
 	const invite = Route$35.useLoaderData();
@@ -28177,8 +27970,7 @@ var init_invite_$token$1 = __esmMin((() => {
 	init_signin();
 	init_invite_$token();
 }));
-//#endregion
-//#region start/routes/invite.$token.tsx
+// start/routes/invite.$token.tsx
 var $$splitNotFoundComponentImporter, $$splitComponentImporter$33, Route$35;
 var init_invite_$token = __esmMin((() => {
 	init_api();
@@ -28201,8 +27993,7 @@ var init_invite_$token = __esmMin((() => {
 		notFoundComponent: lazyRouteComponent($$splitNotFoundComponentImporter, "notFoundComponent")
 	});
 }));
-//#endregion
-//#region start/routes/servers.add.tsx?tsr-split=component
+// start/routes/servers.add.tsx?tsr-split=component
 var servers_add_exports = /* @__PURE__ */ __exportAll({ component: () => AddServer });
 /**
 * Add a server (D152): another Embassy server's address. This server only
@@ -28242,15 +28033,13 @@ var init_servers_add$1 = __esmMin((() => {
 	init_servers();
 	init_signin();
 }));
-//#endregion
-//#region start/routes/servers.add.tsx
+// start/routes/servers.add.tsx
 var $$splitComponentImporter$32, Route$34;
 var init_servers_add = __esmMin((() => {
 	$$splitComponentImporter$32 = () => Promise.resolve().then(() => (init_servers_add$1(), servers_add_exports));
 	Route$34 = createFileRoute("/servers/add")({ component: lazyRouteComponent($$splitComponentImporter$32, "component") });
 }));
-//#endregion
-//#region start/routes/servers.connect.tsx?tsr-split=component
+// start/routes/servers.connect.tsx?tsr-split=component
 var servers_connect_exports = /* @__PURE__ */ __exportAll({ component: () => Connect });
 /**
 * Signs in to another server this browser named (D152): checks it is an
@@ -28291,8 +28080,7 @@ var init_servers_connect$1 = __esmMin((() => {
 	init_bits();
 	init_signin();
 }));
-//#endregion
-//#region start/routes/servers.connect.tsx
+// start/routes/servers.connect.tsx
 var $$splitComponentImporter$31, Route$33;
 var init_servers_connect = __esmMin((() => {
 	$$splitComponentImporter$31 = () => Promise.resolve().then(() => (init_servers_connect$1(), servers_connect_exports));
@@ -28301,8 +28089,7 @@ var init_servers_connect = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$31, "component")
 	});
 }));
-//#endregion
-//#region start/routes/servers.return.tsx?tsr-split=component
+// start/routes/servers.return.tsx?tsr-split=component
 var servers_return_exports = /* @__PURE__ */ __exportAll({ component: () => Return });
 /**
 * Where another server's sign-in comes back (D152): the code is taken out of
@@ -28338,8 +28125,7 @@ var init_servers_return$1 = __esmMin((() => {
 	init_bits();
 	init_signin();
 }));
-//#endregion
-//#region start/routes/servers.return.tsx
+// start/routes/servers.return.tsx
 var $$splitComponentImporter$30, Route$32;
 var init_servers_return = __esmMin((() => {
 	$$splitComponentImporter$30 = () => Promise.resolve().then(() => (init_servers_return$1(), servers_return_exports));
@@ -28348,16 +28134,14 @@ var init_servers_return = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$30, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/activity.index.tsx?tsr-split=component
+// start/routes/_workspace/activity.index.tsx?tsr-split=component
 var activity_index_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$11 });
 var SplitComponent$11;
 var init_activity_index$1 = __esmMin((() => {
 	init_Activity();
 	SplitComponent$11 = FirstUsePane;
 }));
-//#endregion
-//#region start/routes/_workspace/activity.index.tsx
+// start/routes/_workspace/activity.index.tsx
 var $$splitComponentImporter$29, Route$31;
 var init_activity_index = __esmMin((() => {
 	init_Activity();
@@ -28380,8 +28164,7 @@ var init_activity_index = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$29, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/activity.$id.tsx?tsr-split=component
+// start/routes/_workspace/activity.$id.tsx?tsr-split=component
 var activity_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$13 });
 function Page$13() {
 	const { id } = Route$30.useParams();
@@ -28391,15 +28174,13 @@ var init_activity_$id$1 = __esmMin((() => {
 	init_ActivityEntry();
 	init_activity_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/activity.$id.tsx
+// start/routes/_workspace/activity.$id.tsx
 var $$splitComponentImporter$28, Route$30;
 var init_activity_$id = __esmMin((() => {
 	$$splitComponentImporter$28 = () => Promise.resolve().then(() => (init_activity_$id$1(), activity_$id_exports));
 	Route$30 = createFileRoute("/_workspace/activity/$id")({ component: lazyRouteComponent($$splitComponentImporter$28, "component") });
 }));
-//#endregion
-//#region start/admin/shared.tsx
+// start/admin/shared.tsx
 /** A day as `26 Oct`, the same on the server and in every browser. */
 function day(iso) {
 	return new Date(iso).toLocaleDateString("en-GB", {
@@ -28533,8 +28314,7 @@ var init_shared = __esmMin((() => {
 		queryFn: () => read("/v1/admin")
 	};
 }));
-//#endregion
-//#region start/admin/connector.tsx
+// start/admin/connector.tsx
 /**
 * A connector the server sets up once, such as Google, and the services it
 * offers (D43): any connector whose plugin has a setup guide (D109).
@@ -28654,8 +28434,7 @@ var init_connector = __esmMin((() => {
 	init_shared();
 	article = (noun) => /^[aeiouAEIOU]/.test(noun) ? "an" : "a";
 }));
-//#endregion
-//#region start/admin/email.tsx
+// start/admin/email.tsx
 /** Who sends email: nobody, the server's central (Embassys central) or the admin's own Resend account. */
 function Email({ data }) {
 	const save = useAdminAction();
@@ -28807,8 +28586,7 @@ var init_email = __esmMin((() => {
 	init_bits();
 	init_shared();
 }));
-//#endregion
-//#region start/admin/people.tsx
+// start/admin/people.tsx
 /**
 * People (D175): who waits for an admin's approval, the people and invites
 * with a menu each (role, a new sign-in link, removing), inviting someone,
@@ -29199,8 +28977,7 @@ var init_people = __esmMin((() => {
 	init_icons();
 	init_shared();
 }));
-//#endregion
-//#region start/admin/server.tsx
+// start/admin/server.tsx
 /** How long a write held for someone to confirm waits before it lapses (D57). */
 function WriteReview({ minutes }) {
 	const known = WAITS.some(([value]) => value === minutes);
@@ -29638,8 +29415,7 @@ var init_server = __esmMin((() => {
 	];
 	NOTIFICATION_CAPS = /* @__PURE__ */ new Set(["requestEmailsPerAskerPerHour", "pushesPerAskerPerHour"]);
 }));
-//#endregion
-//#region start/admin/overview.tsx
+// start/admin/overview.tsx
 /** The waits a held write can have, in the words the overview uses. */
 function wait(minutes) {
 	if (minutes % 1440 === 0) return count(minutes / 1440, "day", "days");
@@ -29899,8 +29675,7 @@ var init_overview = __esmMin((() => {
 	count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 	EXPIRY_WARNING_DAYS = 30;
 }));
-//#endregion
-//#region start/admin/updates.tsx
+// start/admin/updates.tsx
 /** What the page says about this server's version (D147). */
 function summary({ running, latest, minimum, state }) {
 	if (state === "required") return `This server runs ${running}, below the minimum of ${minimum}. Other servers refuse it until it updates to ${latest ?? minimum}.`;
@@ -29961,8 +29736,7 @@ var init_updates = __esmMin((() => {
 	init_shared();
 	UPDATING_URL = "https://github.com/embassys/embassy/blob/main/docs/updating.md";
 }));
-//#endregion
-//#region start/admin/sign-in.tsx
+// start/admin/sign-in.tsx
 /** Access: how people sign in, the OpenID Connect provider and passwords (D62), and which assistants may (D132). */
 function Access({ data }) {
 	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
@@ -30235,8 +30009,7 @@ var init_sign_in = __esmMin((() => {
 	init_signin();
 	init_shared();
 }));
-//#endregion
-//#region start/admin/page.tsx
+// start/admin/page.tsx
 function AdminPage({ page }) {
 	const { data, error } = useQuery(adminQuery);
 	if (error) return /* @__PURE__ */ jsx(Notice, {
@@ -30347,16 +30120,14 @@ var init_page = __esmMin((() => {
 		}
 	];
 }));
-//#endregion
-//#region start/routes/_workspace/admin.index.tsx?tsr-split=component
+// start/routes/_workspace/admin.index.tsx?tsr-split=component
 var admin_index_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$10 });
 var SplitComponent$10;
 var init_admin_index$1 = __esmMin((() => {
 	init_page();
 	SplitComponent$10 = () => /* @__PURE__ */ jsx(AdminPage, { page: "overview" });
 }));
-//#endregion
-//#region start/routes/_workspace/admin.index.tsx
+// start/routes/_workspace/admin.index.tsx
 var $$splitComponentImporter$27, Route$29;
 var init_admin_index = __esmMin((() => {
 	init_page();
@@ -30367,8 +30138,7 @@ var init_admin_index = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$27, "component")
 	});
 }));
-//#endregion
-//#region start/admin/guide.tsx
+// start/admin/guide.tsx
 /** The admin's progress in this browser; nothing when the browser keeps nothing. */
 function useProgress(connector) {
 	const key = `embassy-setup-${connector.replace(/[^a-z0-9-]/g, "")}`;
@@ -30759,8 +30529,7 @@ var init_guide = __esmMin((() => {
 	letters = "abcdefghijklmnopqrstuvwxyz0123456789";
 	randomId = () => Array.from(crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(6)), (n) => letters[n % 36]).join("");
 }));
-//#endregion
-//#region start/routes/_workspace/admin.$connector.tsx?tsr-split=component
+// start/routes/_workspace/admin.$connector.tsx?tsr-split=component
 var admin_$connector_exports = /* @__PURE__ */ __exportAll({ component: () => Guide });
 function Guide() {
 	const { connector } = Route$28.useParams();
@@ -30774,8 +30543,7 @@ var init_admin_$connector$1 = __esmMin((() => {
 	init_guide();
 	init_admin_$connector();
 }));
-//#endregion
-//#region start/routes/_workspace/admin.$connector.tsx
+// start/routes/_workspace/admin.$connector.tsx
 var $$splitComponentImporter$26, Route$28;
 var init_admin_$connector = __esmMin((() => {
 	init_guide();
@@ -30786,16 +30554,14 @@ var init_admin_$connector = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$26, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/admin.access.tsx?tsr-split=component
+// start/routes/_workspace/admin.access.tsx?tsr-split=component
 var admin_access_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$9 });
 var SplitComponent$9;
 var init_admin_access$1 = __esmMin((() => {
 	init_page();
 	SplitComponent$9 = () => /* @__PURE__ */ jsx(AdminPage, { page: "access" });
 }));
-//#endregion
-//#region start/routes/_workspace/admin.access.tsx
+// start/routes/_workspace/admin.access.tsx
 var $$splitComponentImporter$25, Route$27;
 var init_admin_access = __esmMin((() => {
 	init_page();
@@ -30806,16 +30572,14 @@ var init_admin_access = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$25, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/admin.email.tsx?tsr-split=component
+// start/routes/_workspace/admin.email.tsx?tsr-split=component
 var admin_email_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$8 });
 var SplitComponent$8;
 var init_admin_email$1 = __esmMin((() => {
 	init_page();
 	SplitComponent$8 = () => /* @__PURE__ */ jsx(AdminPage, { page: "email" });
 }));
-//#endregion
-//#region start/routes/_workspace/admin.email.tsx
+// start/routes/_workspace/admin.email.tsx
 var $$splitComponentImporter$24, Route$26;
 var init_admin_email = __esmMin((() => {
 	init_page();
@@ -30826,16 +30590,14 @@ var init_admin_email = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$24, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/admin.people.tsx?tsr-split=component
+// start/routes/_workspace/admin.people.tsx?tsr-split=component
 var admin_people_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$7 });
 var SplitComponent$7;
 var init_admin_people$1 = __esmMin((() => {
 	init_page();
 	SplitComponent$7 = () => /* @__PURE__ */ jsx(AdminPage, { page: "people" });
 }));
-//#endregion
-//#region start/routes/_workspace/admin.people.tsx
+// start/routes/_workspace/admin.people.tsx
 var $$splitComponentImporter$23, Route$25;
 var init_admin_people = __esmMin((() => {
 	init_page();
@@ -30846,16 +30608,14 @@ var init_admin_people = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$23, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/admin.[server].tsx?tsr-split=component
+// start/routes/_workspace/admin.[server].tsx?tsr-split=component
 var admin__server__exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$6 });
 var SplitComponent$6;
 var init_admin__server_$1 = __esmMin((() => {
 	init_page();
 	SplitComponent$6 = () => /* @__PURE__ */ jsx(AdminPage, { page: "server" });
 }));
-//#endregion
-//#region start/routes/_workspace/admin.[server].tsx
+// start/routes/_workspace/admin.[server].tsx
 var $$splitComponentImporter$22, Route$24;
 var init_admin__server_ = __esmMin((() => {
 	init_page();
@@ -30866,16 +30626,14 @@ var init_admin__server_ = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$22, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/admin.services.tsx?tsr-split=component
+// start/routes/_workspace/admin.services.tsx?tsr-split=component
 var admin_services_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$5 });
 var SplitComponent$5;
 var init_admin_services$1 = __esmMin((() => {
 	init_page();
 	SplitComponent$5 = () => /* @__PURE__ */ jsx(AdminPage, { page: "services" });
 }));
-//#endregion
-//#region start/routes/_workspace/admin.services.tsx
+// start/routes/_workspace/admin.services.tsx
 var $$splitComponentImporter$21, Route$23;
 var init_admin_services = __esmMin((() => {
 	init_page();
@@ -30886,8 +30644,7 @@ var init_admin_services = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$21, "component")
 	});
 }));
-//#endregion
-//#region start/admin/sign-in-social.tsx
+// start/admin/sign-in-social.tsx
 /** Signing in with the provider joins the admin's own account to it, and comes back here. */
 function useLink(provider) {
 	return useAction(() => follow("/link-social", {
@@ -31182,8 +30939,7 @@ var init_sign_in_social = __esmMin((() => {
 	init_signin();
 	init_shared();
 }));
-//#endregion
-//#region start/admin/sign-in-setup.tsx
+// start/admin/sign-in-setup.tsx
 function SignInSetupPage({ search }) {
 	const { data, error } = useQuery(signInSetupQuery);
 	if (error) return /* @__PURE__ */ jsx(Notice, {
@@ -31518,8 +31274,7 @@ var init_sign_in_setup = __esmMin((() => {
 		queryFn: () => read("/v1/admin/sign-in")
 	};
 }));
-//#endregion
-//#region start/routes/_workspace/admin.sign-in.tsx?tsr-split=component
+// start/routes/_workspace/admin.sign-in.tsx?tsr-split=component
 var admin_sign_in_exports = /* @__PURE__ */ __exportAll({ component: () => SignInSetupRoute });
 function SignInSetupRoute() {
 	const search = Route$22.useSearch();
@@ -31529,8 +31284,7 @@ var init_admin_sign_in$1 = __esmMin((() => {
 	init_sign_in_setup();
 	init_admin_sign_in();
 }));
-//#endregion
-//#region start/routes/_workspace/admin.sign-in.tsx
+// start/routes/_workspace/admin.sign-in.tsx
 var $$splitComponentImporter$20, Route$22;
 var init_admin_sign_in = __esmMin((() => {
 	init_queries();
@@ -31541,16 +31295,14 @@ var init_admin_sign_in = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$20, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/connections.index.tsx?tsr-split=component
+// start/routes/_workspace/connections.index.tsx?tsr-split=component
 var connections_index_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$4 });
 var SplitComponent$4;
 var init_connections_index$1 = __esmMin((() => {
 	init_Connections();
 	SplitComponent$4 = ConnectionsPage;
 }));
-//#endregion
-//#region start/routes/_workspace/connections.index.tsx
+// start/routes/_workspace/connections.index.tsx
 var $$splitComponentImporter$19, Route$21;
 var init_connections_index = __esmMin((() => {
 	init_Connections();
@@ -31561,8 +31313,7 @@ var init_connections_index = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$19, "component")
 	});
 }));
-//#endregion
-//#region start/developers.tsx
+// start/developers.tsx
 /**
 * The developer portal (D208, D212, D221, D224, D232): every connector people
 * defined on a server whose custom connectors are On, for anyone signed in to
@@ -32834,38 +32585,33 @@ var init_developers = __esmMin((() => {
 		rules: TEMPLATE
 	};
 }));
-//#endregion
-//#region start/routes/_workspace/developers.index.tsx?tsr-split=component
+// start/routes/_workspace/developers.index.tsx?tsr-split=component
 var developers_index_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$3 });
 var SplitComponent$3;
 var init_developers_index$1 = __esmMin((() => {
 	init_developers();
 	SplitComponent$3 = DevelopersPage;
 }));
-//#endregion
-//#region start/routes/_workspace/developers.index.tsx
+// start/routes/_workspace/developers.index.tsx
 var $$splitComponentImporter$18, Route$20;
 var init_developers_index = __esmMin((() => {
 	$$splitComponentImporter$18 = () => Promise.resolve().then(() => (init_developers_index$1(), developers_index_exports));
 	Route$20 = createFileRoute("/_workspace/developers/")({ component: lazyRouteComponent($$splitComponentImporter$18, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/developers.new.tsx?tsr-split=component
+// start/routes/_workspace/developers.new.tsx?tsr-split=component
 var developers_new_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$2 });
 var SplitComponent$2;
 var init_developers_new$1 = __esmMin((() => {
 	init_developers();
 	SplitComponent$2 = () => /* @__PURE__ */ jsx(DevEditorPage, {});
 }));
-//#endregion
-//#region start/routes/_workspace/developers.new.tsx
+// start/routes/_workspace/developers.new.tsx
 var $$splitComponentImporter$17, Route$19;
 var init_developers_new = __esmMin((() => {
 	$$splitComponentImporter$17 = () => Promise.resolve().then(() => (init_developers_new$1(), developers_new_exports));
 	Route$19 = createFileRoute("/_workspace/developers/new")({ component: lazyRouteComponent($$splitComponentImporter$17, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/questions.$id.tsx?tsr-split=component
+// start/routes/_workspace/questions.$id.tsx?tsr-split=component
 var questions_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$12 });
 function Page$12() {
 	const { id } = Route$18.useParams();
@@ -32879,15 +32625,13 @@ var init_questions_$id$1 = __esmMin((() => {
 	init_Home();
 	init_questions_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/questions.$id.tsx
+// start/routes/_workspace/questions.$id.tsx
 var $$splitComponentImporter$16, Route$18;
 var init_questions_$id = __esmMin((() => {
 	$$splitComponentImporter$16 = () => Promise.resolve().then(() => (init_questions_$id$1(), questions_$id_exports));
 	Route$18 = createFileRoute("/_workspace/questions/$id")({ component: lazyRouteComponent($$splitComponentImporter$16, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/requests.$id.tsx?tsr-split=component
+// start/routes/_workspace/requests.$id.tsx?tsr-split=component
 var requests_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$11 });
 function Page$11() {
 	const { id } = Route$17.useParams();
@@ -32901,15 +32645,13 @@ var init_requests_$id$1 = __esmMin((() => {
 	init_Home();
 	init_requests_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/requests.$id.tsx
+// start/routes/_workspace/requests.$id.tsx
 var $$splitComponentImporter$15, Route$17;
 var init_requests_$id = __esmMin((() => {
 	$$splitComponentImporter$15 = () => Promise.resolve().then(() => (init_requests_$id$1(), requests_$id_exports));
 	Route$17 = createFileRoute("/_workspace/requests/$id")({ component: lazyRouteComponent($$splitComponentImporter$15, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/reviews.$id.tsx?tsr-split=component
+// start/routes/_workspace/reviews.$id.tsx?tsr-split=component
 var reviews_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$10 });
 function Page$10() {
 	const { id } = Route$16.useParams();
@@ -32923,15 +32665,13 @@ var init_reviews_$id$1 = __esmMin((() => {
 	init_Home();
 	init_reviews_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/reviews.$id.tsx
+// start/routes/_workspace/reviews.$id.tsx
 var $$splitComponentImporter$14, Route$16;
 var init_reviews_$id = __esmMin((() => {
 	$$splitComponentImporter$14 = () => Promise.resolve().then(() => (init_reviews_$id$1(), reviews_$id_exports));
 	Route$16 = createFileRoute("/_workspace/reviews/$id")({ component: lazyRouteComponent($$splitComponentImporter$14, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/shared.index.tsx
+// start/routes/_workspace/shared.index.tsx
 var Route$15;
 var init_shared_index = __esmMin((() => {
 	Route$15 = createFileRoute("/_workspace/shared/")({ beforeLoad: () => {
@@ -32941,8 +32681,7 @@ var init_shared_index = __esmMin((() => {
 		});
 	} });
 }));
-//#endregion
-//#region app/pages/Links.tsx
+// app/pages/Links.tsx
 function LinksPage({ dir }) {
 	return dir === "out" ? /* @__PURE__ */ jsx(ShareLinks, {}) : /* @__PURE__ */ jsx(SavedLinks, {});
 }
@@ -33775,23 +33514,20 @@ var init_Links = __esmMin((() => {
 		["recipients", "Addressees to match, one per line"]
 	];
 }));
-//#endregion
-//#region start/routes/_workspace/shared.links.tsx?tsr-split=component
+// start/routes/_workspace/shared.links.tsx?tsr-split=component
 var shared_links_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent$1 });
 var SplitComponent$1;
 var init_shared_links$1 = __esmMin((() => {
 	init_Links();
 	SplitComponent$1 = () => /* @__PURE__ */ jsx(LinksPage, { dir: "in" });
 }));
-//#endregion
-//#region start/routes/_workspace/shared.links.tsx
+// start/routes/_workspace/shared.links.tsx
 var $$splitComponentImporter$13, Route$14;
 var init_shared_links = __esmMin((() => {
 	$$splitComponentImporter$13 = () => Promise.resolve().then(() => (init_shared_links$1(), shared_links_exports));
 	Route$14 = createFileRoute("/_workspace/shared/links")({ component: lazyRouteComponent($$splitComponentImporter$13, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/you-share.index.tsx
+// start/routes/_workspace/you-share.index.tsx
 var Route$13;
 var init_you_share_index = __esmMin((() => {
 	Route$13 = createFileRoute("/_workspace/you-share/")({ beforeLoad: ({ location }) => {
@@ -33801,23 +33537,20 @@ var init_you_share_index = __esmMin((() => {
 		});
 	} });
 }));
-//#endregion
-//#region start/routes/_workspace/you-share.links.tsx?tsr-split=component
+// start/routes/_workspace/you-share.links.tsx?tsr-split=component
 var you_share_links_exports = /* @__PURE__ */ __exportAll({ component: () => SplitComponent });
 var SplitComponent;
 var init_you_share_links$1 = __esmMin((() => {
 	init_Links();
 	SplitComponent = () => /* @__PURE__ */ jsx(LinksPage, { dir: "out" });
 }));
-//#endregion
-//#region start/routes/_workspace/you-share.links.tsx
+// start/routes/_workspace/you-share.links.tsx
 var $$splitComponentImporter$12, Route$12;
 var init_you_share_links = __esmMin((() => {
 	$$splitComponentImporter$12 = () => Promise.resolve().then(() => (init_you_share_links$1(), you_share_links_exports));
 	Route$12 = createFileRoute("/_workspace/you-share/links")({ component: lazyRouteComponent($$splitComponentImporter$12, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/connections.accounts.$id.tsx?tsr-split=component
+// start/routes/_workspace/connections.accounts.$id.tsx?tsr-split=component
 var connections_accounts_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$9 });
 function Page$9() {
 	const { id } = Route$11.useParams();
@@ -33827,15 +33560,13 @@ var init_connections_accounts_$id$1 = __esmMin((() => {
 	init_Connection();
 	init_connections_accounts_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/connections.accounts.$id.tsx
+// start/routes/_workspace/connections.accounts.$id.tsx
 var $$splitComponentImporter$11, Route$11;
 var init_connections_accounts_$id = __esmMin((() => {
 	$$splitComponentImporter$11 = () => Promise.resolve().then(() => (init_connections_accounts_$id$1(), connections_accounts_$id_exports));
 	Route$11 = createFileRoute("/_workspace/connections/accounts/$id")({ component: lazyRouteComponent($$splitComponentImporter$11, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/shared.people.$id.tsx?tsr-split=component
+// start/routes/_workspace/shared.people.$id.tsx?tsr-split=component
 var shared_people_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$8 });
 function Page$8() {
 	const { id } = Route$10.useParams();
@@ -33852,8 +33583,7 @@ var init_shared_people_$id$1 = __esmMin((() => {
 	init_Person();
 	init_shared_people_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/shared.people.$id.tsx
+// start/routes/_workspace/shared.people.$id.tsx
 var $$splitComponentImporter$10, Route$10;
 var init_shared_people_$id = __esmMin((() => {
 	init_model();
@@ -33864,8 +33594,7 @@ var init_shared_people_$id = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$10, "component")
 	});
 }));
-//#endregion
-//#region app/pages/PermChange.tsx
+// app/pages/PermChange.tsx
 /** The end of a local day `days` from today, a minute before midnight. */
 function endOfDay(days, now) {
 	const d = new Date(now);
@@ -34202,8 +33931,7 @@ var init_PermChange = __esmMin((() => {
 	init_bits();
 	longDay = (d) => `${weekday(d)} ${day$1(d)}`;
 }));
-//#endregion
-//#region app/pages/Permission.tsx
+// app/pages/Permission.tsx
 /**
 * A limit as a labelled row, as the phones draw it (D188): the dates as
 * "Dates" and "From now on", what it covers by its kind's noun ("Events",
@@ -34672,8 +34400,7 @@ var init_Permission = __esmMin((() => {
 	init_Head();
 	init_rows();
 }));
-//#endregion
-//#region start/routes/_workspace/shared.permissions.$id.tsx?tsr-split=component
+// start/routes/_workspace/shared.permissions.$id.tsx?tsr-split=component
 var shared_permissions_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$7 });
 function Page$7() {
 	const { id } = Route$9.useParams();
@@ -34686,15 +34413,13 @@ var init_shared_permissions_$id$1 = __esmMin((() => {
 	init_Permission();
 	init_shared_permissions_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/shared.permissions.$id.tsx
+// start/routes/_workspace/shared.permissions.$id.tsx
 var $$splitComponentImporter$9, Route$9;
 var init_shared_permissions_$id = __esmMin((() => {
 	$$splitComponentImporter$9 = () => Promise.resolve().then(() => (init_shared_permissions_$id$1(), shared_permissions_$id_exports));
 	Route$9 = createFileRoute("/_workspace/shared/permissions/$id")({ component: lazyRouteComponent($$splitComponentImporter$9, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/shared.requests.$id.tsx?tsr-split=component
+// start/routes/_workspace/shared.requests.$id.tsx?tsr-split=component
 var shared_requests_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$6 });
 function Page$6() {
 	const { id } = Route$8.useParams();
@@ -34704,15 +34429,13 @@ var init_shared_requests_$id$1 = __esmMin((() => {
 	init_SentRequest();
 	init_shared_requests_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/shared.requests.$id.tsx
+// start/routes/_workspace/shared.requests.$id.tsx
 var $$splitComponentImporter$8, Route$8;
 var init_shared_requests_$id = __esmMin((() => {
 	$$splitComponentImporter$8 = () => Promise.resolve().then(() => (init_shared_requests_$id$1(), shared_requests_$id_exports));
 	Route$8 = createFileRoute("/_workspace/shared/requests/$id")({ component: lazyRouteComponent($$splitComponentImporter$8, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/shared.templates.$id.tsx?tsr-split=component
+// start/routes/_workspace/shared.templates.$id.tsx?tsr-split=component
 var shared_templates_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$5 });
 function Page$5() {
 	const { id } = Route$7.useParams();
@@ -34725,15 +34448,13 @@ var init_shared_templates_$id$1 = __esmMin((() => {
 	init_App();
 	init_shared_templates_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/shared.templates.$id.tsx
+// start/routes/_workspace/shared.templates.$id.tsx
 var $$splitComponentImporter$7, Route$7;
 var init_shared_templates_$id = __esmMin((() => {
 	$$splitComponentImporter$7 = () => Promise.resolve().then(() => (init_shared_templates_$id$1(), shared_templates_$id_exports));
 	Route$7 = createFileRoute("/_workspace/shared/templates/$id")({ component: lazyRouteComponent($$splitComponentImporter$7, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/you-share.people.$id.tsx?tsr-split=component
+// start/routes/_workspace/you-share.people.$id.tsx?tsr-split=component
 var you_share_people_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$4 });
 function Page$4() {
 	const { id } = Route$6.useParams();
@@ -34750,8 +34471,7 @@ var init_you_share_people_$id$1 = __esmMin((() => {
 	init_Person();
 	init_you_share_people_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/you-share.people.$id.tsx
+// start/routes/_workspace/you-share.people.$id.tsx
 var $$splitComponentImporter$6, Route$6;
 var init_you_share_people_$id = __esmMin((() => {
 	init_model();
@@ -34762,8 +34482,7 @@ var init_you_share_people_$id = __esmMin((() => {
 		component: lazyRouteComponent($$splitComponentImporter$6, "component")
 	});
 }));
-//#endregion
-//#region start/routes/_workspace/you-share.permissions.$id.tsx?tsr-split=component
+// start/routes/_workspace/you-share.permissions.$id.tsx?tsr-split=component
 var you_share_permissions_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$3 });
 function Page$3() {
 	const { id } = Route$5.useParams();
@@ -34776,15 +34495,13 @@ var init_you_share_permissions_$id$1 = __esmMin((() => {
 	init_Permission();
 	init_you_share_permissions_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/you-share.permissions.$id.tsx
+// start/routes/_workspace/you-share.permissions.$id.tsx
 var $$splitComponentImporter$5, Route$5;
 var init_you_share_permissions_$id = __esmMin((() => {
 	$$splitComponentImporter$5 = () => Promise.resolve().then(() => (init_you_share_permissions_$id$1(), you_share_permissions_$id_exports));
 	Route$5 = createFileRoute("/_workspace/you-share/permissions/$id")({ component: lazyRouteComponent($$splitComponentImporter$5, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/you-share.templates.$id.tsx?tsr-split=component
+// start/routes/_workspace/you-share.templates.$id.tsx?tsr-split=component
 var you_share_templates_$id_exports = /* @__PURE__ */ __exportAll({ component: () => Page$2 });
 function Page$2() {
 	const { id } = Route$4.useParams();
@@ -34797,15 +34514,13 @@ var init_you_share_templates_$id$1 = __esmMin((() => {
 	init_App();
 	init_you_share_templates_$id();
 }));
-//#endregion
-//#region start/routes/_workspace/you-share.templates.$id.tsx
+// start/routes/_workspace/you-share.templates.$id.tsx
 var $$splitComponentImporter$4, Route$4;
 var init_you_share_templates_$id = __esmMin((() => {
 	$$splitComponentImporter$4 = () => Promise.resolve().then(() => (init_you_share_templates_$id$1(), you_share_templates_$id_exports));
 	Route$4 = createFileRoute("/_workspace/you-share/templates/$id")({ component: lazyRouteComponent($$splitComponentImporter$4, "component") });
 }));
-//#endregion
-//#region app/pages/Assistant.tsx
+// app/pages/Assistant.tsx
 function Back() {
 	return /* @__PURE__ */ jsxs(Link, {
 		className: "back-lnk",
@@ -35677,8 +35392,7 @@ var init_Assistant = __esmMin((() => {
 		"question.updated": "Answers to a question it asked"
 	};
 }));
-//#endregion
-//#region start/routes/_workspace/connections.assistants.$id.index.tsx?tsr-split=component
+// start/routes/_workspace/connections.assistants.$id.index.tsx?tsr-split=component
 var connections_assistants_$id_index_exports = /* @__PURE__ */ __exportAll({ component: () => Page$1 });
 function Page$1() {
 	const { id } = Route$3.useParams();
@@ -35688,15 +35402,13 @@ var init_connections_assistants_$id_index$1 = __esmMin((() => {
 	init_Assistant();
 	init_connections_assistants_$id_index();
 }));
-//#endregion
-//#region start/routes/_workspace/connections.assistants.$id.index.tsx
+// start/routes/_workspace/connections.assistants.$id.index.tsx
 var $$splitComponentImporter$3, Route$3;
 var init_connections_assistants_$id_index = __esmMin((() => {
 	$$splitComponentImporter$3 = () => Promise.resolve().then(() => (init_connections_assistants_$id_index$1(), connections_assistants_$id_index_exports));
 	Route$3 = createFileRoute("/_workspace/connections/assistants/$id/")({ component: lazyRouteComponent($$splitComponentImporter$3, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/connections.assistants.$id.allow.tsx?tsr-split=component
+// start/routes/_workspace/connections.assistants.$id.allow.tsx?tsr-split=component
 var connections_assistants_$id_allow_exports = /* @__PURE__ */ __exportAll({ component: () => Page });
 function Page() {
 	const { id } = Route$2.useParams();
@@ -35706,15 +35418,13 @@ var init_connections_assistants_$id_allow$1 = __esmMin((() => {
 	init_Assistant();
 	init_connections_assistants_$id_allow();
 }));
-//#endregion
-//#region start/routes/_workspace/connections.assistants.$id.allow.tsx
+// start/routes/_workspace/connections.assistants.$id.allow.tsx
 var $$splitComponentImporter$2, Route$2;
 var init_connections_assistants_$id_allow = __esmMin((() => {
 	$$splitComponentImporter$2 = () => Promise.resolve().then(() => (init_connections_assistants_$id_allow$1(), connections_assistants_$id_allow_exports));
 	Route$2 = createFileRoute("/_workspace/connections/assistants/$id/allow")({ component: lazyRouteComponent($$splitComponentImporter$2, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/developers.connectors.$id.index.tsx?tsr-split=component
+// start/routes/_workspace/developers.connectors.$id.index.tsx?tsr-split=component
 var developers_connectors_$id_index_exports = /* @__PURE__ */ __exportAll({ component: () => DevConnector });
 function DevConnector() {
 	const { id } = Route$1.useParams();
@@ -35724,15 +35434,13 @@ var init_developers_connectors_$id_index$1 = __esmMin((() => {
 	init_developers();
 	init_developers_connectors_$id_index();
 }));
-//#endregion
-//#region start/routes/_workspace/developers.connectors.$id.index.tsx
+// start/routes/_workspace/developers.connectors.$id.index.tsx
 var $$splitComponentImporter$1, Route$1;
 var init_developers_connectors_$id_index = __esmMin((() => {
 	$$splitComponentImporter$1 = () => Promise.resolve().then(() => (init_developers_connectors_$id_index$1(), developers_connectors_$id_index_exports));
 	Route$1 = createFileRoute("/_workspace/developers/connectors/$id/")({ component: lazyRouteComponent($$splitComponentImporter$1, "component") });
 }));
-//#endregion
-//#region start/routes/_workspace/developers.connectors.$id.edit.tsx?tsr-split=component
+// start/routes/_workspace/developers.connectors.$id.edit.tsx?tsr-split=component
 var developers_connectors_$id_edit_exports = /* @__PURE__ */ __exportAll({ component: () => DevConnectorEdit });
 function DevConnectorEdit() {
 	const { id } = Route.useParams();
@@ -35742,15 +35450,13 @@ var init_developers_connectors_$id_edit$1 = __esmMin((() => {
 	init_developers();
 	init_developers_connectors_$id_edit();
 }));
-//#endregion
-//#region start/routes/_workspace/developers.connectors.$id.edit.tsx
+// start/routes/_workspace/developers.connectors.$id.edit.tsx
 var $$splitComponentImporter, Route;
 var init_developers_connectors_$id_edit = __esmMin((() => {
 	$$splitComponentImporter = () => Promise.resolve().then(() => (init_developers_connectors_$id_edit$1(), developers_connectors_$id_edit_exports));
 	Route = createFileRoute("/_workspace/developers/connectors/$id/edit")({ component: lazyRouteComponent($$splitComponentImporter, "component") });
 }));
-//#endregion
-//#region start/routeTree.gen.ts
+// start/routeTree.gen.ts
 var IndexRoute, SplatRoute, WorkspaceRoute, ConsentRoute, GuestRoute, LoginRoute, RecoverRoute, ResetPasswordRoute, SetupRoute, ShareRoute, WorkspaceAccountRoute, WorkspaceActivityRoute, WorkspaceAdminRoute, WorkspaceAgentsRoute, WorkspaceHomeRoute, WorkspacePeopleRoute, WorkspacePrivacyRoute, WorkspaceTermsRoute, ConnectionsCallbackRoute, InviteTokenRoute, ServersAddRoute, ServersConnectRoute, ServersReturnRoute, WorkspaceActivityIndexRoute, WorkspaceActivityIdRoute, WorkspaceAdminIndexRoute, WorkspaceAdminConnectorRoute, WorkspaceAdminAccessRoute, WorkspaceAdminEmailRoute, WorkspaceAdminPeopleRoute, WorkspaceAdminChar91serverChar93Route, WorkspaceAdminServicesRoute, WorkspaceAdminSignInRoute, WorkspaceConnectionsIndexRoute, WorkspaceDevelopersIndexRoute, WorkspaceDevelopersNewRoute, WorkspaceQuestionsIdRoute, WorkspaceRequestsIdRoute, WorkspaceReviewsIdRoute, WorkspaceSharedIndexRoute, WorkspaceSharedLinksRoute, WorkspaceYouShareIndexRoute, WorkspaceYouShareLinksRoute, WorkspaceConnectionsAccountsIdRoute, WorkspaceSharedPeopleIdRoute, WorkspaceSharedPermissionsIdRoute, WorkspaceSharedRequestsIdRoute, WorkspaceSharedTemplatesIdRoute, WorkspaceYouSharePeopleIdRoute, WorkspaceYouSharePermissionsIdRoute, WorkspaceYouShareTemplatesIdRoute, WorkspaceConnectionsAssistantsIdIndexRoute, WorkspaceConnectionsAssistantsIdAllowRoute, WorkspaceDevelopersConnectorsIdIndexRoute, WorkspaceDevelopersConnectorsIdEditRoute, WorkspaceActivityRouteChildren, WorkspaceActivityRouteWithChildren, WorkspaceAdminRouteChildren, WorkspaceRouteChildren, rootRouteChildren, routeTree;
 var init_routeTree_gen = __esmMin((() => {
 	init___root();
@@ -36149,8 +35855,7 @@ var init_routeTree_gen = __esmMin((() => {
 	};
 	routeTree = Route$55._addFileChildren(rootRouteChildren)._addFileTypes();
 }));
-//#endregion
-//#region start/router.tsx
+// start/router.tsx
 var router_exports = /* @__PURE__ */ __exportAll({ getRouter: () => getRouter });
 /** The server's own app: the pages in `routes/`. */
 function getRouter() {
@@ -36160,12 +35865,10 @@ var init_router = __esmMin((() => {
 	init_create_router();
 	init_routeTree_gen();
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+react-start@1.169.3_@voidzero-dev+vite-plus-core@1.3.0_@types+node@24.19.2_es_d19ae1faccee86d104f351179a6a0b56/node_modules/@tanstack/react-start/dist/plugin/default-entry/start.ts
+// ../../node_modules/.pnpm/@tanstack+react-start@1.169.3_@voidzero-dev+vite-plus-core@1.5.1_@types+node@24.19.2_es_c931ba8daa49025f0b48c69c7f5a4e85/node_modules/@tanstack/react-start/dist/plugin/default-entry/start.ts
 var start_exports = /* @__PURE__ */ __exportAll({ startInstance: () => void 0 });
 var init_start = __esmMin((() => {}));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/empty-plugin-adapters.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/empty-plugin-adapters.js
 var empty_plugin_adapters_exports = /* @__PURE__ */ __exportAll({
 	hasPluginAdapters: () => false,
 	pluginSerializationAdapters: () => pluginSerializationAdapters
@@ -36173,8 +35876,7 @@ var empty_plugin_adapters_exports = /* @__PURE__ */ __exportAll({
 var init_empty_plugin_adapters = __esmMin((() => {
 	pluginSerializationAdapters = [];
 }));
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/createStartHandler.js
+// ../../node_modules/.pnpm/@tanstack+start-server-core@1.169.44/node_modules/@tanstack/start-server-core/dist/esm/createStartHandler.js
 init_esm$4();
 init_esm$1();
 init_esm$3();
@@ -36750,10 +36452,8 @@ async function handleServerRoutes({ getRouter, request, executeRouter, context, 
 		handlerType: "router"
 	}, signal, event, terminalNext));
 }
-//#endregion
-//#region ../../node_modules/.pnpm/@tanstack+react-start@1.169.3_@voidzero-dev+vite-plus-core@1.3.0_@types+node@24.19.2_es_d19ae1faccee86d104f351179a6a0b56/node_modules/@tanstack/react-start/dist/plugin/default-entry/server.ts
+// ../../node_modules/.pnpm/@tanstack+react-start@1.169.3_@voidzero-dev+vite-plus-core@1.5.1_@types+node@24.19.2_es_c931ba8daa49025f0b48c69c7f5a4e85/node_modules/@tanstack/react-start/dist/plugin/default-entry/server.ts
 var fetch$1 = createStartHandler(defaultStreamHandler);
 var createServerEntry = createServerEntry$1;
 var server_default = createServerEntry({ fetch: fetch$1 });
-//#endregion
 export { createServerEntry, server_default as default };
