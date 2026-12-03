@@ -9,7 +9,7 @@
  * show uses under a permission only, so they leave out uses under none (the
  * owner's own, from before D42).
  */
-import type { Person } from '@embassys/core';
+import { DETAILS, toolsOf, type Person } from '@embassys/core';
 import { deviceOf, type ConnectorRegistry } from '@embassys/connector-sdk';
 import {
   idOf,
@@ -156,6 +156,11 @@ function renderer(
         d.capabilities.map((cap) => [cap.id, { connector: d.id, effect: cap.effect }] as const),
       ),
   );
+  // A tool by its ID (D263): a capability's, or its detailed read's.
+  const toolLabel = (id: string) => {
+    const capability = registry.capabilities().get(id.replace(DETAILS, ''));
+    return (capability && toolsOf(capability).find((tool) => tool.id === id)?.label) ?? id;
+  };
   const parts = new Map<Id<'permission'>, Promise<string[] | null>>();
   const keptParts = (id: Id<'permission'>) => {
     if (!parts.has(id))
@@ -226,6 +231,10 @@ function renderer(
       // Who held what was used: a person, or whoever had a share link's token.
       subject_kind: entry.shareLinkId ? 'link' : 'user',
       trace_id: entry.traceId ?? entry.id.replaceAll('-', ''),
+      // Embassy's own (D264): the server approved this use itself, its tool being set to Auto.
+      auto_approval: entry.auto
+        ? { tool_id: entry.auto.tool, tool: toolLabel(entry.auto.tool), note: entry.auto.note }
+        : null,
     };
   };
 }

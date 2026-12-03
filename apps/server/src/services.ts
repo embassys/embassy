@@ -28,6 +28,7 @@ import type { Federation } from '@embassys/central';
 import { ConnectorRegistry, type Fetch } from '@embassys/connector-sdk';
 import {
   Access,
+  Auto,
   AgentKeys,
   KeyChain,
   AccountLocks,
@@ -78,6 +79,7 @@ import type { Deployment } from './headless.ts';
 import { LIMITS, type Limits } from './limits.ts';
 import { messageOf, type Log } from './log.ts';
 import { chooseMailSender } from './mail.ts';
+import { jevJudge } from './jev.ts';
 import { McpEvents } from './mcp-events.ts';
 import { Questions } from './questions.ts';
 import { Notifier } from './notifications.ts';
@@ -675,6 +677,16 @@ export async function buildServices(
     // Its owner is shown each use as it happens (D148), after the response.
     used: (link, readerId) => notifier.later(() => notifier.linkUsed(link, readerId)),
   });
+  // Auto (D264): the server approves own agents' low-risk email and calendar
+  // calls while the setting is on, asking Jev what no rule decides when the deployment has a key.
+  const judge = options.jev ? jevJudge(options.jev, ports.fetch) : null;
+  const auto = new Auto({
+    access,
+    connections: storage.system.connections,
+    log: storage.system.accessLog,
+    enabled: async () => value.autoApproval,
+    judge: () => judge,
+  });
   const permissions = new Permissions({
     store: storage.system.permissions,
     // A permission's change and its audit event commit together.
@@ -695,6 +707,7 @@ export async function buildServices(
     assistantActive: async (userId, clientId) =>
       !(await storage.system.assistantCredentials.get(userId, clientId))?.revokedAt,
     writeReviewMinutes: value.writeReviewMinutes,
+    auto,
   });
   // What was set on each permission before D187 becomes the setting per
   // account or per person and kind of data, once; until it is, nothing would apply it.
@@ -800,6 +813,8 @@ export async function buildServices(
     events,
     // The question tools only while questions are on (D260).
     ...(value.agentQuestions ? { questions } : {}),
+    // Agents are asked for a reason on each call only while Auto is on (D264).
+    auto: value.autoApproval,
     shouldThrottle,
     ...(decisions ? { decisions } : {}),
     mayHold,

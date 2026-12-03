@@ -628,8 +628,8 @@ export class Requests {
   /**
    * The person ended one of their own permissions (an app made before
    * D263 still offers it): their agents ask each time for that tool on its
-   * accounts from now on, so asking again does not undo it. A stricter
-   * setting stays.
+   * accounts from now on, so asking again does not undo it, Auto (D264)
+   * included. A stricter setting stays.
    */
   private async askFromNowOn(permission: Permission, now: Date): Promise<void> {
     const { store, access } = this.options;
@@ -642,7 +642,7 @@ export class Requests {
     const tool = toolFor(capability, requestInput(capability, permission.terms));
     const settings = await store.toolSettings(permission.ownerId);
     for (const connectionId of permission.connectionIds)
-      if (defaultOf(settings, connectionId, tool) === 'allowed')
+      if (['allowed', 'auto'].includes(defaultOf(settings, connectionId, tool)))
         await store.setToolSetting(
           { userId: permission.ownerId, clientId: null, connectionId, tool: tool.id },
           'ask',

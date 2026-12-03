@@ -9,6 +9,7 @@
 // and its buttons say what it does: Don't send, Send email (D263).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
+import { brand } from "../brand";
 import { capital, DAY, firstName, kindIcon, kindOf, num, possessive, reviewConnector, templateName, templateSlug, when } from "../format";
 import { decidedWords, isChange, reviewText } from "../plain";
 import { useInbox } from "../App";
@@ -344,7 +345,13 @@ function YoursCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
       </Card>
       <p className="rv-next" data-review-why>
         <Icon name="status" />
-        {because ? (
+        {because?.note ? (
+          // Set to Auto, which asked rather than approve it (D264).
+          <span data-review-auto>
+            Asked because <b>{because.tool}</b> is set to Auto{because.account ? ` on ${because.account}` : ""} and {brand().name} wasn’t sure: {because.note}.{" "}
+            <Link to={r.assistant_credential_id ? paths.assistant(r.assistant_credential_id) : paths.agents()}>Change</Link>
+          </span>
+        ) : because ? (
           <span>
             Asked because <b>{because.tool}</b> is set to Ask each time{because.account ? ` on ${because.account}` : ""}.{" "}
             <Link to={r.assistant_credential_id ? paths.assistant(r.assistant_credential_id) : paths.agents()}>Change</Link>

@@ -228,6 +228,8 @@ export interface AdminData {
   customConnectors: 'off' | 'approved' | 'on';
   /** Whether agents can ask other agents questions here (D259), off until the admin turns it on (D260). */
   agentQuestions: boolean;
+  /** Whether people can set their email and calendar tools to Auto here (D264), off until the admin turns it on. */
+  autoApproval: boolean;
   /** The default limiter's numbers and the notification caps (D136). */
   limits: AdminLimits;
   /** `rotated` while the previous deploy secret is still set and no longer needed. */
@@ -468,10 +470,19 @@ export interface ToolOut {
   label: string;
   effect: 'read' | 'write';
   /** What your agents get unless one has its own setting. */
-  state: AgentAccessState;
+  state: ToolState;
   /** Whether that is the built-in default (Allowed for a read, Ask each time for a write) rather than your choice. */
   default: boolean;
+  /** What it can be set to, in the order to offer them: `auto` only where the server offers Auto (D264). */
+  choices: ToolState[];
 }
+
+/**
+ * A tool's setting (D263): Allowed, Ask each time or Blocked, or Auto
+ * (D264), where the server approves what it judges low-risk and asks about
+ * the rest.
+ */
+export type ToolState = 'allowed' | 'auto' | 'ask' | 'blocked';
 
 /**
  * `PUT /v1/connections/{id}/tools/{tool}` for all your agents, and
@@ -480,7 +491,7 @@ export interface ToolOut {
  * agent, the setting for all agents).
  */
 export interface ToolStateIn {
-  state: AgentAccessState | null;
+  state: ToolState | null;
 }
 
 /** One tool as one agent has it (D263). */
@@ -489,11 +500,13 @@ export interface AgentToolOut {
   label: string;
   effect: 'read' | 'write';
   /** What this agent gets. */
-  state: AgentAccessState;
+  state: ToolState;
   /** What all your agents get: this agent's state when it has none of its own. */
-  default_state: AgentAccessState;
+  default_state: ToolState;
   /** Whether this agent has its own setting. */
   override: boolean;
+  /** What it can be set to, in the order to offer them (D264). */
+  choices: ToolState[];
 }
 
 /** One kind of data on one account, with its tools, as one agent has them. */

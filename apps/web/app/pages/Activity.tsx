@@ -5,6 +5,7 @@
 // every use a page of its own.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { apiPage, query, withCursor } from "../api";
+import { brand } from "../brand";
 import { DAY, capability, firstName, kindIcon, num, sameDay, time } from "../format";
 import { accountChangeNote, accountChangeText, assistantName, denialText, failedUpstream, longWeekday, plainName, usedPhrase } from "../plain";
 import { Link, navigate, paths, useLocation, useSearchParam } from "../router";
@@ -374,9 +375,9 @@ function UseRow({ e, role, ctx, on }: { e: AccessEntry; role: Role; ctx: UseCont
         <span className="t2">
           <span className="tw">
             {time(at)}
-            {detail ? " · " : ""}
+            {detail || e.auto_approval ? " · " : ""}
           </span>
-          {detail}
+          {e.auto_approval ? `Approved by ${brand().name}${detail ? " · " + detail : ""}` : detail}
         </span>
       </span>
       {!stopped && !change && e.connector_slug && (

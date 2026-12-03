@@ -15,6 +15,7 @@ import type {
   PermissionStore,
 } from '@embassys/storage';
 import type { Access, KeptRef, RunResult } from '../access.ts';
+import type { Auto } from './auto.ts';
 import type { Connections } from '../connections.ts';
 import type { Decisions, MayHold } from '../decisions.ts';
 import type { Devices } from '../devices.ts';
@@ -316,6 +317,11 @@ export interface PermissionsOptions {
   decisions?: Decisions;
   /** Asked before a call is held open; a refusal answers `waiting` at once. */
   mayHold?: MayHold;
+  /**
+   * Decides calls of tools set to Auto (D264); left out, a tool set to Auto
+   * asks each time.
+   */
+  auto?: Auto;
   now?: () => Date;
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
 }

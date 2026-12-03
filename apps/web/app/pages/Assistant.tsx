@@ -13,7 +13,7 @@
 // Stop (D160), what it used, and Disconnect.
 import { AgentFace, brandOfAgent } from "../ui/agentMark";
 import { brand } from "../brand";
-import type { AgentAccessOut, AgentKindToolsOut, AgentToolOut, AgentToolsOut, OwnAccessOut, SharedAccessOut } from "@embassys/contracts";
+import type { AgentAccessOut, AgentKindToolsOut, AgentToolOut, AgentToolsOut, OwnAccessOut, SharedAccessOut, ToolState } from "@embassys/contracts";
 import { useMemo, useState } from "react";
 import { api } from "../api";
 import { ago, capability, day, DAY, kindIcon, kindName, kindOf as kindOfSlug, num, possessive, when } from "../format";
@@ -26,7 +26,7 @@ import { Icon } from "../ui/icons";
 import { limitSummary } from "../ui/Scope";
 import { isEmailSearch, searchDays, SearchTitle } from "../ui/Search";
 import { SupportDetails } from "../ui/SupportDetails";
-import { toolIcon, TOOL_STATES, toolStateWord } from "../ui/tools";
+import { choicesOf, toolIcon, toolStateWord } from "../ui/tools";
 import { CHOICES, dataAccess } from "./assistants";
 import { cachedDirection, endsWithin, type Perm } from "./model";
 import { scopeOf } from "./rows";
@@ -271,7 +271,7 @@ function ToolRow({ tool, kind, account, credential }: { tool: AgentToolOut; kind
   const submit = useSubmit();
   const name = assistantName(credential);
   const [now, setNow] = useState(tool);
-  const choose = (next: AgentAccessState) => {
+  const choose = (next: ToolState) => {
     const before = now;
     setNow({ ...now, state: next, override: next !== now.default_state });
     void submit
@@ -290,7 +290,8 @@ function ToolRow({ tool, kind, account, credential }: { tool: AgentToolOut; kind
         if (ok === false) setNow(before);
       });
   };
-  const known = TOOL_STATES.some((x) => x.state === now.state);
+  const offered = choicesOf(now);
+  const known = offered.some((x) => x.state === now.state);
   return (
     <div className="hrow" data-agent-tool={tool.id} data-state={now.state} data-override={now.override || undefined} aria-busy={submit.busy || undefined}>
       <span className="lead soft" aria-hidden="true">
@@ -309,8 +310,8 @@ function ToolRow({ tool, kind, account, credential }: { tool: AgentToolOut; kind
           <span className="sr-only">
             What {name} may do: {tool.label} on {account}
           </span>
-          <select value={now.state} disabled={submit.busy} onChange={(e) => choose(e.target.value as AgentAccessState)}>
-            {TOOL_STATES.map((x) => (
+          <select value={now.state} disabled={submit.busy} onChange={(e) => choose(e.target.value as ToolState)}>
+            {offered.map((x) => (
               <option key={x.state} value={x.state}>
                 {x.title}
               </option>

@@ -330,6 +330,13 @@
       "when": 1796030702614,
       "tag": "0046_tool_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796288113538,
+      "tag": "0047_auto_approval",
+      "breakpoints": true
     }
   ]
 }

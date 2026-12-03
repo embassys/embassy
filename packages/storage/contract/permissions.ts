@@ -992,6 +992,25 @@ export function permissions(suite: Suite): void {
       expect(await page({ ownerId: OWNER, since: at(1), until: at(3) })).toBe(2);
       expect(await page({ connectionId: saved.id, capabilities: ['email.search'] })).toBe(0);
       expect(await page({ connectionId: saved.id, capabilities: ['calendar.events'] })).toBe(4);
+
+      // A use the server approved itself keeps its tool and note (D264), found by agent and by that.
+      await storage.system.accessLog.record({
+        ...base,
+        actor: 'client-2',
+        outcome: 'ok',
+        permissionId: permission.id,
+        auto: { tool: 'calendar.events', note: 'Busy times only' },
+        at: at(4),
+      });
+      const [approved] = await storage.system.accessLog.page({ ownerId: OWNER, limit: 1 });
+      expect(approved).toMatchObject({
+        actor: 'client-2',
+        auto: { tool: 'calendar.events', note: 'Busy times only' },
+      });
+      expect(all[0]!.auto).toBeNull();
+      expect(await page({ ownerId: OWNER, auto: true })).toBe(1);
+      expect(await page({ ownerId: OWNER, actor: 'client-1' })).toBe(4);
+      expect(await page({ ownerId: OWNER, actor: 'client-2', auto: true })).toBe(1);
     });
 
     test('when each assistant last asked', async () => {

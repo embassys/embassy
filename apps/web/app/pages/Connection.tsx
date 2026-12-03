@@ -6,7 +6,7 @@
 // location device), Refresh details, Disconnect for every service still
 // connected on the sign-in, and Remove. The Apple and Android apps have the
 // same page, in the same words.
-import type { AgentAccessState, ToolOut } from "@embassys/contracts";
+import type { AgentAccessState, ToolOut, ToolState } from "@embassys/contracts";
 import { brand, titled } from "../brand";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
@@ -325,7 +325,7 @@ function ToolsSection({ connection: x, onLimit }: { connection: Connection; onLi
     submit.setError("");
     setOpen(null);
   };
-  const save = (tool: ToolOut, next: AgentAccessState) =>
+  const save = (tool: ToolOut, next: ToolState) =>
     void submit.run(async () => {
       // The built-in default is no setting at all.
       await api<Connection>(`/v1/connections/${encodeURIComponent(x.id)}/tools/${encodeURIComponent(tool.id)}`, "PUT", {
@@ -364,6 +364,7 @@ function ToolsSection({ connection: x, onLimit }: { connection: Connection; onLi
           title={open.label}
           lede={`What all your agents may do on ${x.external_account_label}, new ones included. An agent you set apart on its page keeps its own.`}
           state={open.state}
+          choices={open.choices}
           open
           busy={submit.busy}
           error={submit.error}

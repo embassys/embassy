@@ -1,17 +1,19 @@
 // One use from Activity on its own page (D173), as in the native app: who
 // did what as its title, when, why nothing was shared when it was stopped,
-// then what it was under, in the app's own words, and for a stop on your data
-// a way to change what they can see. The trace ID and the reason code are
-// folded away under "Details for support".
-import { useMemo } from "react";
+// or that the service approved it itself (Auto, D264) with a way to ask each
+// time instead, then what it was under, in the app's own words, and for a
+// stop on your data a way to change what they can see. The trace ID and the
+// reason code are folded away under "Details for support".
+import { useMemo, useState } from "react";
 import { api, query } from "../api";
+import { brand } from "../brand";
 import { capability, capital, DAY, fieldLabel, firstName, sameDay, serviceName, time } from "../format";
 import { accountChangeText, denialText, failedUpstream, longWeekday, plainName, usedPhrase } from "../plain";
 import { Link, paths, useSearchParam } from "../router";
 import { credentialsLoad, useQueryLoad } from "../../start/queries";
 import { useGuest, useLoad, useReady, useSession } from "../session";
 import { isAccountChange, viaLink, type AccessEntry } from "../types";
-import { Avatar, Loading, Notice } from "../ui/bits";
+import { Avatar, FormError, Loading, Notice, useSubmit } from "../ui/bits";
 import { Icon } from "../ui/icons";
 import { limitSummary } from "../ui/Scope";
 import { SupportDetails } from "../ui/SupportDetails";
@@ -96,6 +98,8 @@ export function ActivityEntryPage({ trace, use }: { trace: string; use?: { role:
           </div>
         )}
 
+        {allowed && e.auto_approval && <AutoApproved e={e} />}
+
         <dl className="box facts">
           {limit && (
             <div>
@@ -166,6 +170,41 @@ export function ActivityEntryPage({ trace, use }: { trace: string; use?: { role:
           ]}
         />
       </div>
+    </div>
+  );
+}
+
+/**
+ * A use the service approved itself, its tool set to Auto (D264): why, and a
+ * way to have that agent ask each time from now on.
+ */
+function AutoApproved({ e }: { e: AccessEntry }) {
+  const submit = useSubmit();
+  const [asking, setAsking] = useState(false);
+  const auto = e.auto_approval!;
+  const name = brand().name;
+  const canStop = !!e.credential_id && !!e.connection_id;
+  const stop = () =>
+    void submit.run(async () => {
+      await api(
+        `/v1/credentials/${encodeURIComponent(e.credential_id!)}/tools/${encodeURIComponent(e.connection_id!)}/${encodeURIComponent(auto.tool_id)}`,
+        "PUT",
+        { state: "ask" },
+      );
+      setAsking(true);
+    });
+  return (
+    <div className="hnote" data-entry-auto={auto.tool_id}>
+      <span className="t">
+        <b>Approved by {name}.</b> {auto.note}.
+        {asking && <> {name} will ask you next time.</>}
+      </span>
+      {canStop && !asking && (
+        <button type="button" className="b sm tint" disabled={submit.busy} onClick={stop} data-entry-auto-stop>
+          Don’t auto-approve this again
+        </button>
+      )}
+      <FormError error={submit.error} />
     </div>
   );
 }

@@ -88,6 +88,9 @@ export class Writes {
           input: payload.input,
           account: payload.account ?? undefined,
           operationId: held.id,
+          // Logged as the server's own approval when Auto approved it and
+          // nobody had to (D264); one the person approved is theirs.
+          ...(held.auto?.approved && !approvedBy ? { auto: held.auto } : {}),
         },
       );
     } catch (error) {

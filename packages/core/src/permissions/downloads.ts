@@ -64,7 +64,7 @@ export class Downloads {
     options: { signal?: AbortSignal | undefined; traceId?: string | undefined } = {},
   ): Promise<AttachmentOutcome> {
     const { read, owner, capability, permission, inactive, refused, checks, grant } =
-      await this.kept.keptRead(caller, executionId);
+      await this.kept.keptRead(caller, executionId, { file: true });
     if (!capability.keep?.files || !capability.keep.details)
       throw new AccessError('attachment_downloads_not_shared', capability.id);
     if (refused) {

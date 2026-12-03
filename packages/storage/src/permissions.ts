@@ -92,9 +92,23 @@ export interface PermissionDecision {
 
 /**
  * How one of the holder's assistants may use one permission: Allowed (the
- * default), Ask me (the holder confirms each use first) or Blocked.
+ * default), Ask me (the holder confirms each use first) or Blocked; for a
+ * tool (D263), also Auto (D264): the server approves a use it judges
+ * low-risk and asks the holder about the rest.
  */
-export type AssistantState = 'allowed' | 'ask' | 'blocked';
+export type AssistantState = 'allowed' | 'auto' | 'ask' | 'blocked';
+
+/**
+ * What Auto (D264) decided for one use of a tool set to it: approved by the
+ * server, or held for the person, with the server's own words for why.
+ */
+export interface AutoDecision {
+  /** The tool's ID (`Tool.id`): a capability's, with `:details` for a detailed read. */
+  tool: string;
+  /** Why, in the server's words: "Busy times only", "The recipient is new". */
+  note: string;
+  approved: boolean;
+}
 
 /** The holder's exception for one assistant on one permission. */
 export interface AssistantLimit {

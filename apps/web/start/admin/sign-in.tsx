@@ -11,6 +11,7 @@ export function Access({ data }: { data: AdminData }) {
       <SignIn data={data} />
       <Assistants access={data.signIn.assistants} />
       <AgentQuestions on={data.agentQuestions} />
+      <AutoApproval on={data.autoApproval} />
     </>
   );
 }
@@ -131,6 +132,39 @@ function AgentQuestions({ on }: { on: boolean }) {
               onChange={(next) =>
                 void change.run(`/v1/admin/agent-questions/${next ? 'on' : 'off'}`)
               }
+            />
+          </span>
+        </article>
+      </div>
+      <FormError error={change.error} />
+    </Section>
+  );
+}
+
+/** Whether people may set their email and calendar tools to Auto (D264), off until the admin turns it on. */
+function AutoApproval({ on }: { on: boolean }) {
+  const change = useAdminAction();
+  return (
+    <Section id="auto-approval" title="Auto-approval">
+      <div className="slist">
+        <article className="srow xrow acrow">
+          <Tile icon="bot" className="av tile-av" />
+          <div className="t">
+            <div className="nm ac-name">
+              <h3 className="ct">Email and calendar tools can be set to Auto</h3>
+            </div>
+            <span className="ac-line">
+              {on
+                ? 'On: a person can set an email or calendar tool to Auto. This server approves their own agents’ low-risk uses of it and asks them about the rest.'
+                : 'Off: no tool can be set to Auto, and one already set to it asks each time.'}
+            </span>
+          </div>
+          <span className="xf">
+            <Switch
+              label="Email and calendar tools can be set to Auto"
+              on={on}
+              disabled={change.busy}
+              onChange={(next) => void change.run(`/v1/admin/auto-approval/${next ? 'on' : 'off'}`)}
             />
           </span>
         </article>

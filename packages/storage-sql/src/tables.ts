@@ -115,6 +115,7 @@ export const accessLog = pgTable('access_log', {
   action: text('action').$type<AccessAction>(),
   fields: list('fields'),
   shareLinkId: ref('shareLink', 'share_link_id'),
+  auto: jsonb('auto').$type<{ tool: string; note: string }>(),
 });
 
 export const permissions = pgTable('permissions', {

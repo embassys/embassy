@@ -1,6 +1,7 @@
 /** Reads and writes under a permission, kept in one table, `template_executions`. */
 import type { AccessLogEntry } from './access-log.ts';
 import type { Id } from './ids.ts';
+import type { AutoDecision } from './permissions.ts';
 
 /**
  * Reads and writes are kept in one table, `template_executions`: `effect`
@@ -85,6 +86,8 @@ export interface Action {
    * provider gets as its idempotency key where it takes one (D244).
    */
   dispatchedAt: Date | null;
+  /** What Auto decided for it (D264): approved, or held with why; none when it was not set to Auto. */
+  auto?: AutoDecision | null;
 }
 
 export interface NewAction {
@@ -98,6 +101,8 @@ export interface NewAction {
   reviewExpiresAt: Date;
   /** The holder confirms it first; false when left out. */
   holderCheck?: boolean;
+  /** What Auto decided for it (D264); none when left out. */
+  auto?: AutoDecision | null;
 }
 
 export interface ActionStore {
@@ -262,6 +267,11 @@ export interface Execution {
   attachment: HeldAttachment | null;
   createdAt: Date;
   expiresAt: Date;
+  /**
+   * What Auto decided for it (D264): approved, so its records open as it
+   * did, or held for the holder with why; none when it was not set to Auto.
+   */
+  auto?: AutoDecision | null;
 }
 
 /** `expired`: it can never be released, since its permission came to share less while it waited. */

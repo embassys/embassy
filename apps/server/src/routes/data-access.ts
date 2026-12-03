@@ -19,10 +19,17 @@ import type {
   OwnAccessOut,
 } from '@embassys/contracts';
 import { defaultOf, stateOf } from '@embassys/core';
-import type { Id, ToolSetting } from '@embassys/storage';
+import type { AssistantState, Id, ToolSetting } from '@embassys/storage';
 import * as z from 'zod';
 import { ApiError } from '../api.ts';
-import { productViews, toolStateBody, type ProductView } from '../connections-api.ts';
+import {
+  checkAuto,
+  productViews,
+  shownState,
+  toolChoices,
+  toolStateBody,
+  type ProductView,
+} from '../connections-api.ts';
 import { assistantsOf } from '../credentials.ts';
 import { parseBody, parseValue } from '../errors.ts';
 import { userOf } from '../principal.ts';
@@ -66,6 +73,9 @@ async function lastUses(s: Services, userId: Id<'user'>, clientIds: string[]) {
 
 const strictness: Record<AgentAccessState, number> = { allowed: 0, ask: 1, blocked: 2 };
 
+/** A tool's setting as an app made before tools (D263) knows it: Auto (D264) asks it at times, so Ask. */
+const older = (state: AssistantState): AgentAccessState => (state === 'auto' ? 'ask' : state);
+
 /** The person's connected kinds of data, by kind's name and then account. */
 async function connected(s: Services, userId: Id<'user'>): Promise<ProductView[]> {
   return (await productViews(s, userId))
@@ -88,7 +98,7 @@ function ownItem(
   let state: AgentAccessState = 'allowed';
   for (const tool of view.tools)
     if (tool.effect === 'read') {
-      const on = stateOf(settings, clientId, view.connection.id, tool);
+      const on = older(stateOf(settings, clientId, view.connection.id, tool));
       if (strictness[on] > strictness[state]) state = on;
     }
   return {
@@ -110,6 +120,7 @@ function kindTools(
   clientId: string,
   settings: readonly ToolSetting[],
 ): AgentKindToolsOut {
+  const autoOn = s.value.autoApproval;
   return {
     connection_id: view.id,
     kind: view.product.kind,
@@ -119,12 +130,14 @@ function kindTools(
       id: tool.id,
       label: tool.label,
       effect: tool.effect,
-      state: stateOf(settings, clientId, view.connection.id, tool),
-      default_state: defaultOf(settings, view.connection.id, tool),
+      state: shownState(stateOf(settings, clientId, view.connection.id, tool), autoOn),
+      default_state: shownState(defaultOf(settings, view.connection.id, tool), autoOn),
       override: settings.some(
         (x) =>
           x.clientId === clientId && x.connectionId === view.connection.id && x.tool === tool.id,
       ),
+      // Embassy's own (D264): what it can be set to.
+      choices: toolChoices(tool, autoOn),
     })),
   };
 }
@@ -178,6 +191,7 @@ export const dataAccessRoutes: RouteModule = (app, s) => {
       throw new ApiError(404, 'connector_not_found', 'no such kind of data on your accounts');
     const tool = view.tools.find((t) => t.id === c.req.param('tool'));
     if (!tool) throw new ApiError(404, 'tool_not_found', 'no such tool on this connection');
+    checkAuto(body.state, tool, s.value.autoApproval);
     const mine = s.storage.as(userId).permissions;
     const now = new Date();
     // Every install of a local agent at once (D239).

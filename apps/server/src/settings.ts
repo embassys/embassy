@@ -165,6 +165,8 @@ const stored = z.object({
   limits: z.partialRecord(z.enum(LIMIT_NAMES), limit).optional(),
   /** Stored only when on: agents asking other agents questions (D259, D260). */
   agentQuestions: z.literal(true).optional(),
+  /** Stored only when on: the server approving own agents' low-risk email and calendar calls (D264). */
+  autoApproval: z.literal(true).optional(),
 });
 type Stored = z.infer<typeof stored>;
 
@@ -270,6 +272,12 @@ export interface ServerSettings {
    * agent takes questions.
    */
   agentQuestions: boolean;
+  /**
+   * Whether a person may set their email and calendar tools to Auto (D264):
+   * off until the admin or the deployment turns it on. Off, Auto is not
+   * offered and a tool set to it asks each time.
+   */
+  autoApproval: boolean;
 }
 
 /** The values of the custom connectors switch (D208), off first. */
@@ -389,6 +397,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
   },
   { path: 'assistants.trustedOnly', env: 'EMBASSY_TRUSTED_ASSISTANTS_ONLY' },
   { path: 'agentQuestions', env: 'EMBASSY_AGENT_QUESTIONS' },
+  { path: 'autoApproval', env: 'EMBASSY_AUTO_APPROVAL' },
   // `limits.toolCallsPerMinute` as `EMBASSY_LIMIT_TOOL_CALLS_PER_MINUTE`, and so on (D136).
   ...LIMIT_NAMES.map((name) => ({
     path: `limits.${name}`,
@@ -602,6 +611,7 @@ async function open(
     },
     limits: { ...DEFAULT_LIMITS, ...row.limits },
     agentQuestions: row.agentQuestions ?? false,
+    autoApproval: row.autoApproval ?? false,
   };
 }
 
@@ -696,6 +706,7 @@ async function seal(
     ...(assistants ? { assistants } : {}),
     ...(limits ? { limits } : {}),
     ...(value.agentQuestions ? { agentQuestions: true as const } : {}),
+    ...(value.autoApproval ? { autoApproval: true as const } : {}),
   };
   await eachSecret(row, (plain, field) =>
     vault.seal(field.json ? JSON.stringify(plain) : (plain as string), context(field)),
@@ -845,6 +856,7 @@ export function initialSettings(url: string): ServerSettings {
     },
     limits: { ...DEFAULT_LIMITS },
     agentQuestions: false,
+    autoApproval: false,
   };
 }
 

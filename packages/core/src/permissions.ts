@@ -72,7 +72,24 @@ import { WriteReviews } from './permissions/write-reviews.ts';
 import { Writes } from './permissions/writes.ts';
 
 export * from './permissions/types.ts';
-export { ownLimit, type Limit } from './permissions/gate.ts';
+export { ownLimit, type AutoSource, type Limit } from './permissions/gate.ts';
+export {
+  Auto,
+  AUTO_KINDS,
+  AUTO_NOTES,
+  AUTO_PER_HOUR,
+  AUTO_SENDS_PER_HOUR,
+  AUTO_THRESHOLDS,
+  autoOffered,
+  JUDGE_TIMEOUT_MS,
+  sendersOf,
+  quotesMail,
+  type AutoJudge,
+  type AutoOptions,
+  type AutoRequest,
+  type JudgedCall,
+  type Judgement,
+} from './permissions/auto.ts';
 export {
   builtIn,
   defaultOf,

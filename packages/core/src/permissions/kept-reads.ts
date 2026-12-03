@@ -59,7 +59,11 @@ export class KeptReads {
    * record again, such as an attachment; `Access.record`, `onRecord` and
    * `matches` then read and check the record.
    */
-  async keptRead(caller: Caller, executionId: Id<'execution'>): Promise<KeptRead> {
+  async keptRead(
+    caller: Caller,
+    executionId: Id<'execution'>,
+    options: { file?: boolean } = {},
+  ): Promise<KeptRead> {
     const { executions, access, people, store } = this.options;
     const read = executions ? await executions.get(executionId) : null;
     const missing = () =>
@@ -81,11 +85,15 @@ export class KeptReads {
       return { read, owner, capability, permission: null, grant: keptGrant(read, null) };
     const request = await store.get(read.permissionId);
     if (!request) throw missing();
+    // A read Auto approved opens its records as it ran, without asking (D264);
+    // a file in one never: on a tool set to Auto, an attachment asks.
+    const approved = read.auto?.approved && !options.file ? read.auto : undefined;
     const gate = await this.gate.assistantOn(
       request,
       caller,
       read.kept?.parts.map((part) => part.connectionId),
       read.kept?.input,
+      approved ? async () => approved : undefined,
     );
     if ('refused' in gate)
       return {
@@ -205,6 +213,7 @@ export class KeptReads {
       traceId: options.traceId,
       signal: options.signal,
       review: checks ?? undefined,
+      ...(read.auto?.approved && !checks ? { auto: read.auto } : {}),
     });
     // Held for the holder (Ask me) or the owner, as the read itself would be.
     if (checks && permission && result.execution)

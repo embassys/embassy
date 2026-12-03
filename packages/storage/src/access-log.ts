@@ -37,6 +37,11 @@ export interface AccessLogEntry {
    * write or a refusal. Null for entries from before it was recorded.
    */
   fields?: string[] | null;
+  /**
+   * The server approved this use itself, its tool being set to Auto
+   * (D264): the tool and the server's note. Null for any other use.
+   */
+  auto?: { tool: string; note: string } | null;
   /** When it happened; now when left out. */
   at?: Date;
 }
@@ -54,6 +59,7 @@ export interface AccessLogRecord extends AccessLogEntry {
   action: AccessAction | null;
   fields: string[] | null;
   shareLinkId: Id<'shareLink'> | null;
+  auto: { tool: string; note: string } | null;
 }
 
 /** Which entries `AccessLogStore.page` lists. Every filter given must hold. */
@@ -65,6 +71,10 @@ export interface AccessLogFilter {
   connectionId?: Id<'connection'>;
   /** Only these capabilities. */
   capabilities?: string[];
+  /** Only uses by this assistant (`actor`). */
+  actor?: string;
+  /** Only uses the server approved itself (D264). */
+  auto?: boolean;
   /** Only these outcomes. */
   outcomes?: string[];
   /** None of these outcomes. */

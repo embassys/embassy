@@ -8,6 +8,7 @@ import type { Capability } from '@embassys/connector-sdk';
 import type {
   Action,
   AssistantState,
+  AutoDecision,
   Execution,
   Permission,
   Id,
@@ -35,12 +36,25 @@ export type Checks = { reviewerId: Id<'user'>; thenOwner: boolean } | null;
  * settings for the tool the call is (D263) come to on its accounts.
  */
 export interface Limit {
-  state: AssistantState;
+  /** Allowed, Ask each time or Blocked: Auto comes to Allowed or Ask each time for the call (D264). */
+  state: Exclude<AssistantState, 'auto'>;
   /** The only accounts it may use; null for every account the permission covers. */
   connectionIds: Id<'connection'>[] | null;
   /** The accounts a use touching waits for the holder, and those left out, for this tool. */
   own?: { ask: Id<'connection'>[]; blocked: Id<'connection'>[]; tool: Tool };
+  /** What Auto decided for the call, where the tool is set to Auto on any of its accounts (D264). */
+  auto?: AutoDecision;
 }
+
+/**
+ * Decides a call of a tool set to Auto on these of a permission's accounts
+ * (D264), once per call however often it is asked. Left out, Auto asks.
+ */
+export type AutoSource = (
+  permission: Permission,
+  tool: Tool,
+  connectionIds: Id<'connection'>[],
+) => Promise<AutoDecision>;
 
 /**
  * Whether a permission covers any of its owner's accounts. One that covers
@@ -66,19 +80,37 @@ export function ownLimit(
   tool: Tool,
   settings: readonly ToolSetting[],
   clientId: string,
+  auto?: AutoDecision,
 ): Limit | undefined {
-  const stateOn = (id: Id<'connection'>) => stateOf(settings, clientId, id, tool);
+  // Auto is Allowed for a call it approved, and Ask each time for any other (D264).
+  const stateOn = (id: Id<'connection'>) => {
+    const state = stateOf(settings, clientId, id, tool);
+    return state === 'auto' ? (auto?.approved ? 'allowed' : 'ask') : state;
+  };
   const ask = permission.connectionIds.filter((id) => stateOn(id) === 'ask');
   const blocked = permission.connectionIds.filter((id) => stateOn(id) === 'blocked');
-  if (!ask.length && !blocked.length) return undefined;
+  const decided = auto ? { auto } : {};
+  if (!ask.length && !blocked.length)
+    return auto ? { state: 'allowed', connectionIds: null, ...decided } : undefined;
   const open = permission.connectionIds.filter((id) => !blocked.includes(id));
   const own = { ask, blocked, tool };
-  if (!open.length) return { state: 'blocked', connectionIds: null, own };
+  if (!open.length) return { state: 'blocked', connectionIds: null, own, ...decided };
   return {
     state: ask.length ? 'ask' : 'allowed',
     connectionIds: blocked.length ? open : null,
     own,
+    ...decided,
   };
+}
+
+/** The accounts of a permission on which an agent's tool is set to Auto (D264). */
+export function autoAccounts(
+  permission: Permission,
+  tool: Tool,
+  settings: readonly ToolSetting[],
+  clientId: string,
+): Id<'connection'>[] {
+  return permission.connectionIds.filter((id) => stateOf(settings, clientId, id, tool) === 'auto');
 }
 
 export class Gate {
@@ -107,6 +139,7 @@ export class Gate {
     permissions: Permission[],
     clientId: string,
     input?: Record<string, unknown>,
+    auto?: AutoSource,
   ): Promise<Map<string, Limit>> {
     const { store } = this.options;
     const found = new Map<string, Limit>();
@@ -118,7 +151,11 @@ export class Gate {
       const tool = toolFor(capability, input ?? requestInput(capability, p.terms));
       if (!settings.has(p.holderId))
         settings.set(p.holderId, store.toolSettings(p.holderId, clientId));
-      const limit = ownLimit(p, tool, await settings.get(p.holderId)!, clientId);
+      const theirs = await settings.get(p.holderId)!;
+      // Auto decides only a call that reaches an account set to it, and only where the call is decided.
+      const onAuto = autoAccounts(p, tool, theirs, clientId);
+      const decision = onAuto.length && auto ? await auto(p, tool, onAuto) : undefined;
+      const limit = ownLimit(p, tool, theirs, clientId, decision);
       if (limit) found.set(p.id, limit);
     }
     return found;
@@ -203,11 +240,14 @@ export class Gate {
     caller: Caller,
     accounts?: Id<'connection'>[],
     input?: Record<string, unknown>,
+    auto?: AutoSource,
   ): Promise<{ refused: Refusal; own?: OwnLeftOut } | { checks: Checks }> {
     const { assistantActive } = this.options;
     if (assistantActive && !(await assistantActive(caller.userId, caller.clientId)))
       return { refused: 'credential_inactive' };
-    const limit = (await this.limits([permission], caller.clientId, input)).get(permission.id);
+    const limit = (await this.limits([permission], caller.clientId, input, auto)).get(
+      permission.id,
+    );
     const own = limit?.own;
     // On one's own data, refused when what it read touched an account now
     // Blocked for the tool (D263), else waiting for them when it touched one set to Ask each time.

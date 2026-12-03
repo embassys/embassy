@@ -66,6 +66,7 @@ export type {
   NewPermissionRequest,
   PermissionDecision,
   AssistantState,
+  AutoDecision,
   AssistantLimit,
   OwnAccess,
   OwnAccessKey,

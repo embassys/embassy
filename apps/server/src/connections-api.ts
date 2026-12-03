@@ -7,8 +7,9 @@
  * The routes are in `./routes/connections.ts`.
  */
 import { isCustomId } from './custom-connectors.ts';
-import type { Id, ToolSetting } from '@embassys/storage';
+import type { AssistantState, Id, ToolSetting } from '@embassys/storage';
 import {
+  autoOffered,
   defaultOf,
   SERVICE_OFF_MESSAGE,
   toolsOf,
@@ -59,10 +60,36 @@ export function windowFieldOf(
   return read?.window?.field ?? null;
 }
 
-/** The client API's `ToolStateIn` (D263): a state, or null for the default. */
+/** The client API's `ToolStateIn` (D263): a state, or null for the default; `auto` where offered (D264). */
 export const toolStateBody = z.strictObject({
-  state: z.enum(['allowed', 'ask', 'blocked']).nullable(),
+  state: z.enum(['allowed', 'auto', 'ask', 'blocked']).nullable(),
 });
+
+/** What a tool can be set to, in the order the apps offer them: Auto only where the server offers it (D264). */
+export function toolChoices(tool: Pick<Tool, 'kind'>, autoOn: boolean): AssistantState[] {
+  return autoOn && autoOffered(tool)
+    ? ['allowed', 'auto', 'ask', 'blocked']
+    : ['allowed', 'ask', 'blocked'];
+}
+
+/** A tool's setting as it applies: Auto asks each time while the server does not offer it (D264). */
+export function shownState(state: AssistantState, autoOn: boolean): AssistantState {
+  return state === 'auto' && !autoOn ? 'ask' : state;
+}
+
+/** Refuses Auto for a tool or a server that does not offer it (D264). */
+export function checkAuto(
+  state: AssistantState | null,
+  tool: Pick<Tool, 'kind'>,
+  autoOn: boolean,
+): void {
+  if (state === 'auto' && !toolChoices(tool, autoOn).includes('auto'))
+    throw new ApiError(
+      422,
+      'auto_unavailable',
+      autoOn ? 'Auto covers only email and calendar tools' : 'Auto is off on this server',
+    );
+}
 
 /** The header the Embassys phone apps name their install in (docs/compatibility.md). */
 const INSTALL_HEADER = 'x-envoy-install';
@@ -157,6 +184,7 @@ export function connectionOut(
   off: ReadonlySet<string> = new Set(),
   install: string | null = null,
   settings: readonly ToolSetting[] = [],
+  autoOn = false,
 ) {
   return {
     id: view.id,
@@ -182,7 +210,7 @@ export function connectionOut(
     // Embassy's own (D249): the time its searches keep to, as set and as it is today; null when it cannot keep to one.
     search_window: searchWindowOut(view),
     // Embassy's own (D263): each tool and what all the owner's agents get with it.
-    tools: toolsOut(view, settings),
+    tools: toolsOut(view, settings, autoOn),
   };
 }
 
@@ -190,15 +218,18 @@ export function connectionOut(
 export function toolsOut(
   view: Pick<ProductView, 'connection' | 'tools'>,
   settings: readonly ToolSetting[],
+  autoOn = false,
 ) {
   return view.tools.map((tool) => ({
     id: tool.id,
     label: tool.label,
     effect: tool.effect,
-    state: defaultOf(settings, view.connection.id, tool),
+    state: shownState(defaultOf(settings, view.connection.id, tool), autoOn),
     default: !settings.some(
       (s) => s.clientId === null && s.connectionId === view.connection.id && s.tool === tool.id,
     ),
+    // Embassy's own (D264): what it can be set to.
+    choices: toolChoices(tool, autoOn),
   }));
 }
 

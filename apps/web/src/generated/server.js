@@ -3813,7 +3813,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/servers/return"
 			],
 			preloads: [
-				"/assets/app/js/index-DDuSTY_d.js",
+				"/assets/app/js/index-Cxe4Wxxk.js",
 				"/assets/app/js/jsx-runtime-DyZJNswf.js",
 				"/assets/app/js/useSelector-Dp8dqls9.js",
 				"/assets/app/js/router-D1WHXIr-.js",
@@ -3844,7 +3844,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			scripts: [{ attrs: {
 				type: "module",
 				async: !0,
-				src: "/assets/app/js/index-DDuSTY_d.js"
+				src: "/assets/app/js/index-Cxe4Wxxk.js"
 			} }]
 		},
 		"/$": {
@@ -3886,22 +3886,22 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/connections/assistants/$id/",
 				"/_workspace/developers/connectors/$id/"
 			],
-			preloads: ["/assets/app/js/_workspace-DiZmjCOX.js"]
+			preloads: ["/assets/app/js/_workspace-DtX3w4Bq.js"]
 		},
 		"/consent": {
 			filePath: "/start/routes/consent.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/consent-BXINM8gY.js"]
+			preloads: ["/assets/app/js/consent-C0rsf0oV.js"]
 		},
 		"/guest": {
 			filePath: "/start/routes/guest.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/guest-CJ-3uYEw.js"]
+			preloads: ["/assets/app/js/guest-DR3tuBCS.js"]
 		},
 		"/login": {
 			filePath: "/start/routes/login.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/login-BZvfOMwx.js"]
+			preloads: ["/assets/app/js/login-CA4MLqOF.js"]
 		},
 		"/recover": {
 			filePath: "/start/routes/recover.tsx",
@@ -3911,12 +3911,12 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/reset-password": {
 			filePath: "/start/routes/reset-password.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/reset-password-B7pLa_zG.js"]
+			preloads: ["/assets/app/js/reset-password-VcXB_Z0X.js"]
 		},
 		"/setup": {
 			filePath: "/start/routes/setup.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/setup-CKMEaFV-.js"]
+			preloads: ["/assets/app/js/setup-Dg_eZ10e.js"]
 		},
 		"/share": {
 			filePath: "/start/routes/share.tsx",
@@ -3931,7 +3931,7 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity": {
 			filePath: "/start/routes/_workspace/activity.tsx",
 			children: ["/_workspace/activity/$id", "/_workspace/activity/"],
-			preloads: ["/assets/app/js/activity-BlLEz-cf.js"]
+			preloads: ["/assets/app/js/activity-otjFpeXi.js"]
 		},
 		"/_workspace/admin": {
 			filePath: "/start/routes/_workspace/admin.tsx",
@@ -3945,52 +3945,52 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 				"/_workspace/admin/sign-in",
 				"/_workspace/admin/"
 			],
-			preloads: ["/assets/app/js/admin-DfUg3VMr.js"]
+			preloads: ["/assets/app/js/admin-ChDBGtm9.js"]
 		},
 		"/_workspace/agents": {
 			filePath: "/start/routes/_workspace/agents.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/agents-D5IKysGq.js"]
+			preloads: ["/assets/app/js/agents-DQsyXXo8.js"]
 		},
 		"/_workspace/home": {
 			filePath: "/start/routes/_workspace/home.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/home-C0W3WIiB.js",
-				"/assets/app/js/Home-RVTUmrEF.js",
-				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/home-B7ZQ6sDG.js",
+				"/assets/app/js/Home-6kGb9ohH.js",
+				"/assets/app/js/Person-r5PdU8zo.js",
 				"/assets/app/js/dialogs-DZgGC80m.js",
-				"/assets/app/js/SentRequest-D4hoghSw.js",
+				"/assets/app/js/SentRequest-BL1FwEm3.js",
 				"/assets/app/js/PermLayout-Bya_Bf12.js",
 				"/assets/app/js/Records-Cr5RkBTL.js",
-				"/assets/app/js/rows-Dga6Qrpv.js",
+				"/assets/app/js/rows-ivkNcQ6z.js",
 				"/assets/app/js/accounts-QhDYIpFA.js"
 			]
 		},
 		"/_workspace/people": {
 			filePath: "/start/routes/_workspace/people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/people-CAnnFuXM.js"]
+			preloads: ["/assets/app/js/people-CS1zac7a.js"]
 		},
 		"/_workspace/privacy": {
 			filePath: "/start/routes/_workspace/privacy.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/privacy-CzHz8JKh.js"]
+			preloads: ["/assets/app/js/privacy-CK91afbU.js"]
 		},
 		"/_workspace/terms": {
 			filePath: "/start/routes/_workspace/terms.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/terms-BtVKiovI.js"]
+			preloads: ["/assets/app/js/terms-BG1sYRN-.js"]
 		},
 		"/connections/callback": {
 			filePath: "/start/routes/connections.callback.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.callback-BTu594Wf.js", "/assets/app/js/accounts-QhDYIpFA.js"]
+			preloads: ["/assets/app/js/connections.callback-BdfCX8gD.js", "/assets/app/js/accounts-QhDYIpFA.js"]
 		},
 		"/invite/$token": {
 			filePath: "/start/routes/invite.$token.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/invite._token-Bta3yp7D.js", "/assets/app/js/invite._token-MNXdRJOw.js"]
+			preloads: ["/assets/app/js/invite._token-MNXdRJOw.js", "/assets/app/js/invite._token-W8g5Xjhx.js"]
 		},
 		"/servers/add": {
 			filePath: "/start/routes/servers.add.tsx",
@@ -4010,42 +4010,42 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/activity/$id": {
 			filePath: "/start/routes/_workspace/activity.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity._id-Lxn5B6fK.js"]
+			preloads: ["/assets/app/js/activity._id-ZoXU5efD.js"]
 		},
 		"/_workspace/admin/$connector": {
 			filePath: "/start/routes/_workspace/admin.$connector.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._connector-CtpJZGwZ.js"]
+			preloads: ["/assets/app/js/admin._connector-l5glfOF4.js"]
 		},
 		"/_workspace/admin/access": {
 			filePath: "/start/routes/_workspace/admin.access.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.access-mghAAOMK.js"]
+			preloads: ["/assets/app/js/admin.access-USVYPwxw.js"]
 		},
 		"/_workspace/admin/email": {
 			filePath: "/start/routes/_workspace/admin.email.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.email-BPXrt1eW.js"]
+			preloads: ["/assets/app/js/admin.email-CxJNaxQ7.js"]
 		},
 		"/_workspace/admin/people": {
 			filePath: "/start/routes/_workspace/admin.people.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.people-BS6mEb-z.js"]
+			preloads: ["/assets/app/js/admin.people-CvaJSZLW.js"]
 		},
 		"/_workspace/admin/server": {
 			filePath: "/start/routes/_workspace/admin.[server].tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin._server_-BRKAMCnF.js"]
+			preloads: ["/assets/app/js/admin._server_-BBUGSw9B.js"]
 		},
 		"/_workspace/admin/services": {
 			filePath: "/start/routes/_workspace/admin.services.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.services-CTjnyX20.js"]
+			preloads: ["/assets/app/js/admin.services-LUbg5OIW.js"]
 		},
 		"/_workspace/admin/sign-in": {
 			filePath: "/start/routes/_workspace/admin.sign-in.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.sign-in-DV0R3Hmg.js"]
+			preloads: ["/assets/app/js/admin.sign-in-Xi5Kj99J.js"]
 		},
 		"/_workspace/developers/new": {
 			filePath: "/start/routes/_workspace/developers.new.tsx",
@@ -4056,14 +4056,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/questions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/questions._id-DySTlqRK.js",
-				"/assets/app/js/Home-RVTUmrEF.js",
-				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/questions._id-BAhUgpGF.js",
+				"/assets/app/js/Home-6kGb9ohH.js",
+				"/assets/app/js/Person-r5PdU8zo.js",
 				"/assets/app/js/dialogs-DZgGC80m.js",
-				"/assets/app/js/SentRequest-D4hoghSw.js",
+				"/assets/app/js/SentRequest-BL1FwEm3.js",
 				"/assets/app/js/PermLayout-Bya_Bf12.js",
 				"/assets/app/js/Records-Cr5RkBTL.js",
-				"/assets/app/js/rows-Dga6Qrpv.js",
+				"/assets/app/js/rows-ivkNcQ6z.js",
 				"/assets/app/js/accounts-QhDYIpFA.js"
 			]
 		},
@@ -4071,14 +4071,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/requests._id-fph9LoIO.js",
-				"/assets/app/js/Home-RVTUmrEF.js",
-				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/requests._id-zSBGtkTg.js",
+				"/assets/app/js/Home-6kGb9ohH.js",
+				"/assets/app/js/Person-r5PdU8zo.js",
 				"/assets/app/js/dialogs-DZgGC80m.js",
-				"/assets/app/js/SentRequest-D4hoghSw.js",
+				"/assets/app/js/SentRequest-BL1FwEm3.js",
 				"/assets/app/js/PermLayout-Bya_Bf12.js",
 				"/assets/app/js/Records-Cr5RkBTL.js",
-				"/assets/app/js/rows-Dga6Qrpv.js",
+				"/assets/app/js/rows-ivkNcQ6z.js",
 				"/assets/app/js/accounts-QhDYIpFA.js"
 			]
 		},
@@ -4086,14 +4086,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/reviews.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/reviews._id-CeqGiomd.js",
-				"/assets/app/js/Home-RVTUmrEF.js",
-				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/reviews._id-By76NX-O.js",
+				"/assets/app/js/Home-6kGb9ohH.js",
+				"/assets/app/js/Person-r5PdU8zo.js",
 				"/assets/app/js/dialogs-DZgGC80m.js",
-				"/assets/app/js/SentRequest-D4hoghSw.js",
+				"/assets/app/js/SentRequest-BL1FwEm3.js",
 				"/assets/app/js/PermLayout-Bya_Bf12.js",
 				"/assets/app/js/Records-Cr5RkBTL.js",
-				"/assets/app/js/rows-Dga6Qrpv.js",
+				"/assets/app/js/rows-ivkNcQ6z.js",
 				"/assets/app/js/accounts-QhDYIpFA.js"
 			]
 		},
@@ -4101,8 +4101,8 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.links-CdIKopv-.js",
-				"/assets/app/js/Links-BYi0JwRf.js",
+				"/assets/app/js/shared.links-DRmNgpHU.js",
+				"/assets/app/js/Links-DjtHc9zC.js",
 				"/assets/app/js/dialogs-DZgGC80m.js"
 			]
 		},
@@ -4110,25 +4110,25 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.links.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.links-pal2GBEv.js",
-				"/assets/app/js/Links-BYi0JwRf.js",
+				"/assets/app/js/you-share.links-CfuH-2Vt.js",
+				"/assets/app/js/Links-DjtHc9zC.js",
 				"/assets/app/js/dialogs-DZgGC80m.js"
 			]
 		},
 		"/_workspace/activity/": {
 			filePath: "/start/routes/_workspace/activity.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/activity.index-Cp-6IRcG.js"]
+			preloads: ["/assets/app/js/activity.index-e5QB_o9t.js"]
 		},
 		"/_workspace/admin/": {
 			filePath: "/start/routes/_workspace/admin.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/admin.index-CozKBDGa.js"]
+			preloads: ["/assets/app/js/admin.index-BVNPJS2W.js"]
 		},
 		"/_workspace/connections/": {
 			filePath: "/start/routes/_workspace/connections.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.index-CvqKp7C_.js"]
+			preloads: ["/assets/app/js/connections.index-BbLGQx5w.js"]
 		},
 		"/_workspace/developers/": {
 			filePath: "/start/routes/_workspace/developers.index.tsx",
@@ -4138,14 +4138,14 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 		"/_workspace/connections/accounts/$id": {
 			filePath: "/start/routes/_workspace/connections.accounts.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.accounts._id-NKNtRKH7.js"]
+			preloads: ["/assets/app/js/connections.accounts._id-CnAxaPbU.js"]
 		},
 		"/_workspace/shared/people/$id": {
 			filePath: "/start/routes/_workspace/shared.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.people._id-BEA6kUOR.js",
-				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/shared.people._id-CKfxmW4n.js",
+				"/assets/app/js/Person-r5PdU8zo.js",
 				"/assets/app/js/dialogs-DZgGC80m.js"
 			]
 		},
@@ -4153,39 +4153,39 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/shared.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.permissions._id-B_g14xKe.js",
-				"/assets/app/js/Permission-gYUWQrVM.js",
+				"/assets/app/js/shared.permissions._id-D5V7X9h1.js",
+				"/assets/app/js/Permission-D8T065IF.js",
 				"/assets/app/js/accounts-QhDYIpFA.js",
 				"/assets/app/js/dialogs-DZgGC80m.js",
-				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/Person-r5PdU8zo.js",
 				"/assets/app/js/PermLayout-Bya_Bf12.js",
 				"/assets/app/js/Records-Cr5RkBTL.js",
-				"/assets/app/js/rows-Dga6Qrpv.js"
+				"/assets/app/js/rows-ivkNcQ6z.js"
 			]
 		},
 		"/_workspace/shared/requests/$id": {
 			filePath: "/start/routes/_workspace/shared.requests.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/shared.requests._id-ClqFYOF_.js",
-				"/assets/app/js/SentRequest-D4hoghSw.js",
+				"/assets/app/js/shared.requests._id-BoTbG1QB.js",
+				"/assets/app/js/SentRequest-BL1FwEm3.js",
 				"/assets/app/js/PermLayout-Bya_Bf12.js",
 				"/assets/app/js/Records-Cr5RkBTL.js",
-				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/Person-r5PdU8zo.js",
 				"/assets/app/js/dialogs-DZgGC80m.js"
 			]
 		},
 		"/_workspace/shared/templates/$id": {
 			filePath: "/start/routes/_workspace/shared.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/shared.templates._id-BXumsOi5.js"]
+			preloads: ["/assets/app/js/shared.templates._id-DSoUQRNq.js"]
 		},
 		"/_workspace/you-share/people/$id": {
 			filePath: "/start/routes/_workspace/you-share.people.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.people._id-BYaiJ-12.js",
-				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/you-share.people._id-DjWozJ_6.js",
+				"/assets/app/js/Person-r5PdU8zo.js",
 				"/assets/app/js/dialogs-DZgGC80m.js"
 			]
 		},
@@ -4193,40 +4193,40 @@ var init__tanstack_start_manifest_v = __esmMin((() => {
 			filePath: "/start/routes/_workspace/you-share.permissions.$id.tsx",
 			children: void 0,
 			preloads: [
-				"/assets/app/js/you-share.permissions._id-CXqYcbmy.js",
-				"/assets/app/js/Permission-gYUWQrVM.js",
+				"/assets/app/js/you-share.permissions._id-BrGIAcDn.js",
+				"/assets/app/js/Permission-D8T065IF.js",
 				"/assets/app/js/accounts-QhDYIpFA.js",
 				"/assets/app/js/dialogs-DZgGC80m.js",
-				"/assets/app/js/Person-laIgaZM8.js",
+				"/assets/app/js/Person-r5PdU8zo.js",
 				"/assets/app/js/PermLayout-Bya_Bf12.js",
 				"/assets/app/js/Records-Cr5RkBTL.js",
-				"/assets/app/js/rows-Dga6Qrpv.js"
+				"/assets/app/js/rows-ivkNcQ6z.js"
 			]
 		},
 		"/_workspace/you-share/templates/$id": {
 			filePath: "/start/routes/_workspace/you-share.templates.$id.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/you-share.templates._id-vq_oET5U.js"]
+			preloads: ["/assets/app/js/you-share.templates._id-CS6HmRFJ.js"]
 		},
 		"/_workspace/connections/assistants/$id/allow": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.allow.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.allow-C-Yp5WKV.js", "/assets/app/js/Assistant-BzO3y45X.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.allow-DV9q8Lm_.js", "/assets/app/js/Assistant-BW111iQc.js"]
 		},
 		"/_workspace/developers/connectors/$id/edit": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.edit.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.edit-D79_0IRa.js", "/assets/app/js/developers-DfQVjo9-.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.edit-DkXOK8zX.js", "/assets/app/js/developers-DfQVjo9-.js"]
 		},
 		"/_workspace/connections/assistants/$id/": {
 			filePath: "/start/routes/_workspace/connections.assistants.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/connections.assistants._id.index-CFfA4lfw.js", "/assets/app/js/Assistant-BzO3y45X.js"]
+			preloads: ["/assets/app/js/connections.assistants._id.index-CVweOchc.js", "/assets/app/js/Assistant-BW111iQc.js"]
 		},
 		"/_workspace/developers/connectors/$id/": {
 			filePath: "/start/routes/_workspace/developers.connectors.$id.index.tsx",
 			children: void 0,
-			preloads: ["/assets/app/js/developers.connectors._id.index-Bn0bkxeT.js", "/assets/app/js/developers-DfQVjo9-.js"]
+			preloads: ["/assets/app/js/developers.connectors._id.index-Dj5TIwWf.js", "/assets/app/js/developers-DfQVjo9-.js"]
 		}
 	} });
 }));
@@ -7314,7 +7314,7 @@ var init_wordmark = __esmMin((() => {}));
 // ../../packages/design/src/assets.ts
 var STYLESHEET;
 var init_assets = __esmMin((() => {
-	STYLESHEET = "/assets/app/app.49978623.css";
+	STYLESHEET = "/assets/app/app.363DA792.css";
 })), FONT_PRELOADS, FAVICON;
 var init_src$1 = __esmMin((() => {
 	init_brand$1();
@@ -19100,6 +19100,7 @@ function ActivityEntryPage({ trace, use }) {
 						]
 					})
 				}),
+				allowed && e.auto_approval && /* @__PURE__ */ jsx(AutoApproved, { e }),
 				/* @__PURE__ */ jsxs("dl", {
 					className: "box facts",
 					children: [
@@ -19140,6 +19141,54 @@ function ActivityEntryPage({ trace, use }) {
 		})]
 	});
 }
+/**
+* A use the service approved itself, its tool set to Auto (D264): why, and a
+* way to have that agent ask each time from now on.
+*/
+function AutoApproved({ e }) {
+	const submit = useSubmit();
+	const [asking, setAsking] = useState(false);
+	const auto = e.auto_approval;
+	const name = brand().name;
+	const canStop = !!e.credential_id && !!e.connection_id;
+	const stop = () => void submit.run(async () => {
+		await api(`/v1/credentials/${encodeURIComponent(e.credential_id)}/tools/${encodeURIComponent(e.connection_id)}/${encodeURIComponent(auto.tool_id)}`, "PUT", { state: "ask" });
+		setAsking(true);
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "hnote",
+		"data-entry-auto": auto.tool_id,
+		children: [
+			/* @__PURE__ */ jsxs("span", {
+				className: "t",
+				children: [
+					/* @__PURE__ */ jsxs("b", { children: [
+						"Approved by ",
+						name,
+						"."
+					] }),
+					" ",
+					auto.note,
+					".",
+					asking && /* @__PURE__ */ jsxs(Fragment$1, { children: [
+						" ",
+						name,
+						" will ask you next time."
+					] })
+				]
+			}),
+			canStop && !asking && /* @__PURE__ */ jsx("button", {
+				type: "button",
+				className: "b sm tint",
+				disabled: submit.busy,
+				onClick: stop,
+				"data-entry-auto-stop": true,
+				children: "Don’t auto-approve this again"
+			}),
+			/* @__PURE__ */ jsx(FormError, { error: submit.error })
+		]
+	});
+}
 /** "Today at 12:04", "Yesterday at 09:30", "Monday 3 Nov at 18:20". */
 function onDay(d) {
 	return `${sameDay$1(d, /* @__PURE__ */ new Date()) ? "Today" : sameDay$1(d, /* @__PURE__ */ new Date(Date.now() - 864e5)) ? "Yesterday" : longWeekday(d) + " " + d.toLocaleDateString(void 0, {
@@ -19149,6 +19198,7 @@ function onDay(d) {
 }
 var init_ActivityEntry = __esmMin((() => {
 	init_api();
+	init_brand$2();
 	init_format();
 	init_plain();
 	init_router$1();
@@ -19583,8 +19633,8 @@ function UseRow({ e, role, ctx, on }) {
 					className: "t2",
 					children: [/* @__PURE__ */ jsxs("span", {
 						className: "tw",
-						children: [time$1(at), detail ? " · " : ""]
-					}), detail]
+						children: [time$1(at), detail || e.auto_approval ? " · " : ""]
+					}), e.auto_approval ? `Approved by ${brand().name}${detail ? " · " + detail : ""}` : detail]
 				})]
 			}),
 			!stopped && !change && e.connector_slug && /* @__PURE__ */ jsx("span", {
@@ -19598,6 +19648,7 @@ function UseRow({ e, role, ctx, on }) {
 var PAGE, usesLoad, kindOf$1, ORDER$1, FirstUse, listSearch;
 var init_Activity = __esmMin((() => {
 	init_api();
+	init_brand$2();
 	init_format();
 	init_plain();
 	init_router$1();
@@ -20823,11 +20874,12 @@ var init_People = __esmMin((() => {
 * with what it does, saved with Save. `extra` sits under them, such as the
 * time limit of a read.
 */
-function ToolDialog({ title, lede, state, open, busy, error, onClose, onSave, children }) {
+function ToolDialog({ title, lede, state, choices, open, busy, error, onClose, onSave, children }) {
 	const [picked, setPicked] = useState(state);
+	const offered = choicesOf({ choices });
 	const save = (e) => {
 		e.preventDefault();
-		if (TOOL_STATES.some((x) => x.state === picked)) onSave(picked);
+		if (offered.some((x) => x.state === picked)) onSave(picked);
 	};
 	return /* @__PURE__ */ jsx(Dialog, {
 		title,
@@ -20846,7 +20898,7 @@ function ToolDialog({ title, lede, state, open, busy, error, onClose, onSave, ch
 					children: [/* @__PURE__ */ jsx("legend", {
 						className: "sr-only",
 						children: title
-					}), TOOL_STATES.map((x) => /* @__PURE__ */ jsxs("label", {
+					}), offered.map((x) => /* @__PURE__ */ jsxs("label", {
 						className: "choice-row tl-choice",
 						children: [/* @__PURE__ */ jsx("input", {
 							type: "radio",
@@ -20855,7 +20907,7 @@ function ToolDialog({ title, lede, state, open, busy, error, onClose, onSave, ch
 							checked: picked === x.state,
 							onChange: () => setPicked(x.state),
 							"data-tool-choice": x.state
-						}), /* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("b", { children: x.title }), /* @__PURE__ */ jsx("small", { children: x.line })] })]
+						}), /* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("b", { children: x.title }), /* @__PURE__ */ jsx("small", { children: x.state === "auto" ? `${brand().name} ${x.line.charAt(0).toLowerCase()}${x.line.slice(1)}` : x.line })] })]
 					}, x.state))]
 				}),
 				children,
@@ -20883,8 +20935,9 @@ function ToolDialog({ title, lede, state, open, busy, error, onClose, onSave, ch
 		})
 	});
 }
-var TOOL_STATES, toolStateWord, toolIcon;
+var TOOL_STATES, EVERY_SERVER, choicesOf, toolStateWord, toolIcon;
 var init_tools = __esmMin((() => {
+	init_brand$2();
 	init_format();
 	init_bits();
 	TOOL_STATES = [
@@ -20892,6 +20945,11 @@ var init_tools = __esmMin((() => {
 			state: "allowed",
 			title: "Allowed",
 			line: "Agents do it straight away."
+		},
+		{
+			state: "auto",
+			title: "Auto",
+			line: "Lets routine uses through and asks you about the rest."
 		},
 		{
 			state: "ask",
@@ -20904,6 +20962,12 @@ var init_tools = __esmMin((() => {
 			line: "Agents can’t do it."
 		}
 	];
+	EVERY_SERVER = [
+		"allowed",
+		"ask",
+		"blocked"
+	];
+	choicesOf = (tool) => TOOL_STATES.filter((x) => (tool.choices ?? EVERY_SERVER).includes(x.state));
 	toolStateWord = (state) => TOOL_STATES.find((x) => x.state === state)?.title ?? state.replaceAll("_", " ").replace(/^./, (x) => x.toUpperCase());
 	toolIcon = (tool, slug) => tool.effect === "write" && kindOf$3(slug) === "mail" ? "send" : kindIcon(slug);
 }));
@@ -21357,6 +21421,7 @@ function ToolsSection({ connection: x, onLimit }) {
 				title: open.label,
 				lede: `What all your agents may do on ${x.external_account_label}, new ones included. An agent you set apart on its page keeps its own.`,
 				state: open.state,
+				choices: open.choices,
 				open: true,
 				busy: submit.busy,
 				error: submit.error,
@@ -26673,7 +26738,25 @@ function YoursCard({ review: r, onDone }) {
 			/* @__PURE__ */ jsxs("p", {
 				className: "rv-next",
 				"data-review-why": true,
-				children: [/* @__PURE__ */ jsx(Icon, { name: "status" }), because ? /* @__PURE__ */ jsxs("span", { children: [
+				children: [/* @__PURE__ */ jsx(Icon, { name: "status" }), because?.note ? /* @__PURE__ */ jsxs("span", {
+					"data-review-auto": true,
+					children: [
+						"Asked because ",
+						/* @__PURE__ */ jsx("b", { children: because.tool }),
+						" is set to Auto",
+						because.account ? ` on ${because.account}` : "",
+						" and ",
+						brand().name,
+						" wasn’t sure: ",
+						because.note,
+						".",
+						" ",
+						/* @__PURE__ */ jsx(Link, {
+							to: r.assistant_credential_id ? paths$1.assistant(r.assistant_credential_id) : paths$1.agents(),
+							children: "Change"
+						})
+					]
+				}) : because ? /* @__PURE__ */ jsxs("span", { children: [
 					"Asked because ",
 					/* @__PURE__ */ jsx("b", { children: because.tool }),
 					" is set to Ask each time",
@@ -26710,6 +26793,7 @@ function YoursCard({ review: r, onDone }) {
 var doing;
 var init_ResultCard = __esmMin((() => {
 	init_api();
+	init_brand$2();
 	init_format();
 	init_plain();
 	init_App();
@@ -29742,7 +29826,8 @@ function Access({ data }) {
 	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
 		/* @__PURE__ */ jsx(SignIn, { data }),
 		/* @__PURE__ */ jsx(Assistants, { access: data.signIn.assistants }),
-		/* @__PURE__ */ jsx(AgentQuestions, { on: data.agentQuestions })
+		/* @__PURE__ */ jsx(AgentQuestions, { on: data.agentQuestions }),
+		/* @__PURE__ */ jsx(AutoApproval, { on: data.autoApproval })
 	] });
 }
 function SignIn({ data }) {
@@ -29899,6 +29984,48 @@ function AgentQuestions({ on }) {
 							on,
 							disabled: change.busy,
 							onChange: (next) => void change.run(`/v1/admin/agent-questions/${next ? "on" : "off"}`)
+						})
+					})
+				]
+			})
+		}), /* @__PURE__ */ jsx(FormError, { error: change.error })]
+	});
+}
+/** Whether people may set their email and calendar tools to Auto (D264), off until the admin turns it on. */
+function AutoApproval({ on }) {
+	const change = useAdminAction();
+	return /* @__PURE__ */ jsxs(Section, {
+		id: "auto-approval",
+		title: "Auto-approval",
+		children: [/* @__PURE__ */ jsx("div", {
+			className: "slist",
+			children: /* @__PURE__ */ jsxs("article", {
+				className: "srow xrow acrow",
+				children: [
+					/* @__PURE__ */ jsx(Tile, {
+						icon: "bot",
+						className: "av tile-av"
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "t",
+						children: [/* @__PURE__ */ jsx("div", {
+							className: "nm ac-name",
+							children: /* @__PURE__ */ jsx("h3", {
+								className: "ct",
+								children: "Email and calendar tools can be set to Auto"
+							})
+						}), /* @__PURE__ */ jsx("span", {
+							className: "ac-line",
+							children: on ? "On: a person can set an email or calendar tool to Auto. This server approves their own agents’ low-risk uses of it and asks them about the rest." : "Off: no tool can be set to Auto, and one already set to it asks each time."
+						})]
+					}),
+					/* @__PURE__ */ jsx("span", {
+						className: "xf",
+						children: /* @__PURE__ */ jsx(Switch, {
+							label: "Email and calendar tools can be set to Auto",
+							on,
+							disabled: change.busy,
+							onChange: (next) => void change.run(`/v1/admin/auto-approval/${next ? "on" : "off"}`)
 						})
 					})
 				]
@@ -34819,7 +34946,8 @@ function ToolRow({ tool, kind, account, credential }) {
 			if (ok === false) setNow(before);
 		});
 	};
-	const known = TOOL_STATES.some((x) => x.state === now.state);
+	const offered = choicesOf(now);
+	const known = offered.some((x) => x.state === now.state);
 	return /* @__PURE__ */ jsxs("div", {
 		className: "hrow",
 		"data-agent-tool": tool.id,
@@ -34867,7 +34995,7 @@ function ToolRow({ tool, kind, account, credential }) {
 						value: now.state,
 						disabled: submit.busy,
 						onChange: (e) => choose(e.target.value),
-						children: TOOL_STATES.map((x) => /* @__PURE__ */ jsx("option", {
+						children: offered.map((x) => /* @__PURE__ */ jsx("option", {
 							value: x.state,
 							children: x.title
 						}, x.state))

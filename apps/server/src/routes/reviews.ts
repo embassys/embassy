@@ -305,6 +305,8 @@ export const reviewRoutes: RouteModule = (app, s) => {
           yours && row.ownerId === userId && capability
             ? toolFor(capability, requestInput(capability, permission!.terms))
             : null;
+        // Or set to Auto, which asked rather than approve it (D264), in the server's words.
+        const auto = item.effect === 'mutation' ? item.action.auto : item.execution.auto;
         return {
           review_id: item.id,
           template: contract.namesIn(row.capability, null, termsInput(permission!.terms))
@@ -326,7 +328,14 @@ export const reviewRoutes: RouteModule = (app, s) => {
             : null,
           owner: brief(owner),
           // Embassy's own: the tool set to Ask each time, and the account it is on.
-          asked_because: tool ? { tool_id: tool.id, tool: tool.label, account } : null,
+          asked_because: tool
+            ? {
+                tool_id: tool.id,
+                tool: tool.label,
+                account,
+                note: auto && !auto.approved ? auto.note : null,
+              }
+            : null,
         };
       }),
     );

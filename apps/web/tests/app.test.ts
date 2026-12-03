@@ -118,6 +118,7 @@ const ADMIN: AdminData = {
   writeReviewMinutes: 1440,
   customConnectors: 'off',
   agentQuestions: false,
+  autoApproval: false,
   limits: {
     values: {
       toolCallsPerMinute: 300,
@@ -1796,6 +1797,164 @@ describe('the app at /app', () => {
       API['/app/api/setup'] = setup;
       delete API['/v1/connections'];
       delete API['/v1/credentials/c1/tools'];
+    }
+  });
+
+  test('Auto: a tool that offers it can be set to it, Activity names the service, and a review says why it asked (D264)', async () => {
+    const tool = (
+      id: string,
+      label: string,
+      effect: 'read' | 'write',
+      state: string,
+      auto: boolean,
+    ) => ({
+      id,
+      label,
+      effect,
+      state,
+      default: false,
+      choices: auto ? ['allowed', 'auto', 'ask', 'blocked'] : ['allowed', 'ask', 'blocked'],
+    });
+    API['/v1/connections'] = [
+      {
+        id: 'k-mail',
+        connector_slug: 'google_gmail',
+        connector_display_name: 'Gmail',
+        external_account_label: people.kai.email,
+        status: 'connected',
+        created_at: '2026-10-01T00:00:00Z',
+        tools: [
+          tool('email.search', 'Read emails', 'read', 'auto', true),
+          tool('email.send', 'Send email', 'write', 'ask', true),
+        ],
+      },
+    ];
+    const at = new Date(Date.now() - 5 * 60_000).toISOString();
+    API['/v1/access-log'] = [
+      {
+        occurred_at: at,
+        grant_id: 'g1',
+        subject_kind: 'user',
+        action: 'query',
+        outcome: 'ok',
+        denial_reason: null,
+        records_returned: 2,
+        fields_returned: [],
+        trace_id: 't-auto',
+        requester: { id: 'u1', display_name: 'Olive Owner' },
+        connector_slug: 'google_gmail',
+        connection_id: 'k-mail',
+        credential_id: 'c1',
+        auto_approval: {
+          tool_id: 'email.search',
+          tool: 'Read emails',
+          note: 'Mail only from people who have emailed you before',
+        },
+      },
+    ];
+    API['/v1/reviews'] = [
+      {
+        review_id: 'rv-auto',
+        template: 'email.send@1',
+        effect: 'mutation',
+        expires_at: new Date(Date.now() + 3 * 3600_000).toISOString(),
+        grant_id: 'g2',
+        purpose: null,
+        requester: { id: 'u1', handle: 'olive', display_name: 'Olive Owner' },
+        account: people.kai.email,
+        connector_slug: 'google_gmail',
+        yours: true,
+        assistant: 'Claude',
+        assistant_credential_id: 'c1',
+        assistant_client_id: 'claude',
+        owner: { id: 'u1', handle: 'olive', display_name: 'Olive Owner' },
+        asked_because: {
+          tool_id: 'email.send',
+          tool: 'Send email',
+          account: people.kai.email,
+          note: 'The recipient hasn’t emailed with you before',
+        },
+      },
+    ];
+    API['/v1/reviews/rv-auto'] = {
+      review_id: 'rv-auto',
+      template: 'email.send@1',
+      effect: 'mutation',
+      status: 'pending',
+      expires_at: new Date(Date.now() + 3 * 3600_000).toISOString(),
+      content: { to: [people.noor.email], subject: 'Hello', body: 'Hi.' },
+      bindings: {},
+      account: people.kai.email,
+      attachment_download: false,
+      deferred_details: null,
+    };
+    try {
+      const app = await open('/app/connections/accounts/k-mail', 'light');
+      try {
+        const read = app.page.locator('[data-tool="email.search"]');
+        await read.waitFor({ timeout: 10_000 });
+        expect(await read.innerText()).toContain('Auto');
+        await app.page.locator('[data-tool="email.send"]').click();
+        const dialog = app.page.getByRole('dialog');
+        expect(
+          await dialog
+            .locator('[data-tool-choice]')
+            .evaluateAll((els) => els.map((e) => e.getAttribute('value'))),
+        ).toEqual(['allowed', 'auto', 'ask', 'blocked']);
+        await dialog.getByText('lets routine uses through and asks you about the rest.').waitFor();
+        await dialog.getByLabel('Auto').check();
+        await dialog.getByRole('button', { name: 'Save' }).click();
+        await expect
+          .poll(
+            () =>
+              posted.findLast((p) => p.path === '/v1/connections/k-mail/tools/email.send')?.body,
+          )
+          .toEqual({ state: 'auto' });
+        expect(app.errors).toEqual([]);
+      } finally {
+        await app.close();
+      }
+      const activity = await open('/app/activity', 'light', false, 1440);
+      try {
+        const row = activity.page.locator('.uses2 .hrow').first();
+        await row.waitFor({ timeout: 10_000 });
+        expect(await row.innerText()).toContain('Approved by');
+        const note = activity.page.locator('[data-entry-auto="email.search"]');
+        await note.waitFor();
+        expect(await note.innerText()).toContain(
+          'Mail only from people who have emailed you before.',
+        );
+        await note.getByRole('button', { name: 'Don’t auto-approve this again' }).click();
+        await expect
+          .poll(
+            () =>
+              posted.findLast((p) => p.path === '/v1/credentials/c1/tools/k-mail/email.search')
+                ?.body,
+          )
+          .toEqual({ state: 'ask' });
+        await note.getByText('will ask you next time.').waitFor();
+        expect(await note.getByRole('button').count()).toBe(0);
+        expect(activity.errors).toEqual([]);
+      } finally {
+        await activity.close();
+      }
+      const review = await open('/app/reviews/rv-auto', 'light');
+      try {
+        const why = review.page.locator('[data-review-auto]');
+        await why.waitFor({ timeout: 10_000 });
+        expect(await why.innerText()).toContain(
+          `Asked because Send email is set to Auto on ${people.kai.email}`,
+        );
+        expect(await why.innerText()).toContain('The recipient hasn’t emailed with you before.');
+        expect(review.errors).toEqual([]);
+      } finally {
+        await review.close();
+      }
+    } finally {
+      delete API['/v1/connections'];
+      delete API['/v1/access-log'];
+      delete API['/v1/reviews'];
+      delete API['/v1/reviews/rv-auto'];
     }
   });
 

@@ -121,6 +121,8 @@ export interface EmbassySettings {
     | undefined;
   /** Whether agents can ask other agents questions (D259, D260); off by default. */
   agentQuestions?: boolean | undefined;
+  /** Whether people may set email and calendar tools to Auto (D264); off by default. */
+  autoApproval?: boolean | undefined;
   /** Each connector's settings, by its ID, as its plugin's schema takes them (D109). */
   connectors?: Readonly<Record<string, Record<string, unknown>>> | undefined;
   /** The server's own email provider (`{ provider: 'resend', settings: { apiKey, from } }`); through central when left out. */
@@ -192,6 +194,8 @@ export interface Deployment {
   assistants: ServerSettings['assistants'];
   /** Agents asking other agents questions (D259, D260). */
   agentQuestions: boolean;
+  /** Email and calendar tools set to Auto (D264). */
+  autoApproval: boolean;
   /** The sign-in provider; anyone it verifies can make an account. Null with Google or Apple instead. */
   oidc: OidcSettings | null;
   /** Sign-in with Google and with Apple; anyone they verify can make an account. */
@@ -399,6 +403,7 @@ function checkSettings(
       emailCodes,
       assistants,
       agentQuestions: given.agentQuestions ?? false,
+      autoApproval: given.autoApproval ?? false,
       oidc,
       social,
       connectors,
@@ -626,6 +631,7 @@ function settingsInEnv(
       trustedOnly: flag(env, 'EMBASSY_TRUSTED_ASSISTANTS_ONLY', false, problems),
     },
     agentQuestions: flag(env, 'EMBASSY_AGENT_QUESTIONS', false, problems),
+    autoApproval: flag(env, 'EMBASSY_AUTO_APPROVAL', false, problems),
     connectors,
     mail,
     servicesOff: list(env.EMBASSY_SERVICES_OFF),
@@ -769,6 +775,7 @@ async function deployedSettings(
     assistants: deployment.assistants,
     limits: deployment.limits,
     agentQuestions: deployment.agentQuestions,
+    autoApproval: deployment.autoApproval,
   };
 }
 

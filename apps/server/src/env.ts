@@ -42,6 +42,12 @@ const envSchema = z
     EMBASSY_UPDATE_URL: optionalText.pipe(z.url({ protocol: /^https$/ }).optional()),
     /** What to do on that page, one sentence. */
     EMBASSY_UPDATE_STEPS: optionalText,
+    /** TypeSafe's API key, for Auto's judge, Jev (D264); without it Auto approves only low-risk reads. */
+    EMBASSY_JEV_API_KEY: optionalText,
+    /** Another System One endpoint, such as a proxy; TypeSafe's own when left out. */
+    EMBASSY_JEV_URL: optionalText.pipe(z.url({ protocol: /^https?$/ }).optional()),
+    /** Another Jev model or alias; `jev-latest` when left out. */
+    EMBASSY_JEV_MODEL: optionalText,
   })
   .superRefine((env, context) => {
     const problem = secretProblem(env.EMBASSY_SECRET);
@@ -77,7 +83,7 @@ const PUSH_VARIABLES = [
 /** What `embassyOptionsFromEnv` reads, for spreading into `createEmbassy`'s options. */
 export type EnvOptions = Pick<
   EmbassyOptions,
-  'secret' | 'previousSecret' | 'settings' | 'clients' | 'push' | 'jobsToken' | 'update'
+  'secret' | 'previousSecret' | 'settings' | 'clients' | 'push' | 'jobsToken' | 'update' | 'jev'
 >;
 
 /**
@@ -112,6 +118,15 @@ export function embassyOptionsFromEnv(
     ...(value.EMBASSY_SECRET_PREVIOUS ? { previousSecret: value.EMBASSY_SECRET_PREVIOUS } : {}),
     ...(settings ? { settings } : {}),
     ...(value.EMBASSY_JOBS_TOKEN ? { jobsToken: value.EMBASSY_JOBS_TOKEN } : {}),
+    ...(value.EMBASSY_JEV_API_KEY
+      ? {
+          jev: {
+            apiKey: value.EMBASSY_JEV_API_KEY,
+            ...(value.EMBASSY_JEV_URL ? { url: value.EMBASSY_JEV_URL } : {}),
+            ...(value.EMBASSY_JEV_MODEL ? { model: value.EMBASSY_JEV_MODEL } : {}),
+          },
+        }
+      : {}),
     ...(value.EMBASSY_UPDATE_URL
       ? {
           update: {

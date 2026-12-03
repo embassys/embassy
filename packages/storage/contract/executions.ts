@@ -115,6 +115,20 @@ export function actions(suite: Suite): void {
       expect((await storage.system.actions.hold(write(id), NOW)).action.id).toBe(action.id);
     });
 
+    test('a write keeps what Auto decided for it, while held and after (D264)', async () => {
+      const id = await permissionId();
+      const auto = { tool: 'mail.send', note: 'The recipient is new', approved: false };
+      const { action } = await storage.system.actions.hold(
+        write(id, { holderCheck: true, auto }),
+        NOW,
+      );
+      expect(action.auto).toEqual(auto);
+      expect(await storage.system.actions.get(action.id)).toMatchObject({ auto });
+      expect(await storage.system.actions.pass(action.id, OTHER, NOW)).toMatchObject({ auto });
+      const plain = await storage.system.actions.hold(write(id, { key: 'write-2' }), NOW);
+      expect(plain.action.auto).toBeUndefined();
+    });
+
     test('a write the holder checks first waits for them, then for the owner', async () => {
       const id = await permissionId();
       const { action } = await storage.system.actions.hold(write(id, { holderCheck: true }), NOW);
@@ -501,6 +515,32 @@ export function executions(suite: Suite): void {
       const decided = await storage.system.executions.decide(held.execution.id, OWNER, true, NOW);
       expect(decided).toMatchObject({ review: 'approved', attachment: { index: 1 } });
       expect(await storage.system.executions.latest(follow(id))).toEqual(parent);
+    });
+
+    test('a read keeps what Auto decided for it, approved or held (D264)', async () => {
+      const id = await permissionId();
+      const approved = { tool: 'mail.read', note: 'Busy times only', approved: true };
+      const ran = await storage.system.executions.create(read(id, { auto: approved }), NOW);
+      expect(ran.execution.auto).toEqual(approved);
+      expect(await storage.system.executions.get(ran.execution.id)).toMatchObject({
+        auto: approved,
+      });
+      const asked = { tool: 'mail.read', note: 'Your agent gave no reason', approved: false };
+      const held = await storage.system.executions.create(
+        read(id, { fingerprint: 'f-2', review: 'pending', auto: asked }),
+        NOW,
+      );
+      expect(held.execution).toMatchObject({ review: 'pending', auto: asked });
+      const later = new Date(NOW.getTime() + MINUTE);
+      expect(
+        await storage.system.executions.decide(held.execution.id, OTHER, true, later),
+      ).toMatchObject({ review: 'approved', auto: asked });
+      // A read of your own accounts, kept without a permission, too.
+      const own = await storage.system.executions.create(
+        read(null, { fingerprint: 'f-3', kept: null, auto: approved }),
+        NOW,
+      );
+      expect(own.execution.auto).toEqual(approved);
     });
 
     test('a read held for the holder waits for their answer while it is kept', async () => {

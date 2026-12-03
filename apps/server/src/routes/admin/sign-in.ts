@@ -290,6 +290,18 @@ export const signInAdminRoutes: RouteModule = (app, s) => {
     );
   });
 
+  // Auto (D264): the server approves own agents' low-risk email and calendar calls, off until turned on.
+  app.post('/v1/admin/auto-approval/:change{on|off}', async (c) => {
+    const on = c.req.param('change') === 'on';
+    return save(
+      c,
+      (current) => ({ ...current, autoApproval: on }),
+      on
+        ? 'People can now set their email and calendar tools to Auto.'
+        : 'Auto is off. Email and calendar tools set to Auto ask each time.',
+    );
+  });
+
   app.post('/v1/admin/assistants/trusted', async (c) => {
     const form = await adminForm(c, 'hosts');
     const hosts = [

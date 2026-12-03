@@ -110,6 +110,7 @@ export type {
   SearchWindowIn,
   ToolOut,
   ToolStateIn,
+  ToolState,
   SearchWindowOut,
   SetupAdditions,
   SignInInfo,

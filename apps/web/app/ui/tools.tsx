@@ -1,19 +1,29 @@
 // Tools (D263): what your agents may do with each of your accounts, one
 // row per thing they can do with it ("Read emails", "Send email"), each
-// Allowed, Ask each time or Blocked. A connector's page sets it for all your
-// agents; an agent's page sets one agent apart from them. The Apple and
+// Allowed, Ask each time or Blocked, and email and calendar tools also Auto
+// where the service offers it (D264). A connector's page sets it for all
+// your agents; an agent's page sets one agent apart from them. The Apple and
 // Android apps say the same, in the same words.
-import type { AgentAccessState } from "@embassys/contracts";
+import type { ToolState } from "@embassys/contracts";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { brand } from "../brand";
 import { kindIcon, kindOf } from "../format";
 import { Dialog, FormError } from "./bits";
 
-/** The three choices, in the order they are offered, each with what it does. */
-export const TOOL_STATES: { state: AgentAccessState; title: string; line: string }[] = [
+/** Every choice, in the order they are offered, each with what it does. */
+export const TOOL_STATES: { state: ToolState; title: string; line: string }[] = [
   { state: "allowed", title: "Allowed", line: "Agents do it straight away." },
+  { state: "auto", title: "Auto", line: "Lets routine uses through and asks you about the rest." },
   { state: "ask", title: "Ask each time", line: "Each time waits until you see what it would do and say yes." },
   { state: "blocked", title: "Blocked", line: "Agents can’t do it." },
 ];
+
+/** What a service before Auto offers for every tool. */
+const EVERY_SERVER: ToolState[] = ["allowed", "ask", "blocked"];
+
+/** The choices one tool offers, in order: those the service names, else the three every service has. */
+export const choicesOf = (tool: { choices?: ToolState[] | undefined }) =>
+  TOOL_STATES.filter((x) => (tool.choices ?? EVERY_SERVER).includes(x.state));
 
 /** "Allowed", "Ask each time", "Blocked"; a setting this build does not know, as the service says it. */
 export const toolStateWord = (state: string) =>
@@ -31,6 +41,7 @@ export function ToolDialog({
   title,
   lede,
   state,
+  choices,
   open,
   busy,
   error,
@@ -41,17 +52,20 @@ export function ToolDialog({
   title: string;
   lede: string;
   state: string;
+  /** What the tool can be set to; the three every service has when left out. */
+  choices?: ToolState[] | undefined;
   open: boolean;
   busy: boolean;
   error: string;
   onClose: () => void;
-  onSave: (state: AgentAccessState) => void;
+  onSave: (state: ToolState) => void;
   children?: ReactNode;
 }) {
   const [picked, setPicked] = useState(state);
+  const offered = choicesOf({ choices });
   const save = (e: FormEvent) => {
     e.preventDefault();
-    if (TOOL_STATES.some((x) => x.state === picked)) onSave(picked as AgentAccessState);
+    if (offered.some((x) => x.state === picked)) onSave(picked as ToolState);
   };
   return (
     <Dialog title={title} open={open} onClose={onClose}>
@@ -59,12 +73,12 @@ export function ToolDialog({
         <p className="note">{lede}</p>
         <fieldset className="choices">
           <legend className="sr-only">{title}</legend>
-          {TOOL_STATES.map((x) => (
+          {offered.map((x) => (
             <label key={x.state} className="choice-row tl-choice">
               <input type="radio" name="tool-state" value={x.state} checked={picked === x.state} onChange={() => setPicked(x.state)} data-tool-choice={x.state} />
               <span>
                 <b>{x.title}</b>
-                <small>{x.line}</small>
+                <small>{x.state === "auto" ? `${brand().name} ${x.line.charAt(0).toLowerCase()}${x.line.slice(1)}` : x.line}</small>
               </span>
             </label>
           ))}

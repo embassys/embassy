@@ -5,13 +5,20 @@
  */
 import { unlockOf } from '../account-locks.ts';
 import type { Capability } from '@embassys/connector-sdk';
-import { isId, type Execution, type Id, type Permission } from '@embassys/storage';
+import {
+  isId,
+  type AutoDecision,
+  type Execution,
+  type Id,
+  type Permission,
+} from '@embassys/storage';
 import { isWaiting, type RunResult, type RunWaiting } from '../access.ts';
 import { canonical, digest } from '../canonical.ts';
 import { backoffMs } from '../decisions.ts';
 import { AccessError } from '../errors.ts';
 import { mint } from '../grant.ts';
-import { coversAnAccount, type Gate } from './gate.ts';
+import { autoFor } from './auto.ts';
+import { coversAnAccount, type AutoSource, type Gate } from './gate.ts';
 import { keptGrant, type KeptReads } from './kept-reads.ts';
 import { callTerms, covers, requestInput, type CallTerms } from './policy/rules.ts';
 import { listedAt, pick, statusOf } from './policy/terms.ts';
@@ -31,7 +38,7 @@ import type { WriteReviews } from './write-reviews.ts';
 
 type Needs = Pick<
   PermissionsOptions,
-  'store' | 'executions' | 'access' | 'people' | 'devices' | 'links' | 'assistantActive'
+  'store' | 'executions' | 'access' | 'people' | 'devices' | 'links' | 'assistantActive' | 'auto'
 >;
 
 /**
@@ -120,6 +127,7 @@ export class Broker {
       input: Record<string, unknown>,
       review = false,
       accounts: Id<'connection'>[] = permission.connectionIds,
+      decided?: AutoDecision,
     ) =>
       access.attempt(mint({ kind: 'permission', permission, accounts }), {
         actor: caller.clientId,
@@ -136,9 +144,11 @@ export class Broker {
         },
         ownerChecks: permission.terms.before_release === true,
         outsideApproved: outside && carriesOutside(capability, permission),
+        ...(decided ? { auto: decided } : {}),
       });
 
     const call = await callTerms(capability, request.input, this.now());
+    const auto = autoFor(this.options.auto, request, owner.id, capability, call.input);
     const matched = async (): Promise<CallOutcome | null> => {
       const found = await this.match(
         owner.id,
@@ -148,6 +158,7 @@ export class Broker {
         fingerprint,
         request.account,
         outside,
+        auto,
       );
       if (!found) return null;
       if ('blocked' in found)
@@ -167,7 +178,7 @@ export class Broker {
           owner,
           permission,
           permission,
-          await run(permission, call.input, false, accounts),
+          await run(permission, call.input, false, accounts, found.auto),
         );
         // Your own accounts you Blocked this assistant on, which it did not read (D187).
         return outcome.status === 'succeeded' && found.leftOut.length
@@ -178,7 +189,7 @@ export class Broker {
         owner,
         permission,
         permission,
-        await run(permission, call.input, found.ask, accounts),
+        await run(permission, call.input, found.ask, accounts, found.auto),
       );
       // Waiting on the owner's phone, or checked on it already (D54).
       if (outcome.status !== 'succeeded' || outcome.result.checked) return outcome;
@@ -461,6 +472,7 @@ export class Broker {
     fingerprint: string,
     account?: string,
     outside = false,
+    auto?: AutoSource,
   ): Promise<
     | {
         permission: Permission;
@@ -468,6 +480,8 @@ export class Broker {
         held: Execution | null;
         accounts: Id<'connection'>[];
         leftOut: AccountName[];
+        /** What Auto decided, where the tool is set to it (D264). */
+        auto?: AutoDecision | undefined;
       }
     | { blocked: { permission: Permission; own?: OwnLeftOut } }
     | null
@@ -483,7 +497,7 @@ export class Broker {
       (p) =>
         coversAnAccount(p) && covers(rule, p, call) && (!outside || carriesOutside(capability, p)),
     );
-    const limits = await this.gate.limits(live, caller.clientId);
+    const limits = await this.gate.limits(live, caller.clientId, undefined, auto);
     // Not one the holder blocked this assistant on, nor one whose accounts it
     // may not use; on your own data, only your accounts not Blocked for it (D187).
     const usable = new Map<Id<'permission'>, { accounts: Id<'connection'>[]; ask: boolean }>();
@@ -518,15 +532,37 @@ export class Broker {
           held.expiresAt > this.now() &&
           (held.review === 'pending' || held.review === 'approved')
         )
-          return { permission, ask, held, accounts, leftOut };
+          return {
+            permission,
+            ask,
+            held,
+            accounts,
+            leftOut,
+            auto: limits.get(permission.id)?.auto,
+          };
       }
       if (permission.once && permission.uses > 0) {
-        if (continuing) return { permission, ask, held: null, accounts, leftOut };
+        if (continuing)
+          return {
+            permission,
+            ask,
+            held: null,
+            accounts,
+            leftOut,
+            auto: limits.get(permission.id)?.auto,
+          };
         continue;
       }
       const used = await store.use(permission.id, this.now());
       if (used && covers(rule, used, call))
-        return { permission: used, ask, held: null, accounts, leftOut };
+        return {
+          permission: used,
+          ask,
+          held: null,
+          accounts,
+          leftOut,
+          auto: limits.get(permission.id)?.auto,
+        };
     }
     return null;
   }

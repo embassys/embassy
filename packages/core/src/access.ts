@@ -49,6 +49,7 @@ import type {
   AccessAction,
   AccessLogStore,
   AuditStore,
+  AutoDecision,
   Connection,
   Execution,
   ExecutionStore,
@@ -123,13 +124,18 @@ export interface RunCall {
    * Left out, each account's read keeps to its window.
    */
   outsideApproved?: boolean | undefined;
+  /**
+   * What Auto decided for this call (D264): kept with a read it keeps, and
+   * an approved one logged as the server's own approval.
+   */
+  auto?: AutoDecision | undefined;
 }
 
 /**
  * Who reads a record of a kept read again (`Access.onRecord`, `open`): the
  * grant it is read under names the owner, the person asking and the terms.
  */
-export type RecordCall = Pick<RunCall, 'actor' | 'traceId' | 'signal' | 'unlock'>;
+export type RecordCall = Pick<RunCall, 'actor' | 'traceId' | 'signal' | 'unlock' | 'auto'>;
 
 /** A call with what its grant says, as a run reads it; made only by `resolve`. */
 interface RunRequest extends RunCall {
@@ -632,6 +638,7 @@ export class Access {
         traceId,
         action,
         fields,
+        auto: request.auto?.approved ? { tool: request.auto.tool, note: request.auto.note } : null,
       };
       if (ok && held) {
         held.push(call);
@@ -658,8 +665,9 @@ export class Access {
    * by the decision that approved it.
    */
   async logApproved(execution: Execution): Promise<void> {
+    // Someone approved them, so none is logged as Auto's own (D264).
     for (const call of execution.kept?.uses ?? [])
-      await this.events.emit({ type: 'call.ran', call });
+      await this.events.emit({ type: 'call.ran', call: { ...call, auto: null } });
   }
 
   /**
@@ -963,6 +971,7 @@ export class Access {
           review: holderChecks || ownerChecks ? 'pending' : null,
           reviewerId: holderChecks ? holderId : request.ownerId,
           thenOwner: holderChecks && ownerChecks && holderId !== request.ownerId,
+          ...(request.auto ? { auto: request.auto } : {}),
         },
         now,
       );
@@ -1410,6 +1419,7 @@ export class Access {
               thenOwner: request.review.thenOwner,
             }
           : {}),
+        ...(request.auto ? { auto: request.auto } : {}),
       },
       this.now(),
     );

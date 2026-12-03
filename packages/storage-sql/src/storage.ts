@@ -27,6 +27,7 @@ import type {
   PeerKeyStore,
   NonceStore,
   AssistantState,
+  AutoDecision,
   RemoteAssistant,
   RemoteAssistantStore,
   AgentKey,
@@ -448,6 +449,8 @@ export function createSqlStorage(
               : undefined,
             filter.connectionId ? eq(log.connectionId, filter.connectionId) : undefined,
             filter.capabilities ? inArray(log.capability, filter.capabilities) : undefined,
+            filter.actor ? eq(log.actor, filter.actor) : undefined,
+            filter.auto ? isNotNull(log.auto) : undefined,
             filter.outcomes ? inArray(log.outcome, filter.outcomes) : undefined,
             filter.exceptOutcomes?.length
               ? notInArray(log.outcome, filter.exceptOutcomes)
@@ -2373,7 +2376,7 @@ export function createSqlStorage(
   /** The write's sealed input goes once it can no longer be sent; what else it keeps stays. */
   const dropInput = dialect.jsonOrNull(dialect.jsonDrop(runs.requestMeta, 'sealed'));
   const action = (row: Run): Action => {
-    const meta = row.requestMeta as { then_owner?: boolean } | null;
+    const meta = row.requestMeta as { then_owner?: boolean; auto?: AutoDecision } | null;
     return {
       id: row.id as Id<'action'>,
       permissionId: row.permissionId!,
@@ -2390,6 +2393,7 @@ export function createSqlStorage(
       reviewExpiresAt: row.expiresAt,
       decidedAt: row.decidedAt,
       dispatchedAt: row.dispatchedAt,
+      ...(meta?.auto ? { auto: meta.auto } : {}),
     };
   };
   const actionWrites: SqlWrites<AtomicWrites['actions']> = {
@@ -2435,7 +2439,11 @@ export function createSqlStorage(
           effect: 'mutation',
           idempotencyHash: input.key,
           status: 'pending_review',
-          requestMeta: { sealed: input.sealed, ...(input.holderCheck ? { then_owner: true } : {}) },
+          requestMeta: {
+            sealed: input.sealed,
+            ...(input.holderCheck ? { then_owner: true } : {}),
+            ...(input.auto ? { auto: input.auto } : {}),
+          },
           expiresAt: input.reviewExpiresAt,
           createdAt: at,
         })
@@ -2633,6 +2641,7 @@ export function createSqlStorage(
     const meta = row.requestMeta as {
       input?: Record<string, unknown>;
       then_owner?: boolean;
+      auto?: AutoDecision;
     } | null;
     const { attachment, ...ref } = (row.resultRef ?? {}) as Omit<Kept, 'input'> & {
       attachment?: { index: number; content_digest: string };
@@ -2656,6 +2665,7 @@ export function createSqlStorage(
         : null,
       createdAt: row.createdAt,
       expiresAt: row.expiresAt,
+      ...(meta?.auto ? { auto: meta.auto } : {}),
     };
   };
   const executions: ExecutionStore = {
@@ -2692,10 +2702,11 @@ export function createSqlStorage(
           fingerprint: input.fingerprint,
           status: held ? 'pending_review' : 'succeeded',
           requestMeta:
-            kept || (held && input.thenOwner)
+            kept || (held && input.thenOwner) || input.auto
               ? {
                   ...(kept ? { input: kept.inputs } : {}),
                   ...(held && input.thenOwner ? { then_owner: true } : {}),
+                  ...(input.auto ? { auto: input.auto } : {}),
                 }
               : null,
           // A held attachment keeps `result_ref.attachment` beside its record.

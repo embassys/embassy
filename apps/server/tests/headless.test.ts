@@ -324,6 +324,17 @@ describe('the environment', () => {
     ]);
   });
 
+  test('lets tools be set to Auto with EMBASSY_AUTO_APPROVAL, off by default (D264)', () => {
+    const base = { ...ENV, EMBASSY_CENTRAL_NAME: undefined, EMBASSY_CENTRAL_API_KEY: undefined };
+    expect(readDeployment(base).deployment?.autoApproval).toBe(false);
+    const on = readDeployment({ ...base, EMBASSY_AUTO_APPROVAL: 'true' });
+    expect(on.problems).toEqual([]);
+    expect(on.deployment?.autoApproval).toBe(true);
+    expect(readDeployment({ ...base, EMBASSY_AUTO_APPROVAL: 'maybe' }).problems).toEqual([
+      'EMBASSY_AUTO_APPROVAL must be true or false',
+    ]);
+  });
+
   test('sets the limits by EMBASSY_LIMIT_ variables, the defaults for any left out (D136)', () => {
     const base = { ...ENV, EMBASSY_CENTRAL_NAME: undefined, EMBASSY_CENTRAL_API_KEY: undefined };
     expect(readDeployment(base).deployment?.limits).toEqual(DEFAULT_LIMITS);

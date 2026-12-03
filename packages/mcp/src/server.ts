@@ -60,6 +60,11 @@ const QUESTIONS_INSTRUCTIONS =
   'the person approves it in Embassys first, and the answer comes back by calling ask_agent again with question_id. ' +
   'An agent that takes questions answers them with answer_question; read_questions lists those waiting for it.';
 
+/** Said while Auto is offered (D264): the server reads the reason a call gives. */
+const AUTO_INSTRUCTIONS =
+  ' The user may set email and calendar tools to Auto: give purpose on every call, one honest sentence of why. ' +
+  'The server checks a routine call against it and may approve it at once; anything else waits for the user.';
+
 export interface EmbassyMcpOptions {
   registry: ConnectorRegistry;
   permissions: Permissions;
@@ -118,6 +123,8 @@ export interface EmbassyMcpOptions {
    * `answer_question`; without them the tools are not offered.
    */
   questions?: QuestionsPort;
+  /** Whether people may set tools to Auto (D264): the instructions ask agents to give `purpose`. */
+  auto?: boolean;
   /** A limiter asked before each tool call and event method (`mcp.tool`, `mcp.events`); left out, nothing is limited. */
   shouldThrottle?: ShouldThrottle;
   /** Custom actions (D208): which capabilities are not tools of their own, and who may find and run each. */
@@ -169,7 +176,8 @@ export class EmbassyMcp {
           (this.options.actions
             ? ' For a service without a tool of its own, use find_actions, then get_action, then run_action.'
             : '') +
-          (this.options.questions ? QUESTIONS_INSTRUCTIONS : ''),
+          (this.options.questions ? QUESTIONS_INSTRUCTIONS : '') +
+          (this.options.auto ? AUTO_INSTRUCTIONS : ''),
       },
     );
     this.registerCard(server, caller.maker);

@@ -651,7 +651,8 @@ export interface ReviewItem {
    * for this agent ("Send email") and the account it is on; null otherwise,
    * missing from an older server.
    */
-  asked_because?: { tool_id: string; tool: string; account: string | null } | null;
+  /** Embassy's own: the tool set to Ask each time or Auto, its account, and why Auto asked (D264). */
+  asked_because?: { tool_id: string; tool: string; account: string | null; note?: string | null } | null;
 }
 
 export interface ReviewSnapshot {
@@ -756,6 +757,11 @@ export interface AccessEntry {
    * owner's view, and for a use the app made without an assistant.
    */
   credential_id?: string | null;
+  /**
+   * Embassy's own (D264): the service approved this use itself, its tool
+   * being set to Auto, with the tool and the service's note.
+   */
+  auto_approval?: { tool_id: string; tool: string; note: string } | null;
 }
 
 /**

@@ -3,6 +3,8 @@
    page groups them by account and kind of data, grey where it follows the
    connector and a pill marked Override where it has its own. */
 .tl-list .hrow > .ypill.tl-pill.blocked { background: var(--warn-soft, color-mix(in srgb, var(--warn) 14%, transparent)); color: var(--warn); }
+/* Auto (D264): the service decides each use, so its pill takes the accent. */
+.tl-list .hrow > .ypill.tl-pill.auto { background: color-mix(in srgb, var(--accent-solid) 14%, transparent); color: var(--accent-solid); }
 .tl-foot { margin-top: -4px; }
 .tl-acct { font-weight: 600; }
 .tl-acct span { font-weight: 400; color: var(--muted); }

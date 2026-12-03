@@ -142,6 +142,7 @@ async function adminData(s: Services, me: string): Promise<AdminData> {
     writeReviewMinutes: value.writeReviewMinutes,
     customConnectors: value.customConnectors,
     agentQuestions: value.agentQuestions,
+    autoApproval: value.autoApproval,
     limits: {
       values: { ...value.limits },
       defaults: { ...DEFAULT_LIMITS },

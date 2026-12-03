@@ -62,8 +62,8 @@ ajv.addSchema({ $id: 'contract', components: openapi.components });
  * Embassy's own fields beside Envoy's, which Envoy's contract does not have:
  * a waiting request's invited owner (D129), who makes the asking assistant (D142),
  * which agent an
- * assistant is across its registrations (D239) and whether it takes
- * questions from other agents (D259).
+ * assistant is across its registrations (D239), whether it takes
+ * questions from other agents (D259) and the uses the server approved itself (D264).
  */
 const EMBASSY_FIELDS = [
   'owner_status',
@@ -76,6 +76,7 @@ const EMBASSY_FIELDS = [
   'asked_dates',
   'takes_questions',
   'asked_because',
+  'auto_approval',
 ];
 
 /** A body without Embassy's own fields, at any depth. */
@@ -3244,6 +3245,7 @@ describe("requests and grants refuse with the contract's codes", () => {
           effect: 'read',
           state: 'allowed',
           default: true,
+          choices: ['allowed', 'ask', 'blocked'],
         },
         {
           id: 'calendar.events:details',
@@ -3251,6 +3253,7 @@ describe("requests and grants refuse with the contract's codes", () => {
           effect: 'read',
           state: 'allowed',
           default: true,
+          choices: ['allowed', 'ask', 'blocked'],
         },
         expect.objectContaining({ effect: 'write', state: 'ask', default: true }),
       ]),
@@ -3300,6 +3303,7 @@ describe("requests and grants refuse with the contract's codes", () => {
       state: 'ask',
       default_state: 'ask',
       override: false,
+      choices: ['allowed', 'ask', 'blocked'],
     });
     // Its own setting wins over the one for all agents, and null takes it off.
     const own = await body(

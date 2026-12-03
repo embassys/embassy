@@ -248,6 +248,8 @@ export const appPageRoutes: RouteModule = (app, s) => {
         passkeys: onlyProvider(s) === null,
         // Embassy's addition (D260): Home lists questions for your agents only while they are on.
         questions: value.agentQuestions,
+        // Embassy's addition (D264): whether email and calendar tools may be set to Auto.
+        auto_approval: value.autoApproval,
         server_name: value.serverName,
         ...(s.brandNamed ? { brand: s.brand } : {}),
       },

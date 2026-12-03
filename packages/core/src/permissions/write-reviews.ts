@@ -11,7 +11,8 @@ import { canonical, digest } from '../canonical.ts';
 import { mint } from '../grant.ts';
 import { AccessError } from '../errors.ts';
 import type { WritePayload } from '../sealed.ts';
-import { coversAnAccount, type Gate } from './gate.ts';
+import { autoFor } from './auto.ts';
+import { coversAnAccount, type Gate, type Limit } from './gate.ts';
 import { callTerms, covers } from './policy/rules.ts';
 import {
   accountsOf,
@@ -33,7 +34,10 @@ import {
 } from './types.ts';
 import type { Writes } from './writes.ts';
 
-type Needs = Pick<PermissionsOptions, 'store' | 'actions' | 'access' | 'writeReviewMinutes'>;
+type Needs = Pick<
+  PermissionsOptions,
+  'store' | 'actions' | 'access' | 'writeReviewMinutes' | 'auto'
+>;
 
 export class WriteReviews {
   private readonly options: Needs;
@@ -69,6 +73,8 @@ export class WriteReviews {
     const { gate, requests, writes } = this;
     const caller = request.caller;
     const call = await callTerms(capability, request.input, this.now());
+    // On their own data, a tool set to Auto is decided once for this call (D264).
+    const auto = autoFor(this.options.auto, request, owner.id, capability, call.input);
     const payload: WritePayload = { input: call.input, account: request.account ?? null };
     const key = await digest(`${capability.id}\n${canonical(payload)}`);
     // The first write the owner read when approving runs on this call without asking again.
@@ -84,7 +90,12 @@ export class WriteReviews {
       if (ran) return writes.outcome(ran, permission, owner, false);
       throw new AccessError('action_permission_consumed', 'this permission was for one write');
     };
-    const hold = async (permission: Permission, reviewExpiresAt: Date, holderCheck = false) => {
+    const hold = async (
+      permission: Permission,
+      reviewExpiresAt: Date,
+      holderCheck = false,
+      limit?: Limit,
+    ) => {
       // Under an approved permission, a write names its account before anything
       // is held, checked before dispatching: `account_required`.
       if (statusOf(permission, this.now()) === 'approved')
@@ -103,6 +114,7 @@ export class WriteReviews {
           sealed: await writes.inputs.seal(payload, { permissionId: permission.id, key }),
           requestedBy: caller.clientId,
           reviewExpiresAt,
+          ...(limit?.auto ? { auto: limit.auto } : {}),
         },
         this.now(),
       );
@@ -146,7 +158,9 @@ export class WriteReviews {
       if (!usable(followed)) return { status: 'permission_inactive', owner, request: followed };
       const spent = await consumed(followed);
       if (spent) return spent;
-      const limit = (await gate.limits([followed], caller.clientId)).get(followed.id);
+      const limit = (await gate.limits([followed], caller.clientId, undefined, auto)).get(
+        followed.id,
+      );
       const allowed = await gate.accountsFor(followed, limit, request.account);
       if (!allowed) {
         const blocked = await gate.blocked(followed, limit);
@@ -158,7 +172,7 @@ export class WriteReviews {
         };
       }
       return this.heldWrite(
-        await hold(followed, reviewEnds(followed), allowed.ask),
+        await hold(followed, reviewEnds(followed), allowed.ask, limit),
         followed,
         owner,
         request,
@@ -185,7 +199,7 @@ export class WriteReviews {
     }
     // Not one the holder blocked this assistant on, nor on the account it
     // names; one with no Ask me first.
-    const limits = await gate.limits(live, caller.clientId);
+    const limits = await gate.limits(live, caller.clientId, undefined, auto);
     const open: Permission[] = [];
     const asks = new Set<Id<'permission'>>();
     for (const p of live) {
@@ -209,7 +223,12 @@ export class WriteReviews {
       const spent = await consumed(permission);
       if (spent) return spent;
       return this.heldWrite(
-        await hold(permission, reviewEnds(permission), asks.has(permission.id)),
+        await hold(
+          permission,
+          reviewEnds(permission),
+          asks.has(permission.id),
+          limits.get(permission.id),
+        ),
         permission,
         owner,
         request,

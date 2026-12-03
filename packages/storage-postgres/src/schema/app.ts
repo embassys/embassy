@@ -148,6 +148,8 @@ export const accessLog = pgTable(
     shareLinkId: uuid('share_link_id').references((): AnyPgColumn => shareLinks.id, {
       onDelete: 'set null',
     }),
+    /** The server approved this use itself, its tool set to Auto (D264): the tool and its note. */
+    auto: jsonb('auto').$type<{ tool: string; note: string }>(),
   },
   (t) => [
     index('access_log_owner_at').on(t.ownerId, t.at),

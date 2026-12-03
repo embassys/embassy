@@ -24,6 +24,7 @@ import type { WebApp } from '@embassys/web';
 import type { Context, Hono } from 'hono';
 import type { Clients } from './clients.ts';
 import type { EmbassySettings } from './headless.ts';
+import type { JevSettings } from './jev.ts';
 import type { Log } from './log.ts';
 import type { Observe } from './observe.ts';
 import type { RequestContext } from './request-context.ts';
@@ -90,6 +91,12 @@ export interface EmbassyOptions {
    * `embassyOptionsFromEnv` reads them from `EMBASSY_APNS_*` and `EMBASSY_FCM_*`.
    */
   push?: PushCredentials | undefined;
+  /**
+   * TypeSafe's Jev, Auto's judge for what no rule decides (D264), read from
+   * `EMBASSY_JEV_API_KEY` by `embassyOptionsFromEnv`. Left out, Auto
+   * approves only the low-risk reads and asks about the rest.
+   */
+  jev?: JevSettings | undefined;
   /**
    * The token a scheduler sends to `/jobs/run` (`Authorization: Bearer
    * <token>`, `EMBASSY_JOBS_TOKEN`), for a deployment whose scheduler calls
