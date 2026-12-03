@@ -27,7 +27,7 @@ import {
   ownerBindings,
   statusOf,
 } from './policy/terms.ts';
-import { DAY_MS, type Clock } from './shared.ts';
+import { DAY_MS, purposeOf, type Clock } from './shared.ts';
 import {
   type ApprovalChoice,
   type CheckedApproval,
@@ -106,7 +106,7 @@ export class Requests {
         capability: capability.id,
         terms: call.terms,
         termsKey: call.key,
-        purpose: (request.purpose?.trim() || capability.approval.purpose).slice(0, 300),
+        purpose: purposeOf(request) ?? capability.approval.purpose.slice(0, 300),
         requestedBy: request.caller.clientId,
         requestExpiresAt: new Date(now.getTime() + REQUEST_DAYS * DAY_MS),
         askedUntil: request.expiresAt && request.expiresAt > now ? request.expiresAt : null,

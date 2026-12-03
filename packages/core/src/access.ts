@@ -199,6 +199,8 @@ export interface KeepRequest {
   until?: Date | null | undefined;
   /** Holds the read for the holder to confirm before their assistant gets it (Ask me). */
   review?: boolean | undefined;
+  /** Why the assistant says it reads this, shown to whoever checks it or what is held from it. */
+  purpose?: string | undefined;
 }
 
 /** What asking a device gave a run besides its output. */
@@ -972,6 +974,7 @@ export class Access {
           reviewerId: holderChecks ? holderId : request.ownerId,
           thenOwner: holderChecks && ownerChecks && holderId !== request.ownerId,
           ...(request.auto ? { auto: request.auto } : {}),
+          ...(request.keep.purpose ? { purpose: request.keep.purpose } : {}),
         },
         now,
       );
@@ -1420,6 +1423,8 @@ export class Access {
             }
           : {}),
         ...(request.auto ? { auto: request.auto } : {}),
+        // Opened from that read, for the reason it was made.
+        ...(parent.purpose ? { purpose: parent.purpose } : {}),
       },
       this.now(),
     );

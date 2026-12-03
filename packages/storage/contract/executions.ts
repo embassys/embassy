@@ -129,6 +129,18 @@ export function actions(suite: Suite): void {
       expect(plain.action.auto).toBeUndefined();
     });
 
+    test('a write keeps why the assistant made it, after its input goes', async () => {
+      const id = await permissionId();
+      const purpose = 'Reply to the venue about Friday';
+      const { action } = await storage.system.actions.hold(write(id, { purpose }), NOW);
+      expect(action.purpose).toBe(purpose);
+      expect(await storage.system.actions.get(action.id)).toMatchObject({ purpose });
+      expect(await storage.system.actions.reject(action.id, OWNER, NOW)).toMatchObject({ purpose });
+      expect(await storage.system.actions.input(action.id)).toBeNull();
+      const plain = await storage.system.actions.hold(write(id, { key: 'write-2' }), NOW);
+      expect(plain.action.purpose).toBeUndefined();
+    });
+
     test('a write the holder checks first waits for them, then for the owner', async () => {
       const id = await permissionId();
       const { action } = await storage.system.actions.hold(write(id, { holderCheck: true }), NOW);
@@ -541,6 +553,24 @@ export function executions(suite: Suite): void {
         NOW,
       );
       expect(own.execution.auto).toEqual(approved);
+    });
+
+    test('a read keeps why the assistant made it, held or released', async () => {
+      const id = await permissionId();
+      const purpose = 'Find the venue thread';
+      const held = await storage.system.executions.create(
+        read(id, { review: 'pending', purpose }),
+        NOW,
+      );
+      expect(held.execution.purpose).toBe(purpose);
+      expect(await storage.system.executions.get(held.execution.id)).toMatchObject({ purpose });
+      const released = await storage.system.executions.create(
+        read(id, { fingerprint: 'f-2', purpose }),
+        NOW,
+      );
+      expect(released.execution.purpose).toBe(purpose);
+      const plain = await storage.system.executions.create(read(id, { fingerprint: 'f-3' }), NOW);
+      expect(plain.execution.purpose).toBeUndefined();
     });
 
     test('a read held for the holder waits for their answer while it is kept', async () => {

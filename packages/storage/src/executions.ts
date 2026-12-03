@@ -88,6 +88,12 @@ export interface Action {
   dispatchedAt: Date | null;
   /** What Auto decided for it (D264): approved, or held with why; none when it was not set to Auto. */
   auto?: AutoDecision | null;
+  /**
+   * Why the assistant said it made this write, in its own words; none when
+   * it gave no reason. A permission's purpose is its first request's, so a
+   * later write under it shows its own here.
+   */
+  purpose?: string | null;
 }
 
 export interface NewAction {
@@ -103,6 +109,8 @@ export interface NewAction {
   holderCheck?: boolean;
   /** What Auto decided for it (D264); none when left out. */
   auto?: AutoDecision | null;
+  /** Why the assistant said it made this write; none when left out. */
+  purpose?: string | null;
 }
 
 export interface ActionStore {
@@ -272,6 +280,11 @@ export interface Execution {
    * did, or held for the holder with why; none when it was not set to Auto.
    */
   auto?: AutoDecision | null;
+  /**
+   * Why the assistant said it made this read, in its own words, for whoever
+   * checks it or a record or attachment held from it; none when it gave no reason.
+   */
+  purpose?: string | null;
 }
 
 /** `expired`: it can never be released, since its permission came to share less while it waited. */

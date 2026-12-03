@@ -7,6 +7,11 @@ import type { PermissionsOptions } from './types.ts';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Why the assistant says it makes a call, as kept: one trimmed line of at most 300 characters. */
+export function purposeOf(request: { purpose?: string | undefined }): string | undefined {
+  return request.purpose?.trim().slice(0, 300) || undefined;
+}
+
 /** The time, and waiting on it, injectable so tests answer during a wait. */
 export interface Clock {
   now(): Date;

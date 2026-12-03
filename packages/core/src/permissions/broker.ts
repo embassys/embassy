@@ -23,7 +23,7 @@ import { keptGrant, type KeptReads } from './kept-reads.ts';
 import { callTerms, covers, requestInput, type CallTerms } from './policy/rules.ts';
 import { listedAt, pick, statusOf } from './policy/terms.ts';
 import type { Requests } from './requests.ts';
-import type { Clock } from './shared.ts';
+import { purposeOf, type Clock } from './shared.ts';
 import {
   OWN_APPROVAL_NOTE,
   type AccountName,
@@ -116,6 +116,7 @@ export class Broker {
 
     const fingerprint = await this.fingerprint(capability, request);
     if (capability.effect === 'write') return this.writes.submit(request, capability, owner);
+    const purpose = purposeOf(request);
 
     // A read naming its own time outside the owner's search window (D249)
     // runs as asked only under a permission approved by hand for that time.
@@ -141,6 +142,7 @@ export class Broker {
           fingerprint,
           until: permission.validUntil ?? null,
           review,
+          ...(purpose ? { purpose } : {}),
         },
         ownerChecks: permission.terms.before_release === true,
         outsideApproved: outside && carriesOutside(capability, permission),

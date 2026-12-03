@@ -136,6 +136,7 @@ export class Downloads {
           reviewerId: checks.reviewerId,
           thenOwner: checks.thenOwner,
           attachment: { index: attachmentIndex, sha256: digest },
+          ...(read.purpose ? { purpose: read.purpose } : {}),
         },
         this.clock.now(),
       );

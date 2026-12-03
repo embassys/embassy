@@ -2376,7 +2376,11 @@ export function createSqlStorage(
   /** The write's sealed input goes once it can no longer be sent; what else it keeps stays. */
   const dropInput = dialect.jsonOrNull(dialect.jsonDrop(runs.requestMeta, 'sealed'));
   const action = (row: Run): Action => {
-    const meta = row.requestMeta as { then_owner?: boolean; auto?: AutoDecision } | null;
+    const meta = row.requestMeta as {
+      then_owner?: boolean;
+      auto?: AutoDecision;
+      purpose?: string;
+    } | null;
     return {
       id: row.id as Id<'action'>,
       permissionId: row.permissionId!,
@@ -2394,6 +2398,7 @@ export function createSqlStorage(
       decidedAt: row.decidedAt,
       dispatchedAt: row.dispatchedAt,
       ...(meta?.auto ? { auto: meta.auto } : {}),
+      ...(meta?.purpose ? { purpose: meta.purpose } : {}),
     };
   };
   const actionWrites: SqlWrites<AtomicWrites['actions']> = {
@@ -2443,6 +2448,7 @@ export function createSqlStorage(
             sealed: input.sealed,
             ...(input.holderCheck ? { then_owner: true } : {}),
             ...(input.auto ? { auto: input.auto } : {}),
+            ...(input.purpose ? { purpose: input.purpose } : {}),
           },
           expiresAt: input.reviewExpiresAt,
           createdAt: at,
@@ -2642,6 +2648,7 @@ export function createSqlStorage(
       input?: Record<string, unknown>;
       then_owner?: boolean;
       auto?: AutoDecision;
+      purpose?: string;
     } | null;
     const { attachment, ...ref } = (row.resultRef ?? {}) as Omit<Kept, 'input'> & {
       attachment?: { index: number; content_digest: string };
@@ -2666,6 +2673,7 @@ export function createSqlStorage(
       createdAt: row.createdAt,
       expiresAt: row.expiresAt,
       ...(meta?.auto ? { auto: meta.auto } : {}),
+      ...(meta?.purpose ? { purpose: meta.purpose } : {}),
     };
   };
   const executions: ExecutionStore = {
@@ -2702,11 +2710,12 @@ export function createSqlStorage(
           fingerprint: input.fingerprint,
           status: held ? 'pending_review' : 'succeeded',
           requestMeta:
-            kept || (held && input.thenOwner) || input.auto
+            kept || (held && input.thenOwner) || input.auto || input.purpose
               ? {
                   ...(kept ? { input: kept.inputs } : {}),
                   ...(held && input.thenOwner ? { then_owner: true } : {}),
                   ...(input.auto ? { auto: input.auto } : {}),
+                  ...(input.purpose ? { purpose: input.purpose } : {}),
                 }
               : null,
           // A held attachment keeps `result_ref.attachment` beside its record.

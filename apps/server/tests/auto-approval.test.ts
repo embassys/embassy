@@ -262,7 +262,7 @@ describe('your own agent, on Auto', () => {
 
   test('a search of a sender who wrote before runs at once; asking each time again holds it', async () => {
     await body(await setTool('google_gmail', 'email.search', 'auto'));
-    const search = { query_search: `from:${people.kai.email}` };
+    const search = { query_search: `from:${people.kai.email}`, purpose: 'Find mail from Kai' };
     const read = await toolCall(() => app, mine, 'read_email', search);
     expect(read).toMatchObject({ status: 'succeeded' });
     // Its attachment is a file Auto never approves: it waits for the person.
@@ -273,6 +273,11 @@ describe('your own agent, on Auto', () => {
     });
     expect(file).toMatchObject({ status: 'pending_review' });
     expect(file).not.toHaveProperty('download_url');
+    // Held from that read, for the reason it was made.
+    const waiting = await body<Record<string, unknown>[]>(await owner.request('/v1/reviews'));
+    expect(waiting.find((r) => r.review_id === file.review_id)).toMatchObject({
+      purpose: 'Find mail from Kai',
+    });
     // The server looked in the mailbox for an earlier email from Kai, at least a day old.
     expect(asked.gmail.some((q) => q.includes(people.kai.email) && q.includes('before:'))).toBe(
       true,
@@ -306,12 +311,15 @@ describe('your own agent, on Auto', () => {
       default_state: 'auto',
       override: true,
     });
-    expect(
-      await toolCall(() => app, mine, 'read_email', {
-        query_search: `from:${people.kai.email} AND subject:report`,
-      }),
-    ).toMatchObject({
-      status: 'pending_review',
+    const held = await toolCall(() => app, mine, 'read_email', {
+      query_search: `from:${people.kai.email} AND subject:report`,
+      purpose: "Find Kai's report",
+    });
+    expect(held).toMatchObject({ status: 'pending_review' });
+    // The review shows this read's reason, not the first one's under the same access.
+    const reviews = await body<Record<string, unknown>[]>(await owner.request('/v1/reviews'));
+    expect(reviews.find((r) => r.review_id === held.review_id)).toMatchObject({
+      purpose: "Find Kai's report",
     });
   });
 
@@ -368,6 +376,8 @@ describe('your own agent, on Auto', () => {
     expect(asked.sent).toBe(1);
     const reviews = await body<Record<string, unknown>[]>(await owner.request('/v1/reviews'));
     expect(reviews.find((r) => r.review_id === held.review_id)).toMatchObject({
+      // This send's reason, not the first send's under the same access.
+      purpose: 'Reply to Kai',
       asked_because: { tool_id: 'email.send', note: AUTO_NOTES.fits },
     });
     // A new recipient asks before Jev is asked at all.

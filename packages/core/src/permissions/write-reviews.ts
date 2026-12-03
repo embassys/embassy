@@ -23,7 +23,7 @@ import {
   statusOf,
 } from './policy/terms.ts';
 import type { Requests } from './requests.ts';
-import type { Clock } from './shared.ts';
+import { purposeOf, type Clock } from './shared.ts';
 import {
   WRITE_REVIEW_MINUTES,
   type CallOutcome,
@@ -76,6 +76,7 @@ export class WriteReviews {
     // On their own data, a tool set to Auto is decided once for this call (D264).
     const auto = autoFor(this.options.auto, request, owner.id, capability, call.input);
     const payload: WritePayload = { input: call.input, account: request.account ?? null };
+    const purpose = purposeOf(request);
     const key = await digest(`${capability.id}\n${canonical(payload)}`);
     // The first write the owner read when approving runs on this call without asking again.
     const reviewed = reviewedFirst(await inputDigest(capability.id, call.input));
@@ -115,6 +116,8 @@ export class WriteReviews {
           requestedBy: caller.clientId,
           reviewExpiresAt,
           ...(limit?.auto ? { auto: limit.auto } : {}),
+          // This write's own reason: the permission's is its first request's.
+          ...(purpose ? { purpose } : {}),
         },
         this.now(),
       );

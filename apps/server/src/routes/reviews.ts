@@ -307,6 +307,16 @@ export const reviewRoutes: RouteModule = (app, s) => {
             : null;
         // Or set to Auto, which asked rather than approve it (D264), in the server's words.
         const auto = item.effect === 'mutation' ? item.action.auto : item.execution.auto;
+        // Why the assistant made this call. A permission's purpose is its first
+        // request's, so without one of its own, a call on your own data shows
+        // the tool's words rather than another call's reason.
+        const said = item.effect === 'mutation' ? item.action.purpose : item.execution.purpose;
+        const purpose =
+          said ??
+          (row.holderId === row.ownerId && capability
+            ? capability.approval.purpose
+            : permission?.purpose) ??
+          null;
         return {
           review_id: item.id,
           template: contract.namesIn(row.capability, null, termsInput(permission!.terms))
@@ -314,7 +324,7 @@ export const reviewRoutes: RouteModule = (app, s) => {
           effect: item.effect,
           expires_at: row.expiresAt.toISOString(),
           grant_id: row.permissionId,
-          purpose: permission?.purpose ?? null,
+          purpose,
           requester: brief(requester),
           account,
           connector_slug: connector,
