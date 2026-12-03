@@ -2,6 +2,13 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.56.0 (2026-12-03)
+
+- **Auto** (D264): a fourth setting for an email or calendar tool on a person's own accounts, beside Allowed, Ask each time and Blocked. A call by their own agent that reaches an account set to Auto runs at once when the server judges it low-risk, and otherwise waits for them as Ask each time does. Off until the admin (Admin → Access → Auto-approval) or the deployment (`EMBASSY_AUTO_APPROVAL`) turns it on. Rules in code come first: caps per agent (60 approvals an hour, 5 sends), always asking for sensitive, automated-sender or wide searches, a send to someone the person has not written to, a send that quotes other mail, a file, deleting an event or changing one with guests; busy times and mail kept to senders who emailed the person at least a day before are approved outright. What no rule decides goes to a judge, TypeSafe's Jev (`EMBASSY_JEV_API_KEY`), with only the call's inputs, the agent's `purpose` and the server's yes/no facts; without a key the rest asks. See [docs/auto-approval.md](docs/auto-approval.md) (#87).
+- Client API: each tool in `ConnectionOut.tools` and `GET /v1/credentials/{id}/tools` has `choices`, and `auto` is refused with 422 `auto_unavailable` where it is not offered; `AccessLogOut.auto_approval` for a use the server approved itself; a review's `asked_because.note` says why Auto asked; `/app/api/setup` says `auto_approval`. Migration 0047 adds `access_log.auto`.
+- MCP: while Auto is on, the instructions ask agents for `purpose` on each call. The instructions no longer say the user's own requests are approved at once: they run, wait for the user or are refused as the user sets each tool (D263).
+- Web app: the Auto choice and pill, "Approved by" on Activity with **Don't auto-approve this again**, the review's reason, and the admin switch.
+
 ## 0.55.1 (2026-12-01)
 
 - Development and build dependencies: `vite-plus` 1.5.1 (and `vite` as `@voidzero-dev/vite-plus-core` 1.5.1), so the packages that name `vite-plus` as a peer (`@embassys/connector-sdk`, `@embassys/storage`, `@embassys/web`) ask for 1.5.1; `cross-spawn` 7.1.0 in the workspace (#85). No change to how the server behaves.
