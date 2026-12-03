@@ -2,6 +2,10 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.56.1 (2026-12-03)
+
+- Client API: a review in `GET /v1/reviews` shows the `purpose` the assistant gave for that held write or read, not the permission's, which is its first request's; a record or attachment held from a read shows the read's. Without one, the tool's default words on the person's own data and the permission's purpose on someone else's. A held write and a kept read keep it in `request_meta.purpose`; no migration (#89).
+
 ## 0.56.0 (2026-12-03)
 
 - **Auto** (D264): a fourth setting for an email or calendar tool on a person's own accounts, beside Allowed, Ask each time and Blocked. A call by their own agent that reaches an account set to Auto runs at once when the server judges it low-risk, and otherwise waits for them as Ask each time does. Off until the admin (Admin → Access → Auto-approval) or the deployment (`EMBASSY_AUTO_APPROVAL`) turns it on. Rules in code come first: caps per agent (60 approvals an hour, 5 sends), always asking for sensitive, automated-sender or wide searches, a send to someone the person has not written to, a send that quotes other mail, a file, deleting an event or changing one with guests; busy times and mail kept to senders who emailed the person at least a day before are approved outright. What no rule decides goes to a judge, TypeSafe's Jev (`EMBASSY_JEV_API_KEY`), with only the call's inputs, the agent's `purpose` and the server's yes/no facts; without a key the rest asks. See [docs/auto-approval.md](docs/auto-approval.md) (#87).
