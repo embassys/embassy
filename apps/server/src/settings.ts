@@ -167,6 +167,8 @@ const stored = z.object({
   agentQuestions: z.literal(true).optional(),
   /** Stored only when on: the server approving own agents' low-risk email and calendar calls (D264). */
   autoApproval: z.literal(true).optional(),
+  /** Stored only when some are named: client IDs registered for agents that ask for one (D265). */
+  agentClientIds: z.array(z.string()).optional(),
 });
 type Stored = z.infer<typeof stored>;
 
@@ -278,7 +280,18 @@ export interface ServerSettings {
    * offered and a tool set to it asks each time.
    */
   autoApproval: boolean;
+  /**
+   * The client IDs of OAuth clients registered on this server for agents
+   * that ask for a client ID rather than registering themselves (D265), such
+   * as an app that only takes a server address and a client ID. The web app
+   * names each, by its client's name, where it says how to connect an agent.
+   * Set by the deployment; empty until named.
+   */
+  agentClientIds: string[];
 }
+
+/** The most client IDs `agentClientIds` names (D265). */
+export const AGENT_CLIENT_IDS_MAX = 10;
 
 /** The values of the custom connectors switch (D208), off first. */
 export const CUSTOM_CONNECTORS = ['off', 'approved', 'on'] as const;
@@ -398,6 +411,12 @@ export const SETTING_FIELDS: readonly SettingField[] = [
   { path: 'assistants.trustedOnly', env: 'EMBASSY_TRUSTED_ASSISTANTS_ONLY' },
   { path: 'agentQuestions', env: 'EMBASSY_AGENT_QUESTIONS' },
   { path: 'autoApproval', env: 'EMBASSY_AUTO_APPROVAL' },
+  {
+    path: 'agentClientIds',
+    env: 'EMBASSY_AGENT_CLIENT_IDS',
+    // Printable characters without spaces or commas, which separate them in the variable.
+    check: z.array(z.string().regex(/^[\x21-\x2b\x2d-\x7e]{1,255}$/)).max(AGENT_CLIENT_IDS_MAX),
+  },
   // `limits.toolCallsPerMinute` as `EMBASSY_LIMIT_TOOL_CALLS_PER_MINUTE`, and so on (D136).
   ...LIMIT_NAMES.map((name) => ({
     path: `limits.${name}`,
@@ -612,6 +631,7 @@ async function open(
     limits: { ...DEFAULT_LIMITS, ...row.limits },
     agentQuestions: row.agentQuestions ?? false,
     autoApproval: row.autoApproval ?? false,
+    agentClientIds: row.agentClientIds ?? [],
   };
 }
 
@@ -707,6 +727,7 @@ async function seal(
     ...(limits ? { limits } : {}),
     ...(value.agentQuestions ? { agentQuestions: true as const } : {}),
     ...(value.autoApproval ? { autoApproval: true as const } : {}),
+    ...(value.agentClientIds.length ? { agentClientIds: value.agentClientIds } : {}),
   };
   await eachSecret(row, (plain, field) =>
     vault.seal(field.json ? JSON.stringify(plain) : (plain as string), context(field)),
@@ -857,6 +878,7 @@ export function initialSettings(url: string): ServerSettings {
     limits: { ...DEFAULT_LIMITS },
     agentQuestions: false,
     autoApproval: false,
+    agentClientIds: [],
   };
 }
 

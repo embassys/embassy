@@ -31,6 +31,7 @@ import { brandProblems } from './brand.ts';
 import { ConnectorPlugins, defaultConnectors } from './connectors.ts';
 import { DEFAULT_LIMITS, LIMIT_NAMES, MAX_LIMIT, type LimitSettings } from './default-limiter.ts';
 import {
+  AGENT_CLIENT_IDS_MAX,
   limitVariable,
   initialSettings,
   publicUrl,
@@ -123,6 +124,12 @@ export interface EmbassySettings {
   agentQuestions?: boolean | undefined;
   /** Whether people may set email and calendar tools to Auto (D264); off by default. */
   autoApproval?: boolean | undefined;
+  /**
+   * The client IDs of OAuth clients registered here for agents that ask for
+   * a client ID instead of registering themselves (D265); the web app's
+   * Connect an agent card names each, by its client's name. None by default.
+   */
+  agentClientIds?: readonly string[] | undefined;
   /** Each connector's settings, by its ID, as its plugin's schema takes them (D109). */
   connectors?: Readonly<Record<string, Record<string, unknown>>> | undefined;
   /** The server's own email provider (`{ provider: 'resend', settings: { apiKey, from } }`); through central when left out. */
@@ -196,6 +203,8 @@ export interface Deployment {
   agentQuestions: boolean;
   /** Email and calendar tools set to Auto (D264). */
   autoApproval: boolean;
+  /** Client IDs registered for agents that ask for one (D265). */
+  agentClientIds: string[];
   /** The sign-in provider; anyone it verifies can make an account. Null with Google or Apple instead. */
   oidc: OidcSettings | null;
   /** Sign-in with Google and with Apple; anyone they verify can make an account. */
@@ -358,6 +367,11 @@ function checkSettings(
   ];
   if (!validSetting('customReviewers', customReviewers))
     problems.push(`${name('customReviewers')} must be email addresses separated by commas`);
+  const agentClientIds = [...new Set((given.agentClientIds ?? []).map((id) => id.trim()))];
+  if (!validSetting('agentClientIds', agentClientIds))
+    problems.push(
+      `${name('agentClientIds')} must be at most ${AGENT_CLIENT_IDS_MAX} client IDs separated by commas`,
+    );
   let federation: Deployment['federation'] = null;
   if (given.federation) {
     const federationName = (given.federation.name ?? '').toLowerCase();
@@ -404,6 +418,7 @@ function checkSettings(
       assistants,
       agentQuestions: given.agentQuestions ?? false,
       autoApproval: given.autoApproval ?? false,
+      agentClientIds,
       oidc,
       social,
       connectors,
@@ -632,6 +647,7 @@ function settingsInEnv(
     },
     agentQuestions: flag(env, 'EMBASSY_AGENT_QUESTIONS', false, problems),
     autoApproval: flag(env, 'EMBASSY_AUTO_APPROVAL', false, problems),
+    agentClientIds: list(env.EMBASSY_AGENT_CLIENT_IDS),
     connectors,
     mail,
     servicesOff: list(env.EMBASSY_SERVICES_OFF),
@@ -776,6 +792,7 @@ async function deployedSettings(
     limits: deployment.limits,
     agentQuestions: deployment.agentQuestions,
     autoApproval: deployment.autoApproval,
+    agentClientIds: deployment.agentClientIds,
   };
 }
 

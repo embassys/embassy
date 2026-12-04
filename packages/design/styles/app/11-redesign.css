@@ -283,6 +283,10 @@ button.hadd { border: 0; background: none; font-family: inherit; text-align: lef
 .ag-connect p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
 .ag-connect code { display: inline-block; max-width: 100%; margin-top: 10px; padding: 5px 10px; border-radius: 8px; background: color-mix(in srgb, var(--muted) 12%, transparent); font-size: 14px; overflow-wrap: anywhere; }
 .ag-connect > .b { flex: none; }
+/* A client ID for an agent that asks for one (D265), under the address. */
+.ag-connect .ag-client { margin-top: 12px; }
+.ag-connect .ag-client code { margin: 4px 8px 0 0; font-size: 13px; }
+.ag-connect .ag-client .lnk { font-size: 13.5px; font-weight: 600; }
 .ag-foot { margin: 14px 2px 0; font-size: 14px; color: var(--muted); }
 .ag-foot .lnk { font-weight: 600; }
 .agents-page details.info { margin-top: 10px; }

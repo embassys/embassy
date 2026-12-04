@@ -250,6 +250,8 @@ export const appPageRoutes: RouteModule = (app, s) => {
         questions: value.agentQuestions,
         // Embassy's addition (D264): whether email and calendar tools may be set to Auto.
         auto_approval: value.autoApproval,
+        // Embassy's addition (D265): the clients registered for agents that ask for a client ID.
+        agent_clients: await agentClients(auth, value.agentClientIds),
         server_name: value.serverName,
         ...(s.brandNamed ? { brand: s.brand } : {}),
       },
@@ -329,3 +331,20 @@ export const appPageRoutes: RouteModule = (app, s) => {
     moved(c, `${path(links.admin())}/${encodeURIComponent(c.req.param('connector'))}`),
   );
 };
+
+/**
+ * The clients registered for agents that ask for a client ID (D265), in the
+ * deployment's order, each with its client's name; an ID no client has any
+ * more is left out.
+ */
+async function agentClients(
+  auth: Services['auth'],
+  ids: readonly string[],
+): Promise<{ client_id: string; name: string | null }[]> {
+  if (!ids.length) return [];
+  const found = new Map((await auth.accounts.clients([...ids])).map((c) => [c.clientId, c]));
+  return ids.flatMap((id) => {
+    const client = found.get(id);
+    return client ? [{ client_id: id, name: client.name?.trim() || null }] : [];
+  });
+}

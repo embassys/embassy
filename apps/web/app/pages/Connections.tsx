@@ -12,7 +12,7 @@ import { assistantName } from "../plain";
 import { Link, navigate, paths, useSearchParam } from "../router";
 import { useQueryLoad } from "../../start/queries";
 import { useGuest, useReady, useSession } from "../session";
-import { hasAccountAccess, isBuiltIn, isLocationDevice, type Credential } from "../types";
+import { hasAccountAccess, isBuiltIn, isLocationDevice, type AgentClient, type Credential } from "../types";
 import { colorFor, copyText, Dialog, FormError, Loading, Notice, Tile, useSubmit, useToast } from "../ui/bits";
 import { Icon } from "../ui/icons";
 import { AccountTile } from "../ui/entities";
@@ -277,6 +277,7 @@ export function AgentsPage() {
               ) : (
                 <p className="note">The server address has not been configured.</p>
               )}
+              {setup.mcp_url && (setup.agent_clients ?? []).map((client) => <AgentClientId key={client.client_id} client={client} onCopied={toast} />)}
             </div>
             {setup.mcp_url && (
               <button type="button" className="b sm tint" onClick={async () => toast((await copyText(setup.mcp_url!, mcp.current)) ? "Server address copied." : "Selected. Copy it with your keyboard.")}>
@@ -319,6 +320,23 @@ export function AgentsPage() {
         )}
       </Dialog>
       <Reauthorize target={reauthorize} onClose={() => setReauthorize(null)} />
+    </div>
+  );
+}
+
+/**
+ * A client ID to give an agent that asks for one instead of registering
+ * itself (D265), named by its client's name.
+ */
+function AgentClientId({ client, onCopied }: { client: AgentClient; onCopied: (message: string) => void }) {
+  const code = useRef<HTMLElement>(null);
+  return (
+    <div className="ag-client" data-agent-client={client.client_id}>
+      <p>If {client.name ?? "your agent"} asks for a client ID, use this one.</p>
+      <code ref={code}>{client.client_id}</code>
+      <button type="button" className="lnk" onClick={async () => onCopied((await copyText(client.client_id, code.current)) ? "Client ID copied." : "Selected. Copy it with your keyboard.")}>
+        Copy client ID
+      </button>
     </div>
   );
 }

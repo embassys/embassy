@@ -86,6 +86,13 @@ export interface Connector {
 /** The connect flow a configured connector uses; the native flow was removed with its reads (D70). */
 export type ConnectBackend = "composio" | "composio.sessions";
 
+/** A client registered for agents that ask for a client ID (D265). */
+export interface AgentClient {
+  client_id: string;
+  /** The client's name, such as the agent's; null when it has none. */
+  name: string | null;
+}
+
 export interface Setup {
   connectors: (Connector & { backend: ConnectBackend })[];
   catalog: Connector[];
@@ -109,6 +116,11 @@ export interface Setup {
   passkeys?: boolean;
   /** Embassy's addition (D260): whether agents ask other agents questions here, so Home lists them. */
   questions?: boolean;
+  /**
+   * Embassy's addition (D265): the clients registered here for agents that ask
+   * for a client ID, each with its client's name, for Connect an agent.
+   */
+  agent_clients?: AgentClient[];
   /** Embassy's addition (D113): the server's name, the brand's when the deployment names none. */
   server_name?: string | null;
   /** Embassy's addition (D89): the deployment's brand, when it names one. */

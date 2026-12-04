@@ -53,6 +53,7 @@ const API: Record<string, unknown> = {
     callback_url: '',
     mcp_url: `${ORIGIN}/mcp`,
     server_name: 'Family',
+    agent_clients: [{ client_id: 'notebook-agent-client', name: 'Notebook agent' }],
   },
   '/v1/credentials': [
     {
@@ -641,6 +642,13 @@ describe('the app at /app', () => {
       await app.page.waitForLoadState('networkidle');
       expect(app.asked).toContain('SERVER GET /v1/credentials');
       await app.page.getByText('Claude').first().waitFor();
+      // A client registered for an agent that asks for a client ID, under the address (D265).
+      const client = app.page.locator('[data-agent-client="notebook-agent-client"]');
+      expect(await client.textContent()).toContain(
+        'If Notebook agent asks for a client ID, use this one.',
+      );
+      expect(await client.locator('code').textContent()).toBe('notebook-agent-client');
+      await client.getByRole('button', { name: 'Copy client ID' }).waitFor();
       // The browser picked up the server's lists rather than asking again.
       expect(app.asked.filter((a) => !a.startsWith('SERVER'))).not.toContain('GET /v1/credentials');
       expect(app.asked.filter((a) => !a.startsWith('SERVER'))).not.toContain('GET /v1/access');
