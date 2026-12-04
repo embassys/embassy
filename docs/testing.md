@@ -1,6 +1,6 @@
 # Testing
 
-Status: current. Last reviewed: 2026-11-30.
+Status: current. Last reviewed: 2026-12-04.
 
 Tests run with Vitest through Vite+. They need no network, no Docker and no cloud account: Postgres is PGlite in memory, D1 is a local D1 inside workerd, providers are stubbed `fetch` functions, and cards render in a local Chromium. The on-demand end-to-end run against real deployments, Google and assistants is separate: see [End-to-end test matrix](test-matrix.md).
 
