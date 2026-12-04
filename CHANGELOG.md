@@ -2,6 +2,12 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.60.0 (2026-12-04)
+
+- Unified external signer hook (`security.signer`, D270): a hosting deployment can pass one `Signer` (`@embassys/core`, re-exported from `@embassys/server`) backed by an HSM or KMS to sign both OAuth access/ID tokens (`purpose: 'tokens'`, `ES512`) and central/federation requests (`purpose: 'federation'`, `Ed25519` or `ML-DSA-65`) without private keys in application memory or the database. Without a hook, Better Auth defaults new OAuth JWT signing keys to `ES512` (NIST P-521) while retiring legacy `EdDSA` keys with a 30-day JWKS verification grace period.
+- Server-only device answer sealing (`@embassys/core`, `devices.ts`) upgrades to hybrid `X25519 + ML-KEM-768` (`v2`) via native WebCrypto where the runtime supports it, keeping `v1` decryption compatible.
+- `deploy/aws-ecs` applies `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` (`elbv2.SslPolicy.TLS13_12_RES_PQ`) on its ALB HTTPS listener. No migration (#99).
+
 ## 0.59.0 (2026-12-04)
 
 - Auto approves more of a person's own agents' routine calls, and asks its judge about high risk only (D269). A read the person approved when it was asked first (D267) runs again for 30 days, for the same agent, inputs and accounts. A search kept to people the person has written to, and an event an agent adds within an hour of reading the person's mail, run with no judge. Searches naming automated senders or kept by dates alone, sends that quote mail (judged on their own words; the quoted mail never reaches the judge) and calls with no `purpose` go to the judge, which now asks only above 0.5 for sensitive data or text aimed at an AI, or at high risk; medium risk passes and fit no longer decides. Searches for codes, passwords, banking, health or tax mail, sends to someone new, deleting an event and changing one with guests still always ask. `PermissionStore.approvedSince` is new on every backend; no migration (#96).

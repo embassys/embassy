@@ -1,6 +1,6 @@
 {
   "name": "@embassys/core",
-  "version": "0.59.0",
+  "version": "0.60.0",
   "description": "The permission engine: connections, access to data, audit.",
   "license": "Apache-2.0",
   "repository": {
