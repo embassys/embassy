@@ -2,6 +2,10 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.59.0 (2026-12-04)
+
+- Auto approves more of a person's own agents' routine calls, and asks its judge about high risk only (D269). A read the person approved when it was asked first (D267) runs again for 30 days, for the same agent, inputs and accounts. A search kept to people the person has written to, and an event an agent adds within an hour of reading the person's mail, run with no judge. Searches naming automated senders or kept by dates alone, sends that quote mail (judged on their own words; the quoted mail never reaches the judge) and calls with no `purpose` go to the judge, which now asks only above 0.5 for sensitive data or text aimed at an AI, or at high risk; medium risk passes and fit no longer decides. Searches for codes, passwords, banking, health or tax mail, sends to someone new, deleting an event and changing one with guests still always ask. `PermissionStore.approvedSince` is new on every backend; no migration (#96).
+
 ## 0.58.0 (2026-12-04)
 
 - A person's own agent's read that their setting for the tool holds for them (Ask each time, or Auto that did not approve it) asks them before anything is read (D267): a request of their own marked `each_time`, with `asked_because`, answered `waiting` with `approve_url`. Approved, it covers that read, its further pages and its records for an hour. Reads on a phone, attachments, and the owner's checks of someone else's agent are held as before.

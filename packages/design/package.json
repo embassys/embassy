@@ -1,6 +1,6 @@
 {
   "name": "@embassys/design",
-  "version": "0.58.0",
+  "version": "0.59.0",
   "description": "Envoy's design system: tokens, stylesheets, fonts, wordmark, brand icons and art, served by every page of the tenant.",
   "license": "Apache-2.0",
   "repository": {

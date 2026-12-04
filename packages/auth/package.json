@@ -1,6 +1,6 @@
 {
   "name": "@embassys/auth",
-  "version": "0.58.0",
+  "version": "0.59.0",
   "description": "Sign-in and the tenant's own OAuth 2.1 authorization server for MCP clients and the apps.",
   "license": "Apache-2.0",
   "repository": {
