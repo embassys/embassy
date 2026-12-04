@@ -1,6 +1,6 @@
 {
   "name": "@embassys/central",
-  "version": "0.61.0",
+  "version": "0.62.0",
   "description": "Everything a tenant says to Embassys central and to other tenants, behind one interface.",
   "license": "Apache-2.0",
   "repository": {

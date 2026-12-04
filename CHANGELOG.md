@@ -2,6 +2,11 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.62.0 (2026-12-04)
+
+- Post-quantum `ml-dsa-65` federation signing (`@embassys/central`, D272): handshakes, directory entries, central key documents, and RFC 9421 signatures accept both `ed25519` and `ml-dsa-65` (FIPS 204, 1,952-byte public keys) with strict algorithm matching. `generatePrivateText('ml-dsa-65')` and `loadPrivate('mldsa65:<seed>')` use native WebCrypto `ML-DSA-65`; `security.federationAlg` (`'Ed25519' | 'ML-DSA-65'`, default `'Ed25519'`) chooses which algorithm `security.signer` uses for outbound federation calls while publishing all active and grace keys in the handshake.
+- Hybrid `v2` push notification encryption (`@embassys/core`, `POST /v1/push-devices`, D272): devices registering a 1,217-byte `public_key` (`0x02 || X25519(32) || ML-KEM-768(1184)`) receive `"EPQ2"` hybrid `X25519 + ML-KEM-768` + `AES-256-GCM` notifications, while 65-byte P-256 registrations continue using RFC 8291 `aes128gcm` unchanged. No migration (#103).
+
 ## 0.61.0 (2026-12-04)
 
 - Out-of-band staged attachments for `send_email` (D271): an agent declares `attachments` (`filename`, `mime_type`, `size_bytes`, optional `sha256`), receives single-use 15-minute `upload_required` tokens (`PUT /v1/attachment-upload/{id}` with `X-Upload-Token`), and re-calls `send_email` with `attachment_ids` (up to 5 files, 2 MiB total). Gmail sends `multipart/mixed` via `uploadType=media` and Outlook attaches `#microsoft.graph.fileAttachment` items. Staged bytes are sealed with the server vault into `attachment_upload_chunks` (256 KiB chunks) or an optional external `scale.blobs` `BlobStore` and deleted as soon as the send runs, is denied, or expires. Cross-server sends with attachments are refused (`attachments_not_federated`).

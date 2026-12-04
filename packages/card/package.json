@@ -1,6 +1,6 @@
 {
   "name": "@embassys/card",
-  "version": "0.61.0",
+  "version": "0.62.0",
   "description": "Envoy's MCP App card: one Preact app, bundled into one HTML resource, that shows every tool's request and result.",
   "license": "Apache-2.0",
   "repository": {
