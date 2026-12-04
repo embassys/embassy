@@ -7,6 +7,8 @@ import type {
   Action,
   ActionStatus,
   ActionStore,
+  AttachmentUploadStore,
+  BlobStore,
   ExecutionStore,
   Atomic,
   Id,
@@ -19,8 +21,10 @@ import type { Auto } from './auto.ts';
 import type { Connections } from '../connections.ts';
 import type { Decisions, MayHold } from '../decisions.ts';
 import type { Devices } from '../devices.ts';
+import type { StagedUploadRef } from '../sealed.ts';
 import type { ShareLinks } from '../share-links.ts';
 import type { Vault } from '../vault.ts';
+import type { StagedUploadOffer } from './uploads.ts';
 
 /**
  * How long a write held for someone to confirm may wait, in minutes, as the
@@ -196,7 +200,13 @@ export type CallOutcome =
    * known (D244): it is not sent again, and asking again gets this. Check the
    * provider (the calendar, the sent mail) before writing anything anew.
    */
-  | { status: 'unknown'; owner: Person; request: Permission; action: Action };
+  | { status: 'unknown'; owner: Person; request: Permission; action: Action }
+  /**
+   * A write carrying attachment metadata needs its file bytes uploaded first
+   * (D271): the caller uploads each file to its short-lived upload URL with
+   * its single-use token, then repeats the write with `attachment_ids`.
+   */
+  | { status: 'upload_required'; owner: Person; uploads: StagedUploadOffer[] };
 
 export type Expiry = { mode: 'once' } | { mode: 'until'; until: Date } | { mode: 'forever' };
 
@@ -267,6 +277,8 @@ export interface WriteView {
   /** What it would do or did: the input and account, while it is held. */
   input: Record<string, unknown> | null;
   account: string | null;
+  /** Staged attachments bound to this write while it is held (D271). */
+  uploads?: StagedUploadRef[] | undefined;
 }
 
 /** A permission with the people on both sides, for lists. */
@@ -290,6 +302,10 @@ export interface PermissionsOptions {
   actions: ActionStore;
   /** Kept reads, which following a request returns and whose records open (D29). */
   executions?: ExecutionStore;
+  /** Staged attachment uploads for write tools such as `send_email` (D271). */
+  uploads?: AttachmentUploadStore;
+  /** Optional external blob store for staged uploads (such as S3); defaults to DB chunks (D271). */
+  blobs?: BlobStore;
   /** Seals a held write's input and a write's receipt. */
   vault: Vault;
   access: Access;

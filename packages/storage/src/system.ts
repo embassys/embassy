@@ -27,6 +27,7 @@ import type { CleanupStore } from './cleanup.ts';
 import type { ContactPreferenceStore } from './contact.ts';
 import type { BlockStore } from './blocks.ts';
 import type { PeerKeyStore } from './peer-keys.ts';
+import type { AttachmentUploadStore } from './uploads.ts';
 
 export interface SystemStorage {
   readonly connections: ConnectionStore;
@@ -63,4 +64,6 @@ export interface SystemStorage {
   readonly blocks: BlockStore;
   /** Other servers' keys as first seen, and later ones refused until the admin trusts them (D205). */
   readonly peerKeys: PeerKeyStore;
+  /** Staged attachment uploads and their default DB-backed sealed byte chunks. */
+  readonly attachmentUploads: AttachmentUploadStore;
 }

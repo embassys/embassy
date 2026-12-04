@@ -40,6 +40,7 @@ import {
   type Fetch,
   type RecordList,
   type RecordParts,
+  type ResolvedUpload,
   type RunContext,
   outsideWindow as outsideOf,
   type WindowDays,
@@ -129,6 +130,8 @@ export interface RunCall {
    * an approved one logged as the server's own approval.
    */
   auto?: AutoDecision | undefined;
+  /** Staged attachment uploads resolved for a write whose capability declares `uploads` (D270). */
+  uploads?: readonly ResolvedUpload[] | undefined;
 }
 
 /**
@@ -1694,7 +1697,7 @@ export class Access {
     row: Connection,
     request: Pick<
       RunRequest,
-      'capability' | 'signal' | 'permissionId' | 'unlock' | 'operationId' | 'windows'
+      'capability' | 'signal' | 'permissionId' | 'unlock' | 'operationId' | 'windows' | 'uploads'
     > & {
       /** The owner's choices to run with: the grant's terms; none for the owner's own. */
       terms?: PermissionTerms | undefined;
@@ -1757,6 +1760,7 @@ export class Access {
         bindings,
         binding: (option) => bindingOf(bindings, option),
         window: request.windows?.get(row.id) ?? null,
+        ...(request.uploads ? { uploads: request.uploads } : {}),
         ...(device ? { device } : {}),
       },
       capability,

@@ -4,7 +4,7 @@
  */
 import * as z from 'zod';
 import type { CapabilityContract } from '../connector.ts';
-import { emailMessage } from '../kinds.ts';
+import { emailAttachment, emailMessage } from '../kinds.ts';
 import type { ClientCapabilityNames } from '../plugin.ts';
 import { emailSearch, parseSearch, searchMatches, type SearchNode } from '../search.ts';
 import { cursorInput } from '../util.ts';
@@ -124,29 +124,97 @@ export const emailSearchContract: CapabilityContract<typeof searchInput, typeof 
 };
 
 const noBreaks = (s: string) => !/[\r\n]/.test(s);
+const safeFilename = (s: string) => !/[\r\n\0/\\]/.test(s) && s !== '.' && s !== '..';
+const MIME_TYPE = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/i;
 
-export const sendInput = z.object({
-  to: z
+/** Maximum number of files attached to one sent email (D259). */
+export const MAX_SEND_ATTACHMENTS = 5;
+/** Maximum total raw attachment bytes per sent email: 2 MiB (fits Outlook sendMail without Mail.ReadWrite, D259). */
+export const MAX_SEND_ATTACHMENT_BYTES = 2 * 1024 * 1024;
+
+/** Metadata for one file to upload before sending an email (D259). */
+export const sendAttachmentSpec = z.object({
+  filename: z
     .string()
     .trim()
-    .toLowerCase()
-    .min(3)
-    .max(320)
-    .regex(z.regexes.email, 'to_invalid')
-    .describe("The recipient's email address."),
-  subject: z
-    .string()
     .min(1)
-    .max(998)
-    .refine(noBreaks, 'subject_invalid')
-    .describe('The subject line.'),
-  body: z.string().min(1).max(100_000).describe('Plain text.'),
+    .max(200)
+    .refine(safeFilename, 'filename_invalid')
+    .describe('File name, such as report.pdf.'),
+  media_type: z
+    .string()
+    .trim()
+    .min(3)
+    .max(127)
+    .regex(MIME_TYPE, 'media_type_invalid')
+    .default('application/octet-stream')
+    .describe('MIME type, such as application/pdf or text/csv.'),
+  size_bytes: z
+    .int()
+    .min(1)
+    .max(MAX_SEND_ATTACHMENT_BYTES)
+    .describe('Exact file size in bytes (at most 2 MiB combined across all attachments).'),
 });
+export type SendAttachmentSpec = z.infer<typeof sendAttachmentSpec>;
+
+export const sendInput = z
+  .object({
+    to: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(3)
+      .max(320)
+      .regex(z.regexes.email, 'to_invalid')
+      .describe("The recipient's email address."),
+    subject: z
+      .string()
+      .min(1)
+      .max(998)
+      .refine(noBreaks, 'subject_invalid')
+      .describe('The subject line.'),
+    body: z.string().min(1).max(100_000).describe('Plain text.'),
+    attachments: z
+      .array(sendAttachmentSpec)
+      .min(1)
+      .max(MAX_SEND_ATTACHMENTS)
+      .optional()
+      .describe(
+        'Files to attach (metadata only: filename, media_type, size_bytes; at most 5 files and 2 MiB total). ' +
+          'Calling send_email with attachments returns upload_required with a short-lived upload_url and upload_token ' +
+          'for each file; PUT the raw bytes to upload_url with header X-Upload-Token: <upload_token>, then call ' +
+          'send_email again with attachment_ids instead of attachments.',
+      ),
+    attachment_ids: z
+      .array(z.uuid())
+      .min(1)
+      .max(MAX_SEND_ATTACHMENTS)
+      .optional()
+      .describe(
+        'Upload IDs from an earlier upload_required response, once each file has been uploaded to its upload_url.',
+      ),
+  })
+  .refine((v) => !(v.attachments && v.attachment_ids), {
+    message: 'pass attachments to request upload URLs, or attachment_ids once uploaded, not both',
+  })
+  .refine(
+    (v) =>
+      !v.attachments ||
+      v.attachments.reduce((sum, a) => sum + a.size_bytes, 0) <= MAX_SEND_ATTACHMENT_BYTES,
+    { message: 'attachments_too_large' },
+  );
 
 export const sendOutput = z.object({
   message_id: z.string(),
   status: z.literal('sent'),
+  attachments: z.array(emailAttachment).optional(),
 });
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export const emailSendContract: CapabilityContract<typeof sendInput, typeof sendOutput> = {
   id: 'email.send',
@@ -156,21 +224,48 @@ export const emailSendContract: CapabilityContract<typeof sendInput, typeof send
   title: 'Send email',
   label: 'Send email',
   description:
-    "Sends a plain-text email from the owner's account to one recipient. Returns the sent message's id.",
-  skill: { order: 20, use: '(`to`, `subject`, `body`)', does: 'send email' },
+    "Sends a plain-text email (with optional file attachments) from the owner's account to one recipient. " +
+    'To attach files, pass attachments (filename, media_type, size_bytes) to get short-lived upload URLs, ' +
+    'PUT each file there with X-Upload-Token, then call send_email again with attachment_ids. ' +
+    "Returns the sent message's id.",
+  skill: {
+    order: 20,
+    use: '(`to`, `subject`, `body`, optional `attachments` / `attachment_ids`)',
+    does: 'send email',
+  },
   input: sendInput,
   output: sendOutput,
+  uploads: {
+    requestField: 'attachments',
+    idsField: 'attachment_ids',
+    maxFiles: MAX_SEND_ATTACHMENTS,
+    maxTotalBytes: MAX_SEND_ATTACHMENT_BYTES,
+  },
   approval: {
     rule: { match: 'recipients', to: 'to' },
     asks: 'wants to send emails for you',
     purpose: 'Send an email for you',
     preview: (input) => {
       const text = (key: string) => (typeof input[key] === 'string' ? input[key] : '');
-      return [
+      const lines = [
         { label: 'To', value: text('to') },
         { label: 'Subject', value: text('subject') },
         { label: 'Message', value: text('body') },
       ];
+      if (Array.isArray(input.attachments) && input.attachments.length > 0) {
+        const names = input.attachments
+          .map((item) => {
+            if (!item || typeof item !== 'object') return null;
+            const rec = item as Record<string, unknown>;
+            const name = typeof rec.filename === 'string' ? rec.filename : 'attachment';
+            const size =
+              typeof rec.size_bytes === 'number' ? ` (${formatBytes(rec.size_bytes)})` : '';
+            return `${name}${size}`;
+          })
+          .filter((s): s is string => s !== null);
+        if (names.length > 0) lines.push({ label: 'Attachments', value: names.join(', ') });
+      }
+      return lines;
     },
   },
   view: {
@@ -180,6 +275,9 @@ export const emailSendContract: CapabilityContract<typeof sendInput, typeof send
       to: [input.to],
       subject: input.subject,
       body_text: input.body,
+      ...(Array.isArray(receipt.attachments) && receipt.attachments.length > 0
+        ? { attachments: receipt.attachments }
+        : {}),
     }),
   },
 };

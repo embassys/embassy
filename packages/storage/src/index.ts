@@ -192,6 +192,13 @@ export { AGENT_KEY_IDLE_DAYS } from './cleanup.ts';
 export { RUNNING_LAPSE_MS, UNKNOWN_KEEP_MS } from './executions.ts';
 export type { EventOutboxStore, OutboxEntry, OutboxRow } from './outbox.ts';
 export type { Cache } from './cache.ts';
+export { memoryBlobStore, type BlobStore } from './blobs.ts';
+export type {
+  AttachmentUpload,
+  AttachmentUploadStatus,
+  AttachmentUploadStore,
+  NewAttachmentUpload,
+} from './uploads.ts';
 export type { SystemStorage } from './system.ts';
 export {
   scopedStorage,

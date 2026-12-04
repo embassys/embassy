@@ -628,6 +628,7 @@ export class Requests {
     const request = await this.options.store.get(id);
     if (!request || request.ownerId !== ownerId) throw missing();
     const now = this.now();
+    const pendingUploads = await this.writes.pendingUploads(id);
     // Declined, and the write held with it refused, together with its event.
     const done = await this.options.access.events.change(
       this.atomic,
@@ -643,6 +644,7 @@ export class Requests {
       },
     );
     if (!done) throw missing();
+    await this.writes.dropUploads(pendingUploads);
     return done[0];
   }
 
@@ -651,12 +653,14 @@ export class Requests {
     const request = await this.options.store.get(id);
     if (!request || request.holderId !== holderId) throw missing();
     const now = this.now();
+    const pendingUploads = await this.writes.pendingUploads(id);
     const done = await this.options.access.events.change(
       this.atomic,
       (tx) => [tx.permissions.withdraw(id, holderId, now), tx.actions.settle(id, 'expired', now)],
       { type: 'permission.withdrawn', permission: permissionFacts(request), actor: holderId },
     );
     if (!done) throw missing();
+    await this.writes.dropUploads(pendingUploads);
     return done[0];
   }
 
@@ -687,6 +691,7 @@ export class Requests {
     )
       throw new AccessError('grant_expired', 'this permission has already ended');
     // Ended, and nothing held waits on it, together with its event.
+    const pendingUploads = await this.writes.pendingUploads(id);
     const done = await this.options.access.events.change(
       this.atomic,
       (tx) => [
@@ -702,6 +707,7 @@ export class Requests {
     );
     if (!done) throw new AccessError('not_found', 'no live permission of yours has that ID');
     // What its devices answered goes with it (D19), and the account keys it gave (D203).
+    await this.writes.dropUploads(pendingUploads);
     await this.options.devices?.forget(id);
     await this.options.keys?.forget(id);
     if (permission.ownerId === permission.holderId && userId === permission.ownerId)

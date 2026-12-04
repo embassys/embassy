@@ -10,7 +10,7 @@ import type { Action, Permission, Id } from '@embassys/storage';
 import { canonical, digest } from '../canonical.ts';
 import { mint } from '../grant.ts';
 import { AccessError } from '../errors.ts';
-import type { WritePayload } from '../sealed.ts';
+import type { StagedUploadRef, WritePayload } from '../sealed.ts';
 import { autoFor } from './auto.ts';
 import { coversAnAccount, type Gate, type Limit } from './gate.ts';
 import { callTerms, covers } from './policy/rules.ts';
@@ -32,6 +32,12 @@ import {
   type PermissionsOptions,
   type WriteView,
 } from './types.ts';
+import {
+  presentWriteInput,
+  type CheckedUpload,
+  type RequestedUpload,
+  type Uploads,
+} from './uploads.ts';
 import type { Writes } from './writes.ts';
 
 type Needs = Pick<
@@ -45,13 +51,22 @@ export class WriteReviews {
   private readonly requests: Requests;
   private readonly writes: Writes;
   private readonly clock: Clock;
+  private readonly uploads: Uploads | undefined;
 
-  constructor(options: Needs, gate: Gate, requests: Requests, writes: Writes, clock: Clock) {
+  constructor(
+    options: Needs,
+    gate: Gate,
+    requests: Requests,
+    writes: Writes,
+    clock: Clock,
+    uploads?: Uploads,
+  ) {
     this.options = options;
     this.gate = gate;
     this.requests = requests;
     this.writes = writes;
     this.clock = clock;
+    this.uploads = uploads;
   }
 
   private now(): Date {
@@ -73,9 +88,60 @@ export class WriteReviews {
     const { gate, requests, writes } = this;
     const caller = request.caller;
     const call = await callTerms(capability, request.input, this.now());
+    const uploadSpec = capability.uploads;
+    if (uploadSpec) {
+      const requested = call.input[uploadSpec.requestField];
+      if (Array.isArray(requested) && requested.length > 0) {
+        if (!this.uploads)
+          throw new AccessError(
+            'attachments_not_supported',
+            'staged attachment uploads are not enabled on this server',
+          );
+        // Validate the capability's full input schema and check blocks/connectability
+        // before minting any upload slots, so invalid or blocked calls write nothing.
+        const parsed = capability.input.safeParse(call.input);
+        if (!parsed.success)
+          throw new AccessError(
+            'invalid_input',
+            parsed.error.issues[0]?.message ?? 'invalid attachment input',
+          );
+        requests.connectable(capability);
+        const blocked = await gate.blockedOnSame(owner.id, caller, capability.id);
+        if (blocked)
+          return {
+            status: 'assistant_blocked',
+            owner,
+            request: blocked.permission,
+            ...(blocked.own ? { own: blocked.own } : {}),
+          };
+        const specs = (parsed.data as Record<string, unknown>)[
+          uploadSpec.requestField
+        ] as RequestedUpload[];
+        const offers = await this.uploads.stage(caller, specs, uploadSpec);
+        return { status: 'upload_required', owner, uploads: offers };
+      }
+    }
+    let checkedUploads: CheckedUpload[] = [];
+    if (uploadSpec) {
+      const rawIds = call.input[uploadSpec.idsField];
+      if (Array.isArray(rawIds) && rawIds.length > 0) {
+        if (!this.uploads)
+          throw new AccessError(
+            'attachments_not_supported',
+            'staged attachment uploads are not enabled on this server',
+          );
+        checkedUploads = await this.uploads.resolveForCall(caller, rawIds.map(String), uploadSpec);
+      }
+    }
     // On their own data, a tool set to Auto is decided once for this call (D264).
     const auto = autoFor(this.options.auto, request, owner.id, capability, call.input);
-    const payload: WritePayload = { input: call.input, account: request.account ?? null };
+    const stagedRefs: StagedUploadRef[] | undefined =
+      checkedUploads.length > 0 ? checkedUploads.map((u) => u.ref) : undefined;
+    const payload: WritePayload = {
+      input: call.input,
+      account: request.account ?? null,
+      ...(stagedRefs ? { uploads: stagedRefs } : {}),
+    };
     const purpose = purposeOf(request);
     const key = await digest(`${capability.id}\n${canonical(payload)}`);
     // The first write the owner read when approving runs on this call without asking again.
@@ -104,6 +170,19 @@ export class WriteReviews {
           mint({ kind: 'permission', permission, accounts: permission.connectionIds }),
           { capability: capability.id, account: payload.account ?? undefined },
         );
+      // Refuse reusing an upload already bound to a different write before holding a new row.
+      if (checkedUploads.length > 0) {
+        const existing = await actions.latest(permission.id, key);
+        const existingId =
+          existing && actionStatus(existing, this.now()) !== 'expired' ? existing.id : null;
+        for (const item of checkedUploads) {
+          if (item.row.status === 'attached' && item.row.actionId !== existingId)
+            throw new AccessError(
+              'upload_already_used',
+              `attachment ${item.row.filename} was already used by another write`,
+            );
+        }
+      }
       const held = await actions.hold(
         {
           holderCheck,
@@ -121,6 +200,18 @@ export class WriteReviews {
         },
         this.now(),
       );
+      if (stagedRefs && this.uploads) {
+        try {
+          await this.uploads.bindToAction(stagedRefs, held.action.id, reviewExpiresAt);
+        } catch (error) {
+          if (held.created)
+            await actions.finish(held.action.id, {
+              status: 'failed',
+              error: 'upload_already_used',
+            });
+          throw error;
+        }
+      }
       if (held.created)
         await this.options.access.events.write(held.action, 'created', {
           input: payload.input,
@@ -335,7 +426,46 @@ export class WriteReviews {
       if ('refused' in gate)
         throw new AccessError(gate.refused, 'the holder no longer lets this assistant use it');
     }
-    return { action: held, status, input: payload.input, account: payload.account, permission };
+    const idsField = this.options.access.capability(held.capability).uploads?.idsField;
+    return {
+      action: held,
+      status,
+      input: presentWriteInput(payload.input, payload.uploads, idsField),
+      account: payload.account,
+      ...(payload.uploads?.length ? { uploads: payload.uploads } : {}),
+      permission,
+    };
+  }
+
+  /** One staged attachment on a held write waiting for `userId` to confirm (D271). */
+  async reviewAttachment(
+    userId: Id<'user'>,
+    actionId: Id<'action'>,
+    index: number,
+  ): Promise<{ filename: string; mimeType: string; content: Uint8Array<ArrayBuffer> }> {
+    const { action, uploads } = await this.review(userId, actionId);
+    const ref = uploads?.[index];
+    if (!ref || !this.uploads)
+      throw new AccessError('attachment_not_found', `this write has no attachment ${index}`);
+    return this.uploads.readFile(ref, action.holderId);
+  }
+
+  /** One staged attachment on the first write held with a pending request, for its owner alone (D271). */
+  async requestAttachment(
+    ownerId: Id<'user'>,
+    permissionId: Id<'permission'>,
+    index: number,
+  ): Promise<{ filename: string; mimeType: string; content: Uint8Array<ArrayBuffer> }> {
+    const permission = await this.options.store.get(permissionId);
+    if (!permission || permission.ownerId !== ownerId || permission.status !== 'pending')
+      throw new AccessError('not_found', 'no pending request of yours has that ID');
+    const held = (await this.writesOf(ownerId, permissionId)).find(
+      (w) => w.status === 'pending_review' && w.input,
+    );
+    const ref = held?.uploads?.[index];
+    if (!held || !ref || !this.uploads)
+      throw new AccessError('attachment_not_found', `this request has no attachment ${index}`);
+    return this.uploads.readFile(ref, held.action.holderId);
   }
 
   /**
@@ -366,9 +496,10 @@ export class WriteReviews {
 
   /** Refuses a held write, as the holder while they check it or the owner after. */
   async refuse(userId: Id<'user'>, actionId: Id<'action'>): Promise<Action> {
-    const { permission, input, account } = await this.review(userId, actionId);
+    const { permission, input, account, uploads } = await this.review(userId, actionId);
     const refused = await this.options.actions.reject(actionId, userId, this.now());
     if (!refused) throw new AccessError('review_already_decided', 'this write was already decided');
+    if (uploads?.length) await this.uploads?.dropBytes(uploads);
     await this.options.access.events.write(
       refused,
       'rejected',
@@ -384,11 +515,18 @@ export class WriteReviews {
     const permission = await store.get(permissionId);
     if (!permission || (permission.ownerId !== userId && permission.holderId !== userId)) return [];
     const now = this.now();
+    const idsField = this.options.access.capability(permission.capability).uploads?.idsField;
     return Promise.all(
       (await actions.list({ permissionId })).map(async (action) => {
         const status = actionStatus(action, now);
         const payload = status === 'pending_review' ? await this.writes.payload(action) : null;
-        return { action, status, input: payload?.input ?? null, account: payload?.account ?? null };
+        return {
+          action,
+          status,
+          input: payload ? presentWriteInput(payload.input, payload.uploads, idsField) : null,
+          account: payload?.account ?? null,
+          ...(payload?.uploads?.length ? { uploads: payload.uploads } : {}),
+        };
       }),
     );
   }

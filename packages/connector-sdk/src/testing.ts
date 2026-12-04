@@ -10,6 +10,7 @@ import type {
   ConnectorDefinition,
   DeviceAsker,
   DeviceRunContext,
+  ResolvedUpload,
   RunContext,
 } from './connector.ts';
 import { bindingOf } from './bindings.ts';
@@ -35,6 +36,8 @@ export interface TestContextOptions<Settings> {
   signal?: AbortSignal;
   /** The days the read keeps to, as the core gives the owner's search window (D249). */
   window?: WindowDays | null;
+  /** Staged attachment uploads resolved for a write run (D259). */
+  uploads?: readonly ResolvedUpload[];
 }
 
 const noNetwork: Fetch = (input) =>
@@ -76,6 +79,7 @@ export function testContext<Settings>(
     binding: (option) => bindingOf(options.bindings, option),
     ...(options.device ? { device: options.device } : {}),
     ...(options.window ? { window: options.window } : {}),
+    ...(options.uploads ? { uploads: options.uploads } : {}),
   };
 }
 

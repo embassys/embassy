@@ -307,7 +307,15 @@ export function actionValues(kind: Kind, params: Record<string, unknown>): Value
     if (k === "timezone") continue;
     const role = roleOf(kind, k);
     if (!role) continue;
-    const text = Array.isArray(v) ? v.join(", ") : typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v)
+    const formatItem = (item: unknown) => {
+      if (item && typeof item === "object") {
+        const obj = item as Record<string, unknown>;
+        const name = typeof obj.filename === "string" ? obj.filename : typeof obj.name === "string" ? obj.name : undefined;
+        if (name) return name;
+      }
+      return String(item);
+    };
+    const text = Array.isArray(v) ? v.map(formatItem).join(", ") : typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v)
       ? new Date(v).toLocaleString(undefined, role === "end" ? { hour: "numeric", minute: "2-digit" } : { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
       : String(v);
     values[role] = text;

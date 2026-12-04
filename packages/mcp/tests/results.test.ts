@@ -290,4 +290,51 @@ describe('outcomes', () => {
       arguments: { query_search: 'from:sam', request_id: 'req-1' },
     });
   });
+
+  test('upload_required returns upload slots and skips continuation (D271)', () => {
+    const expiresAt = new Date('2026-10-18T12:15:00Z');
+    const outcome: CallOutcome = {
+      status: 'upload_required',
+      owner: sam,
+      uploads: [
+        {
+          uploadId: idOf('upload', 'upl-1'),
+          filename: 'report.pdf',
+          mediaType: 'application/pdf',
+          expectedBytes: 420,
+          token: 'sealed-token',
+          expiresAt,
+        },
+      ],
+    };
+    const result = withContinuation(
+      outcomeResult(write, {}, outcome, {
+        ...asOlive,
+        publicUrl: 'https://tenant.example/',
+      }),
+      'send_email',
+      {
+        to: 'bob@example.com',
+        attachments: [{ filename: 'report.pdf', media_type: 'application/pdf', size_bytes: 420 }],
+      },
+    );
+    expect(structured(result)).toMatchObject({
+      status: 'upload_required',
+      stage: 'upload',
+      terminal: false,
+      owner: { handle: 'sam', display_name: 'Sam' },
+      uploads: [
+        {
+          upload_id: 'upl-1',
+          filename: 'report.pdf',
+          media_type: 'application/pdf',
+          size_bytes: 420,
+          upload_url: 'https://tenant.example/v1/attachment-upload/upl-1',
+          upload_token: 'sealed-token',
+          expires_at: expiresAt.toISOString(),
+        },
+      ],
+    });
+    expect(structured(result).continuation).toBeUndefined();
+  });
 });

@@ -1,8 +1,8 @@
 # Hooks for running at scale
 
-Status: current. Last reviewed: 2026-11-18.
+Status: current. Last reviewed: 2026-12-04.
 
-Optional options of `createEmbassy` (D119) let a deployment that runs many instances of one server add its own rate limits (`security.throttle`) and a shared cache (`scale.cache`, D61), wake calls held open for an answer once they are decided (`scale.decisions`, D135), watch the server's health (`scale.observe`, D78), give the root key that seals its data key (`security.rootKey`, D83), take the server's log (`platform.log`, D97), hear every access event or refuse what cannot be recorded (`security.audit`, D108), hold a connector's credentials itself (`security.credentials`, D104) and run the scheduled job only from its own worker (`scale.jobs: 'external'`); `hooks.routes` adds routes of its own (D87); and `runJobs()` says when work is next due so such a deployment can run it on time (D61), which `runWorker` does. None of the deploy buttons pass them: without them the server behaves exactly as described elsewhere in this wiki, with its default limiter and its limits on sign-in ([Setup and admin](setup-and-admin.md#rate-limits), D136), no cache, held calls that check the database after 1, 2 and 4 seconds and then every 5, and jobs after requests and from the host's scheduler (D30). The server never knows what is behind any of them. `examples/custom-host` is a host with a throttle, a cache, `observe`, a route and a connector of its own.
+Optional options of `createEmbassy` (D119) let a deployment that runs many instances of one server add its own rate limits (`security.throttle`) and a shared cache (`scale.cache`, D61), store staged attachment uploads in external object storage (`scale.blobs`, D271), wake calls held open for an answer once they are decided (`scale.decisions`, D135), watch the server's health (`scale.observe`, D78), give the root key that seals its data key (`security.rootKey`, D83), take the server's log (`platform.log`, D97), hear every access event or refuse what cannot be recorded (`security.audit`, D108), hold a connector's credentials itself (`security.credentials`, D104) and run the scheduled job only from its own worker (`scale.jobs: 'external'`); `hooks.routes` adds routes of its own (D87); and `runJobs()` says when work is next due so such a deployment can run it on time (D61), which `runWorker` does. None of the deploy buttons pass them: without them the server behaves exactly as described elsewhere in this wiki, with its default limiter and its limits on sign-in ([Setup and admin](setup-and-admin.md#rate-limits), D136), no cache, vault-sealed database chunks for staged uploads, held calls that check the database after 1, 2 and 4 seconds and then every 5, and jobs after requests and from the host's scheduler (D30). The server never knows what is behind any of them. `examples/custom-host` is a host with a throttle, a cache, `observe`, a route and a connector of its own.
 
 ## Behavior
 
@@ -42,6 +42,10 @@ With a cache the server keeps there, under keys starting `embassy:`:
 | Directory lookups of other servers, with their keys | 10 minutes, a missing server 1 minute, as in memory | A key not in the shared copy is looked up again, as above                                                                                                                                       |
 
 Reading the cache when it fails counts as a miss, and a failed write or delete is logged and the database read stands. Permissions, grants, requests, held writes, the access log and provider tokens are never cached: revoking must stop the very next call.
+
+### `blobs`
+
+`scale.blobs` is a `BlobStore` (`@embassys/storage`, `packages/storage/src/blobs.ts`, D271), which has `put(key, data)`, `get(key)` and `delete(key)` over `Uint8Array<ArrayBuffer>`. It must pass `blobStoreContract(name, open)` from `@embassys/storage/contract`; `memoryBlobStore()` is an in-memory implementation for tests. When passed (for example backed by S3 or R2), staged attachment uploads are vault-sealed (`Vault.sealBytes`) and stored there under `uploads/<id>`, deleted when the write finishes or is refused, and expired objects are removed by `runJobs()` before database cleanup sweeps their metadata rows. Without `scale.blobs`, staged uploads are split into vault-sealed 256 KiB chunks in `attachment_upload_chunks`.
 
 ### `decisions`
 
@@ -131,4 +135,4 @@ A row the access log or the audit trail does not take is kept in the outbox (`ev
 - [Setup and admin](setup-and-admin.md)
 - [Storage](storage.md)
 - [Connectors](connectors.md)
-- [Decisions](decisions.md) (D61, D86, D87, D104, D108, D119, D135, D136)
+- [Decisions](decisions.md) (D61, D86, D87, D104, D108, D119, D135, D136, D271)

@@ -39,7 +39,9 @@ export type IdKind =
   /** One of a person's devices that holds their root (D198). */
   | 'deviceKey'
   | 'invite'
-  | 'accessLogEntry';
+  | 'accessLogEntry'
+  /** A staged attachment upload for a write tool. */
+  | 'upload';
 
 /** An ID of one kind (or, as `Id<'a' | 'b'>`, of either). */
 export type Id<K extends IdKind> = string & { readonly [idKind]: K };

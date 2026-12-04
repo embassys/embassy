@@ -11,6 +11,8 @@ export {
   agentKeys,
   assistantCredentials,
   auditEvents,
+  attachmentUploads,
+  attachmentUploadChunks,
   eventOutbox,
   connectionAttempts,
   connectionProducts,

@@ -13,6 +13,7 @@ import {
   writePayload,
   writeReceipt,
   type ActionRef,
+  type StagedUploadRef,
   type WritePayload,
   type WriteReceipt,
 } from '../sealed.ts';
@@ -21,10 +22,12 @@ import { accountsOf, actionStatus, statusOf } from './policy/terms.ts';
 import { backoffMs, waitForAny } from '../decisions.ts';
 import type { Clock } from './shared.ts';
 import type { CallOutcome, Caller, Person, PermissionsOptions } from './types.ts';
+import type { Uploads } from './uploads.ts';
 
 export class Writes {
   private readonly options: Pick<PermissionsOptions, 'store' | 'actions' | 'access'>;
   private readonly clock: Clock;
+  private readonly uploads: Uploads | undefined;
   /** A held write's input and account, bound to its permission and key. */
   readonly inputs: Box<WritePayload, ActionRef>;
   /** What a write that ran returned. */
@@ -33,9 +36,11 @@ export class Writes {
   constructor(
     options: Pick<PermissionsOptions, 'store' | 'actions' | 'access' | 'vault'>,
     clock: Clock,
+    uploads?: Uploads,
   ) {
     this.options = options;
     this.clock = clock;
+    this.uploads = uploads;
     this.inputs = options.vault.box(SEALED.writeInput, writePayload);
     this.receipts = options.vault.box(SEALED.writeReceipt, writeReceipt);
   }
@@ -74,10 +79,16 @@ export class Writes {
     ) => {
       const finished = await actions.finish(held.id, outcome);
       if (finished) await access.events.write(finished, outcome.status, audited);
+      if (outcome.status !== 'unknown' && payload.uploads?.length)
+        await this.uploads?.dropBytes(payload.uploads);
       return finished ?? started;
     };
     if (!(await store.use(permission.id, now())))
       return finish({ status: 'failed', error: 'permission_inactive' });
+    const resolvedUploads =
+      payload.uploads?.length && this.uploads
+        ? this.uploads.toResolved(payload.uploads, held.holderId)
+        : undefined;
     let result: RunResult;
     try {
       result = await access.run(
@@ -91,6 +102,7 @@ export class Writes {
           // Logged as the server's own approval when Auto approved it and
           // nobody had to (D264); one the person approved is theirs.
           ...(held.auto?.approved && !approvedBy ? { auto: held.auto } : {}),
+          ...(resolvedUploads ? { uploads: resolvedUploads } : {}),
         },
       );
     } catch (error) {
@@ -248,6 +260,24 @@ export class Writes {
       if (!held(outcome)) return outcome;
     }
     return outcome;
+  }
+  /** Returns upload references attached to any pending writes under `permissionId`. */
+  async pendingUploads(permissionId: Id<'permission'>): Promise<StagedUploadRef[]> {
+    if (!this.uploads) return [];
+    const pending = (await this.options.actions.list({ permissionId })).filter(
+      (a) => a.status === 'pending_review',
+    );
+    const refs: StagedUploadRef[] = [];
+    for (const action of pending) {
+      const payload = await this.payload(action);
+      if (payload?.uploads?.length) refs.push(...payload.uploads);
+    }
+    return refs;
+  }
+
+  /** Deletes stored bytes for uploads attached to writes that will never run. */
+  async dropUploads(refs: readonly StagedUploadRef[]): Promise<void> {
+    await this.uploads?.dropBytes(refs);
   }
 }
 

@@ -215,6 +215,7 @@ async function attempt(
         outcomeResult(capability, input, outcome, {
           callerId: caller.userId,
           links: deps.links,
+          publicUrl: deps.publicUrl,
           viewKind: deps.viewKind,
           presentation: deps.presentation,
         }),

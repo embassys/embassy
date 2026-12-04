@@ -337,6 +337,13 @@
       "when": 1796288113538,
       "tag": "0047_auto_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796408273938,
+      "tag": "0048_attachment_uploads",
+      "breakpoints": true
     }
   ]
 }

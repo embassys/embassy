@@ -9,6 +9,7 @@ import {
   flattenMarkup,
   type EmailMessage,
   type EmailProvider,
+  type EmailSendAttachment,
   type RunContext,
   type SearchNode,
 } from '@embassys/connector-sdk';
@@ -16,6 +17,7 @@ import * as z from 'zod';
 import type { GoogleSettings } from './settings.ts';
 
 export const GMAIL_API = 'https://gmail.googleapis.com/gmail/v1/users/me';
+export const GMAIL_UPLOAD_API = 'https://www.googleapis.com/upload/gmail/v1/users/me';
 export {
   addresses,
   BODIES_PER_PAGE,
@@ -221,7 +223,18 @@ export const gmail: EmailProvider<GoogleSettings> = {
     };
   },
 
-  async send(context, { to, subject, body }) {
+  async send(context, { to, subject, body, attachments }) {
+    if (attachments?.length) {
+      const mime = multipartMessage(to, subject, body, attachments);
+      const sent = await context.http.json(`${GMAIL_UPLOAD_API}/messages/send?uploadType=media`, {
+        method: 'POST',
+        headers: { 'content-type': 'message/rfc822' },
+        body: mime,
+        schema: z.object({ id: z.string() }),
+        what: 'messages.send',
+      });
+      return { id: sent.id };
+    }
     const raw = base64(plainMessage(to, subject, body))
       .replace(/\+/g, '-')
       .replace(/\//g, '_')
@@ -267,16 +280,35 @@ function headerValue(value: string): string {
   return /^[\x20-\x7e]*$/.test(value) ? value : `=?UTF-8?B?${base64(value)}?=`;
 }
 
-function base64(text: string): string {
-  const bytes = new TextEncoder().encode(text);
+function base64Bytes(bytes: Uint8Array): string {
+  const CHUNK = 0x8000;
   let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
   return btoa(binary);
+}
+
+function base64(text: string): string {
+  return base64Bytes(new TextEncoder().encode(text));
+}
+
+function wrap76(encoded: string): string {
+  return encoded.replace(/.{76}(?=.)/g, '$&\r\n');
+}
+
+/** ASCII-only filename fallback for MIME parameters, stripped of quotes, backslashes and control chars. */
+function asciiFilename(name: string): string {
+  const clean = name
+    .replace(/[\r\n\0"\\]/g, '')
+    .replace(/[^\x20-\x7e]/g, '_')
+    .trim();
+  return clean || 'attachment';
 }
 
 /** A plain-text message as RFC 5322, its body base64 in 76-character lines. */
 export function plainMessage(to: string, subject: string, body: string): string {
-  const encoded = base64(body.replace(/\r?\n/g, '\r\n')).replace(/.{76}(?=.)/g, '$&\r\n');
+  const encoded = wrap76(base64(body.replace(/\r?\n/g, '\r\n')));
   return [
     `To: ${to}`,
     `Subject: ${headerValue(subject)}`,
@@ -285,5 +317,49 @@ export function plainMessage(to: string, subject: string, body: string): string 
     'Content-Transfer-Encoding: base64',
     '',
     encoded,
+  ].join('\r\n');
+}
+
+/** A multipart/mixed RFC 5322 message carrying plain text and base64-encoded attachments (D259). */
+export function multipartMessage(
+  to: string,
+  subject: string,
+  body: string,
+  attachments: readonly EmailSendAttachment[],
+): string {
+  const boundary = `embassy-${crypto.randomUUID().replace(/-/g, '')}`;
+  const bodyPart = [
+    `--${boundary}`,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrap76(base64(body.replace(/\r?\n/g, '\r\n'))),
+  ].join('\r\n');
+  const fileParts = attachments.map((file) => {
+    const safeType = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/i.test(file.mediaType)
+      ? file.mediaType
+      : 'application/octet-stream';
+    const fallback = asciiFilename(file.filename);
+    const encodedName = encodeURIComponent(
+      file.filename.replace(/[\r\n\0/\\]/g, '') || 'attachment',
+    );
+    return [
+      `--${boundary}`,
+      `Content-Type: ${safeType}; name="${fallback}"`,
+      `Content-Disposition: attachment; filename="${fallback}"; filename*=UTF-8''${encodedName}`,
+      'Content-Transfer-Encoding: base64',
+      '',
+      wrap76(base64Bytes(file.content)),
+    ].join('\r\n');
+  });
+  return [
+    `To: ${to}`,
+    `Subject: ${headerValue(subject)}`,
+    'MIME-Version: 1.0',
+    `Content-Type: multipart/mixed; boundary="${boundary}"`,
+    '',
+    bodyPart,
+    ...fileParts,
+    `--${boundary}--`,
   ].join('\r\n');
 }

@@ -11,6 +11,8 @@ import type {
   AccessLogStore,
   AccessUse,
   AuditStore,
+  AttachmentUpload,
+  AttachmentUploadStore,
   EventOutboxStore,
   OutboxRow,
   NewAuditEvent,
@@ -2993,6 +2995,136 @@ export function createSqlStorage(
       return Number(row?.n ?? 0);
     },
   };
+
+  // Staged attachment uploads and their default DB-backed sealed byte chunks (D271).
+  const uploadRows = schema.attachmentUploads;
+  const uploadChunks = schema.attachmentUploadChunks;
+  const uploadOf = (row: AttachmentUpload): AttachmentUpload => row;
+  const attachmentUploads: AttachmentUploadStore = {
+    async create(input, at) {
+      const [row] = await db
+        .insert(uploadRows)
+        .values({ ...input, status: 'pending', createdAt: at })
+        .returning();
+      return uploadOf(row!);
+    },
+    async get(id) {
+      const [row] = await db.select().from(uploadRows).where(eq(uploadRows.id, id));
+      return row ? uploadOf(row) : null;
+    },
+    async listByAction(actionId) {
+      const rows = await db
+        .select()
+        .from(uploadRows)
+        .where(eq(uploadRows.actionId, actionId))
+        .orderBy(asc(uploadRows.createdAt), asc(uploadRows.id));
+      return rows.map(uploadOf);
+    },
+    async countOpen(ownerId, at) {
+      const [row] = await db
+        .select({
+          n: count(),
+          bytes: sql<number>`coalesce(sum(coalesce(${uploadRows.sizeBytes}, ${uploadRows.expectedBytes})), 0)`,
+        })
+        .from(uploadRows)
+        .where(
+          and(
+            eq(uploadRows.ownerId, ownerId),
+            inArray(uploadRows.status, ['pending', 'ready']),
+            gt(uploadRows.expiresAt, at),
+          ),
+        );
+      return { count: Number(row?.n ?? 0), bytes: Number(row?.bytes ?? 0) };
+    },
+    async markReady(id, uploaded, at) {
+      const [row] = await db
+        .update(uploadRows)
+        .set({ status: 'ready', sizeBytes: uploaded.sizeBytes, sha256: uploaded.sha256 })
+        .where(
+          and(
+            eq(uploadRows.id, id),
+            eq(uploadRows.status, 'pending'),
+            gt(uploadRows.expiresAt, at),
+          ),
+        )
+        .returning();
+      return row ? uploadOf(row) : null;
+    },
+    async attach(ids, actionId, expiresAt, at) {
+      if (ids.length === 0) return true;
+      const rows = await db
+        .select()
+        .from(uploadRows)
+        .where(inArray(uploadRows.id, [...ids]));
+      if (rows.length !== ids.length) return false;
+      for (const row of rows) {
+        if (row.status === 'attached') {
+          if (row.actionId !== actionId) return false;
+          continue;
+        }
+        if (row.status !== 'ready' || row.expiresAt <= at) return false;
+      }
+      const pendingBind = rows.filter((r) => r.status === 'ready').map((r) => r.id);
+      if (pendingBind.length === 0) return true;
+      const updated = await db
+        .update(uploadRows)
+        .set({ status: 'attached', actionId, expiresAt })
+        .where(
+          and(
+            inArray(uploadRows.id, pendingBind),
+            eq(uploadRows.status, 'ready'),
+            gt(uploadRows.expiresAt, at),
+          ),
+        )
+        .returning({ id: uploadRows.id });
+      if (updated.length === pendingBind.length) return true;
+      // Roll back partial bind if a concurrent caller raced on one of the uploads.
+      if (updated.length > 0)
+        await db
+          .update(uploadRows)
+          .set({ status: 'ready', actionId: null })
+          .where(
+            and(
+              inArray(
+                uploadRows.id,
+                updated.map((u) => u.id),
+              ),
+              eq(uploadRows.actionId, actionId),
+            ),
+          );
+      return false;
+    },
+    async putChunks(uploadId, chunks) {
+      await db.delete(uploadChunks).where(eq(uploadChunks.uploadId, uploadId));
+      for (let seq = 0; seq < chunks.length; seq++) {
+        await db.insert(uploadChunks).values({ uploadId, seq, sealed: chunks[seq]! });
+      }
+    },
+    async getChunks(uploadId) {
+      const rows = await db
+        .select({ sealed: uploadChunks.sealed })
+        .from(uploadChunks)
+        .where(eq(uploadChunks.uploadId, uploadId))
+        .orderBy(asc(uploadChunks.seq));
+      return rows.length > 0 ? rows.map((r) => r.sealed) : null;
+    },
+    async deleteChunks(uploadId) {
+      await db.delete(uploadChunks).where(eq(uploadChunks.uploadId, uploadId));
+    },
+    async expiredIds(at, limit) {
+      const rows = await db
+        .select({ id: uploadRows.id })
+        .from(uploadRows)
+        .where(lte(uploadRows.expiresAt, at))
+        .orderBy(asc(uploadRows.expiresAt), asc(uploadRows.id))
+        .limit(limit);
+      return rows.map((r) => r.id);
+    },
+    async remove(ids) {
+      if (ids.length === 0) return;
+      await db.delete(uploadRows).where(inArray(uploadRows.id, [...ids]));
+    },
+  };
   const audit: AuditStore = {
     record: (...args) => runWrite(db, together, auditWrites.record(...args)),
     async list(filter) {
@@ -3724,6 +3856,7 @@ export function createSqlStorage(
             .from(runs)
             .where(and(writes, eq(runs.status, 'running'))),
         ).then((at) => at && new Date(at.getTime() + RUNNING_LAPSE_MS)),
+        first(db.select({ at: min(uploadRows.expiresAt) }).from(uploadRows)),
       ]);
       const times = due.flatMap((at) => (at ? [at.getTime()] : []));
       return times.length > 0 ? new Date(Math.min(...times)) : null;
@@ -3931,6 +4064,7 @@ export function createSqlStorage(
             await db.delete(agents).where(inArray(agents.id, stale())).returning({ id: agents.id })
           ).length;
         })(),
+        uploads: await remove(uploadRows, uploadRows.id, lte(uploadRows.expiresAt, at)),
       };
     },
   };
@@ -3969,6 +4103,7 @@ export function createSqlStorage(
       contactPreferences,
       blocks,
       peerKeys,
+      attachmentUploads,
     },
     async atomic(build) {
       const built = build({

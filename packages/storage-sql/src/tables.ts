@@ -17,6 +17,7 @@ import {
   type AccessAction,
   type Approval,
   type AssistantState,
+  type AttachmentUploadStatus,
   type AuditActorType,
   type AutoScores,
   type ConnectionStatus,
@@ -549,6 +550,29 @@ export const eventOutbox = pgTable('event_outbox', {
   attempts: integer('attempts').notNull().default(0),
   dueAt: time('due_at').notNull(),
   createdAt: time('created_at').notNull(),
+});
+
+/** Staged attachment uploads for writes such as `send_email` (D271). */
+export const attachmentUploads = pgTable('attachment_uploads', {
+  id: id('upload'),
+  ownerId: ref('user', 'owner_id').notNull(),
+  clientId: text('client_id').notNull(),
+  filename: text('filename').notNull(),
+  mediaType: text('media_type').notNull(),
+  expectedBytes: integer('expected_bytes').notNull(),
+  sizeBytes: integer('size_bytes'),
+  sha256: text('sha256'),
+  status: text('status').$type<AttachmentUploadStatus>().notNull().default('pending'),
+  actionId: ref('action', 'action_id'),
+  expiresAt: time('expires_at').notNull(),
+  createdAt: time('created_at').notNull(),
+});
+
+/** Vault-sealed byte chunks for staged uploads when no external `BlobStore` is set (D271). */
+export const attachmentUploadChunks = pgTable('attachment_upload_chunks', {
+  uploadId: ref('upload', 'upload_id').notNull(),
+  seq: integer('seq').notNull(),
+  sealed: text('sealed').notNull(),
 });
 
 // Better Auth's tables, which it writes (D118): read for people and swept when they expire.

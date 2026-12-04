@@ -42,6 +42,8 @@ export interface SweepReport {
    * the longest refresh token, with the copies locked to them (D203).
    */
   agentKeys: number;
+  /** Staged attachment uploads that expired before they were used or whose held write lapsed. */
+  uploads: number;
 }
 
 /**

@@ -16,8 +16,11 @@ import type * as z from 'zod';
 const VERSION = 'v1';
 
 export function b64url(bytes: Uint8Array): string {
+  const CHUNK = 0x8000;
   let text = '';
-  for (const byte of bytes) text += String.fromCharCode(byte);
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    text += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
   return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
@@ -149,5 +152,41 @@ export class Vault {
       fromB64url(data),
     );
     return decoder.decode(plain);
+  }
+
+  /** Seals raw bytes as `[0x01][12-byte IV][AES-256-GCM ciphertext+tag]`, bound to `context`. */
+  async sealBytes(
+    plaintext: Uint8Array<ArrayBuffer>,
+    context: string,
+  ): Promise<Uint8Array<ArrayBuffer>> {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const cipher = new Uint8Array(
+      await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv, additionalData: encoder.encode(context) },
+        this.key,
+        plaintext,
+      ),
+    );
+    const out = new Uint8Array(1 + iv.byteLength + cipher.byteLength);
+    out[0] = 1;
+    out.set(iv, 1);
+    out.set(cipher, 1 + iv.byteLength);
+    return out;
+  }
+
+  /** Opens raw bytes sealed by `sealBytes`, checking the authentication tag against `context`. */
+  async openBytes(
+    sealed: Uint8Array<ArrayBuffer>,
+    context: string,
+  ): Promise<Uint8Array<ArrayBuffer>> {
+    if (sealed.byteLength < 1 + 12 + 16 || sealed[0] !== 1) throw new Error('not sealed bytes');
+    const iv = sealed.subarray(1, 13);
+    const data = sealed.subarray(13);
+    const plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv, additionalData: encoder.encode(context) },
+      this.key,
+      data,
+    );
+    return new Uint8Array(plain);
   }
 }

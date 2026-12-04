@@ -268,6 +268,35 @@ export interface RunContext<Settings> {
    * the SDK's email, calendar, documents and tasks reads do.
    */
   window?: WindowDays | null;
+  /**
+   * Staged attachment uploads resolved by the core for a write whose capability
+   * declares `uploads` (D259), in the order the call named them. Each file's
+   * bytes have been verified against the SHA-256 recorded when the write was held.
+   */
+  uploads?: readonly ResolvedUpload[];
+}
+
+/** One staged attachment resolved by the core for a write run (D259). */
+export interface ResolvedUpload {
+  id: string;
+  filename: string;
+  mediaType: string;
+  sizeBytes: number;
+  sha256: string;
+  /** Reads the file's bytes from the blob store and checks its SHA-256. */
+  content(): Promise<Uint8Array<ArrayBuffer>>;
+}
+
+/** Declares how a write capability accepts staged attachment uploads (D259). */
+export interface UploadSpec {
+  /** Input field carrying file metadata (`[{ filename, media_type, size_bytes }]`) to request upload URLs. */
+  requestField: string;
+  /** Input field carrying uploaded attachment IDs (`string[]`) once bytes have been uploaded. */
+  idsField: string;
+  /** Maximum number of files per call. */
+  maxFiles: number;
+  /** Maximum combined raw bytes across all files in one call. */
+  maxTotalBytes: number;
 }
 
 /** What a device connector's `run` gets: also the device to ask, which the core always sets. */
@@ -579,6 +608,8 @@ export interface Capability<
   window?: WindowRule;
   /** For writes: how the card shows a done write. */
   view?: WriteView;
+  /** For writes that accept staged file uploads (D259): which fields hold metadata and upload IDs. */
+  uploads?: UploadSpec;
   /** What the MCP server's skill says about this tool; left out, the skill does not name it. */
   skill?: SkillHint;
   /**

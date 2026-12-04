@@ -59,6 +59,21 @@ export const SEALED = {
   },
   /** A download link's token for one attachment (`DOWNLOAD_MS`). */
   attachmentDownload: fixed('download link', 'embassy/attachment-download'),
+  /** A single-use upload token minted by a write tool such as `send_email` (D271). */
+  attachmentUpload: fixed('upload token', 'embassy/attachment-upload'),
+  /** One DB-stored byte chunk of a staged upload, bound to its upload, owner and sequence (D271). */
+  attachmentUploadChunk: {
+    name: 'upload chunk',
+    aad: (chunk: { uploadId: string; ownerId: string; seq: number }) =>
+      `embassy/attachment-upload-chunk:${chunk.uploadId}:${chunk.ownerId}:${chunk.seq}`,
+    text: true,
+  },
+  /** An external blob-store payload of a staged upload, bound to its upload and owner (D271). */
+  attachmentUploadBlob: {
+    name: 'upload blob',
+    aad: (blob: { uploadId: string; ownerId: string }) =>
+      `embassy/attachment-upload-blob:${blob.uploadId}:${blob.ownerId}`,
+  },
   /** A read's page cursor (`./cursor.ts`). */
   cursor: fixed('cursor', 'embassy/cursor'),
   /** A guest's link that declines one request without signing in (D129), bound to the request. */
@@ -129,12 +144,33 @@ const accountRef = z.object({
   label: z.string(),
 });
 
+/** Metadata of one staged attachment bound to a held write (D271). */
+export const stagedUploadRef = z.object({
+  id: z.string(),
+  filename: z.string(),
+  media_type: z.string(),
+  size_bytes: z.int().min(1),
+  sha256: z.string(),
+});
+export type StagedUploadRef = z.infer<typeof stagedUploadRef>;
+
 /** A write's input and the account it names, as it is held. */
 export const writePayload = z.object({
   input: z.record(z.string(), z.unknown()),
   account: z.string().nullable(),
+  uploads: z.array(stagedUploadRef).optional(),
 });
 export type WritePayload = z.infer<typeof writePayload>;
+
+/** What an upload token holds, sealed so only this server reads or makes one (D271). */
+export const uploadClaim = z.object({
+  upload: z.string(),
+  owner: z.string(),
+  client: z.string(),
+  maxBytes: z.int().min(1),
+  issued: z.number(),
+});
+export type UploadClaim = z.infer<typeof uploadClaim>;
 
 /** What a write that ran returned, sealed in its receipt. */
 export const writeReceipt = z.object({ output: z.unknown(), accounts: z.array(accountRef) });

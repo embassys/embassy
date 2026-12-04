@@ -17,6 +17,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import type {
   AccessAction,
+  AttachmentUploadStatus,
   AuditActorType,
   AutoScores,
   ExecutionEffect,
@@ -1157,4 +1158,47 @@ export const eventOutbox = pgTable(
     check('event_outbox_kind_valid', sql`${t.kind} in ('access', 'audit')`),
     index('event_outbox_due').on(t.dueAt),
   ],
+);
+
+/** Staged attachment uploads for writes such as `send_email` (D271). */
+export const attachmentUploads = pgTable(
+  'attachment_uploads',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`gen_random_uuid()`)
+      .$defaultFn(uuidv7),
+    ownerId: text('owner_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    clientId: text('client_id').notNull(),
+    filename: text('filename').notNull(),
+    mediaType: text('media_type').notNull(),
+    expectedBytes: integer('expected_bytes').notNull(),
+    sizeBytes: integer('size_bytes'),
+    sha256: text('sha256'),
+    status: text('status').$type<AttachmentUploadStatus>().notNull().default('pending'),
+    actionId: uuid('action_id').references(() => templateExecutions.id, { onDelete: 'set null' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    check('attachment_uploads_status_valid', sql`${t.status} in ('pending', 'ready', 'attached')`),
+    index('attachment_uploads_owner').on(t.ownerId, t.status, t.expiresAt),
+    index('attachment_uploads_action').on(t.actionId),
+    index('attachment_uploads_expires').on(t.expiresAt),
+  ],
+);
+
+/** Vault-sealed byte chunks for staged uploads when no external `BlobStore` is set (D271). */
+export const attachmentUploadChunks = pgTable(
+  'attachment_upload_chunks',
+  {
+    uploadId: uuid('upload_id')
+      .notNull()
+      .references(() => attachmentUploads.id, { onDelete: 'cascade' }),
+    seq: integer('seq').notNull(),
+    sealed: text('sealed').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.uploadId, t.seq] })],
 );

@@ -14,6 +14,8 @@ import { PRESENTATION_META, RECORDS_META } from './protocol-ids.ts';
 export interface ResultContext {
   callerId: string;
   links: AppLinks;
+  /** The server's public origin, for staged upload URLs. */
+  publicUrl?: string | undefined;
   /** The `view.kind` a read names, as the card knows it; the capability ID if none. */
   viewKind?: ((capabilityId: string) => string | undefined) | undefined;
   /** How the card draws a capability it has no view for; left out, by its operation. */
@@ -258,8 +260,48 @@ function spanOf(window: { from: string | null; to: string | null }): string {
   return window.from ? `from ${window.from}` : `to ${window.to}`;
 }
 
-type Pending = Exclude<CallOutcome, { status: 'succeeded' }>;
+type Pending = Exclude<CallOutcome, { status: 'succeeded' | 'upload_required' }>;
 type Fields = Record<string, unknown>;
+
+/** Staged attachment uploads required before a write call can proceed (D271). */
+export function uploadRequiredResult(
+  capability: Capability<unknown>,
+  outcome: Outcome<'upload_required'>,
+  context: ResultContext,
+): CallToolResult {
+  const base = (context.publicUrl ?? '').replace(/\/$/, '');
+  const uploads = outcome.uploads.map((u) => ({
+    upload_id: u.uploadId,
+    filename: u.filename,
+    media_type: u.mediaType,
+    size_bytes: u.expectedBytes,
+    upload_url: `${base}/v1/attachment-upload/${u.uploadId}`,
+    upload_token: u.token,
+    expires_at: u.expiresAt.toISOString(),
+  }));
+  const message = 'Upload the requested attachment files before continuing.';
+  const nextStep =
+    'For each entry in uploads, send an HTTP PUT with the raw file bytes to upload_url with header ' +
+    'X-Upload-Token set to upload_token and Content-Type set to media_type. Once all uploads succeed, ' +
+    `call ${capability.toolName} again with the same inputs, replacing attachments with attachment_ids ` +
+    'set to the list of upload_id values.';
+  const output: Fields = {
+    status: 'upload_required',
+    stage: 'upload',
+    terminal: false,
+    owner: personView(outcome.owner),
+    uploads,
+    message,
+    next_step: nextStep,
+  };
+  return {
+    content: [
+      { type: 'text', text: `${message} ${nextStep}` },
+      { type: 'text', text: JSON.stringify(output) },
+    ],
+    structuredContent: output,
+  };
+}
 
 /** Approved, and the device has not answered yet (D19). */
 function deviceWaiting(tool: string, outcome: Pending, context: ResultContext): Fields {
@@ -562,9 +604,10 @@ export function outcomeResult(
   outcome: CallOutcome,
   context: ResultContext,
 ): CallToolResult {
-  return outcome.status === 'succeeded'
-    ? succeededResult(capability, input, outcome, context)
-    : pendingResult(capability, outcome, context);
+  if (outcome.status === 'succeeded') return succeededResult(capability, input, outcome, context);
+  if (outcome.status === 'upload_required')
+    return uploadRequiredResult(capability, outcome, context);
+  return pendingResult(capability, outcome, context);
 }
 
 /**
@@ -578,7 +621,7 @@ export function withContinuation(
   args: Record<string, unknown>,
 ): CallToolResult {
   const output = result.structuredContent as Record<string, unknown> | undefined;
-  if (!output || output.terminal !== false) return result;
+  if (!output || output.terminal !== false || output.status === 'upload_required') return result;
   const requestId = typeof output.request_id === 'string' ? output.request_id : undefined;
   const call = { ...args, ...(requestId ? { request_id: requestId } : {}) };
   return { ...result, structuredContent: { ...output, continuation: { tool, arguments: call } } };

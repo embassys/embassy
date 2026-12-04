@@ -214,7 +214,7 @@ function DateTile({ d }: { d: Date }) {
 const size = (bytes: unknown) =>
   typeof bytes !== "number" ? "" : bytes < 1024 ? bytes + " B" : bytes < 1048576 ? Math.round(bytes / 1024) + " KB" : (bytes / 1048576).toFixed(1) + " MB";
 
-function Files({ value }: { value: unknown }) {
+export function Files({ value, attachmentHref }: { value: unknown; attachmentHref?: (index: number) => string }) {
   const files = (Array.isArray(value) ? value : value ? [value] : []).map((f) =>
     f && typeof f === "object" ? (f as Rec) : { filename: String(f) },
   );
@@ -228,6 +228,11 @@ function Files({ value }: { value: unknown }) {
             <b>{str(f.filename) ?? str(f.name) ?? "Unnamed attachment"}</b>
             {(str(f.media_type) || typeof f.size_bytes === "number") && <small>{[str(f.media_type), size(f.size_bytes)].filter(Boolean).join(" · ")}</small>}
           </span>
+          {attachmentHref && (
+            <a className="lnk" href={attachmentHref(i)} target="_blank" rel="noopener">
+              Download to review
+            </a>
+          )}
         </li>
       ))}
     </ul>
@@ -246,7 +251,7 @@ function messageOf(r: Rec): { text?: string; formatted?: string } {
   return { text: plain ?? (html || undefined) };
 }
 
-function EmailCard({ r, sending }: { r: Rec; sending?: boolean }) {
+function EmailCard({ r, sending, attachmentHref }: { r: Rec; sending?: boolean; attachmentHref?: (index: number) => string }) {
   const from = person(str(r.from) ?? str(r.sender));
   const when = date(r.received_at ?? r.date ?? r.sent_at);
   const to = names(r.to ?? r.recipients);
@@ -312,7 +317,7 @@ function EmailCard({ r, sending }: { r: Rec; sending?: boolean }) {
           <LongText text={formatted} plain={sending} />
         </div>
       )}
-      <Files value={r.attachments} />
+      <Files value={r.attachments} attachmentHref={attachmentHref} />
       <Others record={r} drawn={EMAIL_FIELDS} />
       <AllFields record={r} />
     </article>
@@ -625,7 +630,19 @@ const SEND_UPDATES: Record<string, string> = {
  * An action to confirm, as what it writes: the email it sends or the event it
  * adds, then how it is sent, then every input exactly.
  */
-export function ActionContent({ content, bindings, template = "", setup }: { content: Rec; bindings: Rec; template?: string; setup?: Setup | null }) {
+export function ActionContent({
+  content,
+  bindings,
+  template = "",
+  setup,
+  attachmentHref,
+}: {
+  content: Rec;
+  bindings: Rec;
+  template?: string;
+  setup?: Setup | null;
+  attachmentHref?: (index: number) => string;
+}) {
   const kind = recordKind(template, [content], setup);
   const settings: [string, string | undefined][] = Object.entries(bindings)
     .filter(([, v]) => !isEmpty(v))
@@ -655,7 +672,7 @@ export function ActionContent({ content, bindings, template = "", setup }: { con
     );
   return (
     <div className="review-content" data-review-results data-kind={kind}>
-      {kind === "email" ? <EmailCard r={content} sending /> : <EventCard r={content} adding />}
+      {kind === "email" ? <EmailCard r={content} sending attachmentHref={attachmentHref} /> : <EventCard r={content} adding />}
       {settings.length > 0 && (
         <div className="rc-settings">
           <Rows rows={settings} />

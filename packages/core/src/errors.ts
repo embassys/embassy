@@ -99,6 +99,26 @@ export type AccessErrorReason =
   | 'download_expired'
   /** A download link that is not one this server made. */
   | 'download_invalid'
+  /** An upload token that is not one this server made or does not match the upload ID. */
+  | 'upload_invalid'
+  /** An upload slot or token expired before its bytes were uploaded or sent. */
+  | 'upload_expired'
+  /** No staged upload of this assistant's has that ID. */
+  | 'upload_not_found'
+  /** The upload slot was created but no bytes have been uploaded to it yet. */
+  | 'upload_incomplete'
+  /** The upload slot already received its bytes (single-use). */
+  | 'upload_already_completed'
+  /** The uploaded file is already attached to a different write. */
+  | 'upload_already_used'
+  /** An empty upload body (0 bytes). */
+  | 'upload_empty'
+  /** The uploaded bytes exceed the declared or allowed attachment size limit. */
+  | 'upload_too_large'
+  /** The user already has too many open unattached uploads. */
+  | 'upload_limit_exceeded'
+  /** Staged attachment uploads are not enabled on this server. */
+  | 'attachments_not_supported'
   /** The admin or an operator turned this kind of data off on the server (D43, D77), suffixed with its slug. */
   | `integration_disabled:${string}`
   /** An approval without every choice the owner must make (`Capability.bindings`), or with others. */

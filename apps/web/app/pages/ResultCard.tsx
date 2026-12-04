@@ -246,7 +246,13 @@ function OwnerCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
       >
         {snapshot &&
           (mutation ? (
-            <ActionContent content={snapshot.content} bindings={snapshot.bindings} template={snapshot.template} setup={setup} />
+            <ActionContent
+              content={snapshot.content}
+              bindings={snapshot.bindings}
+              template={snapshot.template}
+              setup={setup}
+              attachmentHref={(i) => `/v1/reviews/${r.review_id}/attachments/${i}`}
+            />
           ) : (
             <ReviewContent content={snapshot.content} template={snapshot.template} setup={setup} />
           ))}
@@ -332,7 +338,13 @@ function YoursCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
       >
         {snapshot &&
           (mutation ? (
-            <ActionContent content={snapshot.content} bindings={snapshot.bindings} template={snapshot.template} setup={setup} />
+            <ActionContent
+              content={snapshot.content}
+              bindings={snapshot.bindings}
+              template={snapshot.template}
+              setup={setup}
+              attachmentHref={(i) => `/v1/reviews/${r.review_id}/attachments/${i}`}
+            />
           ) : (
             <ReviewContent
               content={snapshot.content}

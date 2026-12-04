@@ -253,11 +253,20 @@ export const outlookMail: EmailProvider<MicrosoftSettings> = {
     };
   },
 
-  async send(context, { to, subject, body }) {
+  async send(context, { to, subject, body, attachments }) {
     // sendMail names no message, and a draft needs Mail.ReadWrite, which is
     // not asked for: the message carries an ID of ours in a header instead,
-    // which the receipt gives and the Sent Items copy keeps.
+    // which the receipt gives and the Sent Items copy keeps. Inline
+    // fileAttachments fit Graph's 3 MB sendMail cap with Mail.Send alone (D259).
     const id = crypto.randomUUID();
+    const fileAttachments = attachments?.length
+      ? attachments.map((file) => ({
+          '@odata.type': '#microsoft.graph.fileAttachment',
+          name: file.filename,
+          contentType: file.mediaType,
+          contentBytes: toBase64(file.content),
+        }))
+      : undefined;
     await inMailbox(context, () =>
       context.http.json(`${GRAPH}/me/sendMail`, {
         method: 'POST',
@@ -267,6 +276,7 @@ export const outlookMail: EmailProvider<MicrosoftSettings> = {
             body: { contentType: 'Text', content: body },
             toRecipients: [{ emailAddress: { address: to } }],
             internetMessageHeaders: [{ name: 'X-Embassy-Message-Id', value: id }],
+            ...(fileAttachments ? { attachments: fileAttachments } : {}),
           },
           saveToSentItems: true,
         },
@@ -276,3 +286,12 @@ export const outlookMail: EmailProvider<MicrosoftSettings> = {
     return { id };
   },
 };
+
+function toBase64(bytes: Uint8Array): string {
+  const CHUNK = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(binary);
+}

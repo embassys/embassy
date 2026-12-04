@@ -4,7 +4,7 @@ import type { EventTime, ResultData, SharedRecord, View } from "../types.ts";
 import { Icon } from "../ui/icons.tsx";
 import { Row } from "./common.tsx";
 import { DocText, OpenInDocs } from "./DocText.tsx";
-import { describeTime, format } from "./format.ts";
+import { describeTime, format, sizeLabel } from "./format.ts";
 
 // A completed action, drawn as what it wrote: the event with its date, time,
 // place, guests and notes, or the email with its recipients, subject and
@@ -64,6 +64,7 @@ function EventRecord({r}: {r: SharedRecord}) {
 function EmailRecord({r}: {r: SharedRecord}) {
   const to = list(r.to), cc = list(r.cc);
   const body = text(r.body_text);
+  const attachments = Array.isArray(r.attachments) ? r.attachments : [];
   return <article class="action-record" data-record="email" aria-label="Email">
     <h3 class="email-subject">{text(r.subject) || 'No subject'}</h3>
     {to.length || cc.length ? <dl class="addresses">
@@ -71,6 +72,19 @@ function EmailRecord({r}: {r: SharedRecord}) {
         ? <div key={label}><dt>{label}</dt><dd>{values.join(', ')}</dd></div> : null)}
     </dl> : null}
     {body ? <div class="email-body">{body}</div> : <p class="sharing-note">This email has no message body.</p>}
+    {attachments.length ? <div class="attachments">
+      <span class="eyebrow">Attachments</span>
+      {attachments.map((attachment, index) => {
+        const ext = /\.([a-z0-9]{1,4})$/i.exec(attachment.filename || '')?.[1]?.toUpperCase();
+        return <div class="attachment" key={index}>
+          <span class="file-tile" aria-hidden="true">{ext || <Icon name="file" size={16} />}</span>
+          <div>
+            <strong>{attachment.filename || 'Unnamed attachment'}</strong>
+            <span class="muted">{[attachment.media_type, sizeLabel(attachment.size_bytes)].filter(Boolean).join(' · ')}</span>
+          </div>
+        </div>;
+      })}
+    </div> : null}
   </article>;
 }
 

@@ -140,13 +140,14 @@ const ROUTES: RouteModule[] = [
 const SESSION_PATHS =
   /^\/(v1|auth|app\/api)\/|^\/(app\/login|app\/mobile\/return|account\/password|requests\/[^/]+)?\/?$/;
 
-/** `/v1` routes anyone may call: the catalog, a share link's read, an invite, a download, and connecting's own redirects. */
+/** `/v1` routes anyone may call: the catalog, a share link's read, an invite, an attachment upload or download, and connecting's own redirects. */
 const PUBLIC_V1 = [
   '/v1/catalog',
   '/v1/share-links/redeem',
   '/v1/invites/accept',
   '/v1/attachment-download',
   '/v1/attachment-download/:id',
+  '/v1/attachment-upload/:id',
   '/v1/connections/:connector/start',
   '/v1/connections/:connector/callback',
 ];
@@ -221,8 +222,13 @@ function serverApp(s: Services): Hono<Env> {
   // requests skip the check: a body-less DELETE from the Android app has no
   // content type, which the check takes for a form, and no Origin.
   const sameOrigin = csrf({ origin: publicUrl });
+  // Staged attachment uploads carry their own single-use vault-sealed token in
+  // `X-Upload-Token` and never read session cookies, so non-browser clients can PUT directly.
   app.use('/v1/*', (c, next) =>
-    phoneSession(c.req.raw.headers, s.clients) === undefined ? sameOrigin(c, next) : next(),
+    phoneSession(c.req.raw.headers, s.clients) === undefined &&
+    !c.req.path.startsWith('/v1/attachment-upload/')
+      ? sameOrigin(c, next)
+      : next(),
   );
   // The limiter again once the caller is known, by route pattern (D61).
   if (ports.shouldThrottle) app.use('/v1/*', v1Limit(ports.shouldThrottle));
@@ -312,6 +318,7 @@ async function buildServer(
     sweepUnconfirmed: (now) => sweepUnconfirmed(s.auth, s.storage, now),
     reconcileWrites: () => s.permissions.reconcileWrites(),
     drainAudit: () => s.access.events.drain(),
+    sweepUploads: (now = new Date()) => s.permissions.sweepUploads(now, 5000),
     retryAt: s.retryAt,
     announce: announcement(s),
   };
@@ -373,6 +380,7 @@ export async function createEmbassy(options: EmbassyOptions): Promise<Embassy> {
     auditSinks: security.audit?.sinks ?? [],
     auditFailClosed: security.audit?.failClosed ?? false,
     cache: scale.cache,
+    blobs: scale.blobs,
     decisions: scale.decisions,
     jobsAfterRequests: scale.jobs !== 'external',
     requestWaitMs: timing.requestWaitMs,
@@ -471,8 +479,10 @@ export async function createEmbassy(options: EmbassyOptions): Promise<Embassy> {
   async function jobs(now?: Date): Promise<JobsReport> {
     const started = performance.now();
     try {
-      const report = await runJobs(rawStorage, now);
       const server = await runtime.server();
+      // Delete expired external blobs before `runJobs` removes their DB metadata rows (D271).
+      if (server) await server.sweepUploads(now);
+      const report = await runJobs(rawStorage, now);
       let guests = 0;
       let standIns = 0;
       let unconfirmed = 0;

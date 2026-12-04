@@ -57,7 +57,7 @@ import {
 import type { ClientMetadataFetch } from '@embassys/auth';
 import type { Mail, MailSender } from '@embassys/mail';
 import { EmbassyMcp } from '@embassys/mcp';
-import { parseId, type Cache, type Id, type Storage } from '@embassys/storage';
+import { parseId, type BlobStore, type Cache, type Id, type Storage } from '@embassys/storage';
 import type { WebApp } from '@embassys/web';
 import type { Context, Hono } from 'hono';
 import type { Brand } from '@embassys/contracts';
@@ -121,6 +121,8 @@ export interface Ports {
   auditSinks: readonly AuditSink[];
   auditFailClosed: boolean;
   cache: Cache | undefined;
+  /** External blob store for staged attachment uploads (D271); left out, stored as DB chunks. */
+  blobs: BlobStore | undefined;
   /** What wakes held calls (D135); left out, they poll. */
   decisions: Decisions | undefined;
   jobsAfterRequests: boolean;
@@ -703,6 +705,8 @@ export async function buildServices(
     atomic: storage,
     actions: storage.system.actions,
     executions: storage.system.executions,
+    uploads: storage.system.attachmentUploads,
+    ...(ports.blobs ? { blobs: ports.blobs } : {}),
     vault: keyring.vault,
     access,
     connections,

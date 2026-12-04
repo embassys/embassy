@@ -1,6 +1,6 @@
 # Rules for new endpoints
 
-Status: current. Last reviewed: 2026-10-28.
+Status: current. Last reviewed: 2026-12-04.
 
 The rules every route follows, a deployment's own included, so that a route added later is as safe as the ones reviewed. Each rule says what the server already does for every route and what a new route must do. A change that breaks a rule records a decision in [Decisions](decisions.md) first.
 
@@ -10,7 +10,7 @@ The rules every route follows, a deployment's own included, so that a route adde
 
 - Every body is capped before anything reads it, in the outer app (`apps/server/src/body-limit.ts`, D130): before the limiter, a deployment's own routes, Better Auth and every route. A body over the cap answers 413 `body_too_large`. A body sent without `Content-Length` is counted as it arrives and cut off at the cap, so a route never sees more.
 - The cap is **64 KiB** unless the path is listed. That covers signing in, client registration, setup, recovery, unsubscribe, the phone apps' sign-in and the web app.
-- `/mcp`, `/v1/*` and `/federation/*` take up to **2 MiB**. The largest valid bodies there are a tool call (an email body of up to 100,000 characters) and a phone's calendar answer (checked to at most 1.4 MB). Federation's own check holds a signed call to 256 KiB.
+- `/mcp`, `/v1/*` and `/federation/*` take up to **2 MiB**. The largest valid bodies there are a tool call (an email body of up to 100,000 characters), a staged attachment upload (`PUT /v1/attachment-upload/:id`, up to 2 MiB raw bytes authenticated by a single-use `X-Upload-Token`, D271) and a phone's calendar answer (checked to at most 1.4 MB). Federation's own check holds a signed call to 256 KiB.
 - A new route gets the small cap. Raise a path only on purpose: name the largest valid body the route takes, give it the smallest cap that holds it, and test both sides of the limit (`apps/server/tests/body-limit.test.ts`).
 - A route that reads a body itself, rather than through `parseBody` or `parseForm`, still reads it whole only within the cap. A body read from elsewhere, such as a provider's answer or a webhook's reply, gets a cap of its own (`MAX_RESPONSE_BYTES`, `cappedBytes`).
 - The caps follow from Embassy's own largest valid inputs, so they are fixed, not a setting. A deployment that wants tighter limits sets them at its proxy.
@@ -101,4 +101,4 @@ The rules every route follows, a deployment's own included, so that a route adde
 - [Client API](client-api.md)
 - [Hooks for running at scale](hosting-hooks.md)
 - [Central protocol](central-protocol.md)
-- [Decisions](decisions.md) (D82, D129, D130, D131, D132, D133, D134, D135, D136, D137)
+- [Decisions](decisions.md) (D82, D129, D130, D131, D132, D133, D134, D135, D136, D137, D271)

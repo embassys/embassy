@@ -41,6 +41,7 @@ export {
   type RecordFile,
   type RecordFiles,
   type RecordList,
+  type ResolvedUpload,
   type RunContext,
   type RunContextOf,
   type SetupDiagnosis,
@@ -48,6 +49,7 @@ export {
   type SetupStep,
   type SetupValue,
   type SkillHint,
+  type UploadSpec,
   type WriteView,
 } from './connector.ts';
 export {
@@ -96,10 +98,14 @@ export {
   emailSendContract,
   emailWindow,
   MAX_BODY_CHARS,
+  MAX_SEND_ATTACHMENT_BYTES,
+  MAX_SEND_ATTACHMENTS,
   released,
   searchInput,
   searchOf,
   searchOutput,
+  sendAttachmentSpec,
+  type SendAttachmentSpec,
   sendInput,
   sendOutput,
 } from './contracts/email.ts';
@@ -180,7 +186,7 @@ export {
   mergedPage,
 } from './providers/calendars.ts';
 export { defineDocs, type DocsProvider, type DocsQuery, MAX_FOUND } from './providers/docs.ts';
-export { defineEmail, type EmailProvider } from './providers/email.ts';
+export { defineEmail, type EmailProvider, type EmailSendAttachment } from './providers/email.ts';
 export { PROVIDER_CONCURRENCY } from './providers/shared.ts';
 export {
   defineTasks,

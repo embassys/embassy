@@ -248,3 +248,38 @@ describe('calendars told apart', () => {
     expect(card.html).not.toContain('tagged');
   }, 30_000);
 });
+
+describe('sent email attachments', () => {
+  test('renders attachments on a sent email action receipt', async () => {
+    const card = await host.render({
+      html: CARD_HTML,
+      toolResult: {
+        content: [],
+        structuredContent: {
+          status: 'succeeded',
+          owner,
+          data: { status: 'sent', message_id: 'm-sent-1' },
+          view: { kind: 'email.send' },
+        },
+        _meta: {
+          'ai.embassys/records': [
+            {
+              id: 'm-sent-1',
+              to: [noor.email],
+              subject: 'Quarterly report',
+              body_text: 'See attached.',
+              attachments: [
+                { filename: 'report.pdf', media_type: 'application/pdf', size_bytes: 2048 },
+              ],
+            },
+          ],
+        },
+      },
+      waitForText: 'Quarterly report',
+    });
+    expect(card.errors).toEqual([]);
+    expect(card.text).toContain('report.pdf');
+    expect(card.text).toContain('application/pdf');
+    expect(card.text).toContain('2 KB');
+  }, 30_000);
+});

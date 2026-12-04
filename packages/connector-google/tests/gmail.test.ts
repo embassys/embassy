@@ -343,5 +343,92 @@ describe('send_email', () => {
       { label: 'Subject', value: 'Hi' },
       { label: 'Message', value: 'Text' },
     ]);
+    expect(
+      send.approval.preview!({
+        to: 'a@b.co',
+        subject: 'Hi',
+        body: 'Text',
+        attachments: [{ filename: 'report.pdf', media_type: 'application/pdf', size_bytes: 2048 }],
+      }),
+    ).toEqual([
+      { label: 'To', value: 'a@b.co' },
+      { label: 'Subject', value: 'Hi' },
+      { label: 'Message', value: 'Text' },
+      { label: 'Attachments', value: 'report.pdf (2 KB)' },
+    ]);
+  });
+
+  test('sends multipart/mixed over uploadType=media when staged attachments are resolved', async () => {
+    const calls: { url: string; contentType: string | null; body: string }[] = [];
+    const fetch = async (input: Request | string | URL, init?: RequestInit) => {
+      calls.push({
+        url: input instanceof Request ? input.url : input.toString(),
+        contentType: new Headers(init?.headers).get('content-type'),
+        body: typeof init?.body === 'string' ? init.body : '',
+      });
+      return json({ id: 'sent-2', threadId: 't2' });
+    };
+    const uploadId = '0195f200-0000-7000-8000-000000000001';
+    const bytes = new TextEncoder().encode('col1,col2\n1,2\n');
+    const out = await send.run(
+      testContext({
+        settings,
+        fetch,
+        connector: google,
+        uploads: [
+          {
+            id: uploadId,
+            filename: 'résumé.csv',
+            mediaType: 'text/csv',
+            sizeBytes: bytes.byteLength,
+            sha256: 'abc',
+            content: async () => bytes,
+          },
+        ],
+      }),
+      send.input.parse({
+        to: 'ann@example.com',
+        subject: 'Report',
+        body: 'Attached.',
+        attachment_ids: [uploadId],
+      }),
+    );
+    expect(out).toEqual({
+      message_id: 'sent-2',
+      status: 'sent',
+      attachments: [
+        { filename: 'résumé.csv', media_type: 'text/csv', size_bytes: bytes.byteLength },
+      ],
+    });
+    expect(calls[0]!.url).toBe(
+      'https://www.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media',
+    );
+    expect(calls[0]!.contentType).toBe('message/rfc822');
+    expect(calls[0]!.body).toContain('Content-Type: multipart/mixed; boundary="embassy-');
+    expect(calls[0]!.body).toContain('Content-Type: text/csv; name="r_sum_.csv"');
+    expect(calls[0]!.body).toContain(
+      'Content-Disposition: attachment; filename="r_sum_.csv"; filename*=UTF-8\'\'r%C3%A9sum%C3%A9.csv',
+    );
+    expect(calls[0]!.body).toContain(btoa('col1,col2\n1,2\n'));
+  });
+
+  test('validates attachment metadata and rejects both attachments and attachment_ids together', () => {
+    expect(
+      send.input.safeParse({
+        to: 'ann@example.com',
+        subject: 'Hi',
+        body: 'Body',
+        attachments: [{ filename: '../evil.pdf', media_type: 'application/pdf', size_bytes: 10 }],
+      }).success,
+    ).toBe(false);
+    expect(
+      send.input.safeParse({
+        to: 'ann@example.com',
+        subject: 'Hi',
+        body: 'Body',
+        attachments: [{ filename: 'a.pdf', media_type: 'application/pdf', size_bytes: 10 }],
+        attachment_ids: ['0195f200-0000-7000-8000-000000000001'],
+      }).success,
+    ).toBe(false);
   });
 });

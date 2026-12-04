@@ -36,6 +36,7 @@ export function cleanup(suite: Suite): void {
       assistants: 0,
       accountCopies: 0,
       agentKeys: 0,
+      uploads: 0,
     };
 
     test('removes an assistant nobody let in a day after it was stored', async () => {

@@ -68,10 +68,20 @@ import type {
   WriteView,
 } from './permissions/types.ts';
 import { Views } from './permissions/views.ts';
+import { Uploads, type CompletedUpload } from './permissions/uploads.ts';
 import { WriteReviews } from './permissions/write-reviews.ts';
 import { Writes } from './permissions/writes.ts';
 
 export * from './permissions/types.ts';
+export {
+  MAX_OPEN_UPLOAD_BYTES_PER_USER,
+  MAX_OPEN_UPLOADS_PER_USER,
+  UPLOAD_CHUNK_BYTES,
+  UPLOAD_TTL_MS,
+  type CompletedUpload,
+  type RequestedUpload,
+  type StagedUploadOffer,
+} from './permissions/uploads.ts';
 export { ownLimit, type AutoSource, type Limit } from './permissions/gate.ts';
 export {
   Auto,
@@ -127,6 +137,7 @@ export class Permissions {
   private readonly writeReviews: WriteReviews;
   private readonly kept: KeptReads;
   private readonly downloads: Downloads;
+  private readonly uploads: Uploads;
   private readonly readReviews: ReadReviews;
   private readonly gate: Gate;
   private readonly views: Views;
@@ -138,10 +149,12 @@ export class Permissions {
     this.access = options.access;
     const clock = clockOf(options);
     const gate = new Gate(options, clock);
-    const writes = new Writes(options, clock);
+    const uploads = new Uploads(options, clock);
+    this.uploads = uploads;
+    const writes = new Writes(options, clock, uploads);
     this.heldWrites = writes;
     const requests = new Requests(options, writes, clock);
-    const writeReviews = new WriteReviews(options, gate, requests, writes, clock);
+    const writeReviews = new WriteReviews(options, gate, requests, writes, clock, uploads);
     const kept = new KeptReads(options, gate);
     const downloads = new Downloads(options, kept, clock);
     this.gate = gate;
@@ -236,6 +249,38 @@ export class Permissions {
   /** Refuses a held write. */
   refuse(userId: Id<'user'>, actionId: Id<'action'>): Promise<Action> {
     return this.writeReviews.refuse(userId, actionId);
+  }
+
+  /** Completes one staged attachment upload using its short-lived sealed token (D271). */
+  completeUpload(
+    uploadId: Id<'upload'>,
+    token: string,
+    bytes: Uint8Array<ArrayBuffer>,
+  ): Promise<CompletedUpload> {
+    return this.uploads.complete(uploadId, token, bytes);
+  }
+
+  /** One staged attachment on a write held for `userId` to confirm (D271). */
+  reviewWriteAttachment(
+    userId: Id<'user'>,
+    actionId: Id<'action'>,
+    index: number,
+  ): Promise<{ filename: string; mimeType: string; content: Uint8Array<ArrayBuffer> }> {
+    return this.writeReviews.reviewAttachment(userId, actionId, index);
+  }
+
+  /** One staged attachment on the first write of a pending request, for its owner alone (D271). */
+  requestWriteAttachment(
+    ownerId: Id<'user'>,
+    permissionId: Id<'permission'>,
+    index: number,
+  ): Promise<{ filename: string; mimeType: string; content: Uint8Array<ArrayBuffer> }> {
+    return this.writeReviews.requestAttachment(ownerId, permissionId, index);
+  }
+
+  /** Deletes expired external blobs from `BlobStore` before DB rows are swept (D271). */
+  sweepUploads(now: Date, limit?: number): Promise<number> {
+    return this.uploads.sweepExternalBlobs(now, limit);
   }
 
   /** The writes under a permission, with what each would do while it is held. */

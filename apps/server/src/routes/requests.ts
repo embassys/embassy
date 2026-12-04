@@ -19,7 +19,8 @@ import {
 } from '../api.ts';
 import { termsInput } from '../client-contract.ts';
 import { productViews } from '../connections-api.ts';
-import { parseBody, parseQuery } from '../errors.ts';
+import { parseBody, parseQuery, refusals, type Refusals } from '../errors.ts';
+import { fileResponse } from './reviews.ts';
 import { approvedFields, grantStatus, isRequest, requestStatus } from '../permission-api.ts';
 import { Presenter } from '../presenter.ts';
 import { signedInOf, userOf } from '../principal.ts';
@@ -206,6 +207,20 @@ export const requestRoutes: RouteModule = (app, s) => {
     const user = userOf(c);
     const p = await visibleRequest(s, user.userId, c.req.param('id'));
     return c.json(await new Presenter(s, user.userId).request(p));
+  });
+
+  // One staged attachment on the first write of a pending request, for its owner alone (D271).
+  const attachmentRefusals: Refusals = ({ reason }) => {
+    if (reason === 'not_found' || reason === 'attachment_not_found') return { status: 404 };
+    if (reason === 'upload_expired' || reason === 'review_content_changed') return { status: 409 };
+    return { status: 400 };
+  };
+  app.get('/v1/requests/:id/attachments/:index', refusals(attachmentRefusals), async (c) => {
+    const user = userOf(c);
+    const id = requestId(c.req.param('id'));
+    const raw = c.req.param('index');
+    if (!/^\d+$/.test(raw)) return apiError(c, 404, 'attachment_not_found', 'no such attachment');
+    return fileResponse(await permissions.requestWriteAttachment(user.userId, id, Number(raw)));
   });
 
   app.post('/v1/requests/:id/approve', async (c) => {

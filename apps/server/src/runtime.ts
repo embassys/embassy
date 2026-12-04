@@ -34,6 +34,8 @@ export interface Server {
   reconcileWrites: () => Promise<{ lapsed: number; resolved: number }>;
   /** Writes the access-log rows and audit events the outbox keeps (D245). */
   drainAudit: () => Promise<{ recorded: number; waiting: number }>;
+  /** Deletes expired external attachment blobs from `scale.blobs` before DB rows are swept (D271). */
+  sweepUploads: (now?: Date) => Promise<number>;
   /** When to build the server again, because a part of it did not answer. */
   retryAt?: number | undefined;
   /** Registers with central, or has it re-read this server, as the deployment says (D66). */

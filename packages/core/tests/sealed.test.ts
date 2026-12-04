@@ -94,4 +94,19 @@ describe('sealed boxes', () => {
         .seal({ execution: 'e' } as z.infer<typeof downloadClaim>),
     ).rejects.toThrow();
   });
+
+  test('sealBytes and openBytes round-trip raw binary payloads with AAD binding', async () => {
+    const vault = await Vault.fromKey(Vault.generateKey());
+    const raw = new Uint8Array(70_000);
+    for (let i = 0; i < raw.length; i++) raw[i] = (i * 31) & 0xff;
+    const aad = SEALED.attachmentUploadBlob.aad({ uploadId: 'upl_1', ownerId: 'usr_1' });
+    const sealed = await vault.sealBytes(raw, aad);
+    const opened = await vault.openBytes(sealed, aad);
+    expect(opened).toEqual(raw);
+    const wrongAad = SEALED.attachmentUploadBlob.aad({ uploadId: 'upl_2', ownerId: 'usr_1' });
+    await expect(vault.openBytes(sealed, wrongAad)).rejects.toThrow();
+    const corrupted = new Uint8Array(sealed);
+    corrupted[corrupted.length - 1] = corrupted.at(-1)! ^ 0x01;
+    await expect(vault.openBytes(corrupted, aad)).rejects.toThrow();
+  });
 });

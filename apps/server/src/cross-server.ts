@@ -93,6 +93,8 @@ export function forwarder({ federation, name, auth, blockedOut, agentKeys }: Cro
   ): Promise<CallToolResult | null> => {
     const address = remoteAddress(args.target, name);
     if (!address) return null;
+    if (args.attachments !== undefined || args.attachment_ids !== undefined)
+      return refusal('attachments_not_federated', 'Attachments cannot be sent across servers yet.');
     const target = `${address.handle}@${address.tenant}`;
     if (!federation)
       return refusal('federation_unavailable', "This server can't ask other servers yet.");

@@ -361,6 +361,50 @@ describe('mail', () => {
     });
     expect(sent.status).toBe('sent');
   });
+
+  test('sends Graph fileAttachment objects when staged uploads are attached', async () => {
+    const { fetch, calls } = graph(() => new Response(null, { status: 202 }));
+    const uploadId = '0195f200-0000-7000-8000-000000000002';
+    const bytes = new Uint8Array([0x25, 0x50, 0x44, 0x46]);
+    const one = capability('email.send');
+    const sent = (await one.run(
+      testContext({
+        settings,
+        fetch,
+        connector: microsoft,
+        now: new Date('2026-10-23T12:00:00Z'),
+        uploads: [
+          {
+            id: uploadId,
+            filename: 'doc.pdf',
+            mediaType: 'application/pdf',
+            sizeBytes: bytes.byteLength,
+            sha256: 'def',
+            content: async () => bytes,
+          },
+        ],
+      }),
+      one.input.parse({
+        to: 'ann@example.com',
+        subject: 'File',
+        body: 'See attached.',
+        attachment_ids: [uploadId],
+      }),
+    )) as { message_id: string; status: string; attachments?: unknown[] };
+    expect(sent.status).toBe('sent');
+    expect(sent.attachments).toEqual([
+      { filename: 'doc.pdf', media_type: 'application/pdf', size_bytes: 4 },
+    ]);
+    const body = JSON.parse(calls[0]!.body!);
+    expect(body.message.attachments).toEqual([
+      {
+        '@odata.type': '#microsoft.graph.fileAttachment',
+        name: 'doc.pdf',
+        contentType: 'application/pdf',
+        contentBytes: btoa('%PDF'),
+      },
+    ]);
+  });
 });
 
 describe('calendar', () => {

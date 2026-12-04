@@ -26,9 +26,11 @@ import { cleanup } from './cleanup.ts';
 import { contactPreferences } from './contact.ts';
 import { blocks } from './blocks.ts';
 import { peerKeys } from './peer-keys.ts';
+import { attachmentUploads } from './uploads.ts';
 import { scoped } from './scoped.ts';
 
 export { cacheContract } from './cache.ts';
+export { blobContract } from './blobs.ts';
 export { expectMovedRows, MOVED } from './moved.ts';
 export { migrationProblems, migrationsThatBreak } from './migrations.ts';
 export { expectOwnLimitsAfter, ownLimitsBefore, type OldLimit } from './agent-access.ts';
@@ -59,6 +61,7 @@ const parts = {
   contactPreferences,
   blocks,
   peerKeys,
+  attachmentUploads,
   permissions,
   actions,
   executions,

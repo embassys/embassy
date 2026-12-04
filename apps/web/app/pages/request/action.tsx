@@ -5,6 +5,7 @@ import { dayIn, hourIn, knownZone, paramFacts } from "../../format";
 import { changeLines } from "../../plain";
 import { Icon } from "../../ui/icons";
 import { ExampleCard } from "./read";
+import { Files } from "../Records";
 import type { Sheet } from "./sheet";
 
 /**
@@ -13,13 +14,14 @@ import type { Sheet } from "./sheet";
  * values, with when it happens.
  */
 export function FirstAction({ s }: { s: Sheet }) {
-  const { mutation, docWrite, changes, eventAction, scopedAction, approveIds, kind, rows, firstParams } = s;
+  const { r, mutation, docWrite, changes, eventAction, scopedAction, approveIds, kind, rows, firstParams } = s;
   if (!mutation || docWrite || changes) return null;
   const now = scopedAction && approveIds.length <= 1;
   const thing = kind === "email" ? "message" : kind === "event" ? "event" : "action";
   const when = now ? (kind === "email" ? "Sent when you approve" : kind === "event" ? "Added when you approve" : "Done when you approve") : "";
   const shown = rows.filter((x) => x.asked);
   const body = shown.find((x) => x.p.roles.some((role) => role === "body" || role === "description"));
+  const attachments = Array.isArray(firstParams.attachments) && firstParams.attachments.length > 0 ? firstParams.attachments : null;
   return (
     <div className="rq-first" data-first-action>
       <div className="rq-fh">
@@ -32,7 +34,7 @@ export function FirstAction({ s }: { s: Sheet }) {
         <>
           <dl className="rq-fl">
             {shown
-              .filter((x) => x !== body)
+              .filter((x) => x !== body && !(attachments && x.p.roles.includes("attachments")))
               .map((x) => (
                 <div key={x.p.label}>
                   <dt>{x.p.label}</dt>
@@ -41,6 +43,7 @@ export function FirstAction({ s }: { s: Sheet }) {
               ))}
           </dl>
           {body && <p className="rq-fb">{body.value}</p>}
+          {attachments && <Files value={attachments} attachmentHref={(i) => `/v1/requests/${r.id}/attachments/${i}`} />}
         </>
       )}
     </div>

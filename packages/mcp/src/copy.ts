@@ -110,6 +110,22 @@ const REFUSALS: Record<string, Explain> = {
   attachment_not_found: (e) =>
     `That email has no attachment at that attachment_index (${detail(e)}).`,
   attachment_too_large: () => 'That attachment is larger than 10 MiB, so it is not downloaded.',
+  upload_invalid: () => 'That attachment upload token is not valid.',
+  upload_expired: () =>
+    'That staged attachment upload expired. Call the tool with attachments again for a fresh upload link.',
+  upload_not_found: () =>
+    'No attachment upload of yours has that upload_id. Call the tool with attachments first to get upload links.',
+  upload_incomplete: (e) =>
+    `${detail(e, 'An attachment has not been uploaded yet')}. Upload the file bytes to upload_url first, then call the tool again with attachment_ids.`,
+  upload_already_completed: () => 'That attachment upload already received its bytes.',
+  upload_already_used: () =>
+    'That attachment upload was already used by another write. Call the tool with attachments again for a fresh upload link.',
+  upload_empty: () => 'The uploaded attachment was empty (0 bytes).',
+  upload_too_large: (e) => `${detail(e, 'Attachments exceed the 2 MiB total size limit')}.`,
+  upload_limit_exceeded: () =>
+    'Too many staged attachment uploads are open at once. Finish pending uploads or wait for unused ones to expire.',
+  attachments_not_supported: () => 'This server does not have staged attachment uploads enabled.',
+  attachments_not_federated: () => 'Attachments cannot be sent across servers yet.',
   not_listed: (e) =>
     `That ${detail(e, 'record')} is not among those this search found. Call the tool again ` +
     `without ${detail(e, 'it')} to list them, and use one of their ids.`,

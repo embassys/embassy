@@ -20,7 +20,7 @@ import type {
   ShouldThrottle,
   Signer,
 } from '@embassys/core';
-import type { Cache, Storage, SweepReport } from '@embassys/storage';
+import type { BlobStore, Cache, Storage, SweepReport } from '@embassys/storage';
 import type { WebApp } from '@embassys/web';
 import type { Context, Hono } from 'hono';
 import type { Clients } from './clients.ts';
@@ -274,6 +274,12 @@ export interface ScaleOptions {
    * the deployment's scheduler or worker (`runJobs`, `runWorker`).
    */
   jobs?: 'after-requests' | 'external' | undefined;
+  /**
+   * External object storage for staged attachment uploads (D271), such as S3.
+   * Bytes are vault-sealed before storage. Left out, uploads are split into
+   * vault-sealed chunks in the server's database.
+   */
+  blobs?: BlobStore | undefined;
 }
 
 /** How long calls wait, for a platform that ends requests sooner, and how long guests are kept. */

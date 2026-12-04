@@ -22,7 +22,14 @@ import type { RouteModule, Services } from '../services.ts';
 const REVIEW_REFUSALS: Refusals = ({ reason }) => {
   if (reason === 'not_found')
     return { status: 404, reason: 'review_not_found', message: 'review_not_found' };
-  if (reason === 'review_already_decided' || reason === 'review_expired')
+  if (reason === 'attachment_not_found')
+    return { status: 404, reason: 'attachment_not_found', message: 'attachment_not_found' };
+  if (
+    reason === 'review_already_decided' ||
+    reason === 'review_expired' ||
+    reason === 'upload_expired' ||
+    reason === 'review_content_changed'
+  )
     return { status: 409, message: reason };
   // A review authorizes the assistant again, and refuses as the policy does.
   if (
@@ -32,6 +39,21 @@ const REVIEW_REFUSALS: Refusals = ({ reason }) => {
   )
     return { status: 403 };
   return { status: isOff(reason) ? 503 : 409 };
+};
+
+/** Staged attachment upload refusals for `PUT /v1/attachment-upload/:id` (D271). */
+const UPLOAD_REFUSALS: Refusals = ({ reason }) => {
+  if (
+    reason === 'upload_invalid' ||
+    reason === 'upload_expired' ||
+    reason === 'credential_inactive'
+  )
+    return { status: 403 };
+  if (reason === 'upload_not_found') return { status: 404 };
+  if (reason === 'upload_already_completed') return { status: 409 };
+  if (reason === 'upload_too_large') return { status: 413 };
+  if (reason === 'attachments_not_supported') return { status: 503 };
+  return { status: 400 };
 };
 
 /** An attachment download's refusals: a link that is not good any more is forbidden. */
@@ -51,7 +73,10 @@ const DOWNLOAD_REFUSALS: Refusals = ({ reason }) => ({
 const reviewDecision = z.strictObject({ approve: z.boolean() });
 
 /** An attachment handed over as a file to save, never shown. */
-function fileResponse(file: { filename: string; content: Uint8Array<ArrayBuffer> }): Response {
+export function fileResponse(file: {
+  filename: string;
+  content: Uint8Array<ArrayBuffer>;
+}): Response {
   const name =
     (file.filename.replace(/\\/g, '/').split('/').pop() ?? '')
       .replace(/\p{Cc}/gu, '')
@@ -224,6 +249,28 @@ export const reviewRoutes: RouteModule = (app, s) => {
     const id = parseId('execution', c.req.param('id'));
     if (!token || !id) return apiError(c, 403, 'download_invalid');
     return fileResponse(await permissions.download(id, token, { signal: c.req.raw.signal }));
+  });
+
+  // Staged attachment upload for a write call (D271): authenticated by its
+  // single-use vault-sealed token in `X-Upload-Token`, body capped at 2 MiB by `bodySizeLimit`.
+  app.put('/v1/attachment-upload/:id', refusals(UPLOAD_REFUSALS), async (c) => {
+    const token = c.req.header('x-upload-token')?.trim() ?? '';
+    const id = parseId('upload', c.req.param('id'));
+    if (!token || !id) return apiError(c, 403, 'upload_invalid', 'missing or invalid upload token');
+    const bytes = new Uint8Array(await c.req.raw.arrayBuffer());
+    const done = await permissions.completeUpload(id, token, bytes);
+    return c.json(
+      {
+        upload_id: done.uploadId,
+        filename: done.filename,
+        media_type: done.mediaType,
+        size_bytes: done.sizeBytes,
+        sha256: done.sha256,
+        status: 'ready',
+      },
+      200,
+      { 'cache-control': 'no-store' },
+    );
   });
 
   // The owner's checks on writes, and the holder's own Ask me confirmations
@@ -422,6 +469,15 @@ export const reviewRoutes: RouteModule = (app, s) => {
       ),
     ),
   );
+
+  // One staged attachment on a held write waiting for this person to confirm (D271).
+  app.get('/v1/reviews/:id/attachments/:index', refusals(REVIEW_REFUSALS), async (c) => {
+    const id = parseId('action', c.req.param('id'));
+    const raw = c.req.param('index');
+    if (!id || !/^\d+$/.test(raw))
+      throw new AccessError('attachment_not_found', 'no such attachment');
+    return fileResponse(await permissions.reviewWriteAttachment(userOf(c).userId, id, Number(raw)));
+  });
 
   app.post('/v1/reviews/:id', refusals(REVIEW_REFUSALS), async (c) => {
     const userId = userOf(c).userId;

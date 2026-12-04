@@ -77,6 +77,10 @@ export function capabilityProblems(
     if (capability.keep.files && !capability.keep.details)
       problems.push('keep.files needs keep.details');
   }
+  if (capability.uploads) {
+    needInput(capability.uploads.requestField, 'uploads.requestField');
+    needInput(capability.uploads.idsField, 'uploads.idsField');
+  }
   const rule = capability.approval.rule;
   switch (rule.match) {
     case 'exact':
@@ -132,6 +136,7 @@ function contractOf(capability: Capability<unknown>): string {
       : null,
     rule: capability.approval.rule,
     shareable: capability.shareable ?? true,
+    uploads: capability.uploads ?? null,
   });
 }
 

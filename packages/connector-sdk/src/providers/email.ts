@@ -27,6 +27,13 @@ import { bounded } from '../util.ts';
 import { searchWithin } from '../windows.ts';
 import { PROVIDER_CONCURRENCY, repeated } from './shared.ts';
 
+/** One attachment passed to `EmailProvider.send` once its staged upload is loaded (D259). */
+export interface EmailSendAttachment {
+  filename: string;
+  mediaType: string;
+  content: Uint8Array<ArrayBuffer>;
+}
+
 export interface EmailProvider<Settings> {
   /**
    * One page of the messages `search` finds, newest first: their IDs and the
@@ -69,10 +76,15 @@ export interface EmailProvider<Settings> {
    * properties too, so a download may be smaller but never larger.
    */
   attachmentSizes?: 'exact' | 'at_most';
-  /** Sends one plain-text message; returns the sent message's ID. Left out, no `send_email`. */
+  /** Sends one plain-text message (with optional attachments); returns the sent message's ID. Left out, no `send_email`. */
   send?: (
     context: RunContext<Settings>,
-    message: { to: string; subject: string; body: string },
+    message: {
+      to: string;
+      subject: string;
+      body: string;
+      attachments?: readonly EmailSendAttachment[];
+    },
   ) => Promise<{ id: string }>;
 }
 
@@ -194,8 +206,37 @@ export function defineEmail<Settings>(
     defineCapability<Settings, typeof sendInput, typeof sendOutput>({
       ...emailSendContract,
       async run(context, input) {
-        const sent = await send(context, input);
-        return { message_id: sent.id, status: 'sent' as const };
+        if (input.attachments?.length)
+          throw new ConnectorError('invalid_input', 'attachments must be uploaded before sending');
+        const uploads = context.uploads ?? [];
+        if ((input.attachment_ids?.length ?? 0) !== uploads.length)
+          throw new ConnectorError('invalid_input', 'uploaded attachments could not be resolved');
+        const attachments: EmailSendAttachment[] = await Promise.all(
+          uploads.map(async (u) => ({
+            filename: u.filename,
+            mediaType: u.mediaType,
+            content: await u.content(),
+          })),
+        );
+        const sent = await send(context, {
+          to: input.to,
+          subject: input.subject,
+          body: input.body,
+          ...(attachments.length > 0 ? { attachments } : {}),
+        });
+        return {
+          message_id: sent.id,
+          status: 'sent' as const,
+          ...(uploads.length > 0
+            ? {
+                attachments: uploads.map((u) => ({
+                  filename: u.filename,
+                  media_type: u.mediaType,
+                  size_bytes: u.sizeBytes,
+                })),
+              }
+            : {}),
+        };
       },
     }),
   ];
