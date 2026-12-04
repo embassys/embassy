@@ -375,6 +375,7 @@ export async function createEmbassy(options: EmbassyOptions): Promise<Embassy> {
     ),
     rootKey: security.rootKey,
     signer: security.signer,
+    federationAlg: security.federationAlg,
     shouldThrottle: observedThrottle(security.throttle, observe),
     credentials: security.credentials,
     auditSinks: security.audit?.sinks ?? [],

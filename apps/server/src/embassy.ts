@@ -203,6 +203,13 @@ export interface SecurityOptions {
    */
   signer?: Signer | undefined;
   /**
+   * Signing algorithm requested from `signer` for federation calls (`'Ed25519'`
+   * or `'ML-DSA-65'`). Defaults to `'Ed25519'` for compatibility with central
+   * directories that have not yet enabled `ml-dsa-65`; inbound verification
+   * accepts both regardless of this setting.
+   */
+  federationAlg?: 'Ed25519' | 'ML-DSA-65' | undefined;
+  /**
    * Asked before a call is served, at the edge of `/mcp`, `/v1` and the
    * sign-in paths, each MCP tool call and event method, each `/v1` route and
    * each grant read (D61). A number refuses the call with `rate_limited`,

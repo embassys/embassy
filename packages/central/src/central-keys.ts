@@ -13,7 +13,7 @@
 import { getJson, sharedGet, sharedSet, type Fetch, type SharedCache } from './directory.ts';
 import type { Bytes } from './encoding.ts';
 import { HandshakeError, origin } from './handshake.ts';
-import { ALG, keyId, loadPublic } from './keys.ts';
+import { isFederationAlg, keyId, loadPublic } from './keys.ts';
 import {
   MAX_AGE_SECONDS,
   MAX_SKEW_SECONDS,
@@ -78,11 +78,11 @@ export async function parseCentralKeys(
   for (const entry of Array.isArray(doc.keys) ? doc.keys : []) {
     if (!entry || typeof entry !== 'object') continue;
     const e = entry as Record<string, unknown>;
-    if (e.alg !== ALG) continue;
+    if (!isFederationAlg(e.alg)) continue;
     const publicKey = typeof e.public_key === 'string' ? e.public_key : '';
     let key: CentralKey;
     try {
-      await loadPublic(publicKey);
+      await loadPublic(publicKey, e.alg);
       key = {
         kid: await keyId(publicKey),
         publicKey,

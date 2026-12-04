@@ -5,7 +5,7 @@
  * handle and the device's key, so it can seal what it sends (RFC 8291, D145).
  * With a deployment's own Apple and Google keys it keeps the token (D143).
  */
-import { fromB64url } from '@embassys/core';
+import { fromB64url, validatePushKey } from '@embassys/core';
 import type { PushGroup } from '@embassys/storage';
 import * as z from 'zod';
 import { apiError } from '../api.ts';
@@ -28,7 +28,7 @@ const deviceBody = z.strictObject({
     .min(32)
     .max(400)
     .regex(/^[0-9A-Za-z:_-]+$/),
-  public_key: z.string().max(120),
+  public_key: z.string().max(1700),
   auth_secret: z.string().max(40),
   groups: z
     .array(z.enum(['needs_you', 'updates']))
@@ -48,24 +48,9 @@ function keyBytes(value: string): Uint8Array<ArrayBuffer> | null {
   }
 }
 
-/** Whether the key material can seal a notification: an uncompressed P-256 point and 16 bytes. */
-async function sealable(
-  publicKey: Uint8Array<ArrayBuffer>,
-  authSecret: Uint8Array<ArrayBuffer>,
-): Promise<boolean> {
-  if (publicKey.length !== 65 || publicKey[0] !== 4 || authSecret.length !== 16) return false;
-  try {
-    await crypto.subtle.importKey(
-      'raw',
-      publicKey,
-      { name: 'ECDH', namedCurve: 'P-256' },
-      true,
-      [],
-    );
-    return true;
-  } catch {
-    return false;
-  }
+/** Whether the key material can seal a notification: v1 P-256 or v2 hybrid X25519 + ML-KEM-768. */
+async function sealable(publicKey: string, authSecret: string): Promise<boolean> {
+  return validatePushKey(publicKey, authSecret);
 }
 
 export const pushDeviceRoutes: RouteModule = (app, { storage, pushDevices, clients }) => {
@@ -89,7 +74,8 @@ export const pushDeviceRoutes: RouteModule = (app, { storage, pushDevices, clien
       return apiError(c, 422, 'invalid_device_key', 'invalid_device_key', {
         field: 'auth_secret',
       });
-    if (!(await sealable(publicKey, authSecret))) return apiError(c, 422, 'invalid_device_key');
+    if (!(await sealable(device.public_key, device.auth_secret)))
+      return apiError(c, 422, 'invalid_device_key');
     // Through central's relay (D145), or a deployment's own keys (D143): a
     // server with neither has nothing to send with.
     if (!pushDevices.sends(device.platform))

@@ -18,7 +18,7 @@ import {
   parseHandshake,
   type Tenant,
 } from './handshake.ts';
-import { ALG, loadPublic } from './keys.ts';
+import { isFederationAlg, loadPublic } from './keys.ts';
 import { validName } from './names.ts';
 
 export const TTL_SECONDS = 600;
@@ -45,7 +45,7 @@ export interface DirectoryEntry {
 export function directoryEntry(body: Record<string, unknown>): DirectoryEntry {
   const keys: Record<string, string> = {};
   for (const key of Array.isArray(body.keys) ? body.keys : []) {
-    if (key && typeof key === 'object' && (key as Record<string, unknown>).alg === ALG) {
+    if (key && typeof key === 'object' && isFederationAlg((key as Record<string, unknown>).alg)) {
       const k = key as Record<string, unknown>;
       keys[String(k.kid)] = String(k.public_key);
     }

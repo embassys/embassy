@@ -25,6 +25,13 @@ import { SOFTWARE_VERSION } from './version.ts';
 
 export type FederationEntry = NonNullable<ServerSettings['federation']>;
 
+function federationPublicKey(key: { alg: string; publicKey: JsonWebKey }): string | null {
+  if (key.alg === 'Ed25519' && typeof key.publicKey.x === 'string') return key.publicKey.x;
+  const pub = (key.publicKey as JsonWebKey & { pub?: unknown }).pub;
+  if (key.alg === 'ML-DSA-65' && typeof pub === 'string') return pub;
+  return null;
+}
+
 /**
  * Everything said to central and other servers goes through `Federation`, so
  * a new protocol version changes `@embassys/central` and nothing here.
@@ -41,6 +48,7 @@ export async function federationFor(
     cache,
     pins,
     signer,
+    federationAlg = 'Ed25519',
   }: {
     serverName: string;
     publicUrl: string;
@@ -54,21 +62,24 @@ export async function federationFor(
     pins?: PeerPins | undefined;
     /** External asymmetric signer for federation identity keys (for example, AWS KMS). */
     signer?: Signer | undefined;
+    /** Signing algorithm requested from `signer` for federation calls. */
+    federationAlg?: 'Ed25519' | 'ML-DSA-65' | undefined;
   },
 ): Promise<Federation> {
   let signingKey: SigningKey;
   let previousPublicKeys: string[] = [];
   if (signer) {
-    const active = await signer.current('federation', 'Ed25519');
-    if (typeof active.publicKey.x !== 'string') {
-      throw new Error('federation signer returned an Ed25519 JWK without an x coordinate');
+    const active = await signer.current('federation', federationAlg);
+    const activePub = federationPublicKey(active);
+    if (!activePub) {
+      throw new Error(
+        `federation signer returned a ${federationAlg} JWK without public key material`,
+      );
     }
-    signingKey = await externalSigningKey(active.publicKey.x, (msg) => active.sign(msg));
+    signingKey = await externalSigningKey(activePub, (msg) => active.sign(msg));
     const listed = await signer.keys('federation');
     previousPublicKeys = listed
-      .map((key) =>
-        key.alg === 'Ed25519' && typeof key.publicKey.x === 'string' ? key.publicKey.x : null,
-      )
+      .map((key) => federationPublicKey(key))
       .filter((pub): pub is string => pub !== null && pub !== signingKey.publicKey);
   } else {
     signingKey = await loadPrivate(entry.signingKey);

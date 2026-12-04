@@ -14,7 +14,7 @@
  * from the reference implementation, hold both sides to it.
  */
 import { b64, b64url, constantTimeEqual, fromB64, utf8, type Bytes } from './encoding.ts';
-import { ALG, type SigningKey } from './keys.ts';
+import { ALG, ALG_ML_DSA_65, keyAlg, type FederationAlg, type SigningKey } from './keys.ts';
 import { validName } from './names.ts';
 
 export const LABEL = 'sig1';
@@ -24,7 +24,7 @@ export const MAX_AGE_SECONDS = 300;
 export const MAX_SKEW_SECONDS = 60;
 
 const INPUT =
-  /^sig1=\("@method" "@target-uri" "content-digest"\);created=(\d{1,12});nonce="([A-Za-z0-9_-]{16,64})";keyid="([a-z0-9-]{2,31})#([A-Za-z0-9_-]{4,64})";alg="ed25519"$/;
+  /^sig1=\("@method" "@target-uri" "content-digest"\);created=(\d{1,12});nonce="([A-Za-z0-9_-]{16,64})";keyid="([a-z0-9-]{2,31})#([A-Za-z0-9_-]{4,64})";alg="(ed25519|ml-dsa-65)"$/;
 const SIGNATURE = /^sig1=:([A-Za-z0-9+/]+={0,2}):$/;
 
 export type SignatureFailure =
@@ -64,8 +64,14 @@ export async function contentDigest(body: Bytes): Promise<string> {
   return `sha-256=:${b64(hash)}:`;
 }
 
-function params(created: number, nonce: string, tenant: string, kid: string): string {
-  return `(${COMPONENTS.join(' ')});created=${created};nonce="${nonce}";keyid="${tenant}#${kid}";alg="${ALG}"`;
+function params(
+  created: number,
+  nonce: string,
+  tenant: string,
+  kid: string,
+  alg: FederationAlg = ALG,
+): string {
+  return `(${COMPONENTS.join(' ')});created=${created};nonce="${nonce}";keyid="${tenant}#${kid}";alg="${alg}"`;
 }
 
 function base(method: string, targetUri: string, digest: string, signatureParams: string): Bytes {
@@ -99,7 +105,8 @@ export async function sign(
   if (!validName(tenant)) throw new Error('not a tenant name');
   const created = Math.floor(now ?? Date.now() / 1000);
   const digest = await contentDigest(body);
-  const signatureParams = params(created, nonce ?? randomNonce(), tenant, key.kid);
+  const alg = key.alg ?? keyAlg(key.publicKey);
+  const signatureParams = params(created, nonce ?? randomNonce(), tenant, key.kid, alg);
   const signingBase = base(method, targetUri, digest, signatureParams);
   let signature: Bytes;
   if (key.sign) {
@@ -107,7 +114,8 @@ export async function sign(
     signature = new Uint8Array(raw.length);
     signature.set(raw);
   } else if (key.privateKey) {
-    signature = new Uint8Array(await crypto.subtle.sign('Ed25519', key.privateKey, signingBase));
+    const webCryptoAlg = alg === ALG_ML_DSA_65 ? 'ML-DSA-65' : 'Ed25519';
+    signature = new Uint8Array(await crypto.subtle.sign(webCryptoAlg, key.privateKey, signingBase));
   } else {
     throw new Error('signing key has neither sign callback nor privateKey');
   }
@@ -150,6 +158,7 @@ export async function verify(
   const nonce = match[2]!;
   const tenant = match[3]!;
   const kid = match[4]!;
+  const alg = match[5]! as FederationAlg;
   const clock = now ?? Date.now() / 1000;
   if (created < clock - MAX_AGE_SECONDS) throw new SignatureError('signature_expired');
   if (created > clock + MAX_SKEW_SECONDS) throw new SignatureError('signature_from_future');
@@ -159,13 +168,17 @@ export async function verify(
   }
   const publicKey = await lookup(tenant, kid);
   if (!publicKey) throw new SignatureError('unknown_key');
+  const webCryptoAlg = alg === ALG_ML_DSA_65 ? 'ML-DSA-65' : 'Ed25519';
+  if (publicKey.algorithm.name !== webCryptoAlg) {
+    throw new SignatureError('signature_invalid');
+  }
   let valid = false;
   try {
     valid = await crypto.subtle.verify(
-      'Ed25519',
+      webCryptoAlg,
       publicKey,
       fromB64(signature[1]!),
-      base(method, targetUri, digest, params(created, nonce, tenant, kid)),
+      base(method, targetUri, digest, params(created, nonce, tenant, kid, alg)),
     );
   } catch {
     valid = false;

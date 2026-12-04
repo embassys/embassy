@@ -1,15 +1,19 @@
 import { describe, expect, test } from 'vite-plus/test';
 import {
+  ALG_ML_DSA_65,
   HandshakeError,
   HandshakeV1,
   SignatureError,
+  directoryEntry,
   generatePrivateText,
   handshakeDocument,
+  keyAlg,
   keyId,
   loadPrivate,
   loadPublic,
   origin,
   parseAddress,
+  parseCentralKeys,
   parseHandshake,
   sign,
   validName,
@@ -248,5 +252,97 @@ describe('handshake', () => {
     expect(own.auth).toEqual({ mobile_start: '/m', web_login: '/w' });
     expect(HandshakeV1.parse(own)).toEqual(own);
     await expect(parseHandshake([good])).rejects.toMatchObject({ reason: 'not_a_tenant' });
+  });
+
+  test('signs, verifies, and publishes ml-dsa-65 federation keys alongside ed25519', async () => {
+    const mlSeedText = await generatePrivateText(ALG_ML_DSA_65);
+    expect(mlSeedText.startsWith('mldsa65:')).toBe(true);
+    const mlKey = await loadPrivate(mlSeedText);
+    expect(mlKey.alg).toBe(ALG_ML_DSA_65);
+    expect(keyAlg(mlKey.publicKey)).toBe(ALG_ML_DSA_65);
+    expect(mlKey.kid).toBe(await keyId(mlKey.publicKey));
+
+    const body = new TextEncoder().encode(JSON.stringify({ name: 'acme' }));
+    const headers = await sign('POST', 'https://central.example/v1/tenants', body, {
+      key: mlKey,
+      tenant: 'acme',
+      now: NOW,
+    });
+    expect(headers['Signature-Input']).toContain(';alg="ml-dsa-65"');
+
+    const verified = await verify(
+      'POST',
+      'https://central.example/v1/tenants',
+      new Headers(headers),
+      body,
+      {
+        lookup: async (tenant, kid) =>
+          tenant === 'acme' && kid === mlKey.kid ? loadPublic(mlKey.publicKey) : null,
+        remember: async () => true,
+        now: NOW,
+      },
+    );
+    expect(verified).toMatchObject({ tenant: 'acme', kid: mlKey.kid });
+
+    // Algorithm mismatch between Signature-Input header and looked-up key is refused.
+    const edKey = await loadPrivate(vectors.private_key);
+    await expect(
+      verify('POST', 'https://central.example/v1/tenants', new Headers(headers), body, {
+        lookup: async () => loadPublic(edKey.publicKey),
+        remember: async () => true,
+        now: NOW,
+      }),
+    ).rejects.toMatchObject({ reason: 'signature_invalid' });
+
+    // Dual-algorithm handshake and directory entry round-trip cleanly.
+    const doc = handshakeDocument({
+      name: 'acme',
+      displayName: 'Acme',
+      publicUrl: 'https://acme.example.com',
+      keys: { [edKey.kid]: edKey.publicKey, [mlKey.kid]: mlKey.publicKey },
+      acceptsExternal: true,
+      features: [],
+      softwareVersion: '0.62.0',
+      mcpUrl: 'https://acme.example.com/mcp',
+    });
+    expect(doc.keys.map((k) => k.alg).sort()).toEqual(['ed25519', 'ml-dsa-65']);
+    const parsed = await parseHandshake(doc);
+    expect(Object.keys(parsed.keys).sort()).toEqual([edKey.kid, mlKey.kid].sort());
+
+    // A key whose stated alg disagrees with its raw byte length is rejected.
+    await expect(
+      parseHandshake({
+        ...doc,
+        keys: [{ kid: mlKey.kid, alg: 'ed25519', public_key: mlKey.publicKey }],
+      }),
+    ).rejects.toMatchObject({ reason: 'key_invalid' });
+
+    const dir = directoryEntry({
+      name: 'acme',
+      display_name: 'Acme',
+      public_url: 'https://acme.example.com',
+      status: 'active',
+      keys: doc.keys,
+    });
+    expect(dir.tenant.keys[mlKey.kid]).toBe(mlKey.publicKey);
+    expect(dir.tenant.keys[edKey.kid]).toBe(edKey.publicKey);
+
+    const centralKeys = await parseCentralKeys(
+      {
+        issuer: 'https://central.example',
+        name: 'embassys-central',
+        keys: [
+          {
+            kid: mlKey.kid,
+            alg: 'ml-dsa-65',
+            public_key: mlKey.publicKey,
+            not_before: '2026-01-01T00:00:00Z',
+            not_after: '2027-01-01T00:00:00Z',
+          },
+        ],
+      },
+      { issuer: 'https://central.example' },
+    );
+    expect(centralKeys.get(mlKey.kid)?.publicKey).toBe(mlKey.publicKey);
   });
 });

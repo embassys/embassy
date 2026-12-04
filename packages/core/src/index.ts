@@ -197,7 +197,17 @@ export {
   WRITE_REVIEW_MINUTES,
   type WriteView,
 } from './permissions.ts';
-export { openPush, SealError, sealPush } from './push-seal.ts';
+export {
+  generatePushKeyV2,
+  openPush,
+  openPushV2,
+  PUSH_V2_MAGIC,
+  PUSH_V2_PUBLIC_KEY_BYTES,
+  SealError,
+  sealPush,
+  validatePushKey,
+  type PushKeyPairV2,
+} from './push-seal.ts';
 export {
   type ActionRef,
   declineClaim,

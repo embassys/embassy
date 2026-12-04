@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vite-plus/test';
-import { openPush, SealError, sealPush } from '../src/push-seal.ts';
+import {
+  generatePushKeyV2,
+  openPush,
+  openPushV2,
+  PUSH_V2_MAGIC,
+  PUSH_V2_PUBLIC_KEY_BYTES,
+  SealError,
+  sealPush,
+  validatePushKey,
+} from '../src/push-seal.ts';
 import { b64url, fromB64url } from '../src/vault.ts';
 
 const ECDH = { name: 'ECDH', namedCurve: 'P-256' } as const;
@@ -68,6 +77,41 @@ describe('sealing a notification to a phone', () => {
     const offCurve = b64url(Uint8Array.of(4, ...new Uint8Array(64).fill(1)));
     await expect(sealPush(hello, offCurve, phone.authSecret)).rejects.toThrow(SealError);
     await expect(sealPush(new Uint8Array(4080), phone.publicKey, phone.authSecret)).rejects.toThrow(
+      'too large',
+    );
+  });
+
+  test('seals and opens v2 hybrid X25519 + ML-KEM-768 notifications with AES-256-GCM', async () => {
+    const phone = await generatePushKeyV2();
+    expect(fromB64url(phone.publicKey).length).toBe(PUSH_V2_PUBLIC_KEY_BYTES);
+    expect(await validatePushKey(phone.publicKey, phone.authSecret)).toBe(true);
+
+    const payload = text.encode(
+      JSON.stringify({ id: 'n-1', kind: 'request', body: 'Approve calendar read' }),
+    );
+    const first = await sealPush(payload, phone.publicKey, phone.authSecret);
+    const second = await sealPush(payload, phone.publicKey, phone.authSecret);
+    expect(first.slice(0, 4)).toEqual(PUSH_V2_MAGIC);
+    expect(b64url(first)).not.toBe(b64url(second));
+    // Total sealed binary stays well below central relay and APNs/FCM limits.
+    expect(first.length).toBe(4 + 16 + 32 + 1088 + payload.length + 16);
+    expect(await openPushV2(first, phone)).toEqual(payload);
+
+    // Tampering with header AAD (salt / ephemeral key / ML-KEM ciphertext) or body fails authentication.
+    const tamperedHeader = new Uint8Array(first);
+    tamperedHeader[6] = tamperedHeader[6]! ^ 0xff;
+    await expect(openPushV2(tamperedHeader, phone)).rejects.toThrow();
+    const tamperedBody = new Uint8Array(first);
+    tamperedBody[tamperedBody.length - 1] = tamperedBody[tamperedBody.length - 1]! ^ 0x01;
+    await expect(openPushV2(tamperedBody, phone)).rejects.toThrow();
+
+    // Wrong recipient key or wrong auth secret cannot decrypt.
+    const other = await generatePushKeyV2();
+    await expect(openPushV2(first, other)).rejects.toThrow();
+    await expect(openPushV2(first, { ...phone, authSecret: other.authSecret })).rejects.toThrow();
+
+    // Plaintext exceeding v2 APNs/FCM budget is rejected.
+    await expect(sealPush(new Uint8Array(1701), phone.publicKey, phone.authSecret)).rejects.toThrow(
       'too large',
     );
   });

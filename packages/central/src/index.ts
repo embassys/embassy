@@ -59,11 +59,16 @@ export {
 } from './handshake.ts';
 export {
   ALG,
+  ALG_ML_DSA_65,
+  ALGS,
   externalSigningKey,
   generatePrivateText,
+  isFederationAlg,
+  keyAlg,
   loadPrivate,
   loadPublic,
   keyId,
+  type FederationAlg,
   type SigningKey,
 } from './keys.ts';
 export { validName, parseAddress, formatAddress, type Address } from './names.ts';

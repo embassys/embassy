@@ -7,7 +7,7 @@
  * registering a name really answers at the address it gave.
  */
 import * as z from 'zod';
-import { ALG, keyId, loadPublic } from './keys.ts';
+import { ALGS, keyAlg, keyId, loadPublic } from './keys.ts';
 import { validName } from './names.ts';
 
 export const HANDSHAKE_PATH = '/.well-known/embassys-tenant';
@@ -100,10 +100,10 @@ export interface Tenant {
   auth?: AuthPaths | null;
 }
 
-/** A key the handshake lists; a parsed handshake keeps only Ed25519's. */
+/** A key the handshake lists; a parsed handshake keeps supported signing algorithms. */
 const HandshakeKey = z.object({
   kid: z.string().catch(''),
-  alg: z.literal(ALG),
+  alg: z.enum(ALGS),
   public_key: z.string().catch(''),
 });
 
@@ -150,7 +150,7 @@ export function handshakeDocument(tenant: Tenant): HandshakeV1 {
     auth: auth && { mobile_start: auth.mobileStart, web_login: auth.webLogin },
     keys: Object.entries(tenant.keys)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-      .map(([kid, public_key]) => ({ kid, alg: ALG, public_key })),
+      .map(([kid, public_key]) => ({ kid, alg: keyAlg(public_key), public_key })),
     accepts_external: tenant.acceptsExternal,
     features: [...tenant.features],
     software_version: tenant.softwareVersion,
@@ -168,7 +168,7 @@ export async function parseHandshake(body: unknown, { allowHttp = false } = {}):
   const keys: Record<string, string> = {};
   for (const entry of handshake.keys) {
     try {
-      await loadPublic(entry.public_key);
+      await loadPublic(entry.public_key, entry.alg);
     } catch {
       throw new HandshakeError('key_invalid');
     }

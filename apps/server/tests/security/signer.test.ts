@@ -119,6 +119,12 @@ async function memorySigner(): Promise<{
   ])) as CryptoKeyPair;
   const fedCurrentPub = await crypto.subtle.exportKey('jwk', fedCurrent.publicKey);
   const fedPreviousPub = await crypto.subtle.exportKey('jwk', fedPrevious.publicKey);
+  const fedMlPair = (await crypto.subtle.generateKey(
+    { name: 'ML-DSA-65' } as unknown as AlgorithmIdentifier,
+    true,
+    ['sign', 'verify'],
+  )) as CryptoKeyPair;
+  const fedMlPub = await crypto.subtle.exportKey('jwk', fedMlPair.publicKey);
 
   const state = { tokenSignCalls: 0, federationSignCalls: 0 };
   const now = new Date();
@@ -158,13 +164,33 @@ async function memorySigner(): Promise<{
     },
   };
 
+  const fedMlKey: ManagedSigningKey = {
+    id: 'kms-mldsa65-current',
+    alg: 'ML-DSA-65',
+    publicKey: fedMlPub,
+    createdAt: now,
+    async sign(message) {
+      state.federationSignCalls += 1;
+      const copy = new Uint8Array(message.length);
+      copy.set(message);
+      return new Uint8Array(
+        await crypto.subtle.sign(
+          'ML-DSA-65' as unknown as AlgorithmIdentifier,
+          fedMlPair.privateKey,
+          copy,
+        ),
+      );
+    },
+  };
+
   const signer: Signer = {
     async keys(purpose: SigningPurpose) {
-      return purpose === 'tokens' ? [tokenKey] : [fedKey, fedOldKey];
+      return purpose === 'tokens' ? [tokenKey] : [fedKey, fedOldKey, fedMlKey];
     },
     async current(purpose: SigningPurpose, alg: SigningAlgorithm) {
       if (purpose === 'tokens' && alg === 'ES512') return tokenKey;
       if (purpose === 'federation' && alg === 'Ed25519') return fedKey;
+      if (purpose === 'federation' && alg === 'ML-DSA-65') return fedMlKey;
       throw new Error(`unexpected ${purpose}/${alg}`);
     },
   };
@@ -332,9 +358,9 @@ describe('security.signer and ES512 token cutover', () => {
       },
     );
     const handshake = (await fed.handshake()) as {
-      keys: { kid: string; public_key: string }[];
+      keys: { kid: string; alg: string; public_key: string }[];
     };
-    expect(handshake.keys).toHaveLength(2);
+    expect(handshake.keys).toHaveLength(3);
     const bodyText = JSON.stringify({ hello: true });
     const signedReq = new Request(`${BASE}/federation/v1/ping`, { method: 'POST' });
     const answerHeaders = await fed.inbound.signAnswer(
@@ -357,5 +383,43 @@ describe('security.signer and ES512 token cutover', () => {
     );
     expect(verified.tenant).toBe('alpha');
     expect(handshake.keys.map((k) => k.kid)).toContain(verified.kid);
+
+    // Switching federationAlg to ML-DSA-65 signs with the ML-DSA-65 key while still publishing Ed25519 keys.
+    const fedPq = await federationFor(
+      {
+        name: 'alpha',
+        signingKey: b64url(crypto.getRandomValues(new Uint8Array(32))),
+        apiKey: null,
+        acceptsExternal: true,
+        signupApproval: 'auto',
+      },
+      {
+        serverName: 'Alpha',
+        publicUrl: BASE,
+        centralUrl: 'https://central.example',
+        links: appLinks(BASE),
+        nonces: harness.storage.system.nonces,
+        fetch: async () => Response.json({ ok: true }),
+        cache: undefined,
+        signer: ext.signer,
+        federationAlg: 'ML-DSA-65',
+      },
+    );
+    const pqHeaders = await fedPq.inbound.signAnswer(signedReq, new TextEncoder().encode(bodyText));
+    expect(pqHeaders['Signature-Input']).toContain(';alg="ml-dsa-65"');
+    const pqVerified = await verify(
+      'POST',
+      `${BASE}/federation/v1/ping`,
+      new Headers(pqHeaders),
+      new TextEncoder().encode(bodyText),
+      {
+        lookup: async (_tenant, kid) => {
+          const entry = handshake.keys.find((k) => k.kid === kid);
+          return entry ? loadPublic(entry.public_key) : null;
+        },
+        remember: async () => true,
+      },
+    );
+    expect(pqVerified.tenant).toBe('alpha');
   });
 });
