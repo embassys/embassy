@@ -2,6 +2,10 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.57.0 (2026-12-04)
+
+- A deployment names the client IDs it registered for agents that ask for one instead of registering themselves (D265): `agentClientIds`, `EMBASSY_AGENT_CLIENT_IDS` on a headless server (comma-separated, at most 10), none by default. `/app/api/setup` lists them as `agent_clients`, each with its client's `name`, and the web app's **Connect an agent** says under the server's address "If <name> asks for a client ID, use this one.", with the ID and **Copy client ID** (#91).
+
 ## 0.56.1 (2026-12-03)
 
 - Client API: a review in `GET /v1/reviews` shows the `purpose` the assistant gave for that held write or read, not the permission's, which is its first request's; a record or attachment held from a read shows the read's. Without one, the tool's default words on the person's own data and the permission's purpose on someone else's. A held write and a kept read keep it in `request_meta.purpose`; no migration (#89).

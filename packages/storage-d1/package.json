@@ -1,6 +1,6 @@
 {
   "name": "@embassys/storage-d1",
-  "version": "0.56.1",
+  "version": "0.57.0",
   "description": "Storage on Cloudflare D1: Drizzle schema and migrations, with the shared SQL implementation.",
   "license": "Apache-2.0",
   "repository": {

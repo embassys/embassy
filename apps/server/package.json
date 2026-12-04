@@ -1,6 +1,6 @@
 {
   "name": "@embassys/server",
-  "version": "0.56.1",
+  "version": "0.57.0",
   "description": "Composes the server into one Hono app: /v1, /mcp, /api/auth, /.well-known.",
   "license": "Apache-2.0",
   "repository": {
