@@ -7,7 +7,8 @@
 import { brandOfClient, brandOfMaker } from "../../ui/agentMark";
 import { capital, day, kindIcon } from "../../format";
 import { askText } from "../../plain";
-import { paths } from "../../router";
+import { Link, paths } from "../../router";
+import { brand } from "../../brand";
 import { type PermissionRequest } from "../../types";
 import { Loading } from "../../ui/bits";
 import { Icon } from "../../ui/icons";
@@ -62,7 +63,22 @@ export function RequestSheet({ request }: { request: PermissionRequest }) {
             </p>
           )}
           {/* Outside the time limit, your own agent waits for you whether or not you asked it to. */}
-          {own && r.outside_search_window?.length ? null : own ? (
+          {own && r.outside_search_window?.length ? null : own && r.each_time ? (
+            // Asked first because of the tool's setting (D267): nothing is read until you allow it.
+            <p className="rq-own-note" data-own-note data-each-time>
+              <Icon name="info" />
+              {r.asked_because?.note ? (
+                <span data-request-auto>
+                  Asked because <b>{r.asked_because.tool}</b> is set to Auto{r.asked_because.account ? ` on ${r.asked_because.account}` : ""} and {brand().name} wasn’t sure: {r.asked_because.note}.{" "}
+                </span>
+              ) : r.asked_because ? (
+                <span>
+                  Asked because <b>{r.asked_because.tool}</b> is set to Ask each time{r.asked_because.account ? ` on ${r.asked_because.account}` : ""}.{" "}
+                </span>
+              ) : null}
+              Nothing is read until you allow it, and allowing covers this read only. <Link to={paths.agents()}>Change</Link>
+            </p>
+          ) : own ? (
             <p className="rq-own-note" data-own-note>
               <Icon name="info" />
               You asked your agents to check with you first. {capital(first)} asks once. After you allow it, {first} uses this like you would.

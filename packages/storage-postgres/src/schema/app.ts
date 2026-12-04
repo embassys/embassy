@@ -18,6 +18,7 @@ import {
 import type {
   AccessAction,
   AuditActorType,
+  AutoScores,
   ExecutionEffect,
   ExecutionStatus,
   McpEventName,
@@ -149,7 +150,7 @@ export const accessLog = pgTable(
       onDelete: 'set null',
     }),
     /** The server approved this use itself, its tool set to Auto (D264): the tool and its note. */
-    auto: jsonb('auto').$type<{ tool: string; note: string }>(),
+    auto: jsonb('auto').$type<{ tool: string; note: string; scores?: AutoScores }>(),
   },
   (t) => [
     index('access_log_owner_at').on(t.ownerId, t.at),

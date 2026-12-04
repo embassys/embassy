@@ -254,8 +254,16 @@ const approvals = async () =>
     (entry) => entry.auto,
   );
 
-/** What a held read waits on: the server's reason for asking. */
+/**
+ * Why a call waits for the person: for a read, asked of them before it runs
+ * (D267), what its request says; for a held write, what Auto decided.
+ */
 const heldNote = async (outcome: unknown) => {
+  const request = (outcome as { request?: { id: Id<'permission'> } }).request;
+  if ((outcome as { status: string }).status === 'waiting' && request) {
+    const why = (await storage.system.permissions.get(request.id))?.terms.asked_because;
+    return why && { tool: why.tool_id, note: why.note, approved: false };
+  }
   const id = (outcome as { execution: { id: Id<'execution'> } }).execution.id;
   return (await storage.system.executions.get(id))?.auto;
 };
@@ -280,7 +288,7 @@ describe('reads', () => {
     const held = await mine('email.search', {
       query_search: 'from:new@example.com AND date:[2026-10-01 TO *]',
     });
-    expect(held).toMatchObject({ status: 'pending_review', checkedBy: 'holder' });
+    expect(held).toMatchObject({ status: 'waiting' });
     expect(await heldNote(held)).toEqual({
       tool: 'email.search',
       note: AUTO_NOTES.unchecked,
@@ -387,7 +395,7 @@ describe('reads', () => {
         at: now,
       });
     const held = await mine('email.search', search);
-    expect(held).toMatchObject({ status: 'pending_review' });
+    expect(held).toMatchObject({ status: 'waiting' });
     expect(await heldNote(held)).toMatchObject({ note: AUTO_NOTES.hourly });
   });
 
@@ -410,6 +418,11 @@ describe('reads', () => {
       note: AUTO_NOTES.fits,
       approved: false,
     });
+    // The request it asks with keeps the judge's scores, for tuning (D268).
+    const request = (held as { request: { id: Id<'permission'> } }).request;
+    expect((await storage.system.permissions.get(request.id))?.terms.asked_because?.scores).toEqual(
+      { ...CLEAR, fits: 0.4 },
+    );
   });
 
   test('Auto off: a tool set to it asks each time', async () => {
@@ -433,7 +446,10 @@ describe('writes', () => {
     const sent = await send('kai@example.com', 'Sounds good.');
     expect(sent).toMatchObject({ status: 'succeeded' });
     expect(outbox).toEqual(['kai@example.com: Sounds good.']);
-    expect(await approvals()).toEqual([{ tool: 'email.send', note: AUTO_NOTES.judged }]);
+    // The judge's scores are kept with its approval (D268).
+    expect(await approvals()).toEqual([
+      { tool: 'email.send', note: AUTO_NOTES.judged, scores: CLEAR },
+    ]);
     // The judge read all of what was sent.
     expect(judged.at(-1)?.inputs).toEqual({
       to: 'kai@example.com',

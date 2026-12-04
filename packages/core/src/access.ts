@@ -640,7 +640,14 @@ export class Access {
         traceId,
         action,
         fields,
-        auto: request.auto?.approved ? { tool: request.auto.tool, note: request.auto.note } : null,
+        // The judge's scores too, where it was asked (D268).
+        auto: request.auto?.approved
+          ? {
+              tool: request.auto.tool,
+              note: request.auto.note,
+              ...(request.auto.scores ? { scores: request.auto.scores } : {}),
+            }
+          : null,
       };
       if (ok && held) {
         held.push(call);

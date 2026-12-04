@@ -94,11 +94,12 @@ async function outbound(input: Request | string | URL, init?: RequestInit): Prom
   return new Response('unexpected', { status: 599 });
 }
 
-/** One JSON-RPC call on `/mcp` as Max's assistant, on `version`. */
+/** One JSON-RPC call on `/mcp` as Max's assistant, on `version`, declaring `capabilities`. */
 async function rpc(
   method: string,
   params: Record<string, unknown>,
   version = '2026-07-28',
+  capabilities: Record<string, unknown> = {},
 ): Promise<{
   result?: Record<string, unknown>;
   error?: { code: number; message: string; data?: unknown };
@@ -124,7 +125,7 @@ async function rpc(
             ...params,
             _meta: {
               'io.modelcontextprotocol/protocolVersion': version,
-              'io.modelcontextprotocol/clientCapabilities': {},
+              'io.modelcontextprotocol/clientCapabilities': capabilities,
               'io.modelcontextprotocol/clientInfo': { name: 'test', version: '1' },
             },
           }
@@ -207,7 +208,7 @@ describe('MCP events', () => {
     const discovered = await rpc('server/discover', {});
     expect(discovered.result?.capabilities).toMatchObject({
       events: {},
-      extensions: { 'ai.embassys/events': {} },
+      extensions: { 'ai.embassys/events': {}, 'io.modelcontextprotocol/events': {} },
     });
     const listed = await rpc('events/list', {});
     expect(
@@ -383,6 +384,87 @@ describe('MCP events', () => {
     expect(
       (await member.request(`${path}/${String(live[0]!.id)}`, { method: 'DELETE' })).status,
     ).toBe(404);
+  });
+});
+
+describe('MCP events for a client that declares the specification’s extension (D266)', () => {
+  const standard = (method: string, params: Record<string, unknown>) =>
+    rpc(method, params, '2026-07-28', { extensions: { 'io.modelcontextprotocol/events': {} } });
+  const url = `${HOOK}/standard`;
+  const subscription = (extra: Record<string, unknown> = {}) => ({
+    name: 'permission.updated',
+    arguments: { request_id: requestId },
+    delivery: { mode: 'webhook', url, secret: WHSEC },
+    cursor: null,
+    ...extra,
+  });
+
+  test('refuse with its codes', async () => {
+    expect(
+      (
+        await standard(
+          'events/subscribe',
+          subscription({ arguments: { request_id: crypto.randomUUID() } }),
+        )
+      ).error,
+    ).toMatchObject({ code: -32024, message: 'Event access unavailable' });
+    expect(
+      (await standard('events/subscribe', subscription({ name: 'grant.updated' }))).error,
+    ).toMatchObject({ code: -32023, data: { kind: 'event' } });
+    expect(
+      (
+        await standard(
+          'events/subscribe',
+          subscription({ delivery: { mode: 'push', url, secret: WHSEC } }),
+        )
+      ).error,
+    ).toMatchObject({ code: -32026, data: { feature: 'deliveryMode', value: 'push' } });
+    expect(
+      (
+        await standard(
+          'events/subscribe',
+          subscription({
+            delivery: { mode: 'webhook', url: 'http://hooks.example', secret: WHSEC },
+          }),
+        )
+      ).error,
+    ).toMatchObject({ code: -32602, data: { reason: 'invalid_url' } });
+    echo = false;
+    expect((await standard('events/subscribe', subscription())).error).toMatchObject({
+      code: -32027,
+      message: 'CallbackEndpointError',
+      data: { reason: 'challenge_failed' },
+    });
+    echo = true;
+    // A client that does not declare it keeps the draft's codes.
+    expect(
+      (await rpc('events/subscribe', subscription({ name: 'grant.updated' }))).error,
+    ).toMatchObject({ code: -32014 });
+  });
+
+  test('subscribe as the draft does, and unsubscribe by the URL alone', async () => {
+    const subscribed = await standard('events/subscribe', subscription({ ttlMs: null }));
+    expect(subscribed.result).toMatchObject({
+      resultType: 'complete',
+      id: expect.any(String),
+      refreshBefore: expect.any(String),
+      cursor: null,
+      truncated: false,
+    });
+    const unsubscribe = (delivery: Record<string, unknown>) =>
+      standard('events/unsubscribe', {
+        name: 'permission.updated',
+        arguments: { request_id: requestId },
+        delivery,
+      });
+    expect((await unsubscribe({ mode: 'push', url })).error).toMatchObject({ code: -32026 });
+    expect((await unsubscribe({ url })).result).toMatchObject({ resultType: 'complete' });
+    const stopped = await harness.storage.system.mcpSubscriptions.get(
+      idOf('mcpSubscription', subscribed.result!.id as string),
+    );
+    expect(stopped?.stoppedAt).toBeInstanceOf(Date);
+    await embassy.idle();
+    posted.length = 0;
   });
 });
 

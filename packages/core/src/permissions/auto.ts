@@ -19,7 +19,13 @@ import {
   type Capability,
   type SearchNode,
 } from '@embassys/connector-sdk';
-import type { AccessLogStore, AutoDecision, ConnectionStore, Id } from '@embassys/storage';
+import type {
+  AccessLogStore,
+  AutoDecision,
+  AutoScores,
+  ConnectionStore,
+  Id,
+} from '@embassys/storage';
 import type { Access } from '../access.ts';
 import { canonical } from '../canonical.ts';
 import type { AutoSource } from './gate.ts';
@@ -110,6 +116,24 @@ export interface Judgement {
   injected: number;
   /** How risky it is, and how sure the judge is of that. */
   risk: { level: 'low' | 'medium' | 'high'; confidence: number };
+}
+
+/**
+ * The judge's answer as numbers alone, to keep with a decision (D268): a value
+ * that is not a number is kept as null, so nothing but numbers and the risk's
+ * level is ever stored.
+ */
+export function scoresOf(answer: Judgement): AutoScores {
+  const num = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? n : null);
+  return {
+    fits: num(answer.fits),
+    sensitive: num(answer.sensitive),
+    injected: num(answer.injected),
+    risk: {
+      level: ['low', 'medium', 'high'].includes(answer.risk?.level) ? answer.risk.level : 'unknown',
+      confidence: num(answer.risk?.confidence),
+    },
+  };
 }
 
 /**
@@ -596,18 +620,22 @@ export class Auto {
       return ask(AUTO_NOTES.unchecked);
     }
     const t = AUTO_THRESHOLDS;
+    // Kept with the decision, approved or not, so the thresholds can be tuned (D268).
+    const scores = scoresOf(answer);
+    const asks = (note: string): AutoDecision => ({ ...ask(note), scores });
     // A probability, or the call asks: nothing outside 0 to 1 passes.
     const sure = (n: number) => typeof n === 'number' && n >= 0 && n <= 1;
-    if (!sure(answer.fits) || answer.fits < t.fits) return ask(AUTO_NOTES.fits);
-    if (!sure(answer.sensitive) || answer.sensitive > t.sensitive) return ask(AUTO_NOTES.sensitive);
-    if (!sure(answer.injected) || answer.injected > t.injected) return ask(AUTO_NOTES.injected);
+    if (!sure(answer.fits) || answer.fits < t.fits) return asks(AUTO_NOTES.fits);
+    if (!sure(answer.sensitive) || answer.sensitive > t.sensitive)
+      return asks(AUTO_NOTES.sensitive);
+    if (!sure(answer.injected) || answer.injected > t.injected) return asks(AUTO_NOTES.injected);
     if (
       answer.risk.level !== 'low' ||
       !sure(answer.risk.confidence) ||
       answer.risk.confidence < t.low
     )
-      return ask(AUTO_NOTES.risk);
-    return { tool: request.tool.id, note: AUTO_NOTES.judged, approved: true };
+      return asks(AUTO_NOTES.risk);
+    return { tool: request.tool.id, note: AUTO_NOTES.judged, approved: true, scores };
   }
 }
 

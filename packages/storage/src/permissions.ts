@@ -108,6 +108,23 @@ export interface AutoDecision {
   /** Why, in the server's words: "Busy times only", "The recipient is new". */
   note: string;
   approved: boolean;
+  /**
+   * The judge's answer, as it gave it, where the judge was asked (D268):
+   * kept with the decision so the thresholds can be tuned. Numbers only.
+   */
+  scores?: AutoScores;
+}
+
+/** The judge's four answers for one call (D264, D268); null where it gave no number. */
+export interface AutoScores {
+  /** That the call fits the reason. */
+  fits: number | null;
+  /** That its content holds sensitive data. */
+  sensitive: number | null;
+  /** That its text carries instructions aimed at an AI. */
+  injected: number | null;
+  /** How risky it is (`low`, `medium`, `high`, or `unknown`), and how sure the judge is. */
+  risk: { level: string; confidence: number | null };
 }
 
 /** The holder's exception for one assistant on one permission. */

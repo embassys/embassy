@@ -1,14 +1,14 @@
 # MCP events
 
-Status: current. Last reviewed: 2026-11-30.
+Status: current. Last reviewed: 2026-12-04.
 
-An assistant can ask to be told when a request it made, a read or write it started, or a question it asked another agent changes status, instead of calling again to find out. This is Envoy's `ai.embassys/events` extension, the webhook subset of the MCP Events draft that ChatGPT and OpenClaw support. It adds no tool and gives no access: a status event carries only an ID and a status, and the assistant checks the status itself before going on. An agent that takes questions from other agents subscribes to `question.asked`, and is sent each question its person approved for it ([Questions between agents](agent-questions.md), D259). Push to the phone apps is [Push notifications](push-notifications.md).
+An assistant can ask to be told when a request it made, a read or write it started, or a question it asked another agent changes status, instead of calling again to find out. This is Envoy's `ai.embassys/events` extension, the webhook subset of the MCP Events design sketch that ChatGPT and OpenClaw support, advertised also under the final extension's key, `io.modelcontextprotocol/events` (SEP-3415, D266). It adds no tool and gives no access: a status event carries only an ID and a status, and the assistant checks the status itself before going on. An agent that takes questions from other agents subscribes to `question.asked`, and is sent each question its person approved for it ([Questions between agents](agent-questions.md), D259). Push to the phone apps is [Push notifications](push-notifications.md).
 
 ## Behavior
 
 ### The methods
 
-On protocol 2026-07-28 only, `server/discover` advertises `capabilities.events: {}` (and `capabilities.extensions["ai.embassys/events"]`), and `/mcp` serves `events/list`, `events/subscribe` and `events/unsubscribe` (`packages/mcp/src/events.ts`). A 2025-era client gets method-not-found, as in Envoy.
+On protocol 2026-07-28 only, `server/discover` advertises `capabilities.events: {}`, which clients built on the design sketch read (ChatGPT among them), and `capabilities.extensions` with `ai.embassys/events` and the final extension's `io.modelcontextprotocol/events` (with no list-change notifications, D266), and `/mcp` serves `events/list`, `events/subscribe` and `events/unsubscribe` (`packages/mcp/src/events.ts`). A 2025-era client gets method-not-found, as in Envoy. Results carry `resultType: "complete"`. Only webhook delivery is offered: `events/poll` and `events/stream` are not served.
 
 | Event                | Filter (a UUID) | Payload `data`                                                               |
 | -------------------- | --------------- | ---------------------------------------------------------------------------- |
@@ -19,11 +19,13 @@ On protocol 2026-07-28 only, `server/discover` advertises `capabilities.events: 
 
 A request's status is Envoy's `pending`, `denied`, `withdrawn` or `expired`, then `active`, `expired` or `revoked` once approved. A question's is `pending`, `denied`, `sent`, `answered`, `undeliverable` or `expired`. An execution's is Envoy's `pending_review`, `running`, `succeeded`, `failed`, `rejected`, `expired` or, for a write whose outcome at its provider is not known, `unknown` (D244).
 
-`events/subscribe` takes `name`, `arguments` (the one filter), `delivery` (`mode: "webhook"`, `url`, `secret` as `whsec_` and 24 to 64 bytes of base64), `cursor` (must be null: there is no replay) and `ttlMs` (at most and by default 24 hours). It answers `{id, refreshBefore, cursor: null, truncated: false}`. Its ID is Envoy's: a UUID version 5 of the person, the assistant (its OAuth client ID), the event, the resource and the callback URL, so subscribing again renews it and can replace its secret without a second first event. An assistant may have 100 live subscriptions. `events/unsubscribe` takes the same name, arguments and webhook URL, stops only the caller's own subscription, and is idempotent.
+`events/subscribe` takes `name`, `arguments` (the one filter), `delivery` (`mode: "webhook"`, `url`, `secret` as `whsec_` and 24 to 64 bytes of base64), `cursor` (must be null: there is no replay) and `ttlMs` (at most and by default 24 hours). It answers `{id, refreshBefore, cursor: null, truncated: false}`. Its ID is Envoy's: a UUID version 5 of the person, the assistant (its OAuth client ID), the event, the resource and the callback URL, so subscribing again renews it and can replace its secret without a second first event. An assistant may have 100 live subscriptions. `events/unsubscribe` takes the same name, arguments and webhook URL (`delivery.url`; a `mode` given must be `webhook`, and the final extension's leaves it out), stops only the caller's own subscription, and is idempotent.
 
 The two question events are listed and can be subscribed to only while questions between agents are on (D260); off, `events/list` leaves them out and subscribing to either is `-32014`. `question.asked` takes no arguments (`{}`, or `arguments` left out or null, as an event without a filter may be subscribed to); any other is `-32602`. Its subscription watches the subscriber's own person, sends nothing when it starts and nothing as a status: each question the person approves for this agent is one event, sent once ([Questions between agents](agent-questions.md)).
 
 Before a subscription starts, the request must be one the person asked, the question one the person's agent asked, or the execution one this assistant started, and the callback must echo a signed, random, single-use challenge with a 2xx; a callback verified in the last five minutes with the same secret is not challenged again. Each challenge asks the limiter first (`webhook`, D136; the default limiter allows 60 an hour per account), counting whether it succeeds or not, and a refusal answers `-32029` `rate_limited` with `retry_after` and sends nothing. Refusals carry Envoy's codes: `-32012` for anything not the caller's (always the same message), `-32013` past 100, `-32014` for another event or delivery mode, `-32602` for a bad filter, URL (`invalid_url`) or secret (`invalid_secret`), `-32015` `CallbackEndpointError` with the reason when the callback fails, and `-32603` `storage_unavailable` when the secret cannot be sealed.
+
+A client that declares the final extension in a request's `_meta["io.modelcontextprotocol/clientCapabilities"].extensions` gets its error codes instead (D266): Forbidden `-32024` for `-32012`, ResourceExhausted `-32025` (`data.limit` `subscriptions`, `data.max` 100) for `-32013`, NotFound `-32023` (`data.kind` `event`) for an event not offered and Unsupported `-32026` (`data.feature` `deliveryMode`, `data.value`) for a delivery mode not offered, both `-32014` otherwise, and CallbackEndpointError `-32027` for `-32015`, whose `data.reason` is then one of the extension's categories: `challenge_failed` for a callback that answered without echoing the challenge, `timeout`, or `connection_refused` for one that could not be reached. `-32602`, `-32603` and `-32029` are the same for both.
 
 ### What is sent
 
@@ -47,7 +49,7 @@ The secret is sealed by the server's vault, bound to the subscription ([Setup an
 
 ## Sources
 
-- `packages/mcp/src/events.ts`, `packages/mcp/src/protocol-ids.ts` (`EVENTS_EXTENSION`), `apps/server/src/mcp-events.ts`, `apps/server/src/webhooks.ts`, `packages/runtime-node/src/webhook.ts`, migration `0021_mcp_events` on both backends; questions in `apps/server/src/questions.ts` and `apps/server/tests/questions.test.ts`.
+- `packages/mcp/src/events.ts` (`standardError`), `packages/mcp/src/protocol-ids.ts` (`EVENTS_EXTENSION`, `STANDARD_EVENTS_EXTENSION`), `apps/server/src/mcp-events.ts`, `apps/server/src/webhooks.ts`, `packages/runtime-node/src/webhook.ts`, migration `0021_mcp_events` on both backends; questions in `apps/server/src/questions.ts` and `apps/server/tests/questions.test.ts`.
 
 ## Related pages
 
@@ -55,4 +57,4 @@ The secret is sealed by the server's vault, bound to the subscription ([Setup an
 - [Push notifications](push-notifications.md)
 - [Permissions](permissions.md)
 - [Questions between agents](agent-questions.md)
-- [Decisions](decisions.md) (D30, D60, D259)
+- [Decisions](decisions.md) (D30, D60, D259, D266)

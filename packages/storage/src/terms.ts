@@ -50,6 +50,33 @@ const fields = {
   reviewed_digest: z.string().optional(),
   /** The permission a request for longer extends. */
   extends: z.string().optional(),
+  /**
+   * One own agent's read its person asked to approve first (Ask each time, or
+   * Auto that asked): approved for that call alone, for a short while (D267).
+   */
+  each_time: z.boolean().optional(),
+  /**
+   * Why such a request asks (D267): the tool set to Ask each time or Auto, its
+   * label, the account's label where the read touched one, and where Auto
+   * asked, the server's reason (D264), as a held review says it.
+   */
+  asked_because: z
+    .object({
+      tool_id: z.string(),
+      tool: z.string(),
+      account: z.string().nullable(),
+      note: z.string().optional(),
+      /** The judge's scores where Auto asked it (D268). */
+      scores: z
+        .object({
+          fits: z.number().nullable(),
+          sensitive: z.number().nullable(),
+          injected: z.number().nullable(),
+          risk: z.object({ level: z.string(), confidence: z.number().nullable() }),
+        })
+        .optional(),
+    })
+    .optional(),
 } as const;
 
 export const permissionTermsV1 = z.looseObject(fields);

@@ -1,6 +1,6 @@
 # Compatibility with Envoy's apps and Embassys central
 
-Status: current. Last reviewed: 2026-11-30.
+Status: current. Last reviewed: 2026-12-04.
 
 Embassy is a self-hosted server, but it is not alone: Envoy's phone and web apps can sign in to it, and Embassys central gives it a directory entry, a push relay and email. Both were built for Envoy, Embassys' hosted service, before Embassy existed, so Embassy speaks their protocols as they are, and some names in its code and on the wire say "envoy" or "embassys". This page lists every such identifier, why it stays and how a deployment names its own where it can (`createEmbassy`'s `clients` option, D112). A server that names nothing uses today's values, so Embassys' apps and central keep working with it; what Envoy's apps already send is accepted whatever a deployment names. The brand people see is not one of these: it is the deployment's, else the server's name ([Web app and design](web-app.md#the-brand), D113).
 
@@ -23,7 +23,7 @@ Embassy is a self-hosted server, but it is not alone: Envoy's phone and web apps
 
 Envoy's card, hosts that keep results and assistants read these exact strings, so `packages/mcp/src/protocol-ids.ts` keeps them in one place, with a note that they change only together with them:
 
-- `ai.embassys/records`, the `_meta` key a write's records reach the card under, and `ai.embassys/events`, the MCP events extension ([MCP events](mcp-events.md)).
+- `ai.embassys/records`, the `_meta` key a write's records reach the card under, and `ai.embassys/events`, the MCP events extension, advertised beside the final extension's `io.modelcontextprotocol/events` (D266, [MCP events](mcp-events.md)).
 - `embassys.account` and `embassys.open`, the keys of the two questions a call asks in the client.
 - `skill://embassys/embassys-access/SKILL.md`, the skill's URI, and the card's `ui://embassys/request-<hash>.html` and `embassys://app/version`, which `@embassys/card` defines. Every earlier card address keeps answering (with the current card, D140), because hosts keep the address from the tool list they cached.
 - `embassy`, the server's name in `initialize`.

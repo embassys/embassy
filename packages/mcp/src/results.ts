@@ -283,6 +283,17 @@ const OUTSIDE =
 
 /** Your own data, waiting on you: where you approve it (`approve_url`). */
 function waitingOnYou(tool: string, outcome: Outcome<'waiting'>, links: AppLinks): Fields {
+  // Your setting for the tool asks you before anything is read (D267).
+  if (outcome.request.terms?.each_time === true)
+    return {
+      approve_url: links.request(outcome.request.id),
+      request_expires_at: outcome.request.requestExpiresAt.toISOString(),
+      terminal: false,
+      message: 'Waiting for you to approve: your settings ask you before this agent reads it.',
+      next_step:
+        'This waits for the user: give them approve_url to approve it in Embassy and end this turn. ' +
+        `Call ${tool} again with the same inputs to check: it runs as soon as it is approved.`,
+    };
   return {
     approve_url: links.request(outcome.request.id),
     request_expires_at: outcome.request.requestExpiresAt.toISOString(),

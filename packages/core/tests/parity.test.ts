@@ -141,13 +141,16 @@ type Path =
   | 'attachment confirmed'
   | 'attachment refused'
   | 'download'
-  | 'holder confirms'
+  | 'holder approves'
   | 'account removed';
 
 interface Row {
   setting: Setting;
   path: Path;
-  /** The expected answer: a status, a refusal reason, `pending_review:<who checks>`, or `file`. */
+  /**
+   * The expected answer: a status, a refusal reason, `pending_review:<who
+   * checks>`, `waiting` (asked of the holder before anything is read, D267), or `file`.
+   */
   expected: string;
   /** Where Embassy differs still: the gap and what Embassy answers now. */
   gap?: { id: string; embassy: string };
@@ -156,7 +159,8 @@ interface Row {
 const ROWS: Row[] = [
   // A new call: it picks the permission, then the holder's or owner's check.
   { setting: 'allowed', path: 'call', expected: 'succeeded' },
-  { setting: 'ask', path: 'call', expected: 'pending_review:holder' },
+  // Ask each time asks the holder before anything is read (D267).
+  { setting: 'ask', path: 'call', expected: 'waiting' },
   { setting: 'blocked', path: 'call', expected: 'assistant_blocked' },
   { setting: 'disconnected', path: 'call', expected: 'credential_inactive' },
   { setting: 'owner checks', path: 'call', expected: 'pending_review:owner' },
@@ -189,13 +193,13 @@ const ROWS: Row[] = [
   { setting: 'blocked', path: 'download', expected: 'own_agent_blocked' },
   { setting: 'disconnected', path: 'download', expected: 'credential_inactive' },
   { setting: 'owner checks', path: 'download', expected: 'file' },
-  // The holder confirms a read held for them (Ask me), after the change: `review` authorizes again.
-  { setting: 'ask', path: 'holder confirms', expected: 'succeeded' },
-  { setting: 'blocked', path: 'holder confirms', expected: 'own_agent_blocked' },
-  { setting: 'disconnected', path: 'holder confirms', expected: 'credential_inactive' },
+  // The holder approves a read asked of them first (D267), after the change: the call it
+  // lets run is authorized again.
+  { setting: 'ask', path: 'holder approves', expected: 'succeeded' },
+  { setting: 'blocked', path: 'holder approves', expected: 'assistant_blocked' },
+  { setting: 'disconnected', path: 'holder approves', expected: 'credential_inactive' },
   // A held read whose account the owner took off the permission
   // expired, so checking it answers as one already decided (`review`).
-  { setting: 'ask', path: 'account removed', expected: 'review_already_decided' },
   { setting: 'owner checks', path: 'account removed', expected: 'review_already_decided' },
 ];
 
@@ -326,21 +330,20 @@ async function answer(run: () => Promise<string>): Promise<string> {
 
 /** Runs one row from a live permission, and says what came back. */
 async function walk(row: Row): Promise<string> {
-  caller = ownSetting(row.setting) || row.path === 'holder confirms' ? mine : asker;
+  caller = ownSetting(row.setting) || row.path === 'holder approves' ? mine : asker;
   const permissionId = await granted();
   if (row.path === 'call') {
     await apply(row.setting, permissionId);
     return answer(async () => stated(await permissions.call(call())));
   }
-  if (row.path === 'holder confirms') {
+  if (row.path === 'holder approves') {
     await apply('ask', permissionId);
-    const held = await permissions.call(call());
-    const id = (held as { execution: { id: string } }).execution.id;
+    const asked = await permissions.call(call());
+    expect(asked.status).toBe('waiting');
+    const id = (asked as { request: { id: string } }).request.id;
+    await permissions.approve(caller.userId, idOf('permission', id), {});
     if (row.setting !== 'ask') await apply(row.setting, permissionId);
-    return answer(async () => {
-      const decided = await permissions.decideRead(caller.userId, idOf('execution', id), true);
-      return decided.review === 'approved' ? 'succeeded' : String(decided.review);
-    });
+    return answer(async () => stated(await permissions.call(call({ requestId: id }))));
   }
   if (row.path === 'account removed') {
     await apply(row.setting, permissionId);

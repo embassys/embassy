@@ -253,7 +253,10 @@ export class McpEvents implements McpEventsPort {
       (await storage.system.mcpSubscriptions.live(caller.userId, caller.clientId, now)) >=
         MAX_SUBSCRIPTIONS
     )
-      throw new McpEventError(-32013, 'Subscription limit reached');
+      throw new McpEventError(-32013, 'Subscription limit reached', {
+        limit: 'subscriptions',
+        max: MAX_SUBSCRIPTIONS,
+      });
     const credential = await storage.system.assistantCredentials.get(
       caller.userId,
       caller.clientId,
@@ -342,7 +345,11 @@ export class McpEvents implements McpEventsPort {
   ): Promise<Record<string, unknown>> {
     let identity: Identity;
     try {
-      identity = await this.identity(caller, params);
+      // The specification's unsubscribe names only the URL; a mode given must still be webhook.
+      identity = await this.identity(caller, {
+        ...params,
+        delivery: { mode: 'webhook', ...params.delivery },
+      });
     } catch (error) {
       if (error instanceof CallbackError)
         throw new McpEventError(-32602, 'Invalid callback', { reason: error.reason });
@@ -579,7 +586,7 @@ export class McpEvents implements McpEventsPort {
   ): Promise<Identity> {
     const name = params.name as McpEventName;
     if (!Object.hasOwn(EVENTS, name) || !this.offers(name))
-      throw new McpEventError(-32014, 'Unsupported event');
+      throw new McpEventError(-32014, 'Unsupported event', { kind: 'event' });
     const field = EVENTS[name];
     const args = params.arguments ?? {};
     const keys = Object.keys(args);
@@ -594,8 +601,12 @@ export class McpEvents implements McpEventsPort {
             args[field],
           );
     if (!resourceId) throw new McpEventError(-32602, 'Invalid resource ID');
-    if (params.delivery.mode !== 'webhook')
-      throw new McpEventError(-32014, 'Only webhook delivery is supported');
+    const mode = params.delivery.mode;
+    if (mode !== 'webhook')
+      throw new McpEventError(-32014, 'Only webhook delivery is supported', {
+        feature: 'deliveryMode',
+        value: typeof mode === 'string' ? mode.slice(0, 32) : null,
+      });
     const url = callbackUrl(params.delivery.url);
     const resource = (field === null ? resourceId : resourceId.toLowerCase()) as McpResourceId;
     const id = await uuid5(

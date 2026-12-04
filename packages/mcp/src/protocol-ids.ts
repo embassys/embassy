@@ -21,6 +21,12 @@ export const PRESENTATION_META = 'ai.embassys/presentation';
 /** The MCP events extension (`events/subscribe`), as `capabilities.extensions` names it. */
 export const EVENTS_EXTENSION = 'ai.embassys/events';
 
+/**
+ * The MCP Events extension as the specification names it (SEP-3415), advertised
+ * beside `EVENTS_EXTENSION`; a client that declares it gets its error codes (D266).
+ */
+export const STANDARD_EVENTS_EXTENSION = 'io.modelcontextprotocol/events';
+
 /** The MCP skills extension, as `capabilities.extensions` names it. */
 export const SKILLS_EXTENSION = 'io.modelcontextprotocol/skills';
 

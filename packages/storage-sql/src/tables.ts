@@ -18,6 +18,7 @@ import {
   type Approval,
   type AssistantState,
   type AuditActorType,
+  type AutoScores,
   type ConnectionStatus,
   type ExecutionEffect,
   type ExecutionStatus,
@@ -115,7 +116,7 @@ export const accessLog = pgTable('access_log', {
   action: text('action').$type<AccessAction>(),
   fields: list('fields'),
   shareLinkId: ref('shareLink', 'share_link_id'),
-  auto: jsonb('auto').$type<{ tool: string; note: string }>(),
+  auto: jsonb('auto').$type<{ tool: string; note: string; scores?: AutoScores }>(),
 });
 
 export const permissions = pgTable('permissions', {

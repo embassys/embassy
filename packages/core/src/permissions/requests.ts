@@ -7,6 +7,7 @@ import type { Capability } from '@embassys/connector-sdk';
 import {
   parseId,
   type Atomic,
+  type AutoDecision,
   type Id,
   type Permission,
   type PermissionTerms,
@@ -32,6 +33,8 @@ import {
   type ApprovalChoice,
   type CheckedApproval,
   DEFAULT_DAYS,
+  EACH_TIME_ASK_MS,
+  EACH_TIME_MS,
   MAX_PENDING,
   ONCE_DAYS,
   OWN_APPROVAL_NOTE,
@@ -113,6 +116,78 @@ export class Requests {
       },
       now,
     );
+  }
+
+  /**
+   * Asks the person first about one of their own agent's reads that their
+   * setting for the tool holds for them (Ask each time, or Auto that asked):
+   * nothing is read until they approve it (D267). Joins their waiting
+   * request for the same call, or makes one, kept apart from any other
+   * request by its key. It says why, as a held review does: the tool, the
+   * account where the read touched one, and where Auto asked, its decision:
+   * why, and the judge's scores where it was asked (D268).
+   */
+  async askEachTime(
+    request: CallRequest,
+    capability: Capability<unknown>,
+    owner: Person,
+    call: CallTerms,
+    accounts: Id<'connection'>[],
+    auto?: AutoDecision,
+  ): Promise<{ permission: Permission; created: boolean }> {
+    const { store, connections } = this.options;
+    const now = this.now();
+    const tool = toolFor(capability, call.input);
+    const label =
+      accounts.length === 1
+        ? ((await connections.serving(owner.id, capability.id, { includeInactive: true })).find(
+            (c) => c.id === accounts[0],
+          )?.label ?? null)
+        : null;
+    if ((await store.pendingCount(request.caller.userId, now)) >= MAX_PENDING)
+      throw new AccessError(
+        'too_many_pending_requests',
+        `at most ${MAX_PENDING} requests can wait for an answer at once`,
+      );
+    return store.request(
+      {
+        ownerId: owner.id,
+        holderId: request.caller.userId,
+        capability: capability.id,
+        terms: {
+          ...call.terms,
+          each_time: true,
+          asked_because: {
+            tool_id: tool.id,
+            tool: tool.label,
+            account: label,
+            ...(auto ? { note: auto.note } : {}),
+            ...(auto?.scores ? { scores: auto.scores } : {}),
+          },
+        },
+        termsKey: `${call.key}#each_time`,
+        purpose: purposeOf(request) ?? capability.approval.purpose.slice(0, 300),
+        requestedBy: request.caller.clientId,
+        requestExpiresAt: new Date(now.getTime() + EACH_TIME_ASK_MS),
+        askedUntil: null,
+      },
+      now,
+    );
+  }
+
+  /**
+   * Whether a read on these accounts of the owner's is asked of them first
+   * (D267): every one answers at once. A phone shows its owner what it would
+   * answer before it does, so a read on one is held for it as before (D54).
+   */
+  async asksFirst(ownerId: Id<'user'>, capabilityId: string, accounts: Id<'connection'>[]) {
+    const serving = await this.options.connections.serving(ownerId, capabilityId, {
+      includeInactive: true,
+    });
+    return accounts.every((id) => {
+      const connector = serving.find((c) => c.id === id)?.connector;
+      return connector !== undefined && this.options.access.answersAtOnce(connector);
+    });
   }
 
   /** Tells the owner a new request waits for them; a failure is logged, never thrown. */
@@ -340,7 +415,12 @@ export class Requests {
     let once = false;
     let validUntil: Date | null;
     const expiry = decision.expiry;
-    if (expiry?.mode === 'once') {
+    // An own agent's read asked first covers that call alone, for a short while,
+    // whatever end is chosen: the person's setting asks again next time (D267).
+    const eachTime = request.terms.each_time === true && request.holderId === request.ownerId;
+    if (eachTime) {
+      validUntil = new Date(now.getTime() + EACH_TIME_MS);
+    } else if (expiry?.mode === 'once') {
       once = true;
       validUntil = new Date(now.getTime() + ONCE_DAYS * DAY_MS);
     } else if (expiry?.mode === 'forever') {
@@ -374,7 +454,10 @@ export class Requests {
       ...(capability.effect === 'read' && decision.returnedFields
         ? { returned_fields: [...decision.returnedFields] }
         : {}),
-      ...(capability.effect === 'read' && decision.checkEach ? { before_release: true } : {}),
+      // Nothing to check on a read the person approved before it runs (D267).
+      ...(capability.effect === 'read' && decision.checkEach && !eachTime
+        ? { before_release: true }
+        : {}),
     };
     // The first write of a scoped permission runs on approval when one
     // account runs it; an exact one (or `executeNow` there) waits for the assistant's

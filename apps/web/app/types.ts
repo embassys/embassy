@@ -325,6 +325,14 @@ export interface PermissionRequest {
   outside_search_window?: (SearchWindow & { connection_id: string; label: string })[];
   /** Embassy's own (D249): the days a read names itself, each end included. Missing when it names none. */
   asked_dates?: { from: string | null; to: string | null; field: SearchWindowField };
+  /**
+   * Embassy's own (D267): your own agent's read, asked of you before anything
+   * is read because its tool is set to Ask each time or Auto; approving covers
+   * that read alone. Missing otherwise.
+   */
+  each_time?: boolean;
+  /** Embassy's own (D267): why it asks, as a held review's `asked_because`. */
+  asked_because?: { tool_id: string; tool: string; account: string | null; note?: string | null } | null;
 }
 
 /**

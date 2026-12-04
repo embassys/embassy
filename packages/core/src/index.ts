@@ -162,6 +162,8 @@ export {
   extendable,
   extendsOf,
   MAX_PENDING,
+  EACH_TIME_ASK_MS,
+  EACH_TIME_MS,
   ONCE_DAYS,
   OWN_APPROVAL_NOTE,
   type People,

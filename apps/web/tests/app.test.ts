@@ -3328,4 +3328,47 @@ describe('approving an email request (D237)', () => {
       await app.close();
     }
   });
+
+  test('your own agent’s read asked first says why, that nothing is read yet, and covers this read only (D267)', async () => {
+    stub();
+    API['/v1/requests'] = [
+      {
+        ...request,
+        requester: {
+          id: ME.id,
+          handle: ME.handle,
+          display_name: ME.display_name,
+          avatar_url: null,
+        },
+        agent_name: 'Claude',
+        owner_chooses_expiry: false,
+        each_time: true,
+        asked_because: {
+          tool_id: 'email.search',
+          tool: 'Read emails',
+          account: 'kai@example.com',
+          note: 'The search reaches too much of your mail',
+        },
+      },
+    ];
+    const app = await open(`/app/requests/${request.id}`, 'light');
+    try {
+      const note = app.page.locator('[data-each-time]');
+      await note.waitFor({ timeout: 10_000 });
+      expect((await note.innerText()).replace(/\s+/g, ' ')).toContain(
+        'Asked because Read emails is set to Auto on kai@example.com and',
+      );
+      expect(await note.innerText()).toContain('The search reaches too much of your mail.');
+      expect(await note.innerText()).toContain(
+        'Nothing is read until you allow it, and allowing covers this read only.',
+      );
+      // No end to choose, and nothing to check after it runs.
+      expect(await app.page.locator('[data-how-long]').innerText()).toContain('This read only');
+      expect(await app.page.locator('[data-results]').count()).toBe(0);
+      expect(app.errors).toEqual([]);
+    } finally {
+      unstub();
+      await app.close();
+    }
+  });
 });

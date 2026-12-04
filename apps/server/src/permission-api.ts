@@ -97,6 +97,13 @@ export interface RequestExtends {
   review: boolean | null;
 }
 
+/** Why an own agent's read asks first (D267), as the apps show it: the judge's scores stay on the server (D268). */
+function askedBecause(why: PermissionTerms['asked_because']) {
+  if (!why) return null;
+  const { scores: _scores, ...shown } = why;
+  return shown;
+}
+
 /** The client API's `RequestOut`. */
 export function requestOut(permission: Permission, context: RequestContext) {
   const { names, now } = context;
@@ -137,7 +144,8 @@ export function requestOut(permission: Permission, context: RequestContext) {
     agent_maker: permission.requestedBy ? context.agentMaker : null,
     scope,
     requested_expires_at: iso(asked),
-    owner_chooses_expiry: true,
+    // An own agent's read asked first covers that call alone (D267): no end to choose.
+    owner_chooses_expiry: permission.terms.each_time !== true,
     search: emailSearchWords(names, params),
     extends: context.extends ?? null,
     // Embassy's own, beside Envoy's fields (D129): a waiting request's owner
@@ -153,6 +161,12 @@ export function requestOut(permission: Permission, context: RequestContext) {
     ...(context.outsideWindow ? { outside_search_window: context.outsideWindow } : {}),
     // Embassy's own (D249): the days a read names itself, for both people.
     ...(context.askedDates ? { asked_dates: context.askedDates } : {}),
+    // Embassy's own (D267): one of the person's own agent's reads, asked of them
+    // before anything is read, and why: the tool set to Ask each time or Auto,
+    // the account, and why Auto asked, as a held review's `asked_because`.
+    ...(permission.terms.each_time === true
+      ? { each_time: true, asked_because: askedBecause(permission.terms.asked_because) }
+      : {}),
   };
 }
 

@@ -82,10 +82,13 @@ export function ownLimit(
   clientId: string,
   auto?: AutoDecision,
 ): Limit | undefined {
+  // The person approved this call before it ran (D267): it does not ask again.
+  const approvedFirst = permission.terms.each_time === true;
   // Auto is Allowed for a call it approved, and Ask each time for any other (D264).
   const stateOn = (id: Id<'connection'>) => {
     const state = stateOf(settings, clientId, id, tool);
-    return state === 'auto' ? (auto?.approved ? 'allowed' : 'ask') : state;
+    const decided = state === 'auto' ? (auto?.approved ? 'allowed' : 'ask') : state;
+    return decided === 'ask' && approvedFirst ? 'allowed' : decided;
   };
   const ask = permission.connectionIds.filter((id) => stateOn(id) === 'ask');
   const blocked = permission.connectionIds.filter((id) => stateOn(id) === 'blocked');
@@ -152,8 +155,9 @@ export class Gate {
       if (!settings.has(p.holderId))
         settings.set(p.holderId, store.toolSettings(p.holderId, clientId));
       const theirs = await settings.get(p.holderId)!;
-      // Auto decides only a call that reaches an account set to it, and only where the call is decided.
-      const onAuto = autoAccounts(p, tool, theirs, clientId);
+      // Auto decides only a call that reaches an account set to it, and only where the call is
+      // decided; never one the person approved before it ran (D267).
+      const onAuto = p.terms.each_time === true ? [] : autoAccounts(p, tool, theirs, clientId);
       const decision = onAuto.length && auto ? await auto(p, tool, onAuto) : undefined;
       const limit = ownLimit(p, tool, theirs, clientId, decision);
       if (limit) found.set(p.id, limit);

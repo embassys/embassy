@@ -31,6 +31,10 @@ export const WRITE_REVIEW_MINUTES = { min: 10, max: 7 * 24 * 60, default: 24 * 6
 export const REQUEST_DAYS = 7;
 /** A one-time permission is used within this long. */
 export const ONCE_DAYS = 7;
+/** An own agent's read asked of its person first (D267) waits this long for them. */
+export const EACH_TIME_ASK_MS = 24 * 60 * 60 * 1000;
+/** Approved, it covers that read, its further pages and its records for this long (D267). */
+export const EACH_TIME_MS = 60 * 60 * 1000;
 /** Without a choice by either side, access lasts this long. */
 export const DEFAULT_DAYS = 30;
 /** How many requests one person may have waiting across everyone. */

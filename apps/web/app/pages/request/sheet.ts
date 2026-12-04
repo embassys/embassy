@@ -364,9 +364,11 @@ export function useSheet(r: PermissionRequest) {
   const their = own ? first : `${possessive(first)} agent`;
   // When access ends, as its row says it: the current choice.
   const pickedEnd = endAt();
-  const lastsText = end === "once" ? "Just once" : pickedEnd ? day(pickedEnd) : "Pick a date";
+  // Your own agent's read asked first covers that read alone (D267).
+  const lastsText = r.each_time ? "This read only" : end === "once" ? "Just once" : pickedEnd ? day(pickedEnd) : "Pick a date";
   // Results: the review choice, when there is one to make.
-  const reviewed = guarded && !docWrite && !changes;
+  // Nothing to check after a read you approved before it runs (D267).
+  const reviewed = guarded && !docWrite && !changes && !r.each_time;
   const choosable = reviewed && !(required || scopedAction);
   const hasPreview = !mutation && !located;
   const open = useOpen();

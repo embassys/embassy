@@ -67,6 +67,7 @@ export type {
   PermissionDecision,
   AssistantState,
   AutoDecision,
+  AutoScores,
   AssistantLimit,
   OwnAccess,
   OwnAccessKey,

@@ -187,6 +187,26 @@ export class Broker {
           ? { ...outcome, leftOut: found.leftOut }
           : outcome;
       }
+      // Your own read that your setting for the tool holds for you asks you
+      // before anything is read (D267); a phone, which shows you what it would
+      // answer before it goes, holds it as before (D54).
+      if (
+        found.ask &&
+        owner.id === caller.userId &&
+        permission.terms.before_release !== true &&
+        (await requests.asksFirst(owner.id, capability.id, accounts))
+      ) {
+        const { permission: asked, created } = await requests.askEachTime(
+          request,
+          capability,
+          owner,
+          call,
+          accounts,
+          found.auto && !found.auto.approved ? found.auto : undefined,
+        );
+        if (created) await requests.tell(asked, owner, caller.userId);
+        return { status: 'waiting', owner, request: asked, created };
+      }
       const outcome = ran(
         owner,
         permission,

@@ -311,16 +311,46 @@ describe('your own agent, on Auto', () => {
       default_state: 'auto',
       override: true,
     });
+    const searched = asked.gmail.length;
     const held = await toolCall(() => app, mine, 'read_email', {
       query_search: `from:${people.kai.email} AND subject:report`,
       purpose: "Find Kai's report",
     });
-    expect(held).toMatchObject({ status: 'pending_review' });
-    // The review shows this read's reason, not the first one's under the same access.
-    const reviews = await body<Record<string, unknown>[]>(await owner.request('/v1/reviews'));
-    expect(reviews.find((r) => r.review_id === held.review_id)).toMatchObject({
+    // Asked of the person before anything is read (D267): Gmail is not searched.
+    expect(held).toMatchObject({ status: 'waiting', approve_url: expect.any(String) });
+    expect(asked.gmail).toHaveLength(searched);
+    // The request shows this read's reason, not the first one's under the same access, and why it asks.
+    const requests = await body<Record<string, unknown>[]>(
+      await owner.request('/v1/requests?role=owner&status=pending'),
+    );
+    expect(requests.find((r) => r.id === held.request_id)).toMatchObject({
+      purpose: "Find Kai's report",
+      each_time: true,
+      owner_chooses_expiry: false,
+      asked_because: { tool_id: 'email.search', tool: 'Read emails' },
+    });
+    // Approved, whatever end is chosen, it runs that read: Gmail is searched only now.
+    expect(
+      (
+        await owner.json(`/v1/requests/${String(held.request_id)}/approve`, {
+          connection_ids: [product.google_gmail],
+          guardrails: { before_release: true },
+          expiry: { mode: 'forever' },
+        })
+      ).status,
+    ).toBeLessThan(300);
+    expect(asked.gmail).toHaveLength(searched);
+    const ran = await toolCall(() => app, mine, 'read_email', {
+      query_search: `from:${people.kai.email} AND subject:report`,
       purpose: "Find Kai's report",
     });
+    expect(ran).toMatchObject({ status: 'succeeded' });
+    expect(asked.gmail.length).toBeGreaterThan(searched);
+    // Nothing of it waits for a check after it ran: only the attachment asked for above does.
+    const checks = await body<Record<string, unknown>[]>(await owner.request('/v1/reviews'));
+    expect(checks.filter((r) => r.effect === 'read').map((r) => r.review_id)).toEqual([
+      file.review_id,
+    ]);
   });
 
   test('a send Jev clears runs, and Jev read the call, its reason and the facts', async () => {
@@ -408,7 +438,8 @@ describe('turned off again', () => {
         from: new Date(Date.now() + DAY_MS).toISOString(),
       }),
     ).toMatchObject({
-      status: 'pending_review',
+      // Asked of the person before anything is read (D267).
+      status: 'waiting',
     });
   });
 });

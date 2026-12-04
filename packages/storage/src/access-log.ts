@@ -1,5 +1,6 @@
 /** The access log: every capability run, successful or not. */
 import type { Id } from './ids.ts';
+import type { AutoScores } from './permissions.ts';
 
 /** One capability run, successful or not. Never holds the records returned. */
 export interface AccessLogEntry {
@@ -41,7 +42,7 @@ export interface AccessLogEntry {
    * The server approved this use itself, its tool being set to Auto
    * (D264): the tool and the server's note. Null for any other use.
    */
-  auto?: { tool: string; note: string } | null;
+  auto?: { tool: string; note: string; scores?: AutoScores } | null;
   /** When it happened; now when left out. */
   at?: Date;
 }
@@ -59,7 +60,7 @@ export interface AccessLogRecord extends AccessLogEntry {
   action: AccessAction | null;
   fields: string[] | null;
   shareLinkId: Id<'shareLink'> | null;
-  auto: { tool: string; note: string } | null;
+  auto: { tool: string; note: string; scores?: AutoScores } | null;
 }
 
 /** Which entries `AccessLogStore.page` lists. Every filter given must hold. */

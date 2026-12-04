@@ -1,6 +1,6 @@
 # Auto
 
-Status: current. Last reviewed: 2026-12-03.
+Status: current. Last reviewed: 2026-12-04.
 
 Auto is a fourth setting for a tool on a person's own accounts, beside Allowed, Ask each time and Blocked ([Permissions](permissions.md#tools-on-your-own-accounts-d263), D263). A call by one of the person's own agents of an email or calendar tool set to Auto runs at once when the server judges it low-risk, and otherwise waits for them as Ask each time does (D264). Someone else's data never uses it. It is off until the admin or the deployment turns it on. It is Embassy's own; Envoy has no such setting.
 
@@ -53,7 +53,8 @@ Jev answers with probabilities, so nothing it reads can write the decision or th
 ### What the person sees
 
 - **Approved.** The call runs as Allowed does. Its access log entry keeps the tool and the server's note (`access_log.auto`, migration 0047), and Activity shows it as `auto_approval` (`tool_id`, `tool`, `note`): "Busy times only", "Mail only from people who have emailed you before", "Routine, and fits the reason your agent gave". The web app says **Approved by** the server's name with the note, and **Don't auto-approve this again** sets that tool for that agent on that account to Ask each time (`PUT /v1/credentials/{id}/tools/{connection_id}/{tool}`). A read it approved opens its records without asking again (`get_record_details`); an attachment in it asks (`get_attachment_download` holds it for the person), as Auto never approves a file. A use the person approved, a write held for another account included, is never logged as the server's.
-- **Asked.** The call waits as Ask each time does: a read held for the person to check, a write held to confirm. The held read or write keeps what Auto decided (`template_executions.request_meta.auto`), and its review's `asked_because` carries the server's `note` ("You haven't emailed the recipient before", "The email quotes other mail", "It didn't clearly fit the reason your agent gave"). The web app says "Asked because **Send email** is set to Auto on … and the server wasn't sure: …".
+- **Asked.** The call waits as Ask each time does. A read asks the person before anything is read (D267): a request of their own, approved for that read alone, whose `asked_because` carries the tool, the account and the server's `note` ("The search reaches too much of your mail", "It didn't clearly fit the reason your agent gave"); nothing is read from the account until they approve it. A write is held to confirm; it keeps what Auto decided (`template_executions.request_meta.auto`), and its review's `asked_because` carries the `note` ("You haven't emailed the recipient before", "The email quotes other mail"). The web app says "Asked because **Send email** is set to Auto on … and the server wasn't sure: …", on the request page for a read and the review for a write.
+- **The judge's scores (D268).** Where the judge was asked, its four answers are kept with the decision as `scores` (`fits`, `sensitive`, `injected`, `risk` with its level and confidence; null for anything not a number): in the access log's `auto` for an approved call, in a held write's decision, and in a read's request's `asked_because`. They hold no inputs and nothing read from the accounts, and the client API leaves them out; they are there to tune `AUTO_THRESHOLDS` against real calls. A decision a rule made before the judge has none.
 
 ### Apps made before Auto
 
