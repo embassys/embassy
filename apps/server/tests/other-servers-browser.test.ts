@@ -10,6 +10,7 @@ import { chromium, type Browser as Chromium, type Page } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
 import { BASE, Browser, SECRET } from './helpers.ts';
+import { goto, hydrated } from './hydrated.ts';
 
 const node = globalThis as unknown as {
   process: { env: Record<string, string | undefined> };
@@ -117,7 +118,7 @@ async function open(
         body: node.Buffer.from(await response.arrayBuffer()),
       });
     });
-  await page.goto(`${BASE}${path}`);
+  await goto(page, `${BASE}${path}`);
   return { page, errors, close: () => context.close() };
 }
 
@@ -129,12 +130,14 @@ describe('using another server from the web app here', { timeout: 60_000 }, () =
     await page.getByRole('button', { name: 'Continue' }).click();
     // Acme's own sign-in page.
     await page.waitForURL(`${ACME}/app/login**`, { timeout: 20_000 });
+    await hydrated(page);
     await page.getByLabel('Email').fill(ACME_ADMIN.email);
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await page.getByLabel('Password').fill(ACME_ADMIN.password);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     // Back here, as Ann on Acme.
     await page.waitForURL(`${BASE}/app/home`, { timeout: 20_000 });
+    await hydrated(page);
     // The server chip names Acme, and its menu offers this server and Acme (D185).
     await page.getByRole('button', { name: 'Server: acme.example.com' }).click();
     const servers = page.getByRole('group', { name: 'Servers' });

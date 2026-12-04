@@ -12,6 +12,7 @@ import { chromium, type Browser as Chromium, type Page } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
 import { assistantToken, BASE, Browser, setUp, toolCall } from './helpers.ts';
+import { goto } from './hydrated.ts';
 
 const node = globalThis as unknown as {
   process: { env: Record<string, string | undefined> };
@@ -165,7 +166,7 @@ async function open(
       body: node.Buffer.from(await response.arrayBuffer()),
     });
   });
-  await page.goto(`${BASE}${path}`);
+  await goto(page, `${BASE}${path}`);
   return { page, errors, close: () => context.close() };
 }
 
@@ -243,7 +244,7 @@ describe('a custom connector, from Add a connector to an agent’s run', { timeo
     });
     expect(JSON.stringify(ran)).toContain('Ship M4');
     // Both show on the Connectors page as any account does.
-    await page.goto(`${BASE}/app/connections`);
+    await goto(page, `${BASE}/app/connections`);
     await page.getByText('olive@tasks.example').first().waitFor();
     await page.getByText('olive@notes.example').first().waitFor();
     expect(errors).toEqual([]);

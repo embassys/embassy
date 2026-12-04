@@ -40,6 +40,7 @@ import {
   setUp,
   toolCall,
 } from './helpers.ts';
+import { goto, hydrated } from './hydrated.ts';
 
 const node = globalThis as unknown as {
   process: { env: Record<string, string | undefined> };
@@ -146,13 +147,14 @@ async function newBrowser(
 }
 
 async function signIn(page: Page) {
-  await page.goto(`${BASE}/app/login`);
+  await goto(page, `${BASE}/app/login`);
   const form = page.getByRole('form', { name: 'Sign in' });
   await form.getByLabel('Email').fill(ADMIN.email);
   await form.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByLabel('Password').fill(ADMIN.password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL(`${BASE}/app/home`, { timeout: 20_000 });
+  await hydrated(page);
 }
 
 /** A screenshot once the dialog has finished opening. */
@@ -209,7 +211,7 @@ describe('locking accounts in the web app', { timeout: 120_000 }, () => {
     first = await newBrowser();
     const { page } = first;
     await signIn(page);
-    await page.goto(`${BASE}/app/account`);
+    await goto(page, `${BASE}/app/account`);
     await expect
       .poll(() => page.locator('[data-lock] .hdue').textContent(), { timeout: 20_000 })
       .toBe('Off');
@@ -304,7 +306,7 @@ describe('locking accounts in the web app', { timeout: 120_000 }, () => {
   test('another browser joins with the secret key typed in', async () => {
     const { page } = await newBrowser();
     await signIn(page);
-    await page.goto(`${BASE}/app/account`);
+    await goto(page, `${BASE}/app/account`);
     await page.locator('[data-lock]').click();
     const dialog = page.getByRole('dialog', { name: 'Advanced protection' });
     // A typo is caught before anything is tried: one character changed.
@@ -343,7 +345,7 @@ describe('locking accounts in the web app', { timeout: 120_000 }, () => {
       await admin.request('/v1/requests?role=owner&status=pending')
     ).json()) as { id: string }[];
 
-    await page.goto(`${BASE}/app/requests/${request!.id}`);
+    await goto(page, `${BASE}/app/requests/${request!.id}`);
     const approve = page.getByRole('button', { name: 'Approve with passkey' });
     await approve.waitFor({ timeout: 20_000 });
     if (shots) await page.screenshot({ path: `${shots}/request-passkey.png`, fullPage: true });
@@ -368,7 +370,7 @@ describe('locking accounts in the web app', { timeout: 120_000 }, () => {
   test('a new browser asks, and a device approves it with the code it shows (D206)', async () => {
     const third = await newBrowser();
     await signIn(third.page);
-    await third.page.goto(`${BASE}/app/account`);
+    await goto(third.page, `${BASE}/app/account`);
     await third.page.locator('[data-lock]').click();
     const asking = third.page.getByRole('dialog', { name: 'Advanced protection' });
     await asking.getByRole('button', { name: 'approve it from another device' }).click();
@@ -379,14 +381,14 @@ describe('locking accounts in the web app', { timeout: 120_000 }, () => {
     const code = (await shown.textContent())!;
     if (shots) await shot(third.page, 'join-waiting');
     // The asking browser does not offer to approve itself.
-    await third.page.goto(`${BASE}/app/home`);
+    await goto(third.page, `${BASE}/app/home`);
     await third.page.locator('[data-server-keys], h1').first().waitFor({ timeout: 20_000 });
     expect(await third.page.locator('[data-device-join]').count()).toBe(0);
-    await third.page.goto(`${BASE}/app/account`);
+    await goto(third.page, `${BASE}/app/account`);
     await third.page.locator('[data-lock]').click();
 
     const { page } = first;
-    await page.goto(`${BASE}/app/home`);
+    await goto(page, `${BASE}/app/home`);
     await page.locator('[data-device-join]').waitFor({ timeout: 20_000 });
     if (shots) await shot(page, 'join-notice');
     await page.locator('[data-device-join]').getByRole('button', { name: 'Approve' }).click();
@@ -415,7 +417,7 @@ describe('locking accounts in the web app', { timeout: 120_000 }, () => {
     const before = (await (await admin.request('/v1/keys')).json()) as {
       root: { vouch_public_key: string };
     };
-    await page.goto(`${BASE}/app/account`);
+    await goto(page, `${BASE}/app/account`);
     await page.locator('[data-lock]').click();
     const dialog = page.getByRole('dialog', { name: 'Advanced protection' });
     if (shots) await shot(page, 'replace-start');

@@ -78,7 +78,10 @@ function Root() {
   setServedBrand(
     data.status === 'ready' && here ? (data.setup.brand ?? signIn?.brand) : signIn?.brand,
   );
-  useEffect(() => installBrowserDiagnostics(), []);
+  useEffect(() => {
+    installBrowserDiagnostics();
+    document.documentElement.dataset.ready = '1';
+  }, []);
   return (
     <Document>
       <SessionProvider initial={data}>

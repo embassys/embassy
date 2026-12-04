@@ -518,9 +518,12 @@ export function Form({
   after?: ReactNode;
   children: ReactNode;
 }) {
+  const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const sending = useRef(false);
+  // Wait until hydration has attached onSubmit, so an early click never posts the HTML form natively.
+  useEffect(() => setReady(true), []);
   const submitted = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     // A code that sends itself and a click on Sign in are one send.
@@ -560,7 +563,7 @@ export function Form({
           <span>{error}</span>
         </p>
       )}
-      <button type="submit" className="b primary" disabled={busy}>
+      <button type="submit" className="b primary" disabled={!ready || busy}>
         {submit}
       </button>
       {after}

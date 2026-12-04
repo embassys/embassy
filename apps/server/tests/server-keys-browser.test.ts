@@ -8,6 +8,7 @@ import { chromium, type Browser as Chromium } from 'playwright-core';
 import { afterAll, beforeAll, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
 import { ADMIN, BASE, Browser, SECRET, setUp } from './helpers.ts';
+import { goto, hydrated } from './hydrated.ts';
 
 const node = globalThis as unknown as {
   process: { env: Record<string, string | undefined> };
@@ -73,13 +74,14 @@ test(
         body: node.Buffer.from(await response.arrayBuffer()),
       });
     });
-    await page.goto(`${BASE}/app/login`);
+    await goto(page, `${BASE}/app/login`);
     const form = page.getByRole('form', { name: 'Sign in' });
     await form.getByLabel('Email').fill(ADMIN.email);
     await form.getByRole('button', { name: 'Continue', exact: true }).click();
     await page.getByLabel('Password').fill(ADMIN.password);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await page.waitForURL(`${BASE}/app/home`, { timeout: 20_000 });
+    await hydrated(page);
 
     const notice = page.locator('[data-server-keys]');
     await expect

@@ -13,6 +13,7 @@ import { chromium, type Browser as Chromium, type Page } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
 import { BASE, Browser, linkOf, SECRET, setUp } from './helpers.ts';
+import { goto } from './hydrated.ts';
 
 /** Node's globals, which the server's code is not typed with. */
 const node = globalThis as unknown as {
@@ -139,7 +140,7 @@ async function open(person: Browser, path: string) {
       body: node.Buffer.from(await response.arrayBuffer()),
     });
   });
-  await page.goto(`${BASE}${path}`);
+  await goto(page, `${BASE}${path}`);
   await page.waitForLoadState('networkidle');
   return { page, errors, close: () => context.close() };
 }

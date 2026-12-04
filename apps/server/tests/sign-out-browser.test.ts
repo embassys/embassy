@@ -15,6 +15,7 @@ import {
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
 import { ADMIN, BASE, Browser, SECRET, setUp } from './helpers.ts';
+import { goto } from './hydrated.ts';
 
 const node = globalThis as unknown as {
   process: { env: Record<string, string | undefined> };
@@ -118,7 +119,7 @@ const stored = () =>
 
 describe('signing out in the web app', { timeout: 90_000 }, () => {
   test('an emailed code is taken in lower case, with a dash', async () => {
-    await page.goto(`${BASE}/app/login`);
+    await goto(page, `${BASE}/app/login`);
     const form = page.getByRole('form', { name: 'Sign in' });
     await form.getByLabel('Email').fill(ADMIN.email);
     await form.getByRole('button', { name: 'Continue', exact: true }).click();
@@ -140,7 +141,7 @@ describe('signing out in the web app', { timeout: 90_000 }, () => {
   });
 
   test('leaves nothing in sessionStorage or localStorage but the ask to join', async () => {
-    await page.goto(`${BASE}/app/account`);
+    await goto(page, `${BASE}/app/account`);
     await page.getByRole('button', { name: 'Sign out' }).waitFor();
     await page.evaluate(() => {
       const { sessionStorage, localStorage } = globalThis as unknown as Page2;

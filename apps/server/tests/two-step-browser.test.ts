@@ -15,6 +15,7 @@ import {
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
 import { ADMIN, BASE, Browser, SECRET, setUp } from './helpers.ts';
+import { goto } from './hydrated.ts';
 import { totp } from './totp.ts';
 
 const node = globalThis as unknown as {
@@ -105,7 +106,7 @@ afterAll(async () => {
 });
 
 async function signInWithPassword() {
-  await page.goto(`${BASE}/app/login`);
+  await goto(page, `${BASE}/app/login`);
   const form = page.getByRole('form', { name: 'Sign in' });
   await form.getByLabel('Email').fill(ADMIN.email);
   await form.getByRole('button', { name: 'Continue', exact: true }).click();
@@ -121,7 +122,7 @@ describe('two-step sign-in and passkeys in the web app', { timeout: 90_000 }, ()
   test('a passkey added on the account page signs in', async () => {
     await signInWithPassword();
     await page.waitForURL(`${BASE}/app/home`, { timeout: 20_000 });
-    await page.goto(`${BASE}/app/account`);
+    await goto(page, `${BASE}/app/account`);
     await page.locator('[data-passkeys]').click();
     const dialog = page.getByRole('dialog', { name: 'Passkeys' });
     await dialog.getByRole('button', { name: 'Add a passkey' }).click();
@@ -133,7 +134,7 @@ describe('two-step sign-in and passkeys in the web app', { timeout: 90_000 }, ()
     // The browser offers the passkey once the email field is focused, not as
     // the page opens; the virtual authenticator takes the offer at once.
     await signOut();
-    await page.goto(`${BASE}/app/login`);
+    await goto(page, `${BASE}/app/login`);
     await page.waitForLoadState('networkidle');
     expect((await context.cookies()).some((cookie) => cookie.name.includes('passkey'))).toBe(false);
     await page.getByLabel('Email').focus();
@@ -148,7 +149,7 @@ describe('two-step sign-in and passkeys in the web app', { timeout: 90_000 }, ()
         globalThis as unknown as Record<string, { isConditionalMediationAvailable?: unknown }>
       ).PublicKeyCredential!.isConditionalMediationAvailable = async () => false;
     });
-    await page.goto(`${BASE}/app/login`);
+    await goto(page, `${BASE}/app/login`);
     if (shots) await page.screenshot({ path: `${shots}/login-passkey.png`, fullPage: true });
     await page.getByRole('button', { name: 'Sign in with a passkey' }).click();
     await page.waitForURL(`${BASE}/app/home`, { timeout: 20_000 });
@@ -156,7 +157,7 @@ describe('two-step sign-in and passkeys in the web app', { timeout: 90_000 }, ()
   });
 
   test('two-step sign-in turns on with the app’s code, then asks for it after the password', async () => {
-    await page.goto(`${BASE}/app/account`);
+    await goto(page, `${BASE}/app/account`);
     await page.locator('[data-two-step]').click();
     const dialog = page.getByRole('dialog', { name: 'Two-step sign-in' });
     await dialog.getByLabel('Your password').fill(ADMIN.password);
