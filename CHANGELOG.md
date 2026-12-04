@@ -2,6 +2,12 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.61.0 (2026-12-04)
+
+- Out-of-band staged attachments for `send_email` (D271): an agent declares `attachments` (`filename`, `mime_type`, `size_bytes`, optional `sha256`), receives single-use 15-minute `upload_required` tokens (`PUT /v1/attachment-upload/{id}` with `X-Upload-Token`), and re-calls `send_email` with `attachment_ids` (up to 5 files, 2 MiB total). Gmail sends `multipart/mixed` via `uploadType=media` and Outlook attaches `#microsoft.graph.fileAttachment` items. Staged bytes are sealed with the server vault into `attachment_upload_chunks` (256 KiB chunks) or an optional external `scale.blobs` `BlobStore` and deleted as soon as the send runs, is denied, or expires. Cross-server sends with attachments are refused (`attachments_not_federated`).
+- Client API, web app and card: `GET /v1/reviews/{id}/attachments/{index}` and `GET /v1/requests/{id}/attachments/{index}` download staged attachments (`Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`) so an owner can inspect files before confirming a held send; the web review and request pages link to them, and the MCP App card displays sent attachments.
+- `@embassys/connector-sdk`: `Capability.uploads` (`UploadSpec`) and `RunContext.uploads` (`ResolvedUpload[]`). `@embassys/storage`: `BlobStore` and `AttachmentUploadStore` (`storage.uploads` on every backend). Migration 0048 adds `attachment_uploads` and `attachment_upload_chunks` (#101).
+
 ## 0.60.0 (2026-12-04)
 
 - Unified external signer hook (`security.signer`, D270): a hosting deployment can pass one `Signer` (`@embassys/core`, re-exported from `@embassys/server`) backed by an HSM or KMS to sign both OAuth access/ID tokens (`purpose: 'tokens'`, `ES512`) and central/federation requests (`purpose: 'federation'`, `Ed25519` or `ML-DSA-65`) without private keys in application memory or the database. Without a hook, Better Auth defaults new OAuth JWT signing keys to `ES512` (NIST P-521) while retiring legacy `EdDSA` keys with a 30-day JWKS verification grace period.
