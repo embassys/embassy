@@ -8,14 +8,16 @@ import { mcpResource } from '@embassys/auth';
 import {
   CentralError,
   createFederation,
+  externalSigningKey,
   loadPrivate,
   type DirectoryEntry,
   type Federation,
   type PeerPins,
+  type SigningKey,
   type TenantStatus,
 } from '@embassys/central';
 import type { Fetch } from '@embassys/connector-sdk';
-import { onServer, type AppLinks } from '@embassys/core';
+import { onServer, type AppLinks, type Signer } from '@embassys/core';
 import type { Cache, NonceStore } from '@embassys/storage';
 import { messageOf, type Log } from './log.ts';
 import type { ServerSettings } from './settings.ts';
@@ -38,6 +40,7 @@ export async function federationFor(
     fetch,
     cache,
     pins,
+    signer,
   }: {
     serverName: string;
     publicUrl: string;
@@ -49,15 +52,34 @@ export async function federationFor(
     cache: Cache | undefined;
     /** Other servers' keys as first seen (D205). */
     pins?: PeerPins | undefined;
+    /** External asymmetric signer for federation identity keys (for example, AWS KMS). */
+    signer?: Signer | undefined;
   },
 ): Promise<Federation> {
+  let signingKey: SigningKey;
+  let previousPublicKeys: string[] = [];
+  if (signer) {
+    const active = await signer.current('federation', 'Ed25519');
+    if (typeof active.publicKey.x !== 'string') {
+      throw new Error('federation signer returned an Ed25519 JWK without an x coordinate');
+    }
+    signingKey = await externalSigningKey(active.publicKey.x, (msg) => active.sign(msg));
+    const listed = await signer.keys('federation');
+    previousPublicKeys = listed
+      .map((key) =>
+        key.alg === 'Ed25519' && typeof key.publicKey.x === 'string' ? key.publicKey.x : null,
+      )
+      .filter((pub): pub is string => pub !== null && pub !== signingKey.publicKey);
+  } else {
+    signingKey = await loadPrivate(entry.signingKey);
+  }
   return createFederation('embassys-tenant/1', {
     identity: {
       name: entry.name,
       displayName: serverName,
       publicUrl,
-      signingKey: await loadPrivate(entry.signingKey),
-      previousPublicKeys: [],
+      signingKey,
+      previousPublicKeys,
       // The owner's Public or Private on central's portal, pushed here.
       acceptsExternal: entry.acceptsExternal,
       softwareVersion: SOFTWARE_VERSION,

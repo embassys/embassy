@@ -51,6 +51,7 @@ import {
   type People,
   type RootKey,
   type ShouldThrottle,
+  type Signer,
   throttled,
 } from '@embassys/core';
 import type { ClientMetadataFetch } from '@embassys/auth';
@@ -113,6 +114,7 @@ export interface Ports {
   /** Apple and Google, straight from this server (D143); null with no credentials. */
   push: PushChannel | null;
   rootKey: RootKey | undefined;
+  signer: Signer | undefined;
   /** The deployment's throttle, observed (`observedThrottle`). */
   shouldThrottle: ShouldThrottle | undefined;
   credentials: CredentialBrokers | undefined;
@@ -330,6 +332,7 @@ export async function buildServices(
       fetch: ports.fetch,
       cache: ports.cache,
       pins,
+      signer: ports.signer,
     });
   };
   const federation =
@@ -613,6 +616,12 @@ export async function buildServices(
       ? (input) => beforeSignUp({ ...input, request: input.request ?? null }, hookContext)
       : undefined,
     checkPassword: options.security?.checkPassword,
+    tokenSigner: ports.signer
+      ? {
+          keys: () => ports.signer!.keys('tokens'),
+          current: (alg) => ports.signer!.current('tokens', alg),
+        }
+      : undefined,
     // The owner approves each new person on central's portal (D146).
     holdNewAccounts: value.federation?.signupApproval === 'manual',
     isReserved,

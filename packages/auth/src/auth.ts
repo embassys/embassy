@@ -232,6 +232,30 @@ export interface AuthOptions {
    * the server then refuses their access tokens from before.
    */
   passwordChanged?: PasswordChanged | undefined;
+  /**
+   * External asymmetric signer for access and ID tokens (such as a cloud KMS).
+   * Left out, Better Auth generates and rotates `ES512` keys in its `jwks` table.
+   */
+  tokenSigner?: TokenSigner | undefined;
+}
+
+/** Default JWS signing algorithm for issued access and ID tokens. */
+export const DEFAULT_SIGNING_ALGORITHM = 'ES512' as const;
+
+/** One key exposed by an external `TokenSigner`. */
+export interface TokenSigningKey {
+  readonly id: string;
+  readonly alg: string;
+  readonly publicKey: JsonWebKey;
+  readonly createdAt: Date;
+  readonly expiresAt?: Date | undefined;
+  sign(message: Uint8Array): Promise<Uint8Array>;
+}
+
+/** External signing provider for OAuth access and ID tokens. */
+export interface TokenSigner {
+  keys(): Promise<readonly TokenSigningKey[]>;
+  current(alg: 'ES512'): Promise<TokenSigningKey>;
 }
 
 /** Which assistants may sign in, as the admin or the deployment set it (D132). */
@@ -276,32 +300,130 @@ export const SIGNING_KEY_SECONDS = 90 * 24 * 60 * 60;
 export const SIGNING_KEY_GRACE_SECONDS = 30 * 24 * 60 * 60;
 
 /** A signing key as Better Auth's jwt plugin stores it. */
-interface StoredJwk {
+export interface StoredJwk {
   id: string;
   publicKey: string;
   privateKey: string;
   createdAt: Date;
   expiresAt?: Date;
+  alg?: string | null;
+  crv?: string | null;
+}
+
+const textEncoder = new TextEncoder();
+
+function encodeBase64Url(bytes: Uint8Array): string {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function encodeJsonBase64Url(value: unknown): string {
+  return encodeBase64Url(textEncoder.encode(JSON.stringify(value)));
+}
+
+type BetterAuthJwsAlg = 'EdDSA' | 'ES256' | 'ES512' | 'PS256' | 'RS256';
+type BetterAuthJwkCrv = 'Ed25519' | 'P-256' | 'P-521';
+
+/** Infers `alg` and `crv` for legacy `jwks` rows created before `alg` was recorded. */
+export function inferJwkAlg(key: Pick<StoredJwk, 'publicKey' | 'alg' | 'crv'>): {
+  alg: BetterAuthJwsAlg;
+  crv?: BetterAuthJwkCrv | undefined;
+} {
+  if (
+    key.alg === 'EdDSA' ||
+    key.alg === 'ES256' ||
+    key.alg === 'ES512' ||
+    key.alg === 'PS256' ||
+    key.alg === 'RS256'
+  ) {
+    const crv =
+      key.crv === 'Ed25519' || key.crv === 'P-256' || key.crv === 'P-521' ? key.crv : undefined;
+    return { alg: key.alg, ...(crv ? { crv } : {}) };
+  }
+  try {
+    const parsed = JSON.parse(key.publicKey) as { kty?: string; crv?: string };
+    if (parsed.kty === 'OKP') return { alg: 'EdDSA', crv: 'Ed25519' };
+    if (parsed.kty === 'EC') {
+      if (parsed.crv === 'P-521') return { alg: 'ES512', crv: 'P-521' };
+      return { alg: 'ES256', crv: 'P-256' };
+    }
+    if (parsed.kty === 'RSA') return { alg: 'RS256' };
+  } catch {
+    // Fall through to legacy default below.
+  }
+  return { alg: 'EdDSA', crv: 'Ed25519' };
+}
+
+/** Signs a compact JWS using a deployment-supplied `TokenSigner`. */
+async function signCompactJwt(
+  signer: TokenSigner,
+  payload: Record<string, unknown>,
+  header?: { typ?: string; cty?: string },
+): Promise<string> {
+  const key = await signer.current(DEFAULT_SIGNING_ALGORITHM);
+  const protectedHeader: Record<string, unknown> = {
+    ...(header ?? {}),
+    alg: key.alg,
+    kid: key.id,
+  };
+  const signingInput = `${encodeJsonBase64Url(protectedHeader)}.${encodeJsonBase64Url(payload)}`;
+  const signature = await key.sign(textEncoder.encode(signingInput));
+  return `${signingInput}.${encodeBase64Url(signature)}`;
 }
 
 /**
  * The signing keys, each with its end (D229). A key made before keys were
  * replaced has none, and Better Auth would sign with it for ever: it ends
- * `SIGNING_KEY_SECONDS` after it was made, like every later one.
+ * `SIGNING_KEY_SECONDS` after it was made, like every later one. Legacy keys
+ * on an earlier algorithm (such as EdDSA after moving to ES512) are retired
+ * immediately so a new key is minted on the next sign while the old key stays
+ * published in the JWKS for its 30-day grace period.
  */
 async function signingKeys(ctx: { context: { adapter: unknown } }) {
   const adapter = ctx.context.adapter as {
     findMany<T>(input: { model: string }): Promise<T[]>;
+    update<T>(input: {
+      model: string;
+      where: { field: string; value: string }[];
+      update: Record<string, unknown>;
+    }): Promise<T>;
   };
   const keys = await adapter.findMany<StoredJwk>({ model: 'jwks' });
-  return keys.map((key) =>
-    key.expiresAt
-      ? key
-      : {
-          ...key,
-          expiresAt: new Date(new Date(key.createdAt).getTime() + SIGNING_KEY_SECONDS * 1000),
-        },
-  );
+  const now = Date.now();
+  const out: {
+    id: string;
+    publicKey: string;
+    privateKey: string;
+    createdAt: Date;
+    expiresAt?: Date;
+    alg?: BetterAuthJwsAlg | undefined;
+    crv?: BetterAuthJwkCrv | undefined;
+  }[] = [];
+  for (const key of keys) {
+    const inferred = inferJwkAlg(key);
+    let expiresAt = key.expiresAt
+      ? new Date(key.expiresAt)
+      : new Date(new Date(key.createdAt).getTime() + SIGNING_KEY_SECONDS * 1000);
+    if (inferred.alg !== DEFAULT_SIGNING_ALGORITHM && expiresAt.getTime() > now) {
+      expiresAt = new Date(now - 1000);
+      await adapter.update({
+        model: 'jwks',
+        where: [{ field: 'id', value: key.id }],
+        update: { expiresAt, alg: inferred.alg, ...(inferred.crv ? { crv: inferred.crv } : {}) },
+      });
+    }
+    out.push({
+      id: key.id,
+      publicKey: key.publicKey,
+      privateKey: key.privateKey,
+      createdAt: key.createdAt,
+      expiresAt,
+      alg: inferred.alg,
+      ...(inferred.crv ? { crv: inferred.crv } : {}),
+    });
+  }
+  return out;
 }
 
 /** Keys Better Auth keeps in a shared cache, apart from the server's own. */
@@ -677,14 +799,31 @@ export function betterAuthFor(
       ...secondStepPlugins(options.publicUrl, pages.login),
       ...(oidc ? [oidcPlugin(oidc)] : []),
       firstSignInPlugin(pages.login),
-      jwt({
-        jwt: { issuer: issuer(options.publicUrl) },
-        // The signing key is replaced every 90 days, and the old one stays
-        // published in the JWKS for 30 more, far past the last token it
-        // signed (an hour for an access token) (D229).
-        jwks: { rotationInterval: SIGNING_KEY_SECONDS, gracePeriod: SIGNING_KEY_GRACE_SECONDS },
-        adapter: { getJwks: signingKeys },
-      }),
+      jwt(
+        options.tokenSigner
+          ? {
+              jwt: {
+                issuer: issuer(options.publicUrl),
+                sign: (payload, header) => signCompactJwt(options.tokenSigner!, payload, header),
+              },
+              jwks: {
+                remoteUrl: `${issuer(options.publicUrl)}/jwks`,
+                keyPairConfig: { alg: DEFAULT_SIGNING_ALGORITHM },
+              },
+            }
+          : {
+              jwt: { issuer: issuer(options.publicUrl) },
+              // The signing key is replaced every 90 days, and the old one stays
+              // published in the JWKS for 30 more, far past the last token it
+              // signed (an hour for an access token) (D229).
+              jwks: {
+                keyPairConfig: { alg: DEFAULT_SIGNING_ALGORITHM },
+                rotationInterval: SIGNING_KEY_SECONDS,
+                gracePeriod: SIGNING_KEY_GRACE_SECONDS,
+              },
+              adapter: { getJwks: signingKeys },
+            },
+      ),
       mcp({
         loginPage: pages.login,
         consentPage: pages.consent,

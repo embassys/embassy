@@ -238,7 +238,7 @@ describe('no weak cryptography', () => {
     expect(SIGNING_KEY_SECONDS, 'signing key rotation interval').toBe(90 * 24 * 60 * 60);
     expect(SIGNING_KEY_GRACE_SECONDS, 'signing key grace period').toBe(30 * 24 * 60 * 60);
     const token = await accessToken();
-    expect(headerOf(token).alg, 'access tokens are signed with EdDSA').toBe('EdDSA');
+    expect(headerOf(token).alg, 'access tokens are signed with ES512').toBe('ES512');
     const [key] = await harness.db.select().from(schema.jwks);
     // Better Auth reads the clock once for createdAt and again for expiresAt,
     // so the two can be a few milliseconds apart.

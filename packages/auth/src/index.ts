@@ -6,6 +6,7 @@
 export {
   AUTH_BASE_PATH,
   CONSENT_PATH,
+  DEFAULT_SIGNING_ALGORITHM,
   LOGIN_PATH,
   MAGIC_LINK_SECONDS,
   MCP_PATH,
@@ -17,6 +18,8 @@ export {
   type AssistantAccess,
   type AuthOptions,
   type AuthPages,
+  type TokenSigner,
+  type TokenSigningKey,
 } from './auth.ts';
 export {
   ASSISTANT_HOST,

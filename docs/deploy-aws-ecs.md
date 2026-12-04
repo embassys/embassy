@@ -1,6 +1,6 @@
 # Deploy on AWS with ECS
 
-Status: current guide. Last reviewed: 2026-10-24.
+Status: current guide. Last reviewed: 2026-12-04.
 
 The production-grade AWS target (D63): an AWS CDK app in TypeScript, `deploy/aws-ecs`, that runs the repository's Docker image on ECS Fargate (ARM64) behind an HTTPS load balancer with AWS WAF, on RDS PostgreSQL in isolated subnets, in one account and region. It is the shape Embassys runs its hosted default server on, and any self-hoster can deploy it. It costs about $100 a month at its defaults; for a free trial, the [Lambda template](deploy-aws.md) costs well under $1. [Deploy on AWS](deploy-aws.md) says when to choose which.
 
@@ -21,7 +21,7 @@ Three stacks, and two more with `baseline`, named after `name` in the configurat
 
     Setup and server connect with `sslmode=verify-full&sslrootcert=/app/certs/rds-global-bundle.pem`: the image carries AWS's RDS certificate bundle, and the database's certificate is checked against those authorities only and against the host name.
 
-  - **Load balancer.** Internet-facing, in the public subnets, dropping invalid headers, with a 120-second idle timeout (a tool call may wait a minute for its owner). HTTPS on 443 with the ACM certificate and the `ELBSecurityPolicy-TLS13-1-2-2021-06` policy forwards requests for the domain to the server and answers anything else with 404; HTTP on 80 only redirects to HTTPS. Health checks call `/started` (D247), which answers as soon as the process serves, without waiting for the database.
+  - **Load balancer.** Internet-facing, in the public subnets, dropping invalid headers, with a 120-second idle timeout (a tool call may wait a minute for its owner). HTTPS on 443 with the ACM certificate and the `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` policy forwards requests for the domain to the server and answers anything else with 404; HTTP on 80 only redirects to HTTPS. Health checks call `/started` (D247), which answers as soon as the process serves, without waiting for the database.
   - **Firewall.** AWS WAF on the load balancer: a block for any address over `firewall.requestsPer5Minutes` requests in five minutes, then AWS's IP reputation list, common rule set and known bad inputs. Four common rules only count, as on Envoy, because MCP requests and drafted emails are large and carry HTML and URLs, and some MCP clients send no User-Agent.
   - **Scheduled job.** EventBridge Scheduler starts a small task every hour that runs `node server.mjs run-jobs`, a POST to `https://<domain>/jobs/run` (D30). The server's own hourly timer still runs in each task too.
   - **Logs and alarms.** The containers log to `/embassy/embassy`, encrypted, for `logRetentionDays`. Alarms go to an SNS topic, encrypted, emailed to `alarmEmail` when set: no healthy task for three minutes, 5xx answers from the server or the load balancer, a failed start or unhandled error in the log, task memory, database CPU, memory and free storage, a deploy ECS rolled back, and any container that exits with an error (the setup, the job or the server). A failed start shows visitors only "This server cannot start" with a setting to fix, if that is the cause; any other reason (the database unreachable, a certificate refused) is only in the log.

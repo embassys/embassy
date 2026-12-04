@@ -90,6 +90,7 @@ export function createMcpAuth(
   auth: Auth,
   publicUrl: string,
   options: McpAuthOptions = {},
+  jwksFetch?: () => Promise<{ keys: JsonWebKey[] }>,
 ): McpTokenVerifier {
   const resource = mcpResource(publicUrl);
   const issuer = issuerOf(publicUrl);
@@ -104,7 +105,7 @@ export function createMcpAuth(
     let claims: JWTPayload;
     try {
       claims = await verifyJwsAccessToken(match[1]!, {
-        jwksFetch: () => auth.api.getJwks(),
+        jwksFetch: jwksFetch ?? (() => auth.api.getJwks()),
         jwksCacheKey,
         verifyOptions: { issuer, audience: resource },
       });

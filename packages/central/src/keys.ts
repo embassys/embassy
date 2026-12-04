@@ -20,7 +20,9 @@ const PKCS8_PREFIX = Uint8Array.from([
 
 /** A tenant's signing key with its public half and key ID. */
 export interface SigningKey {
-  readonly privateKey: CryptoKey;
+  readonly privateKey?: CryptoKey | undefined;
+  /** Custom signing callback (for example, backed by a cloud KMS). */
+  readonly sign?: ((message: Uint8Array) => Promise<Uint8Array>) | undefined;
   /** Unpadded base64url of the 32-byte public key. */
   readonly publicKey: string;
   readonly kid: string;
@@ -55,6 +57,15 @@ export async function loadPublic(text: string): Promise<CryptoKey> {
   const raw = fromB64url(text);
   if (raw.length !== 32) throw new Error('an Ed25519 public key is 32 bytes');
   return crypto.subtle.importKey('raw', raw, ED25519, false, ['verify']);
+}
+
+/** Wraps an external Ed25519 signer (such as a cloud KMS) as a federation `SigningKey`. */
+export async function externalSigningKey(
+  publicKey: string,
+  sign: (message: Uint8Array) => Promise<Uint8Array>,
+): Promise<SigningKey> {
+  if (fromB64url(publicKey).length !== 32) throw new Error('an Ed25519 public key is 32 bytes');
+  return { publicKey, kid: await keyId(publicKey), sign };
 }
 
 /** A short, stable ID for a public key: the first 9 bytes of its SHA-256. */

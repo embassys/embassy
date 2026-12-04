@@ -17,7 +17,17 @@ import {
   type AppleSignInResult,
   type AppleTokenSignIn,
 } from './apple-native.ts';
-import { betterAuthFor, issuer, type AuthOptions, type BetterAuthInstance } from './auth.ts';
+import {
+  AUTH_BASE_PATH,
+  betterAuthFor,
+  inferJwkAlg,
+  issuer,
+  SIGNING_KEY_GRACE_SECONDS,
+  SIGNING_KEY_SECONDS,
+  type AuthOptions,
+  type BetterAuthInstance,
+  type StoredJwk,
+} from './auth.ts';
 import { firstSignInLink, hasSignIn } from './first-sign-in.ts';
 import { createMcpAuth, type McpAuthOptions, type McpTokenVerifier } from './mcp-token.ts';
 import {
@@ -173,8 +183,65 @@ export function createAuth(options: AuthOptions): EmbassyAuth {
   const auth: BetterAuthInstance = betterAuthFor(options, apple);
   const serverMetadata = oauthProviderAuthServerMetadata(auth);
   const openIdMetadata = oauthProviderOpenIdConfigMetadata(auth);
+  const jwksPath = `${AUTH_BASE_PATH}/jwks`;
+
+  /**
+   * Public JWKS when an external `tokenSigner` is configured: merges the
+   * signer's active/grace keys with any still-in-grace database keys so tokens
+   * issued before switching to KMS verify until they expire.
+   */
+  async function externalJwks(): Promise<{ keys: JsonWebKey[] }> {
+    const signer = options.tokenSigner!;
+    const managed = await signer.keys();
+    const seen = new Set<string>();
+    const keys: JsonWebKey[] = [];
+    for (const key of managed) {
+      if (seen.has(key.id)) continue;
+      seen.add(key.id);
+      keys.push({ ...key.publicKey, kid: key.id, alg: key.alg, use: 'sig' } as JsonWebKey);
+    }
+    const ctx = await auth.$context;
+    const adapter = ctx.adapter as {
+      findMany<T>(input: { model: string }): Promise<T[]>;
+    };
+    const stored = await adapter.findMany<StoredJwk>({ model: 'jwks' });
+    const now = Date.now();
+    const graceMs = SIGNING_KEY_GRACE_SECONDS * 1000;
+    for (const row of stored) {
+      if (seen.has(row.id)) continue;
+      const expiresAt = row.expiresAt
+        ? new Date(row.expiresAt).getTime()
+        : new Date(row.createdAt).getTime() + SIGNING_KEY_SECONDS * 1000;
+      if (expiresAt + graceMs <= now) continue;
+      const inferred = inferJwkAlg(row);
+      try {
+        const pub = JSON.parse(row.publicKey) as Record<string, unknown>;
+        seen.add(row.id);
+        keys.push({
+          alg: inferred.alg,
+          ...(inferred.crv ? { crv: inferred.crv } : {}),
+          ...pub,
+          kid: row.id,
+        } as JsonWebKey);
+      } catch {
+        // Skip corrupt rows.
+      }
+    }
+    return { keys };
+  }
+
   return {
-    handler: (request) => auth.handler(request),
+    handler: async (request) => {
+      if (options.tokenSigner && request.method === 'GET') {
+        const pathname = new URL(request.url).pathname;
+        if (pathname === jwksPath) {
+          return Response.json(await externalJwks(), {
+            headers: { 'cache-control': 'public, max-age=300' },
+          });
+        }
+      }
+      return auth.handler(request);
+    },
     serverMetadata: (request) => serverMetadata(request),
     openIdMetadata: (request) => openIdMetadata(request),
     ready: async () => {
@@ -248,6 +315,7 @@ export function createAuth(options: AuthOptions): EmbassyAuth {
       (await auth.api
         .getOAuthClientPublic({ query: { client_id: clientId }, headers })
         .catch(() => null)) as ClientInfo | null,
-    mcpVerifier: (publicUrl, mcpOptions) => createMcpAuth(auth, publicUrl, mcpOptions),
+    mcpVerifier: (publicUrl, mcpOptions) =>
+      createMcpAuth(auth, publicUrl, mcpOptions, options.tokenSigner ? externalJwks : undefined),
   };
 }

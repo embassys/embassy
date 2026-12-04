@@ -493,7 +493,7 @@ export class EmbassyStack extends Stack {
       port: 443,
       protocol: elbv2.ApplicationProtocol.HTTPS,
       certificates: [served],
-      sslPolicy: elbv2.SslPolicy.RECOMMENDED_TLS,
+      sslPolicy: elbv2.SslPolicy.TLS13_12_RES_PQ,
       open: false,
       // Requests for any other host (the load balancer's own name) get nothing.
       defaultAction: elbv2.ListenerAction.fixedResponse(404, {

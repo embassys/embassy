@@ -367,6 +367,7 @@ export async function createEmbassy(options: EmbassyOptions): Promise<Embassy> {
       platform.http2Fetch,
     ),
     rootKey: security.rootKey,
+    signer: security.signer,
     shouldThrottle: observedThrottle(security.throttle, observe),
     credentials: security.credentials,
     auditSinks: security.audit?.sinks ?? [],

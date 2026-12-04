@@ -1,6 +1,6 @@
 # Sensitive answers from a device
 
-Status: current. Last reviewed: 2026-11-27.
+Status: current. Last reviewed: 2026-12-04.
 
 Some answers come from a device the owner carries and must never be readable where the server keeps its data: a location reading, the events a device calendar released. The server has no Redis (or other store that forgets on its own), and anything written to D1 or Postgres survives deletion in point-in-time restore and backups. So these answers are stored only as ciphertext, encrypted by the server as they arrive to a key the server never keeps. The key travels inside the `request_id` the assistant gets back, so the reading can be fetched later by the same conversation and by nobody else (decision D19). Location and the device calendar are built (`packages/core/src/devices.ts`, `apps/server/src/routes/devices.ts`, `packages/connector-device`); the push that wakes the phone is not.
 
@@ -19,7 +19,7 @@ The server's own keys (the deploy secret and the vault it unwraps) cannot open a
 
 ### A read, step by step
 
-1. **Ask.** An assistant calls the tool (for example `read_location`) without a `request_id`. After the permission check, the server creates an X25519 key pair and writes the ask (`device_asks`) with only the public key, for the one device the permission is bound to. Envoy also sends a silent push here; Embassy does not send pushes yet, so the phone finds its asks with `GET /v1/location/asks` or `GET /v1/calendar/asks` when its app opens.
+1. **Ask.** An assistant calls the tool (for example `read_location`) without a `request_id`. After the permission check, the server creates a per-ask key pair—hybrid X25519 + ML-KEM-768 (`v2`, derived from a 32-byte seed) when WebCrypto supports ML-KEM-768 natively, falling back to X25519 (`v1`) otherwise—and writes the ask (`device_asks`) with only the public key, for the one device the permission is bound to. Envoy also sends a silent push here; Embassy does not send pushes yet, so the phone finds its asks with `GET /v1/location/asks` or `GET /v1/calendar/asks` when its app opens.
 2. **Answer.** The device fetches the ask, takes the reading (after the owner approves it on the device, when the permission says to check each result first), and posts it in plain JSON, as Envoy's apps do. The server encrypts it to the ask's public key at once and stores only the ciphertext. The first answer wins; later ones are refused.
 3. **Return.** The call waits up to 20 seconds for the answer (`deviceWaitMs`; Envoy waits 25 and then fails with `location_unavailable`), checking after 1, 2 and 4 seconds, then every 5, or when the deployment's `scale.decisions` hears the answer; a hold the deployment's limiter refuses (`wait`) returns waiting at once (D135). If it arrives, the server decrypts it in memory and returns the reading with the `request_id`. If not, it returns `status: waiting`, `stage: execution`, with the `request_id` and "Waiting for <name>'s device to answer". Either way the private key leaves the server's memory when the call ends. Not answered yet is a result, not a failure (`DeviceWaiting` from `Devices`, `RunWaiting` from `Access.attempt`): nothing is written to the access log for it, and the answer is logged when a call returns it.
 4. **Fetch later.** The assistant calls the tool again with the `request_id`, minutes or days later. The server takes the private key out of it, checks that it matches the ask's public key, that the caller is the same person and assistant, and that the permission still covers the call (else `permission_inactive`), without using it again, decrypts the stored answer in memory and returns it. Without a `request_id`, a call always takes a new reading.
@@ -41,7 +41,7 @@ Agents need no cryptography and no support from their platform: the `request_id`
 
 ### Encryption
 
-X25519 with a key pair made for each answer, HKDF-SHA256 (salt: both public keys) and AES-256-GCM, the same steps as HPKE's base mode (RFC 9180) without its framing, since only the server encrypts and decrypts. The `info` binds the ask id, owner and device, so an answer cannot be moved to another ask. Only the server encrypts and decrypts, with WebCrypto, which every target runtime has; the apps need no cryptography and keep Envoy's calls.
+When the runtime's WebCrypto supports `ML-KEM-768` natively (Node 24.7+, Cloudflare Workers with modern WebCrypto), each ask generates a 32-byte seed that derives both an X25519 key pair and an ML-KEM-768 key pair via HKDF-SHA-256 (`v2`, D270). Each answer combines an ephemeral X25519 shared secret with an ML-KEM-768 encapsulated shared secret through HKDF-SHA-256 and seals the JSON with AES-256-GCM bound to the ask id, owner and device. The `request_id` stays 71 characters because it carries the 32-byte seed. On runtimes without native ML-KEM-768, and for existing `v1` asks, the server uses X25519 with HKDF-SHA-256 and AES-256-GCM (HPKE base mode without framing, RFC 9180). Only the server encrypts and decrypts, with native WebCrypto; the apps need no cryptography and keep Envoy's calls.
 
 ### Retention
 

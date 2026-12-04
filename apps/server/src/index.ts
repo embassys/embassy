@@ -71,6 +71,7 @@ export {
 } from './paused.ts';
 // What a deployment's own sign-in with the provider gives (`hooks.signIn`, D81).
 export type { ProviderPerson, ProviderSignIn } from '@embassys/auth';
+export type { ManagedSigningKey, Signer, SigningAlgorithm, SigningPurpose } from '@embassys/core';
 // What a deployment may watch (D78) and where the server logs (D97).
 export type { Observe, ObservedEvent } from './observe.ts';
 export type { Log, LogFields } from './log.ts';

@@ -84,6 +84,7 @@ export {
   openAnswer,
   readHandle,
   sealAnswer,
+  supportsMlKem768,
 } from './devices.ts';
 export { AccessError, type AccessErrorReason } from './errors.ts';
 export {
@@ -115,6 +116,12 @@ export {
   secretProblem,
   secretRootKey,
 } from './keyring.ts';
+export {
+  type ManagedSigningKey,
+  type Signer,
+  type SigningAlgorithm,
+  type SigningPurpose,
+} from './signer.ts';
 export { appLinks, type AppLinks, onServer } from './links.ts';
 export {
   actionStatus,

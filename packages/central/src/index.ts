@@ -59,6 +59,7 @@ export {
 } from './handshake.ts';
 export {
   ALG,
+  externalSigningKey,
   generatePrivateText,
   loadPrivate,
   loadPublic,

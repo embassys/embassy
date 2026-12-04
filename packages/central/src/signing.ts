@@ -100,13 +100,17 @@ export async function sign(
   const created = Math.floor(now ?? Date.now() / 1000);
   const digest = await contentDigest(body);
   const signatureParams = params(created, nonce ?? randomNonce(), tenant, key.kid);
-  const signature = new Uint8Array(
-    await crypto.subtle.sign(
-      'Ed25519',
-      key.privateKey,
-      base(method, targetUri, digest, signatureParams),
-    ),
-  );
+  const signingBase = base(method, targetUri, digest, signatureParams);
+  let signature: Bytes;
+  if (key.sign) {
+    const raw = await key.sign(signingBase);
+    signature = new Uint8Array(raw.length);
+    signature.set(raw);
+  } else if (key.privateKey) {
+    signature = new Uint8Array(await crypto.subtle.sign('Ed25519', key.privateKey, signingBase));
+  } else {
+    throw new Error('signing key has neither sign callback nor privateKey');
+  }
   return {
     'Content-Digest': digest,
     'Signature-Input': `${LABEL}=${signatureParams}`,

@@ -18,6 +18,7 @@ import type {
   Person,
   RootKey,
   ShouldThrottle,
+  Signer,
 } from '@embassys/core';
 import type { Cache, Storage, SweepReport } from '@embassys/storage';
 import type { WebApp } from '@embassys/web';
@@ -194,6 +195,13 @@ export interface SecurityOptions {
    * start without it.
    */
   rootKey?: RootKey | undefined;
+  /**
+   * External asymmetric signer (such as a cloud KMS) for the server's own
+   * access/ID tokens (`tokens`) and federation calls (`federation`). Left out,
+   * Embassy manages local `ES512` keys in Better Auth's `jwks` table and a
+   * sealed Ed25519 key in settings.
+   */
+  signer?: Signer | undefined;
   /**
    * Asked before a call is served, at the edge of `/mcp`, `/v1` and the
    * sign-in paths, each MCP tool call and event method, each `/v1` route and

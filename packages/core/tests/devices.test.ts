@@ -1,7 +1,16 @@
 import type { DeviceAsk, DeviceAskStore } from '@embassys/storage';
 import { idOf } from '@embassys/storage';
 import { describe, expect, test } from 'vite-plus/test';
-import { askHandle, Devices, openAnswer, readHandle, sealAnswer } from '../src/devices.ts';
+import {
+  askHandle,
+  b64url,
+  Devices,
+  fromB64url,
+  openAnswer,
+  readHandle,
+  sealAnswer,
+  supportsMlKem768,
+} from '../src/index.ts';
 
 /** Device asks in memory, as the storage backends keep them. */
 function memoryAsks(): DeviceAskStore & { rows: DeviceAsk[] } {
@@ -187,5 +196,66 @@ describe('device answers', () => {
     });
     expect(answered).toBe(true);
     expect(got).toMatchObject({ answer: { event_id: 'e' } });
+  });
+
+  test('uses hybrid X25519 + ML-KEM-768 (v2) when WebCrypto supports ML-KEM-768 and keeps 71-char handles', async () => {
+    expect(await supportsMlKem768()).toBe(true);
+    const store = memoryAsks();
+    const devices = new Devices({ store, waitMs: 0 });
+    const waiting = (await devices.ask({
+      ...WHO,
+      permissionId: idOf('permission', 'p'),
+      question: { kind: 'location' },
+    })) as { handle: string };
+    expect(waiting.handle).toHaveLength(71);
+    const ask = store.rows[0]!;
+    // Hybrid public key = 32-byte X25519 + 1184-byte ML-KEM-768 = 1216 bytes.
+    expect(fromB64url(ask.publicKey).length).toBe(32 + 1184);
+    const sealed = await sealAnswer({ latitude: 59.33 }, ask);
+    const raw = fromB64url(sealed);
+    expect(raw[0]).toBe(2);
+    const { privateKey } = (await readHandle(waiting.handle))!;
+    expect(await openAnswer(sealed, ask, privateKey)).toEqual({ latitude: 59.33 });
+    // Tampering with either the X25519 ephemeral key or the ML-KEM ciphertext fails.
+    const tamperedX25519 = new Uint8Array(raw);
+    tamperedX25519[5]! ^= 1;
+    expect(await openAnswer(b64url(tamperedX25519), ask, privateKey)).toBeNull();
+    const tamperedKem = new Uint8Array(raw);
+    tamperedKem[100]! ^= 1;
+    expect(await openAnswer(b64url(tamperedKem), ask, privateKey)).toBeNull();
+  });
+
+  test('remains backward-compatible with v1 X25519 asks and answers', async () => {
+    const pair = (await crypto.subtle.generateKey({ name: 'X25519' }, true, [
+      'deriveBits',
+    ])) as CryptoKeyPair;
+    const pub = b64url(new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey)));
+    const pkcs8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', pair.privateKey));
+    const priv = pkcs8.slice(-32);
+    const store = memoryAsks();
+    const ask = await store.add(
+      {
+        ...WHO,
+        permissionId: null,
+        question: { kind: 'location' },
+        publicKey: pub,
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+      new Date(),
+    );
+    const sealed = await sealAnswer({ latitude: 10 }, ask);
+    expect(fromB64url(sealed)[0]).toBe(1);
+    await store.answer(
+      { id: ask.id, ownerId: WHO.ownerId, connectionId: WHO.connectionId },
+      sealed,
+      new Date(),
+    );
+    const devices = new Devices({ store, waitMs: 0 });
+    const handle = await askHandle(ask.id, priv);
+    expect(await devices.follow(handle, WHO)).toEqual({
+      answer: { latitude: 10 },
+      question: { kind: 'location' },
+      handle,
+    });
   });
 });

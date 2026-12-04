@@ -25,9 +25,14 @@ const WAIT_MS = 20_000;
 export const OPEN_ASKS = 10;
 
 const HANDLE_VERSION = 1;
-const SEAL_VERSION = 1;
+const SEAL_VERSION_V1 = 1;
+const SEAL_VERSION_V2 = 2;
 const UUID_BYTES = 16;
 const KEY_BYTES = 32;
+const MLKEM768_PUB_BYTES = 1184;
+const MLKEM768_SEED_BYTES = 64;
+const MLKEM768_CT_BYTES = 1088;
+const HYBRID_PUB_BYTES = KEY_BYTES + MLKEM768_PUB_BYTES;
 const CHECK_BYTES = 4;
 const IV_BYTES = 12;
 /** What comes before a raw X25519 private key in its PKCS #8 form (RFC 8410). */
@@ -35,6 +40,61 @@ const PKCS8_PREFIX = Uint8Array.from([
   0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x6e, 0x04, 0x22, 0x04, 0x20,
 ]);
 const X25519 = { name: 'X25519' } as const;
+const MLKEM768 = 'ML-KEM-768' as const;
+const V2_KEY_SALT = new TextEncoder().encode('embassy device key v2');
+
+/** Subset of the Modern Algorithms WebCrypto KEM interface (Node 24.7+, Workers). */
+interface SubtleKem {
+  importKey(
+    format: 'raw-public' | 'raw-seed' | 'jwk',
+    keyData: Uint8Array<ArrayBuffer> | JsonWebKey,
+    algorithm: string,
+    extractable: boolean,
+    keyUsages: readonly string[],
+  ): Promise<CryptoKey>;
+  exportKey(format: 'raw-public' | 'raw-seed', key: CryptoKey): Promise<ArrayBuffer>;
+  exportKey(format: 'jwk', key: CryptoKey): Promise<JsonWebKey & { pub?: string }>;
+  encapsulateBits(
+    algorithm: string,
+    encapsulationKey: CryptoKey,
+  ): Promise<{ ciphertext: ArrayBuffer; sharedKey: ArrayBuffer }>;
+  decapsulateBits(
+    algorithm: string,
+    decapsulationKey: CryptoKey,
+    ciphertext: Uint8Array<ArrayBuffer>,
+  ): Promise<ArrayBuffer>;
+}
+
+const subtleKem = crypto.subtle as unknown as Partial<SubtleKem>;
+
+let mlKemSupported: Promise<boolean> | null = null;
+
+/** Whether this runtime natively supports WebCrypto ML-KEM-768 encapsulation. */
+export function supportsMlKem768(): Promise<boolean> {
+  if (!mlKemSupported) {
+    mlKemSupported = (async () => {
+      if (
+        typeof subtleKem.encapsulateBits !== 'function' ||
+        typeof subtleKem.decapsulateBits !== 'function'
+      )
+        return false;
+      try {
+        const key = await subtleKem.importKey!(
+          'raw-seed',
+          new Uint8Array(MLKEM768_SEED_BYTES),
+          MLKEM768,
+          true,
+          ['decapsulateBits'],
+        );
+        const jwk = await subtleKem.exportKey!('jwk', key);
+        return typeof jwk.pub === 'string';
+      } catch {
+        return false;
+      }
+    })();
+  }
+  return mlKemSupported;
+}
 
 /** Bytes from base64url, or null when it is not base64url. */
 function bytesOf(value: string): Uint8Array<ArrayBuffer> | null {
@@ -70,14 +130,56 @@ async function checksum(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
 }
 
 /** Binds an answer to its ask, so it cannot be moved to another. */
-function bound(ask: Pick<DeviceAsk, 'id' | 'ownerId' | 'connectionId'>): Uint8Array<ArrayBuffer> {
+function bound(
+  ask: Pick<DeviceAsk, 'id' | 'ownerId' | 'connectionId'>,
+  version: 1 | 2 = 1,
+): Uint8Array<ArrayBuffer> {
   return new TextEncoder().encode(
-    `embassy device answer v1\n${ask.id}\n${ask.ownerId}\n${ask.connectionId}`,
+    `embassy device answer v${version}\n${ask.id}\n${ask.ownerId}\n${ask.connectionId}`,
   );
 }
 
+async function hkdfBits(
+  seed: Uint8Array,
+  salt: Uint8Array<ArrayBuffer>,
+  info: string,
+  bytes: number,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const copy = new Uint8Array(seed.length);
+  copy.set(seed);
+  const ikm = await crypto.subtle.importKey('raw', copy, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(
+    await crypto.subtle.deriveBits(
+      { name: 'HKDF', hash: 'SHA-256', salt, info: new TextEncoder().encode(info) },
+      ikm,
+      bytes * 8,
+    ),
+  );
+}
+
+async function deriveHybridKeys(seed: Uint8Array): Promise<{
+  x25519Private: CryptoKey;
+  x25519PublicRaw: Uint8Array<ArrayBuffer>;
+  mlKemPrivate: CryptoKey;
+  mlKemPublicRaw: Uint8Array<ArrayBuffer>;
+}> {
+  const [x25519Raw, mlKemSeed] = await Promise.all([
+    hkdfBits(seed, V2_KEY_SALT, 'x25519', KEY_BYTES),
+    hkdfBits(seed, V2_KEY_SALT, 'ml-kem-768', MLKEM768_SEED_BYTES),
+  ]);
+  const x25519Private = await privateKeyOf(x25519Raw);
+  const x25519Jwk = await crypto.subtle.exportKey('jwk', x25519Private);
+  const x25519PublicRaw = fromB64url(x25519Jwk.x!);
+  const mlKemPrivate = await subtleKem.importKey!('raw-seed', mlKemSeed, MLKEM768, true, [
+    'decapsulateBits',
+  ]);
+  const mlKemJwk = await subtleKem.exportKey!('jwk', mlKemPrivate);
+  const mlKemPublicRaw = fromB64url(mlKemJwk.pub!);
+  return { x25519Private, x25519PublicRaw, mlKemPrivate, mlKemPublicRaw };
+}
+
 async function aesKey(
-  shared: ArrayBuffer,
+  shared: ArrayBuffer | Uint8Array<ArrayBuffer>,
   salt: Uint8Array<ArrayBuffer>,
   info: Uint8Array<ArrayBuffer>,
 ): Promise<CryptoKey> {
@@ -91,8 +193,20 @@ async function aesKey(
   );
 }
 
-/** A new key pair for one ask: the public key to store, the raw private key for the handle. */
+/**
+ * A new key pair for one ask: the public key to store, and the 32-byte secret
+ * for the handle. Uses hybrid X25519 + ML-KEM-768 when WebCrypto supports
+ * ML-KEM-768 natively, falling back to X25519 otherwise.
+ */
 async function keyPair(): Promise<{ publicKey: string; privateKey: Uint8Array }> {
+  if (await supportsMlKem768()) {
+    const seed = crypto.getRandomValues(new Uint8Array(KEY_BYTES));
+    const derived = await deriveHybridKeys(seed);
+    return {
+      publicKey: b64url(concat(derived.x25519PublicRaw, derived.mlKemPublicRaw)),
+      privateKey: seed,
+    };
+  }
   const pair = (await crypto.subtle.generateKey(X25519, true, ['deriveBits'])) as CryptoKeyPair;
   const publicKey = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
   const pkcs8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', pair.privateKey));
@@ -104,15 +218,48 @@ async function privateKeyOf(raw: Uint8Array): Promise<CryptoKey> {
 }
 
 /**
- * Encrypts a device's answer to its ask's public key: X25519 with a key made
- * for this answer, HKDF-SHA256 and AES-256-GCM, bound to the ask.
+ * Encrypts a device's answer to its ask's public key: hybrid X25519 + ML-KEM-768
+ * (v2) when the ask holds a hybrid public key, or X25519 (v1) for a classical
+ * ask key, with HKDF-SHA256 and AES-256-GCM bound to the ask.
  */
 export async function sealAnswer(
   answer: unknown,
   ask: Pick<DeviceAsk, 'id' | 'ownerId' | 'connectionId' | 'publicKey'>,
 ): Promise<string> {
   const recipientRaw = bytesOf(ask.publicKey);
-  if (!recipientRaw || recipientRaw.length !== KEY_BYTES) throw new Error('bad ask public key');
+  if (!recipientRaw) throw new Error('bad ask public key');
+  if (recipientRaw.length === HYBRID_PUB_BYTES) {
+    const x25519PubRaw = recipientRaw.slice(0, KEY_BYTES);
+    const mlKemPubRaw = recipientRaw.slice(KEY_BYTES);
+    const [recipientX25519, recipientMlKem, ephemeral] = await Promise.all([
+      crypto.subtle.importKey('raw', x25519PubRaw, X25519, false, []),
+      subtleKem.importKey!('raw-public', mlKemPubRaw, MLKEM768, false, ['encapsulateBits']),
+      crypto.subtle.generateKey(X25519, true, ['deriveBits']) as Promise<CryptoKeyPair>,
+    ]);
+    const ephemeralRaw = new Uint8Array(await crypto.subtle.exportKey('raw', ephemeral.publicKey));
+    const [x25519Shared, mlKem] = await Promise.all([
+      crypto.subtle.deriveBits(
+        { name: 'X25519', public: recipientX25519 },
+        ephemeral.privateKey,
+        256,
+      ),
+      subtleKem.encapsulateBits!(MLKEM768, recipientMlKem),
+    ]);
+    const mlKemCt = new Uint8Array(mlKem.ciphertext);
+    const shared = concat(new Uint8Array(x25519Shared), new Uint8Array(mlKem.sharedKey));
+    const info = bound(ask, 2);
+    const key = await aesKey(shared, concat(ephemeralRaw, mlKemCt, recipientRaw), info);
+    const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+    const sealed = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: info },
+      key,
+      new TextEncoder().encode(JSON.stringify(answer)),
+    );
+    return b64url(
+      concat(Uint8Array.of(SEAL_VERSION_V2), ephemeralRaw, mlKemCt, iv, new Uint8Array(sealed)),
+    );
+  }
+  if (recipientRaw.length !== KEY_BYTES) throw new Error('bad ask public key');
   const recipient = await crypto.subtle.importKey('raw', recipientRaw, X25519, false, []);
   const ephemeral = (await crypto.subtle.generateKey(X25519, true, [
     'deriveBits',
@@ -123,7 +270,7 @@ export async function sealAnswer(
     ephemeral.privateKey,
     256,
   );
-  const info = bound(ask);
+  const info = bound(ask, 1);
   const key = await aesKey(shared, concat(ephemeralRaw, recipientRaw), info);
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
   const sealed = await crypto.subtle.encrypt(
@@ -131,7 +278,7 @@ export async function sealAnswer(
     key,
     new TextEncoder().encode(JSON.stringify(answer)),
   );
-  return b64url(concat(Uint8Array.of(SEAL_VERSION), ephemeralRaw, iv, new Uint8Array(sealed)));
+  return b64url(concat(Uint8Array.of(SEAL_VERSION_V1), ephemeralRaw, iv, new Uint8Array(sealed)));
 }
 
 /** Decrypts an answer with its ask's private key; null when it does not open. */
@@ -142,7 +289,39 @@ export async function openAnswer(
 ): Promise<unknown> {
   const bytes = bytesOf(sealed);
   const recipientRaw = bytesOf(ask.publicKey);
-  if (!bytes || !recipientRaw || bytes[0] !== SEAL_VERSION) return null;
+  if (!bytes || !recipientRaw) return null;
+  if (bytes[0] === SEAL_VERSION_V2) {
+    if (recipientRaw.length !== HYBRID_PUB_BYTES) return null;
+    const ctStart = 1 + KEY_BYTES;
+    const ivStart = ctStart + MLKEM768_CT_BYTES;
+    const bodyStart = ivStart + IV_BYTES;
+    if (bytes.length <= bodyStart) return null;
+    const ephemeralRaw = bytes.slice(1, ctStart);
+    const mlKemCt = bytes.slice(ctStart, ivStart);
+    const iv = bytes.slice(ivStart, bodyStart);
+    try {
+      const [ephemeral, derived] = await Promise.all([
+        crypto.subtle.importKey('raw', ephemeralRaw, X25519, false, []),
+        deriveHybridKeys(privateKey),
+      ]);
+      const [x25519Shared, mlKemShared] = await Promise.all([
+        crypto.subtle.deriveBits({ name: 'X25519', public: ephemeral }, derived.x25519Private, 256),
+        subtleKem.decapsulateBits!(MLKEM768, derived.mlKemPrivate, mlKemCt),
+      ]);
+      const shared = concat(new Uint8Array(x25519Shared), new Uint8Array(mlKemShared));
+      const info = bound(ask, 2);
+      const key = await aesKey(shared, concat(ephemeralRaw, mlKemCt, recipientRaw), info);
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv, additionalData: info },
+        key,
+        bytes.slice(bodyStart),
+      );
+      return JSON.parse(new TextDecoder().decode(plain)) as unknown;
+    } catch {
+      return null;
+    }
+  }
+  if (bytes[0] !== SEAL_VERSION_V1 || recipientRaw.length !== KEY_BYTES) return null;
   const ephemeralRaw = bytes.slice(1, 1 + KEY_BYTES);
   const iv = bytes.slice(1 + KEY_BYTES, 1 + KEY_BYTES + IV_BYTES);
   try {
@@ -152,7 +331,7 @@ export async function openAnswer(
       await privateKeyOf(privateKey),
       256,
     );
-    const info = bound(ask);
+    const info = bound(ask, 1);
     const key = await aesKey(shared, concat(ephemeralRaw, recipientRaw), info);
     const plain = await crypto.subtle.decrypt(
       { name: 'AES-GCM', iv, additionalData: info },
@@ -195,6 +374,12 @@ export async function readHandle(
 /** Whether a private key is the one for this public key. */
 async function matches(privateKey: Uint8Array, publicKey: string): Promise<boolean> {
   try {
+    const raw = bytesOf(publicKey);
+    if (!raw) return false;
+    if (raw.length === HYBRID_PUB_BYTES) {
+      const derived = await deriveHybridKeys(privateKey);
+      return b64url(concat(derived.x25519PublicRaw, derived.mlKemPublicRaw)) === publicKey;
+    }
     const jwk = await crypto.subtle.exportKey('jwk', await privateKeyOf(privateKey));
     return jwk.x === publicKey;
   } catch {
