@@ -278,10 +278,15 @@ describe('your own agent, on Auto', () => {
     expect(waiting.find((r) => r.review_id === file.review_id)).toMatchObject({
       purpose: 'Find mail from Kai',
     });
-    // The server looked in the mailbox for an earlier email from Kai, at least a day old.
-    expect(asked.gmail.some((q) => q.includes(people.kai.email) && q.includes('before:'))).toBe(
-      true,
-    );
+    // The server looked in the mailbox for an email the person sent Kai, at least a day old.
+    expect(
+      asked.gmail.some(
+        (q) =>
+          q.includes(`from:"${people.ada.email}"`) &&
+          q.includes(people.kai.email) &&
+          q.includes('before:'),
+      ),
+    ).toBe(true);
     const uses = await body<Record<string, unknown>[]>(
       await owner.request('/v1/access-log?role=owner'),
     );
@@ -294,7 +299,7 @@ describe('your own agent, on Auto', () => {
     expect(auto).toEqual({
       tool_id: 'email.search',
       tool: 'Read emails',
-      note: AUTO_NOTES.knownSenders,
+      note: AUTO_NOTES.emailed,
     });
     expect(asked.jev).toEqual([]);
     // Don't auto-approve this again: this agent asks each time from now on.
@@ -395,7 +400,7 @@ describe('your own agent, on Auto', () => {
   });
 
   test('what Jev does not clear waits for you, and the review says why', async () => {
-    jevAnswer = { ...CLEAR, fits: { type: 'noul', noul: 0.3 } };
+    jevAnswer = { ...CLEAR, sensitive: { type: 'noul', noul: 0.7 } };
     const held = await toolCall(() => app, mine, 'send_email', {
       to: people.kai.email,
       subject: 'Invoice',
@@ -408,7 +413,7 @@ describe('your own agent, on Auto', () => {
     expect(reviews.find((r) => r.review_id === held.review_id)).toMatchObject({
       // This send's reason, not the first send's under the same access.
       purpose: 'Reply to Kai',
-      asked_because: { tool_id: 'email.send', note: AUTO_NOTES.fits },
+      asked_because: { tool_id: 'email.send', note: AUTO_NOTES.sensitive },
     });
     // A new recipient asks before Jev is asked at all.
     const before = asked.jev.length;

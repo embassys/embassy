@@ -224,6 +224,21 @@ export interface PermissionStore {
     query: { ownerId: Id<'user'>; holderId: Id<'user'>; capability: string },
     now: Date,
   ): Promise<Permission[]>;
+  /**
+   * The owner's approvals, at or after `since`, of the holder's requests for
+   * the same thing (`termsKey`) from one assistant (`requestedBy`), newest
+   * first: ended by time or not, but none revoked.
+   */
+  approvedSince(
+    query: {
+      ownerId: Id<'user'>;
+      holderId: Id<'user'>;
+      capability: string;
+      termsKey: string;
+      requestedBy: string;
+    },
+    since: Date,
+  ): Promise<Permission[]>;
   /** How many of the holder's requests wait, unlapsed, at `now`, across every owner. */
   pendingCount(holderId: Id<'user'>, now: Date): Promise<number>;
   /** Every row the person owns or holds, newest first. */

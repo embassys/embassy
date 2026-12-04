@@ -876,6 +876,56 @@ export function permissions(suite: Suite): void {
       expect(await storage.system.permissions.pendingCount(OWNER, NOW)).toBe(0);
     });
 
+    test('finds the owner’s approvals of the same request from one assistant since a time', async () => {
+      const query = {
+        ownerId: OWNER,
+        holderId: OTHER,
+        capability: 'calendar.events',
+        termsKey: 'key-1',
+        requestedBy: 'client-1',
+      };
+      const approveAt = async (at: Date, overrides: Partial<NewPermissionRequest> = {}) => {
+        const { permission } = await storage.system.permissions.request(ask(overrides), at);
+        return (await storage.system.permissions.approve(
+          permission.id,
+          OWNER,
+          decision({ validUntil: new Date(at.getTime() + HOUR) }),
+          at,
+        ))!;
+      };
+      const old = await approveAt(new Date(NOW.getTime() - 40 * 24 * HOUR));
+      const recent = await approveAt(new Date(NOW.getTime() - 2 * 24 * HOUR));
+      const since = new Date(NOW.getTime() - 30 * 24 * HOUR);
+      // Ended by time, it still counts; one approved before `since` does not.
+      expect(
+        (await storage.system.permissions.approvedSince(query, since)).map((p) => p.id),
+      ).toEqual([recent.id]);
+      const newest = await approveAt(NOW);
+      expect(
+        (await storage.system.permissions.approvedSince(query, since)).map((p) => p.id),
+      ).toEqual([newest.id, recent.id]);
+      expect(
+        (await storage.system.permissions.approvedSince(query, new Date(0))).map((p) => p.id),
+      ).toEqual([newest.id, recent.id, old.id]);
+      // Taken back, it no longer counts.
+      await storage.system.permissions.revoke(newest.id, OWNER, NOW);
+      expect(
+        (await storage.system.permissions.approvedSince(query, since)).map((p) => p.id),
+      ).toEqual([recent.id]);
+      // Another assistant, another request, a denial or one waiting never counts.
+      await approveAt(NOW, { requestedBy: 'client-2' });
+      await approveAt(NOW, { termsKey: 'key-2' });
+      const denied = await storage.system.permissions.request(ask(), NOW);
+      await storage.system.permissions.deny(denied.permission.id, OWNER, NOW);
+      await storage.system.permissions.request(ask(), NOW);
+      expect(
+        (await storage.system.permissions.approvedSince(query, since)).map((p) => p.id),
+      ).toEqual([recent.id]);
+      expect(
+        await storage.system.permissions.approvedSince({ ...query, holderId: THIRD }, since),
+      ).toEqual([]);
+    });
+
     test('lists what a person owns or holds, newest first', async () => {
       const first = await storage.system.permissions.request(ask(), NOW);
       const second = await storage.system.permissions.request(

@@ -150,7 +150,7 @@ export class Broker {
       });
 
     const call = await callTerms(capability, request.input, this.now());
-    const auto = autoFor(this.options.auto, request, owner.id, capability, call.input);
+    const auto = autoFor(this.options.auto, request, owner.id, capability, call.input, call.key);
     const matched = async (): Promise<CallOutcome | null> => {
       const found = await this.match(
         owner.id,

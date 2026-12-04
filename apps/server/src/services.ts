@@ -683,6 +683,7 @@ export async function buildServices(
   const auto = new Auto({
     access,
     connections: storage.system.connections,
+    permissions: storage.system.permissions,
     log: storage.system.accessLog,
     enabled: async () => value.autoApproval,
     judge: () => judge,

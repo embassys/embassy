@@ -2020,6 +2020,25 @@ export function createSqlStorage(
         .orderBy(grants.createdAt, grants.id);
       return rows.map(permission);
     },
+    async approvedSince(query, since) {
+      const rows = await db
+        .select()
+        .from(grants)
+        .where(
+          and(
+            eq(grants.ownerId, query.ownerId),
+            eq(grants.holderId, query.holderId),
+            eq(grants.capability, query.capability),
+            eq(grants.status, 'approved'),
+            eq(grants.termsKey, query.termsKey),
+            eq(grants.requestedBy, query.requestedBy),
+            gte(grants.decidedAt, since),
+          ),
+        )
+        .orderBy(desc(grants.decidedAt), desc(grants.id))
+        .limit(20);
+      return rows.map(permission);
+    },
     async pendingCount(holderId, at) {
       const [row] = await db
         .select({ n: count() })

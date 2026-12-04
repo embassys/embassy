@@ -1856,7 +1856,7 @@ describe('the app at /app', () => {
         auto_approval: {
           tool_id: 'email.search',
           tool: 'Read emails',
-          note: 'Mail only from people who have emailed you before',
+          note: 'Mail only from people you have emailed',
         },
       },
     ];
@@ -1929,9 +1929,7 @@ describe('the app at /app', () => {
         expect(await row.innerText()).toContain('Approved by');
         const note = activity.page.locator('[data-entry-auto="email.search"]');
         await note.waitFor();
-        expect(await note.innerText()).toContain(
-          'Mail only from people who have emailed you before.',
-        );
+        expect(await note.innerText()).toContain('Mail only from people you have emailed.');
         await note.getByRole('button', { name: 'Don’t auto-approve this again' }).click();
         await expect
           .poll(
@@ -3347,7 +3345,7 @@ describe('approving an email request (D237)', () => {
           tool_id: 'email.search',
           tool: 'Read emails',
           account: 'kai@example.com',
-          note: 'The search reaches too much of your mail',
+          note: 'It looked high-risk',
         },
       },
     ];
@@ -3358,7 +3356,7 @@ describe('approving an email request (D237)', () => {
       expect((await note.innerText()).replace(/\s+/g, ' ')).toContain(
         'Asked because Read emails is set to Auto on kai@example.com and',
       );
-      expect(await note.innerText()).toContain('The search reaches too much of your mail.');
+      expect(await note.innerText()).toContain('It looked high-risk.');
       expect(await note.innerText()).toContain(
         'Nothing is read until you allow it, and allowing covers this read only.',
       );

@@ -537,7 +537,7 @@ export function executions(suite: Suite): void {
       expect(await storage.system.executions.get(ran.execution.id)).toMatchObject({
         auto: approved,
       });
-      const asked = { tool: 'mail.read', note: 'Your agent gave no reason', approved: false };
+      const asked = { tool: 'mail.read', note: 'It looked high-risk', approved: false };
       const held = await storage.system.executions.create(
         read(id, { fingerprint: 'f-2', review: 'pending', auto: asked }),
         NOW,

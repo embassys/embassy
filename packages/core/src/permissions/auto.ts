@@ -5,12 +5,15 @@
  * server judges it low-risk, and otherwise waits for them as Ask each time
  * does.
  *
- * Every rule is here, in code. The deployment's judge answers only what no
- * rule decides, about the call's own inputs, the agent's stated reason and
- * the facts worked out here: never anything the accounts hold. The judge
- * returns probabilities, so nothing it reads can write the decision or its
- * note, which are the server's own words. Anything unclear, and any
- * failure, asks.
+ * Every rule is here, in code (D264, D269). A read the person approved
+ * before runs again, mail only from people they have emailed runs, and an
+ * event an agent adds after reading their mail runs; a few calls always
+ * ask. The deployment's judge answers what no rule decides, about the
+ * call's own inputs, the agent's stated reason and the facts worked out
+ * here: never anything the accounts hold. The judge returns probabilities,
+ * so nothing it reads can write the decision or its note, which are the
+ * server's own words. A call it finds high-risk, sensitive or aimed at an
+ * AI asks, and so does any failure.
  */
 import {
   canonicalSearch,
@@ -25,12 +28,13 @@ import type {
   AutoScores,
   ConnectionStore,
   Id,
+  PermissionStore,
 } from '@embassys/storage';
 import type { Access } from '../access.ts';
 import { canonical } from '../canonical.ts';
 import type { AutoSource } from './gate.ts';
 import { toolFor, type Tool } from './tools.ts';
-import type { CallRequest } from './types.ts';
+import { eachTimeKey, type CallRequest } from './types.ts';
 
 /** The kinds of data whose tools may be set to Auto. */
 export const AUTO_KINDS: readonly string[] = ['email', 'calendar'];
@@ -46,10 +50,12 @@ export const AUTO_PER_HOUR = 60;
 export const AUTO_SENDS_PER_HOUR = 5;
 /** How many senders a search may name and still be checked as one from people the person knows. */
 const MAX_SENDERS = 5;
-/** The longest date range a search may span and still be approved. */
-const MAX_SEARCH_DAYS = 366;
+/** How long a read the person approved counts: the same read runs again within it (D269). */
+export const APPROVED_BEFORE_DAYS = 30;
+/** How recently an agent must have read the person's mail for an event it adds to run (D269). */
+export const MAIL_READ_MS = 3_600_000;
 /** The longest text of a call the judge reads; a longer one asks, as it can't all be read. */
-const MAX_JUDGED_CHARS = 4_000;
+const MAX_JUDGED_CHARS = 20_000;
 /** How long the judge has to answer before the call asks. */
 export const JUDGE_TIMEOUT_MS = 5_000;
 /** How long a decision for the same call is reused, so a further page is not judged again. */
@@ -62,36 +68,34 @@ const REMEMBER_MAX = 500;
 const TAKEN_MS = 2 * 60_000;
 
 /**
- * What the judge's answers must come to for Auto to approve: the call
- * clearly fits the reason, clearly holds no sensitive data and no text
- * aimed at an AI, and is clearly low-risk.
+ * What the judge's answers must stay within for Auto to approve (D269): the
+ * call is likely to hold no sensitive data and no text aimed at an AI, and
+ * its risk is not high. Whether it fits the reason is kept with its scores
+ * but decides nothing.
  */
-export const AUTO_THRESHOLDS = { fits: 0.6, sensitive: 0.1, injected: 0.3, low: 0.8 } as const;
+export const AUTO_THRESHOLDS = { sensitive: 0.5, injected: 0.5 } as const;
 
 /** The server's words for what Auto decided, shown to the person. */
 export const AUTO_NOTES = {
+  approvedBefore: 'You approved this same request before',
   busy: 'Busy times only',
-  knownSenders: 'Mail only from people who have emailed you before',
-  judged: 'Routine, and fits the reason your agent gave',
+  emailed: 'Mail only from people you have emailed',
+  afterMail: 'An event on your own calendar, added after your agent read your mail',
+  judged: 'Checked: not high-risk, and nothing sensitive',
   off: 'Auto is off on this server',
   notOffered: 'Auto covers only email and calendar tools',
   hourly: `Your agent reached ${AUTO_PER_HOUR} automatic approvals this hour`,
   sends: `Your agent reached ${AUTO_SENDS_PER_HOUR} automatic sends this hour`,
   sensitiveSearch: 'The search looks for sign-in codes, passwords, banking, health or tax mail',
-  automated: 'The search looks for automated mail, which can hold sign-in codes',
-  wideSearch: 'The search reaches too much of your mail',
   newRecipient: "You haven't emailed the recipient before",
-  quoted: 'The email quotes other mail',
   long: 'It is too long to check',
   deleteEvent: 'Deleting an event always asks',
   guests: 'The event has guests, who would be told',
   noEvent: "The event couldn't be found",
-  noReason: 'Your agent gave no reason',
   unchecked: "It couldn't be checked right now",
-  fits: "It didn't clearly fit the reason your agent gave",
   sensitive: 'It may contain sensitive information',
   injected: 'Its text may contain instructions aimed at an AI',
-  risk: "It didn't look low-risk enough",
+  risk: 'It looked high-risk',
 } as const;
 
 /** What the judge is asked about: the call as the agent sent it, and facts the server worked out. */
@@ -100,7 +104,7 @@ export interface JudgedCall {
   tool: string;
   /** The call's own inputs, as text; nothing read from the person's accounts. */
   inputs: Record<string, string>;
-  /** Why the agent says it needs this (`purpose`). */
+  /** Why the agent says it needs this (`purpose`), or `(none given)`. */
   reason: string;
   /** Yes/no facts and counts the server worked out, such as whether the recipient is known. */
   facts: Record<string, string | number | boolean>;
@@ -151,6 +155,11 @@ export interface AutoRequest {
   capability: Capability<unknown>;
   tool: Tool;
   input: Record<string, unknown>;
+  /**
+   * The call's key (`CallTerms.key`): the same for the same read at any
+   * time, so an approval of it before can be found.
+   */
+  key?: string | undefined;
   /** The agent's stated reason. */
   purpose?: string | undefined;
   /** The accounts it may use that are set to Auto for this tool. */
@@ -167,7 +176,12 @@ export interface AutoOptions {
    * recipient before.
    */
   connections?: Pick<ConnectionStore, 'list'> | undefined;
-  /** The uses Auto approved, counted against the hourly caps. */
+  /**
+   * The person's approvals of reads asked of them first (D267); without
+   * them no read counts as approved before.
+   */
+  permissions?: Pick<PermissionStore, 'approvedSince'> | undefined;
+  /** The uses Auto approved, counted against the hourly caps, and the agent's reads of the person's mail. */
   log: Pick<AccessLogStore, 'page'>;
   /** Whether the server offers Auto now; off, a tool set to it asks each time. */
   enabled: () => Promise<boolean>;
@@ -282,21 +296,33 @@ export function sendersOf(node: SearchNode): string[] | null {
   }
 }
 
+/** A line quoted from other mail, as a reply marks it. */
+const QUOTED = /^\s*>/;
+/** A line after which the rest is other mail: "On … wrote:", "Original Message", a `From:` line. */
+const QUOTE_HEADER = (line: string) =>
+  /^\s*On .{1,300}wrote:\s*$/.test(line) ||
+  /^-{2,}\s*(Original|Forwarded) Message\s*-{2,}/i.test(line) ||
+  /^\s*From: .+/.test(line);
+
 /**
  * Whether a draft quotes earlier mail, which comes from the mailbox and is
- * never sent to the judge. The judge must read all of what is sent, so a
- * draft that quotes mail asks.
+ * never sent to the judge.
  */
 export function quotesMail(body: string): boolean {
-  return body
-    .split(/\r?\n/)
-    .some(
-      (line) =>
-        /^\s*>/.test(line) ||
-        /^\s*On .{1,300}wrote:\s*$/.test(line) ||
-        /^-{2,}\s*(Original|Forwarded) Message\s*-{2,}/i.test(line) ||
-        /^\s*From: .+/.test(line),
-    );
+  return body.split(/\r?\n/).some((line) => QUOTED.test(line) || QUOTE_HEADER(line));
+}
+
+/**
+ * A draft's own words, which the judge reads (D269): its lines before the
+ * mail it quotes, leaving out any quoted with `>`.
+ */
+export function ownWords(body: string): string {
+  const lines = body.split(/\r?\n/);
+  const header = lines.findIndex(QUOTE_HEADER);
+  return (header === -1 ? lines : lines.slice(0, header))
+    .filter((line) => !QUOTED.test(line))
+    .join('\n')
+    .trim();
 }
 
 const text = (input: Record<string, unknown>, key: string) =>
@@ -416,6 +442,8 @@ export class Auto {
       const sends = recent.filter((use) => use.capability === 'email.send').length;
       if (request.capability.id === 'email.send' && sends >= AUTO_SENDS_PER_HOUR)
         return ask(AUTO_NOTES.sends);
+      if (await this.approvedBefore(request))
+        return { tool: request.tool.id, note: AUTO_NOTES.approvedBefore, approved: true };
       return await this.byTool(request, sends);
     } catch (error) {
       console.warn(
@@ -441,55 +469,55 @@ export class Auto {
         const search = text(input, 'query_search');
         const node = parseSearch(search);
         if (sensitiveSearch(node)) return ask(AUTO_NOTES.sensitiveSearch);
-        if (automatedSender(node)) return ask(AUTO_NOTES.automated);
-        const bounds = searchBounds(node);
-        const span =
-          bounds?.from && bounds.to ? (bounds.to.getTime() - bounds.from.getTime()) / DAY_MS : 0;
-        if (!limited(node) || span > MAX_SEARCH_DAYS) return ask(AUTO_NOTES.wideSearch);
         const senders = sendersOf(node);
-        // Never the person's own address: their sent mail is not mail from someone they know.
+        // Never the person's own address: their sent mail is not mail from someone they emailed.
         const own = await this.ownAddresses(request);
-        const fromKnown =
+        const emailed =
           senders !== null &&
           senders.length <= MAX_SENDERS &&
           !senders.some((sender) => own.includes(sender)) &&
-          (await this.allFound(
-            request,
-            senders.map((sender) => `from:${sender}`),
-          ));
-        if (fromKnown) return approve(AUTO_NOTES.knownSenders);
-        // Past this, only a search kept within a year of today, both ends given or today the end.
+          (await this.wroteTo(request, own, senders));
+        if (emailed) return approve(AUTO_NOTES.emailed);
+        const bounds = searchBounds(node);
         const since = bounds?.from?.getTime();
         const until = bounds?.to?.getTime() ?? this.now().getTime();
-        if (since === undefined || (until - since) / DAY_MS > MAX_SEARCH_DAYS)
-          return ask(AUTO_NOTES.wideSearch);
         // Spelled out, so the judge reads alternatives as alternatives.
         return this.judged(
           request,
           { search: canonicalSearch(node) },
-          { 'only from people who emailed before': false },
+          {
+            'only from people the person emailed': false,
+            'names a sender that mails automatically': automatedSender(node),
+            'kept by dates or exclusions alone': !limited(node),
+            'days of mail it reaches':
+              since === undefined ? 'all' : Math.max(1, Math.ceil((until - since) / DAY_MS)),
+          },
         );
       }
       case 'email.send': {
         const to = text(input, 'to');
         // Someone the person wrote to themselves: anyone can email them first.
-        const own = (await this.ownAddresses(request)).map((address) => `from:${address}`);
-        if (
-          !ADDRESS.test(to) ||
-          !own.length ||
-          !(await this.allFound(request, [`(${own.join(' OR ')}) AND to:${to}`]))
-        )
+        const own = await this.ownAddresses(request);
+        if (!ADDRESS.test(to) || !(await this.wroteTo(request, own, [to])))
           return ask(AUTO_NOTES.newRecipient);
+        // The judge reads the agent's own words; mail it quotes stays here.
         const body = text(input, 'body');
-        if (quotesMail(body)) return ask(AUTO_NOTES.quoted);
-        if (body.length > MAX_JUDGED_CHARS) return ask(AUTO_NOTES.long);
+        const quotes = quotesMail(body);
+        const words = quotes ? ownWords(body) : body;
+        if (words.length > MAX_JUDGED_CHARS) return ask(AUTO_NOTES.long);
         return this.judged(
           request,
-          { to, subject: text(input, 'subject'), body },
-          { 'the person wrote to the recipient before': true, 'automatic sends this hour': sends },
+          { to, subject: text(input, 'subject'), body: words },
+          {
+            'the person wrote to the recipient before': true,
+            'quotes earlier mail, left out here': quotes,
+            'automatic sends this hour': sends,
+          },
         );
       }
       case 'calendar.write':
+        // An event on the person's own calendar, from mail the agent just read.
+        if (await this.readMail(request)) return approve(AUTO_NOTES.afterMail);
         if (text(input, 'description').length > MAX_JUDGED_CHARS) return ask(AUTO_NOTES.long);
         // Nobody is invited to an event an agent adds.
         return this.judged(
@@ -543,6 +571,56 @@ export class Auto {
   }
 
   /**
+   * Whether the person wrote to each of these addresses from one of their
+   * own, in mail at least a day old.
+   */
+  private wroteTo(request: AutoRequest, own: string[], addresses: string[]): Promise<boolean> {
+    if (!own.length) return Promise.resolve(false);
+    const from = `(${own.map((address) => `from:${address}`).join(' OR ')})`;
+    return this.allFound(
+      request,
+      addresses.map((address) => `${from} AND to:${address}`),
+    );
+  }
+
+  /**
+   * Whether the person approved this same read for this agent in the last
+   * 30 days, on every account it reaches now (D269): a request it asked
+   * them first (D267) for the same call, approved and not taken back.
+   */
+  private async approvedBefore(request: AutoRequest): Promise<boolean> {
+    const store = this.options.permissions;
+    if (!store || !request.key || request.capability.effect !== 'read') return false;
+    const approved = await store.approvedSince(
+      {
+        ownerId: request.ownerId,
+        holderId: request.ownerId,
+        capability: request.capability.id,
+        termsKey: eachTimeKey(request.key),
+        requestedBy: request.clientId,
+      },
+      new Date(this.now().getTime() - APPROVED_BEFORE_DAYS * DAY_MS),
+    );
+    return approved.some((permission) =>
+      request.connectionIds.every((id) => permission.connectionIds.includes(id)),
+    );
+  }
+
+  /** Whether this agent read the person's mail in the last hour (D269). */
+  private async readMail(request: AutoRequest): Promise<boolean> {
+    const read = await this.options.log.page({
+      ownerId: request.ownerId,
+      requesterId: request.ownerId,
+      actor: request.clientId,
+      capabilities: ['email.search'],
+      outcomes: ['ok'],
+      since: new Date(this.now().getTime() - MAIL_READ_MS),
+      limit: 1,
+    });
+    return read.length > 0;
+  }
+
+  /**
    * Whether the person's mail on any of the accounts set to Auto has, for
    * each of these searches, an email at least a day old: read as the
    * person's own preview reads, nothing kept or logged, and nothing of it
@@ -591,7 +669,7 @@ export class Auto {
     return null;
   }
 
-  /** Asks the deployment's judge, and approves only on answers clear on every count. */
+  /** Asks the deployment's judge, and approves unless it finds the call high-risk, sensitive or aimed at an AI. */
   private async judged(
     request: AutoRequest,
     inputs: Record<string, string>,
@@ -604,8 +682,8 @@ export class Auto {
     });
     const judge = this.options.judge?.() ?? null;
     if (!judge) return ask(AUTO_NOTES.unchecked);
-    const reason = request.purpose?.trim();
-    if (!reason) return ask(AUTO_NOTES.noReason);
+    // A call with no reason is judged on what it does.
+    const reason = request.purpose?.trim() || '(none given)';
     const timeout = AbortSignal.timeout(JUDGE_TIMEOUT_MS);
     const signal = request.signal ? AbortSignal.any([request.signal, timeout]) : timeout;
     let answer: Judgement;
@@ -625,15 +703,11 @@ export class Auto {
     const asks = (note: string): AutoDecision => ({ ...ask(note), scores });
     // A probability, or the call asks: nothing outside 0 to 1 passes.
     const sure = (n: number) => typeof n === 'number' && n >= 0 && n <= 1;
-    if (!sure(answer.fits) || answer.fits < t.fits) return asks(AUTO_NOTES.fits);
     if (!sure(answer.sensitive) || answer.sensitive > t.sensitive)
       return asks(AUTO_NOTES.sensitive);
     if (!sure(answer.injected) || answer.injected > t.injected) return asks(AUTO_NOTES.injected);
-    if (
-      answer.risk.level !== 'low' ||
-      !sure(answer.risk.confidence) ||
-      answer.risk.confidence < t.low
-    )
+    // Low and medium pass (D269); high, or a level it doesn't know, asks.
+    if (answer.risk?.level !== 'low' && answer.risk?.level !== 'medium')
       return asks(AUTO_NOTES.risk);
     return { tool: request.tool.id, note: AUTO_NOTES.judged, approved: true, scores };
   }
@@ -650,6 +724,7 @@ export function autoFor(
   ownerId: Id<'user'>,
   capability: Capability<unknown>,
   input: Record<string, unknown>,
+  key?: string,
 ): AutoSource | undefined {
   if (!auto || ownerId !== request.caller.userId) return undefined;
   let decided: Promise<AutoDecision> | undefined;
@@ -662,6 +737,7 @@ export function autoFor(
       capability,
       tool,
       input,
+      key,
       purpose: request.purpose,
       connectionIds,
       signal: request.signal,

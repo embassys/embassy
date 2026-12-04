@@ -35,6 +35,8 @@ export const ONCE_DAYS = 7;
 export const EACH_TIME_ASK_MS = 24 * 60 * 60 * 1000;
 /** Approved, it covers that read, its further pages and its records for this long (D267). */
 export const EACH_TIME_MS = 60 * 60 * 1000;
+/** The key of a read asked first (D267), kept apart from any other request for the same call. */
+export const eachTimeKey = (callKey: string): string => `${callKey}#each_time`;
 /** Without a choice by either side, access lasts this long. */
 export const DEFAULT_DAYS = 30;
 /** How many requests one person may have waiting across everyone. */
