@@ -1,6 +1,6 @@
 {
   "name": "@embassys/storage-sql",
-  "version": "0.57.0",
+  "version": "0.58.0",
   "description": "The Storage implementation shared by the SQL backends, with what differs between SQL dialects.",
   "license": "Apache-2.0",
   "repository": {

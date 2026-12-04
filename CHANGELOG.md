@@ -2,6 +2,12 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.58.0 (2026-12-04)
+
+- A person's own agent's read that their setting for the tool holds for them (Ask each time, or Auto that did not approve it) asks them before anything is read (D267): a request of their own marked `each_time`, with `asked_because`, answered `waiting` with `approve_url`. Approved, it covers that read, its further pages and its records for an hour. Reads on a phone, attachments, and the owner's checks of someone else's agent are held as before.
+- Auto keeps the judge's scores with each decision it asked the judge about (D268): in the access log's `auto`, a held write's decision and a read's request. The client API leaves them out.
+- MCP events are also advertised under the specification's key, `io.modelcontextprotocol/events`, with its error codes for a client that declares it; `events/unsubscribe` takes `delivery.url` alone (D266).
+
 ## 0.57.0 (2026-12-04)
 
 - A deployment names the client IDs it registered for agents that ask for one instead of registering themselves (D265): `agentClientIds`, `EMBASSY_AGENT_CLIENT_IDS` on a headless server (comma-separated, at most 10), none by default. `/app/api/setup` lists them as `agent_clients`, each with its client's `name`, and the web app's **Connect an agent** says under the server's address "If <name> asks for a client ID, use this one.", with the ID and **Copy client ID** (#91).
