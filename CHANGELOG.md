@@ -2,6 +2,10 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.66.0 (2026-12-05)
+
+- Seamless DB-to-KMS federation key handover (`apps/server/src/directory.ts`, `services.ts`): when an already-registered server first enables `security.signer`, `federationFor` checks central's directory keys (`GET /v1/tenants/<name>`) and keeps signing outbound calls with its trusted pre-KMS `entry.signingKey` while advertising the new KMS key(s) in `/.well-known/embassys-tenant`, scheduling an automatic 60-second rebuild (`retryAt`) and re-syncing once central adopts the KMS key(s) so handover completes with zero 401s and no extra deploy. No migration (#111).
+
 ## 0.65.0 (2026-12-05)
 
 - Post-quantum `ML-DSA-65` OAuth access tokens via `security.signer` (`security.tokenAlg: 'ES512' | 'ML-DSA-65'`, D270): when set to `'ML-DSA-65'`, OAuth access tokens (`typ: "at+jwt"`, verified in-process by Embassy via `jose`) are signed with RFC 9964 `ML-DSA-65` while OIDC ID tokens stay on `ES512` to match `id_token_signing_alg_values_supported` for external relying parties. `/api/auth/jwks` and `/mcp` serve and verify all active and grace keys across algorithms.
