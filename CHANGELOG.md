@@ -2,6 +2,10 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.64.0 (2026-12-05)
+
+- Automatic `ml-dsa-65` federation negotiation (`security.federationAlg: 'auto'`, D272): inspects central's published keys (`/.well-known/embassys-central`) and the tenant's directory entry at startup so deployments stay on `Ed25519` until central advertises `ml-dsa-65`, stage the `ml-dsa-65` key in their handshake while still signing `Ed25519` until central syncs it (or immediately on initial registration), and then automatically switch outbound signing to `ML-DSA-65` with zero 401s regardless of deployment order. No migration (#105).
+
 ## 0.63.0 (2026-12-05)
 
 - Token-gated `upload_attachment` MCP tool (D271): sandboxed MCP hosts without outbound HTTP egress can complete staged `send_email` attachment uploads over MCP using `upload_id`, the single-use `upload_token` returned in `upload_required`, and either `content_base64` or `content_text` (verified against both the authenticated caller and the vault-sealed token, within `/mcp`'s 2 MiB body cap). Agents with outbound HTTP continue using `PUT /v1/attachment-upload/{id}`.
