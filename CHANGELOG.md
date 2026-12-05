@@ -2,6 +2,11 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.63.0 (2026-12-05)
+
+- Token-gated `upload_attachment` MCP tool (D271): sandboxed MCP hosts without outbound HTTP egress can complete staged `send_email` attachment uploads over MCP using `upload_id`, the single-use `upload_token` returned in `upload_required`, and either `content_base64` or `content_text` (verified against both the authenticated caller and the vault-sealed token, within `/mcp`'s 2 MiB body cap). Agents with outbound HTTP continue using `PUT /v1/attachment-upload/{id}`.
+- `@embassys/card` renders `upload_required` cleanly while the assistant uploads attachments, and `@embassys/connector-manifest` reserves `upload_attachment`. No migration (#106).
+
 ## 0.62.0 (2026-12-04)
 
 - Post-quantum `ml-dsa-65` federation signing (`@embassys/central`, D272): handshakes, directory entries, central key documents, and RFC 9421 signatures accept both `ed25519` and `ml-dsa-65` (FIPS 204, 1,952-byte public keys) with strict algorithm matching. `generatePrivateText('ml-dsa-65')` and `loadPrivate('mldsa65:<seed>')` use native WebCrypto `ML-DSA-65`; `security.federationAlg` (`'Ed25519' | 'ML-DSA-65'`, default `'Ed25519'`) chooses which algorithm `security.signer` uses for outbound federation calls while publishing all active and grace keys in the handshake.
