@@ -6,7 +6,7 @@
  *   ES512 (or the external signer) while remaining published in `/api/auth/jwks`
  *   and accepted by `/mcp` during the 30-day grace window.
  */
-import { loadPublic, verify } from '@embassys/central';
+import { loadPrivate, loadPublic, verify } from '@embassys/central';
 import { codeChallenge, randomToken } from '@embassys/connector-sdk';
 import {
   appLinks,
@@ -589,6 +589,56 @@ describe('security.signer and ES512 token cutover', () => {
       new TextEncoder().encode(bodyText),
     );
     expect(syncedHeaders['Signature-Input']).toContain(';alg="ml-dsa-65"');
+
+    // Handover from a pre-KMS database-sealed federation key (`entry.signingKey`):
+    // when central still lists only the legacy DB key, keep signing with it while
+    // advertising the new KMS key(s) in the handshake and signalling `onTransitional`
+    // so `sync()` registers the KMS keys with zero 401s and rebuilds once synced.
+    const legacyFed = await loadPrivate(autoBase.signingKey);
+    let transitionalFired = 0;
+    const fedLegacyHandover = await federationFor(autoBase, {
+      ...autoOpts,
+      onTransitional: () => {
+        transitionalFired += 1;
+      },
+      fetch: async (input) => {
+        const href = input instanceof Request ? input.url : String(input);
+        if (href.endsWith('/.well-known/embassys-central')) {
+          return Response.json({
+            issuer: 'https://central.example',
+            name: 'embassys-central',
+            keys: [
+              {
+                kid: edEntry.kid,
+                alg: 'ed25519',
+                public_key: edEntry.public_key,
+                not_before: '2026-01-01T00:00:00Z',
+                not_after: '2027-01-01T00:00:00Z',
+              },
+            ],
+          });
+        }
+        return Response.json({
+          name: 'alpha',
+          display_name: 'Alpha',
+          public_url: BASE,
+          status: 'active',
+          keys: [{ kid: legacyFed.kid, alg: 'ed25519', public_key: legacyFed.publicKey }],
+        });
+      },
+    });
+    expect(transitionalFired).toBe(1);
+    const handoverHandshake = (await fedLegacyHandover.handshake()) as {
+      keys: { kid: string; alg: string }[];
+    };
+    expect(handoverHandshake.keys.map((k) => k.kid)).toEqual(
+      expect.arrayContaining([legacyFed.kid, edEntry.kid]),
+    );
+    const handoverHeaders = await fedLegacyHandover.inbound.signAnswer(
+      signedReq,
+      new TextEncoder().encode(bodyText),
+    );
+    expect(handoverHeaders['Signature-Input']).toContain(`;keyid="alpha#${legacyFed.kid}"`);
   });
 
   test('security.tokenAlg = ML-DSA-65 signs OAuth access tokens with ML-DSA-65 while keeping ID tokens on ES512 and verifying both', async () => {

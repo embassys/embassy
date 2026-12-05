@@ -24,7 +24,7 @@ import {
   type TenantStatus,
 } from '@embassys/central';
 import type { Fetch } from '@embassys/connector-sdk';
-import { onServer, type AppLinks, type Signer } from '@embassys/core';
+import { onServer, type AppLinks, type ManagedSigningKey, type Signer } from '@embassys/core';
 import type { Cache, NonceStore } from '@embassys/storage';
 import { messageOf, type Log } from './log.ts';
 import type { ServerSettings } from './settings.ts';
@@ -67,16 +67,15 @@ async function centralSupportsMlDsa65(
 }
 
 /**
- * Checks whether central already trusts `mlKid` for `tenant` (or does not list `tenant` yet).
- * Returns false when central lists `tenant` only with older keys, so we publish both keys
- * while signing with Ed25519 until central syncs `mlKid` into its directory.
+ * Reads the key IDs central currently trusts for `tenant`.
+ * Returns `'unregistered'` on 404 (initial registration), `'unknown'` on any
+ * network/5xx error, or the set of trusted `kid`s on 200.
  */
-async function centralAcceptsKey(
+async function centralTenantKeys(
   fetcher: Fetch,
   centralUrl: string,
   tenant: string,
-  mlKid: string,
-): Promise<boolean> {
+): Promise<Set<string> | 'unregistered' | 'unknown'> {
   try {
     const base = centralUrl.replace(/\/+$/, '');
     const response = await fetcher(`${base}/v1/tenants/${encodeURIComponent(tenant)}`, {
@@ -84,13 +83,15 @@ async function centralAcceptsKey(
       signal: AbortSignal.timeout(5000),
       headers: { accept: 'application/json' },
     });
-    if (response.status === 404) return true;
-    if (response.status !== 200) return false;
+    if (response.status === 404) return 'unregistered';
+    if (response.status !== 200) return 'unknown';
     const body = (await response.json()) as Record<string, unknown>;
+    if (!Array.isArray(body.keys)) return 'unknown';
     const parsed = directoryEntry(body);
-    return mlKid in parsed.tenant.keys;
+    const kids = Object.keys(parsed.tenant.keys);
+    return kids.length > 0 ? new Set(kids) : 'unknown';
   } catch {
-    return false;
+    return 'unknown';
   }
 }
 
@@ -111,6 +112,7 @@ export async function federationFor(
     pins,
     signer,
     federationAlg = 'Ed25519',
+    onTransitional,
   }: {
     serverName: string;
     publicUrl: string;
@@ -126,45 +128,77 @@ export async function federationFor(
     signer?: Signer | undefined;
     /** Signing algorithm requested from `signer` for federation calls (`'auto'`, `'Ed25519'`, or `'ML-DSA-65'`). */
     federationAlg?: 'auto' | 'Ed25519' | 'ML-DSA-65' | undefined;
+    /** Called when outbound signing uses a transitional key while staging new KMS key(s) on central. */
+    onTransitional?: (() => void) | undefined;
   },
 ): Promise<Federation> {
   const allowHttp = new URL(publicUrl).protocol === 'http:';
   let signingKey: SigningKey;
   let previousPublicKeys: string[] = [];
   if (signer) {
-    let chosenAlg: 'Ed25519' | 'ML-DSA-65';
-    let stagedPublicKeys: string[] = [];
-    if (federationAlg === 'auto') {
-      if (await centralSupportsMlDsa65(fetch, centralUrl, allowHttp)) {
-        const mlKey = await signer.current('federation', 'ML-DSA-65');
-        const mlPub = federationPublicKey(mlKey);
-        if (mlPub && (await centralAcceptsKey(fetch, centralUrl, entry.name, await keyId(mlPub)))) {
-          chosenAlg = 'ML-DSA-65';
-        } else {
-          chosenAlg = 'Ed25519';
-          if (mlPub) stagedPublicKeys = [mlPub];
-        }
-      } else {
-        chosenAlg = 'Ed25519';
+    const centralKeys = await centralTenantKeys(fetch, centralUrl, entry.name);
+    const wantMlDsa =
+      federationAlg === 'ML-DSA-65' ||
+      (federationAlg === 'auto' && (await centralSupportsMlDsa65(fetch, centralUrl, allowHttp)));
+    const edKey = await signer.current('federation', 'Ed25519');
+    const edPub = federationPublicKey(edKey);
+    if (!edPub) {
+      throw new Error('federation signer returned an Ed25519 JWK without public key material');
+    }
+    const edKid = await keyId(edPub);
+
+    let mlKey: ManagedSigningKey | null = null;
+    let mlPub: string | null = null;
+    let mlKid: string | null = null;
+    if (wantMlDsa) {
+      mlKey = await signer.current('federation', 'ML-DSA-65');
+      mlPub = federationPublicKey(mlKey);
+      if (!mlPub) {
+        throw new Error('federation signer returned an ML-DSA-65 JWK without public key material');
       }
-    } else {
-      chosenAlg = federationAlg;
+      mlKid = await keyId(mlPub);
     }
-    const active = await signer.current('federation', chosenAlg);
-    const activePub = federationPublicKey(active);
-    if (!activePub) {
-      throw new Error(`federation signer returned a ${chosenAlg} JWK without public key material`);
-    }
-    signingKey = await externalSigningKey(activePub, (msg) => active.sign(msg));
+
     const listed = await signer.keys('federation');
-    previousPublicKeys = [
-      ...new Set([
-        ...stagedPublicKeys,
-        ...listed
-          .map((key) => federationPublicKey(key))
-          .filter((pub): pub is string => pub !== null && pub !== signingKey.publicKey),
-      ]),
+    const allKmsPubs = [
+      ...(mlPub ? [mlPub] : []),
+      edPub,
+      ...listed.map((key) => federationPublicKey(key)).filter((pub): pub is string => pub !== null),
     ];
+
+    const accepts = (kid: string) =>
+      centralKeys === 'unregistered' || (centralKeys instanceof Set && centralKeys.has(kid));
+    const acceptsOrUnknown = (kid: string) => centralKeys === 'unknown' || accepts(kid);
+
+    if (
+      mlKey &&
+      mlPub &&
+      mlKid &&
+      (federationAlg === 'ML-DSA-65' ? acceptsOrUnknown(mlKid) : accepts(mlKid))
+    ) {
+      signingKey = await externalSigningKey(mlPub, (msg) => mlKey!.sign(msg));
+      previousPublicKeys = [...new Set(allKmsPubs.filter((pub) => pub !== signingKey.publicKey))];
+    } else if (acceptsOrUnknown(edKid)) {
+      signingKey = await externalSigningKey(edPub, (msg) => edKey.sign(msg));
+      previousPublicKeys = [...new Set(allKmsPubs.filter((pub) => pub !== signingKey.publicKey))];
+      if (mlPub) onTransitional?.();
+    } else {
+      // Central still lists this tenant under an older key (such as the pre-KMS
+      // database-sealed `entry.signingKey`). Keep signing with that trusted key
+      // while advertising the new KMS key(s) in `/.well-known/embassys-tenant`
+      // so `sync()` registers them on central with zero 401s.
+      const legacy = entry.signingKey
+        ? await loadPrivate(entry.signingKey).catch(() => null)
+        : null;
+      if (legacy && centralKeys instanceof Set && centralKeys.has(legacy.kid)) {
+        signingKey = legacy;
+        previousPublicKeys = [...new Set(allKmsPubs.filter((pub) => pub !== legacy.publicKey))];
+        onTransitional?.();
+      } else {
+        signingKey = await externalSigningKey(edPub, (msg) => edKey.sign(msg));
+        previousPublicKeys = [...new Set(allKmsPubs.filter((pub) => pub !== signingKey.publicKey))];
+      }
+    }
   } else {
     signingKey = await loadPrivate(entry.signingKey);
   }

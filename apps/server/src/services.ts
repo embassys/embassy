@@ -202,6 +202,8 @@ export interface Services extends EmbassyBase {
   retryAt: number | undefined;
   mail: MailSender | null;
   federation: Federation | null;
+  /** Key IDs currently published in this server's federation handshake. */
+  federationKids: readonly string[];
   /** A `Federation` for a settings entry, at this or another address. */
   federationFor: (entry: FederationEntry, address?: string) => Promise<Federation>;
   crossServer: CrossServerDeps;
@@ -323,7 +325,11 @@ export async function buildServices(
   });
   // Other servers' keys as first seen (D205).
   const pins = peerPins(rawStorage.system.peerKeys, log);
-  const federationAt = async (entry: FederationEntry, address = publicUrl) => {
+  const federationAt = async (
+    entry: FederationEntry,
+    address = publicUrl,
+    onTransitional?: () => void,
+  ) => {
     // A deployment with no central has no federation (D112).
     if (!clients.central) throw new NoCentral();
     return federationFor(entry, {
@@ -337,10 +343,17 @@ export async function buildServices(
       pins,
       signer: ports.signer,
       federationAlg: ports.federationAlg,
+      onTransitional,
     });
   };
+  let federationTransitional = false;
   const federation =
-    value.federation && clients.central ? await federationAt(value.federation) : null;
+    value.federation && clients.central
+      ? await federationAt(value.federation, publicUrl, () => {
+          federationTransitional = true;
+        })
+      : null;
+  const federationKids = federation ? (await federation.handshake()).keys.map((k) => k.kid) : [];
   // Push goes through central's relay, which alone holds Embassys' Apple and
   // Google keys, unless the deployment gave keys of its own (D145, D143).
   const pushChannel: PushChannel | null =
@@ -597,12 +610,11 @@ export async function buildServices(
   });
   // Google and Apple (D190); Apple's signed client secret is renewed by building again.
   const { social, renewAt } = await findSocial(value.social, log);
-  const retryAt =
-    oidcRetryAt === undefined
-      ? renewAt
-      : renewAt === undefined
-        ? oidcRetryAt
-        : Math.min(oidcRetryAt, renewAt);
+  const federationRetryAt = federationTransitional ? Date.now() + 60_000 : undefined;
+  const retryTimes = [oidcRetryAt, renewAt, federationRetryAt].filter(
+    (t): t is number => t !== undefined,
+  );
+  const retryAt = retryTimes.length > 0 ? Math.min(...retryTimes) : undefined;
   const isReserved = reservedIn(storage);
   // Each assistant's key pair, carried in its own tokens (D198).
   const auth = createAuth({
@@ -921,6 +933,7 @@ export async function buildServices(
     retryAt,
     mail,
     federation,
+    federationKids,
     federationFor: federationAt,
     crossServer,
     blocks,
@@ -951,7 +964,14 @@ export function announcement(s: Services): { key: string; run: () => Promise<voi
   if (!headless?.federation || !federation || !entry || !clients.central) return undefined;
   const central = clients.central.name;
   return {
-    key: JSON.stringify([publicUrl, value.serverName, value.contact, entry.name, entry.apiKey]),
+    key: JSON.stringify([
+      publicUrl,
+      value.serverName,
+      value.contact,
+      entry.name,
+      entry.apiKey,
+      s.federationKids,
+    ]),
     run: async () => {
       const result = await askCentral(
         log,
