@@ -421,5 +421,124 @@ describe('security.signer and ES512 token cutover', () => {
       },
     );
     expect(pqVerified.tenant).toBe('alpha');
+
+    // `federationAlg: 'auto'` stays on Ed25519 when central only advertises Ed25519,
+    // stages ML-DSA-65 in the handshake while signing Ed25519 before central syncs it,
+    // and automatically switches to ML-DSA-65 once central lists the ML-DSA-65 key.
+    const edEntry = handshake.keys.find((k) => k.alg === 'ed25519')!;
+    const mlEntry = handshake.keys.find((k) => k.alg === 'ml-dsa-65')!;
+    const autoBase = {
+      name: 'alpha',
+      signingKey: b64url(crypto.getRandomValues(new Uint8Array(32))),
+      apiKey: null,
+      acceptsExternal: true,
+      signupApproval: 'auto' as const,
+    };
+    const autoOpts = {
+      serverName: 'Alpha',
+      publicUrl: BASE,
+      centralUrl: 'https://central.example',
+      links: appLinks(BASE),
+      nonces: harness.storage.system.nonces,
+      cache: undefined,
+      signer: ext.signer,
+      federationAlg: 'auto' as const,
+    };
+
+    const fedAutoOldCentral = await federationFor(autoBase, {
+      ...autoOpts,
+      fetch: async () =>
+        Response.json({
+          issuer: 'https://central.example',
+          name: 'embassys-central',
+          keys: [
+            {
+              kid: edEntry.kid,
+              alg: 'ed25519',
+              public_key: edEntry.public_key,
+              not_before: '2026-01-01T00:00:00Z',
+              not_after: '2027-01-01T00:00:00Z',
+            },
+          ],
+        }),
+    });
+    const oldCentralHeaders = await fedAutoOldCentral.inbound.signAnswer(
+      signedReq,
+      new TextEncoder().encode(bodyText),
+    );
+    expect(oldCentralHeaders['Signature-Input']).toContain(';alg="ed25519"');
+
+    const fedAutoStaged = await federationFor(autoBase, {
+      ...autoOpts,
+      fetch: async (input) => {
+        const href = input instanceof Request ? input.url : String(input);
+        if (href.endsWith('/.well-known/embassys-central')) {
+          return Response.json({
+            issuer: 'https://central.example',
+            name: 'embassys-central',
+            keys: [
+              {
+                kid: mlEntry.kid,
+                alg: 'ml-dsa-65',
+                public_key: mlEntry.public_key,
+                not_before: '2026-01-01T00:00:00Z',
+                not_after: '2027-01-01T00:00:00Z',
+              },
+            ],
+          });
+        }
+        return Response.json({
+          name: 'alpha',
+          display_name: 'Alpha',
+          public_url: BASE,
+          status: 'active',
+          keys: [{ kid: edEntry.kid, alg: 'ed25519', public_key: edEntry.public_key }],
+        });
+      },
+    });
+    const stagedHeaders = await fedAutoStaged.inbound.signAnswer(
+      signedReq,
+      new TextEncoder().encode(bodyText),
+    );
+    expect(stagedHeaders['Signature-Input']).toContain(';alg="ed25519"');
+    const stagedHandshake = (await fedAutoStaged.handshake()) as { keys: { alg: string }[] };
+    expect(stagedHandshake.keys.some((k) => k.alg === 'ml-dsa-65')).toBe(true);
+
+    const fedAutoSynced = await federationFor(autoBase, {
+      ...autoOpts,
+      fetch: async (input) => {
+        const href = input instanceof Request ? input.url : String(input);
+        if (href.endsWith('/.well-known/embassys-central')) {
+          return Response.json({
+            issuer: 'https://central.example',
+            name: 'embassys-central',
+            keys: [
+              {
+                kid: mlEntry.kid,
+                alg: 'ml-dsa-65',
+                public_key: mlEntry.public_key,
+                not_before: '2026-01-01T00:00:00Z',
+                not_after: '2027-01-01T00:00:00Z',
+              },
+            ],
+          });
+        }
+        return Response.json({
+          name: 'alpha',
+          display_name: 'Alpha',
+          public_url: BASE,
+          status: 'active',
+          keys: [
+            { kid: edEntry.kid, alg: 'ed25519', public_key: edEntry.public_key },
+            { kid: mlEntry.kid, alg: 'ml-dsa-65', public_key: mlEntry.public_key },
+          ],
+        });
+      },
+    });
+    const syncedHeaders = await fedAutoSynced.inbound.signAnswer(
+      signedReq,
+      new TextEncoder().encode(bodyText),
+    );
+    expect(syncedHeaders['Signature-Input']).toContain(';alg="ml-dsa-65"');
   });
 });

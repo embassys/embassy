@@ -6,10 +6,17 @@
  */
 import { mcpResource } from '@embassys/auth';
 import {
+  ALG_ML_DSA_65,
+  CENTRAL_KEYS_PATH,
   CentralError,
   createFederation,
+  directoryEntry,
   externalSigningKey,
+  keyAlg,
+  keyId,
   loadPrivate,
+  origin,
+  parseCentralKeys,
   type DirectoryEntry,
   type Federation,
   type PeerPins,
@@ -30,6 +37,61 @@ function federationPublicKey(key: { alg: string; publicKey: JsonWebKey }): strin
   const pub = (key.publicKey as JsonWebKey & { pub?: unknown }).pub;
   if (key.alg === 'ML-DSA-65' && typeof pub === 'string') return pub;
   return null;
+}
+
+/**
+ * Checks whether central advertises an `ml-dsa-65` key at `/.well-known/embassys-central`.
+ * Best-effort: any network/parse failure returns false so startup stays on Ed25519.
+ */
+async function centralSupportsMlDsa65(
+  fetcher: Fetch,
+  centralUrl: string,
+  allowHttp: boolean,
+): Promise<boolean> {
+  try {
+    const base = origin(centralUrl.replace(/\/+$/, ''), { allowHttp });
+    const response = await fetcher(base + CENTRAL_KEYS_PATH, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(5000),
+      headers: { accept: 'application/json' },
+    });
+    if (response.status !== 200) return false;
+    const keys = await parseCentralKeys(await response.json(), { issuer: base });
+    for (const key of keys.values()) {
+      if (keyAlg(key.publicKey) === ALG_ML_DSA_65) return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+/**
+ * Checks whether central already trusts `mlKid` for `tenant` (or does not list `tenant` yet).
+ * Returns false when central lists `tenant` only with older keys, so we publish both keys
+ * while signing with Ed25519 until central syncs `mlKid` into its directory.
+ */
+async function centralAcceptsKey(
+  fetcher: Fetch,
+  centralUrl: string,
+  tenant: string,
+  mlKid: string,
+): Promise<boolean> {
+  try {
+    const base = centralUrl.replace(/\/+$/, '');
+    const response = await fetcher(`${base}/v1/tenants/${encodeURIComponent(tenant)}`, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(5000),
+      headers: { accept: 'application/json' },
+    });
+    if (response.status === 404) return true;
+    if (response.status !== 200) return false;
+    const body = (await response.json()) as Record<string, unknown>;
+    const parsed = directoryEntry(body);
+    return mlKid in parsed.tenant.keys;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -62,25 +124,47 @@ export async function federationFor(
     pins?: PeerPins | undefined;
     /** External asymmetric signer for federation identity keys (for example, AWS KMS). */
     signer?: Signer | undefined;
-    /** Signing algorithm requested from `signer` for federation calls. */
-    federationAlg?: 'Ed25519' | 'ML-DSA-65' | undefined;
+    /** Signing algorithm requested from `signer` for federation calls (`'auto'`, `'Ed25519'`, or `'ML-DSA-65'`). */
+    federationAlg?: 'auto' | 'Ed25519' | 'ML-DSA-65' | undefined;
   },
 ): Promise<Federation> {
+  const allowHttp = new URL(publicUrl).protocol === 'http:';
   let signingKey: SigningKey;
   let previousPublicKeys: string[] = [];
   if (signer) {
-    const active = await signer.current('federation', federationAlg);
+    let chosenAlg: 'Ed25519' | 'ML-DSA-65';
+    let stagedPublicKeys: string[] = [];
+    if (federationAlg === 'auto') {
+      if (await centralSupportsMlDsa65(fetch, centralUrl, allowHttp)) {
+        const mlKey = await signer.current('federation', 'ML-DSA-65');
+        const mlPub = federationPublicKey(mlKey);
+        if (mlPub && (await centralAcceptsKey(fetch, centralUrl, entry.name, await keyId(mlPub)))) {
+          chosenAlg = 'ML-DSA-65';
+        } else {
+          chosenAlg = 'Ed25519';
+          if (mlPub) stagedPublicKeys = [mlPub];
+        }
+      } else {
+        chosenAlg = 'Ed25519';
+      }
+    } else {
+      chosenAlg = federationAlg;
+    }
+    const active = await signer.current('federation', chosenAlg);
     const activePub = federationPublicKey(active);
     if (!activePub) {
-      throw new Error(
-        `federation signer returned a ${federationAlg} JWK without public key material`,
-      );
+      throw new Error(`federation signer returned a ${chosenAlg} JWK without public key material`);
     }
     signingKey = await externalSigningKey(activePub, (msg) => active.sign(msg));
     const listed = await signer.keys('federation');
-    previousPublicKeys = listed
-      .map((key) => federationPublicKey(key))
-      .filter((pub): pub is string => pub !== null && pub !== signingKey.publicKey);
+    previousPublicKeys = [
+      ...new Set([
+        ...stagedPublicKeys,
+        ...listed
+          .map((key) => federationPublicKey(key))
+          .filter((pub): pub is string => pub !== null && pub !== signingKey.publicKey),
+      ]),
+    ];
   } else {
     signingKey = await loadPrivate(entry.signingKey);
   }
@@ -105,7 +189,7 @@ export async function federationFor(
     centralUrl,
     apiKey: entry.apiKey,
     // A server on localhost (HTTP only there) talks to other local ones, for development.
-    allowHttp: new URL(publicUrl).protocol === 'http:',
+    allowHttp,
     nonces,
     fetch,
     cache,

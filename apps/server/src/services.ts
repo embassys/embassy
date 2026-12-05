@@ -115,7 +115,7 @@ export interface Ports {
   push: PushChannel | null;
   rootKey: RootKey | undefined;
   signer: Signer | undefined;
-  federationAlg: 'Ed25519' | 'ML-DSA-65' | undefined;
+  federationAlg: 'auto' | 'Ed25519' | 'ML-DSA-65' | undefined;
   /** The deployment's throttle, observed (`observedThrottle`). */
   shouldThrottle: ShouldThrottle | undefined;
   credentials: CredentialBrokers | undefined;
