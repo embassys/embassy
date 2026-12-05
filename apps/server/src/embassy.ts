@@ -203,6 +203,15 @@ export interface SecurityOptions {
    */
   signer?: Signer | undefined;
   /**
+   * Signing algorithm requested from `signer` for OAuth access tokens (`'ES512'`
+   * or `'ML-DSA-65'`). Defaults to `'ES512'`. When `'ML-DSA-65'`, OAuth access
+   * tokens (`typ: "at+jwt"`, verified in-process by Embassy) are signed with
+   * RFC 9964 `ML-DSA-65` while OIDC ID tokens stay `'ES512'` for compatibility
+   * with `id_token_signing_alg_values_supported`. Ignored when `signer` is not
+   * configured.
+   */
+  tokenAlg?: 'ES512' | 'ML-DSA-65' | undefined;
+  /**
    * Signing algorithm requested from `signer` for federation calls (`'Ed25519'`,
    * `'ML-DSA-65'`, or `'auto'`). Defaults to `'Ed25519'`. With `'auto'`, Embassy
    * inspects central's published keys (`/.well-known/embassys-central`) and

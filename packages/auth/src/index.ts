@@ -19,6 +19,7 @@ export {
   type AuthOptions,
   type AuthPages,
   type TokenSigner,
+  type TokenSigningAlgorithm,
   type TokenSigningKey,
 } from './auth.ts';
 export {

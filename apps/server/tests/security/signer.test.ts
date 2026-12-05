@@ -44,7 +44,7 @@ async function clientMetadataFetch(input: Request | string | URL): Promise<Respo
   return new Response('unexpected', { status: 599 });
 }
 
-async function mintAccessToken(app: Hono): Promise<string> {
+async function mintTokens(app: Hono): Promise<{ access_token: string; id_token?: string }> {
   const browser = new Browser(() => app);
   expect((await browser.signIn(ADMIN.email, ADMIN.password)).status).toBe(200);
   const mcp = `${BASE}/mcp`;
@@ -86,29 +86,42 @@ async function mintAccessToken(app: Hono): Promise<string> {
     }),
   });
   expect(exchanged.status).toBe(200);
-  return ((await exchanged.json()) as { access_token: string }).access_token;
+  return (await exchanged.json()) as { access_token: string; id_token?: string };
+}
+
+async function mintAccessToken(app: Hono): Promise<string> {
+  return (await mintTokens(app)).access_token;
 }
 
 function decodePart<T>(part: string): T {
   return JSON.parse(new TextDecoder().decode(fromB64url(part))) as T;
 }
 
-function headerOf(jwt: string): { alg?: string; kid?: string } {
-  return decodePart<{ alg?: string; kid?: string }>(jwt.split('.')[0]!);
+function headerOf(jwt: string): { alg?: string; kid?: string; typ?: string } {
+  return decodePart<{ alg?: string; kid?: string; typ?: string }>(jwt.split('.')[0]!);
 }
 
 /** Simulates an external KMS-backed `Signer` in memory using WebCrypto keys. */
 async function memorySigner(): Promise<{
   signer: Signer;
   tokenKeyId: string;
+  tokenMlKeyId: string;
   federationSignCalls: number;
   tokenSignCalls: number;
+  tokenKeyRefreshes: number;
+  tokenKeyReads: number;
 }> {
   const tokenPair = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-521' }, true, [
     'sign',
     'verify',
   ])) as CryptoKeyPair;
   const tokenPub = await crypto.subtle.exportKey('jwk', tokenPair.publicKey);
+  const tokenMlPair = (await crypto.subtle.generateKey(
+    { name: 'ML-DSA-65' } as unknown as AlgorithmIdentifier,
+    true,
+    ['sign', 'verify'],
+  )) as CryptoKeyPair;
+  const tokenMlPub = await crypto.subtle.exportKey('jwk', tokenMlPair.publicKey);
   const fedCurrent = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
     'sign',
     'verify',
@@ -126,7 +139,12 @@ async function memorySigner(): Promise<{
   )) as CryptoKeyPair;
   const fedMlPub = await crypto.subtle.exportKey('jwk', fedMlPair.publicKey);
 
-  const state = { tokenSignCalls: 0, federationSignCalls: 0 };
+  const state = {
+    tokenSignCalls: 0,
+    federationSignCalls: 0,
+    tokenKeyRefreshes: 0,
+    tokenKeyReads: 0,
+  };
   const now = new Date();
   const tokenKey: ManagedSigningKey = {
     id: 'kms-es512-1',
@@ -139,6 +157,24 @@ async function memorySigner(): Promise<{
       copy.set(message);
       return new Uint8Array(
         await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-512' }, tokenPair.privateKey, copy),
+      );
+    },
+  };
+  const tokenMlKey: ManagedSigningKey = {
+    id: 'kms-mldsa65-token-1',
+    alg: 'ML-DSA-65',
+    publicKey: tokenMlPub,
+    createdAt: now,
+    async sign(message) {
+      state.tokenSignCalls += 1;
+      const copy = new Uint8Array(message.length);
+      copy.set(message);
+      return new Uint8Array(
+        await crypto.subtle.sign(
+          'ML-DSA-65' as unknown as AlgorithmIdentifier,
+          tokenMlPair.privateKey,
+          copy,
+        ),
       );
     },
   };
@@ -184,11 +220,17 @@ async function memorySigner(): Promise<{
   };
 
   const signer: Signer = {
-    async keys(purpose: SigningPurpose) {
-      return purpose === 'tokens' ? [tokenKey] : [fedKey, fedOldKey, fedMlKey];
+    async keys(purpose: SigningPurpose, options?: { refresh?: boolean }) {
+      if (purpose === 'tokens') {
+        state.tokenKeyReads += 1;
+        if (options?.refresh) state.tokenKeyRefreshes += 1;
+        return [tokenMlKey, tokenKey];
+      }
+      return [fedKey, fedOldKey, fedMlKey];
     },
     async current(purpose: SigningPurpose, alg: SigningAlgorithm) {
       if (purpose === 'tokens' && alg === 'ES512') return tokenKey;
+      if (purpose === 'tokens' && alg === 'ML-DSA-65') return tokenMlKey;
       if (purpose === 'federation' && alg === 'Ed25519') return fedKey;
       if (purpose === 'federation' && alg === 'ML-DSA-65') return fedMlKey;
       throw new Error(`unexpected ${purpose}/${alg}`);
@@ -197,11 +239,18 @@ async function memorySigner(): Promise<{
   return {
     signer,
     tokenKeyId: tokenKey.id,
+    tokenMlKeyId: tokenMlKey.id,
     get federationSignCalls() {
       return state.federationSignCalls;
     },
     get tokenSignCalls() {
       return state.tokenSignCalls;
+    },
+    get tokenKeyRefreshes() {
+      return state.tokenKeyRefreshes;
+    },
+    get tokenKeyReads() {
+      return state.tokenKeyReads;
     },
   };
 }
@@ -540,5 +589,88 @@ describe('security.signer and ES512 token cutover', () => {
       new TextEncoder().encode(bodyText),
     );
     expect(syncedHeaders['Signature-Input']).toContain(';alg="ml-dsa-65"');
+  });
+
+  test('security.tokenAlg = ML-DSA-65 signs OAuth access tokens with ML-DSA-65 while keeping ID tokens on ES512 and verifying both', async () => {
+    const harness = await testStorage();
+    harnesses.push(harness);
+    const ext = await memorySigner();
+    const { app } = await createEmbassy({
+      secret: SECRET,
+      storage: harness.storage,
+      security: { signer: ext.signer, tokenAlg: 'ML-DSA-65' },
+      platform: {
+        fetch: clientMetadataFetch,
+        fetchClientMetadata: clientMetadataFetch,
+        log: { error() {}, warn() {} },
+      },
+    });
+    await setUp(new Browser(() => app));
+
+    const issued = await mintTokens(app);
+    expect(headerOf(issued.access_token)).toMatchObject({
+      alg: 'ML-DSA-65',
+      kid: ext.tokenMlKeyId,
+      typ: 'at+jwt',
+    });
+    expect(issued.id_token).toBeTruthy();
+    expect(headerOf(issued.id_token!)).toMatchObject({
+      alg: 'ES512',
+      kid: ext.tokenKeyId,
+    });
+
+    // Public `/api/auth/jwks` serves ML-DSA-65 (`kty: AKP`) and ES512 without forcing a refresh.
+    const refreshesBeforeJwks = ext.tokenKeyRefreshes;
+    const jwksRes = await app.request(`${BASE}/api/auth/jwks`);
+    expect(jwksRes.status).toBe(200);
+    expect(ext.tokenKeyRefreshes).toBe(refreshesBeforeJwks);
+    const { keys } = (await jwksRes.json()) as {
+      keys: { kid: string; alg: string; kty: string }[];
+    };
+    expect(keys.find((k) => k.kid === ext.tokenMlKeyId)).toMatchObject({
+      alg: 'ML-DSA-65',
+      kty: 'AKP',
+    });
+    expect(keys.find((k) => k.kid === ext.tokenKeyId)).toMatchObject({
+      alg: 'ES512',
+      kty: 'EC',
+    });
+
+    // `/mcp` verifies the ML-DSA-65 access token and passes `refresh: true` on JWKS fetch.
+    const mcpMl = await app.request(`${BASE}/mcp`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${issued.access_token}`,
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+    });
+    expect(mcpMl.status).toBe(200);
+    expect(ext.tokenKeyRefreshes).toBeGreaterThan(refreshesBeforeJwks);
+
+    // Existing ES512 access tokens issued before switching to ML-DSA-65 still verify cleanly.
+    const { app: es512App } = await createEmbassy({
+      secret: SECRET,
+      storage: harness.storage,
+      security: { signer: ext.signer, tokenAlg: 'ES512' },
+      platform: {
+        fetch: clientMetadataFetch,
+        fetchClientMetadata: clientMetadataFetch,
+        log: { error() {}, warn() {} },
+      },
+    });
+    const es512Token = await mintAccessToken(es512App);
+    expect(headerOf(es512Token)).toMatchObject({ alg: 'ES512', kid: ext.tokenKeyId });
+    const mcpEs = await app.request(`${BASE}/mcp`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${es512Token}`,
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }),
+    });
+    expect(mcpEs.status).toBe(200);
   });
 });

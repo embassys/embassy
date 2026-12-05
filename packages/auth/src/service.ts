@@ -190,9 +190,11 @@ export function createAuth(options: AuthOptions): EmbassyAuth {
    * signer's active/grace keys with any still-in-grace database keys so tokens
    * issued before switching to KMS verify until they expire.
    */
-  async function externalJwks(): Promise<{ keys: JsonWebKey[] }> {
+  async function externalJwks(fetchOptions?: {
+    refresh?: boolean;
+  }): Promise<{ keys: JsonWebKey[] }> {
     const signer = options.tokenSigner!;
-    const managed = await signer.keys();
+    const managed = await signer.keys(fetchOptions);
     const seen = new Set<string>();
     const keys: JsonWebKey[] = [];
     for (const key of managed) {
@@ -316,6 +318,11 @@ export function createAuth(options: AuthOptions): EmbassyAuth {
         .getOAuthClientPublic({ query: { client_id: clientId }, headers })
         .catch(() => null)) as ClientInfo | null,
     mcpVerifier: (publicUrl, mcpOptions) =>
-      createMcpAuth(auth, publicUrl, mcpOptions, options.tokenSigner ? externalJwks : undefined),
+      createMcpAuth(
+        auth,
+        publicUrl,
+        mcpOptions,
+        options.tokenSigner ? () => externalJwks({ refresh: true }) : undefined,
+      ),
   };
 }

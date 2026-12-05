@@ -237,10 +237,21 @@ export interface AuthOptions {
    * Left out, Better Auth generates and rotates `ES512` keys in its `jwks` table.
    */
   tokenSigner?: TokenSigner | undefined;
+  /**
+   * Signing algorithm requested from `tokenSigner` for OAuth access tokens
+   * (`typ: "at+jwt"`). Defaults to `'ES512'`. When set to `'ML-DSA-65'`, access
+   * tokens (verified in-process by Embassy) are signed with RFC 9964 `ML-DSA-65`
+   * while OIDC ID tokens remain `'ES512'` for compatibility with
+   * `id_token_signing_alg_values_supported`.
+   */
+  tokenAlg?: TokenSigningAlgorithm | undefined;
 }
 
 /** Default JWS signing algorithm for issued access and ID tokens. */
 export const DEFAULT_SIGNING_ALGORITHM = 'ES512' as const;
+
+/** JWS signing algorithms supported by an external `TokenSigner`. */
+export type TokenSigningAlgorithm = 'ES512' | 'ML-DSA-65';
 
 /** One key exposed by an external `TokenSigner`. */
 export interface TokenSigningKey {
@@ -254,8 +265,8 @@ export interface TokenSigningKey {
 
 /** External signing provider for OAuth access and ID tokens. */
 export interface TokenSigner {
-  keys(): Promise<readonly TokenSigningKey[]>;
-  current(alg: 'ES512'): Promise<TokenSigningKey>;
+  keys(options?: { refresh?: boolean }): Promise<readonly TokenSigningKey[]>;
+  current(alg: TokenSigningAlgorithm): Promise<TokenSigningKey>;
 }
 
 /** Which assistants may sign in, as the admin or the deployment set it (D132). */
@@ -358,10 +369,15 @@ export function inferJwkAlg(key: Pick<StoredJwk, 'publicKey' | 'alg' | 'crv'>): 
 /** Signs a compact JWS using a deployment-supplied `TokenSigner`. */
 async function signCompactJwt(
   signer: TokenSigner,
+  accessTokenAlg: TokenSigningAlgorithm,
   payload: Record<string, unknown>,
   header?: { typ?: string; cty?: string },
 ): Promise<string> {
-  const key = await signer.current(DEFAULT_SIGNING_ALGORITHM);
+  // Access tokens (`at+jwt`) are verified solely by Embassy itself, so they can
+  // use post-quantum ML-DSA-65 immediately; ID tokens stay ES512 to match
+  // OIDC `id_token_signing_alg_values_supported` for external relying parties.
+  const alg = header?.typ === 'at+jwt' ? accessTokenAlg : DEFAULT_SIGNING_ALGORITHM;
+  const key = await signer.current(alg);
   const protectedHeader: Record<string, unknown> = {
     ...(header ?? {}),
     alg: key.alg,
@@ -804,7 +820,13 @@ export function betterAuthFor(
           ? {
               jwt: {
                 issuer: issuer(options.publicUrl),
-                sign: (payload, header) => signCompactJwt(options.tokenSigner!, payload, header),
+                sign: (payload, header) =>
+                  signCompactJwt(
+                    options.tokenSigner!,
+                    options.tokenAlg ?? DEFAULT_SIGNING_ALGORITHM,
+                    payload,
+                    header,
+                  ),
               },
               jwks: {
                 remoteUrl: `${issuer(options.publicUrl)}/jwks`,

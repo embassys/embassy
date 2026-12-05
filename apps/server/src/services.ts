@@ -622,10 +622,11 @@ export async function buildServices(
     checkPassword: options.security?.checkPassword,
     tokenSigner: ports.signer
       ? {
-          keys: () => ports.signer!.keys('tokens'),
+          keys: (opts) => ports.signer!.keys('tokens', opts),
           current: (alg) => ports.signer!.current('tokens', alg),
         }
       : undefined,
+    tokenAlg: options.security?.tokenAlg,
     // The owner approves each new person on central's portal (D146).
     holdNewAccounts: value.federation?.signupApproval === 'manual',
     isReserved,

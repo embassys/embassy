@@ -29,8 +29,15 @@ export interface ManagedSigningKey {
 
 /** One deployment-supplied signing provider covering every server-side purpose. */
 export interface Signer {
-  /** Active and grace-period keys for verification, JWKS and handshake publication. */
-  keys(purpose: SigningPurpose): Promise<readonly ManagedSigningKey[]>;
+  /**
+   * Active and grace-period keys for verification, JWKS and handshake publication.
+   * When `options?.refresh` is set (for example, on an unknown `kid` during
+   * multi-replica key rotation), the provider may refresh its key list early.
+   */
+  keys(
+    purpose: SigningPurpose,
+    options?: { refresh?: boolean },
+  ): Promise<readonly ManagedSigningKey[]>;
   /** Current signing key for `purpose` and `alg`, creating or rotating when due. */
   current(purpose: SigningPurpose, alg: SigningAlgorithm): Promise<ManagedSigningKey>;
 }
