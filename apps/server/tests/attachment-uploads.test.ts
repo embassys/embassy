@@ -427,6 +427,145 @@ describe('staged email attachment uploads over HTTP and MCP', () => {
     expect(sent.at(-1)!.body).toContain(toBase64(secondBytes));
   });
 
+  test('upload_attachment MCP tool completes staged uploads with content_text and content_base64 and enforces token and caller checks', async () => {
+    const textContent = 'Hello from upload_attachment MCP tool!';
+    const textBytes = new TextEncoder().encode(textContent);
+    const binBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0xff]);
+    const binBase64WithWrap = `${toBase64(binBytes).slice(0, 8)}\n${toBase64(binBytes).slice(8)}`;
+
+    // 1. Standalone call with a fabricated token is refused immediately.
+    const fabricated = await toolCall(() => app, ownerToken, 'upload_attachment', {
+      upload_id: 'not-a-real-upload',
+      upload_token: 'forged-token',
+      content_text: 'nope',
+    });
+    expect(fabricated.error).toBe('upload_not_found');
+
+    // 2. Stage two attachments via send_email.
+    const staged = await toolCall(() => app, ownerToken, 'send_email', {
+      to: people.bob.email,
+      subject: 'Via MCP upload_attachment',
+      body: 'Both text and binary attached through MCP.',
+      attachments: [
+        { filename: 'note.txt', media_type: 'text/plain', size_bytes: textBytes.byteLength },
+        { filename: 'pixel.png', media_type: 'image/png', size_bytes: binBytes.byteLength },
+      ],
+    });
+    expect(staged.status).toBe('upload_required');
+    expect(String(staged.next_step)).toContain('upload_attachment');
+    const offers = staged.uploads as {
+      upload_id: string;
+      upload_token: string;
+      filename: string;
+    }[];
+    expect(offers).toHaveLength(2);
+    const textOffer = offers[0]!;
+    const binOffer = offers[1]!;
+
+    // 3. Rejects missing or both content fields, bad base64, wrong token, and wrong caller.
+    expect(
+      (
+        await toolCall(() => app, ownerToken, 'upload_attachment', {
+          upload_id: textOffer.upload_id,
+          upload_token: textOffer.upload_token,
+        })
+      ).error,
+    ).toBe('invalid_input');
+    expect(
+      (
+        await toolCall(() => app, ownerToken, 'upload_attachment', {
+          upload_id: textOffer.upload_id,
+          upload_token: textOffer.upload_token,
+          content_text: textContent,
+          content_base64: toBase64(textBytes),
+        })
+      ).error,
+    ).toBe('invalid_input');
+    expect(
+      (
+        await toolCall(() => app, ownerToken, 'upload_attachment', {
+          upload_id: binOffer.upload_id,
+          upload_token: binOffer.upload_token,
+          content_base64: '***not-base64***',
+        })
+      ).error,
+    ).toBe('invalid_input');
+    expect(
+      (
+        await toolCall(() => app, ownerToken, 'upload_attachment', {
+          upload_id: textOffer.upload_id,
+          upload_token: 'tampered',
+          content_text: textContent,
+        })
+      ).error,
+    ).toBe('upload_invalid');
+    expect(
+      (
+        await toolCall(() => app, askerToken, 'upload_attachment', {
+          upload_id: textOffer.upload_id,
+          upload_token: textOffer.upload_token,
+          content_text: textContent,
+        })
+      ).error,
+    ).toBe('upload_invalid');
+
+    // 4. Upload text file via content_text and binary file via content_base64.
+    const textUploaded = await toolCall(() => app, ownerToken, 'upload_attachment', {
+      upload_id: textOffer.upload_id,
+      upload_token: textOffer.upload_token,
+      content_text: textContent,
+    });
+    expect(textUploaded).toMatchObject({
+      status: 'uploaded',
+      upload_id: textOffer.upload_id,
+      filename: 'note.txt',
+      media_type: 'text/plain',
+      size_bytes: textBytes.byteLength,
+    });
+    const binUploaded = await toolCall(() => app, ownerToken, 'upload_attachment', {
+      upload_id: binOffer.upload_id,
+      upload_token: binOffer.upload_token,
+      content_base64: binBase64WithWrap,
+    });
+    expect(binUploaded).toMatchObject({
+      status: 'uploaded',
+      upload_id: binOffer.upload_id,
+      filename: 'pixel.png',
+      media_type: 'image/png',
+      size_bytes: binBytes.byteLength,
+    });
+
+    // 5. Token is single-use: replaying upload_attachment fails.
+    expect(
+      (
+        await toolCall(() => app, ownerToken, 'upload_attachment', {
+          upload_id: textOffer.upload_id,
+          upload_token: textOffer.upload_token,
+          content_text: textContent,
+        })
+      ).error,
+    ).toBe('upload_already_completed');
+
+    // 6. Follow-up send_email with attachment_ids holds for confirmation, then sends both files via Gmail.
+    const held = await toolCall(() => app, ownerToken, 'send_email', {
+      to: people.bob.email,
+      subject: 'Via MCP upload_attachment',
+      body: 'Both text and binary attached through MCP.',
+      attachment_ids: [textOffer.upload_id, binOffer.upload_id],
+    });
+    expect(held.status).toBe('pending_review');
+    const reviewId = held.review_id as string;
+    const beforeSend = sent.length;
+    const confirmed = await owner.json(`/v1/reviews/${reviewId}`, { approve: true });
+    expect(confirmed.status).toBe(200);
+    expect(sent).toHaveLength(beforeSend + 1);
+    const mime = sent.at(-1)!.body;
+    expect(mime).toContain('filename="note.txt"');
+    expect(mime).toContain(toBase64(textBytes));
+    expect(mime).toContain('filename="pixel.png"');
+    expect(mime).toContain(toBase64(binBytes));
+  });
+
   test('scale.blobs stores uploads externally and runJobs deletes expired blobs before DB sweep', async () => {
     const blobHarness = await testStorage();
     try {

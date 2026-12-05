@@ -655,6 +655,7 @@ describe('client ID metadata document (CIMD) client', () => {
       'update_task',
       'get_record_details',
       'get_attachment_download',
+      'upload_attachment',
       'list_grants',
       'revoke_grant',
     ]);

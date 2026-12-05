@@ -256,8 +256,9 @@ export class Permissions {
     uploadId: Id<'upload'>,
     token: string,
     bytes: Uint8Array<ArrayBuffer>,
+    caller?: { userId: Id<'user'>; clientId: string },
   ): Promise<CompletedUpload> {
-    return this.uploads.complete(uploadId, token, bytes);
+    return this.uploads.complete(uploadId, token, bytes, caller);
   }
 
   /** One staged attachment on a write held for `userId` to confirm (D271). */

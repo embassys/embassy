@@ -4,6 +4,7 @@ import { capabilitiesOf } from '../registry.ts';
 import { failure } from '../results.ts';
 import { actionTools, type CustomActions } from './actions.ts';
 import { attachmentDownload } from './attachment-download.ts';
+import { attachmentUpload } from './attachment-upload.ts';
 import { capabilityTool } from './capability.ts';
 import { listGrants } from './list-grants.ts';
 import { recordDetails } from './record-details.ts';
@@ -41,6 +42,7 @@ function ownAccountsOnly(tool: Tool): Tool {
 export const HELPER_TOOLS: Tool[] = [
   recordDetails,
   attachmentDownload,
+  attachmentUpload,
   listGrants,
   revokeGrant,
 ] as Tool[];

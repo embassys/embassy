@@ -691,6 +691,7 @@ describe('a connector without settings', () => {
       'write_doc',
       'get_record_details',
       'get_attachment_download',
+      'upload_attachment',
       'list_grants',
       'revoke_grant',
     ]);
@@ -838,6 +839,7 @@ describe('2025-era clients', () => {
       'write_doc',
       'get_record_details',
       'get_attachment_download',
+      'upload_attachment',
       'list_grants',
       'revoke_grant',
     ]);

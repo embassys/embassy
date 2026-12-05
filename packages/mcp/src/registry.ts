@@ -11,6 +11,11 @@ export function hasFiles(registry: ConnectorRegistry): boolean {
   return capabilitiesOf(registry).some((c) => c.keep?.files);
 }
 
+/** Whether any capability accepts staged uploads, so `upload_attachment` is served. */
+export function hasUploads(registry: ConnectorRegistry): boolean {
+  return capabilitiesOf(registry).some((c) => c.uploads !== undefined);
+}
+
 /** Whether any capability's records open in full, so `get_record_details` is served. */
 export function opensRecords(registry: ConnectorRegistry): boolean {
   return capabilitiesOf(registry).some((c) => c.keep?.details);

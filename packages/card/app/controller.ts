@@ -77,6 +77,8 @@ const endings: Record<string, [string, string]> = {
   // A write under a permission covering several of the owner's accounts, sent
   // without naming one. Nothing ran; the assistant asks and calls again.
   account_required: accountRequiredCopy(undefined),
+  // A write naming attachments whose bytes have not been uploaded yet (D271).
+  upload_required: ["Uploading attachments", "Your assistant is uploading the attachment files before sending."],
 };
 
 // Friendly template names, as in the owner's web app. Unknown templates show none.
@@ -439,6 +441,7 @@ export class CardController {
     if (this.disposed) activity = "Updates stopped";
     else if (this.stopped) activity = "Updates paused";
     else if (this.terminal) activity = this.outcome === "account_required" ? "Answer in chat"
+      : this.outcome === "upload_required" ? "Uploading in chat"
       : this.hostCapabilities()?.message ? (this.outcome === "succeeded" ? "Request complete" : this.outcome === "access" ? "Current when shown" : "Updates stopped") : "Return to chat to continue";
     else if (document.hidden) activity = "Updates paused while away";
     else {
@@ -536,7 +539,7 @@ export class CardController {
     if (value.status === "result_unavailable" && value.last_known_status === "succeeded") {
       message = "This request previously completed. Its result is currently unavailable. Losing access does not undo it; ask your assistant to check this execution before repeating any action.";
     }
-    const endState: Record<string, CardVisual> = {approved:"success", access:"success", succeeded:"success", expired:"expired", failed:"error", unknown:"uncertain", result_unavailable:"uncertain", account_required:"choice"};
+    const endState: Record<string, CardVisual> = {approved:"success", access:"success", succeeded:"success", expired:"expired", failed:"error", unknown:"uncertain", result_unavailable:"uncertain", account_required:"choice", upload_required:"choice"};
     const patch: Partial<CardState> = {
       presentation: this.permissionCard ? "permission" : "result", outcome: this.outcome, stage: resumeAfterApproval ? "starting" : value.stage,
       visual: this.terminal ? (Object.hasOwn(endState, value.status) ? endState[value.status]
@@ -573,8 +576,8 @@ export class CardController {
     if (this.repeat && this.terminal && !savedCopy && !remembered) this.cache.end([this.origin], value);
     // An access list answers the question already being discussed in chat.
     patch.action = {
-      // Choosing an account is the assistant's question to ask, not a button here.
-      hidden: this.permissionCard || !this.terminal || this.outcome === "access" || this.outcome === "account_required" || !this.hostCapabilities()?.message,
+      // Choosing an account or uploading attachments is handled by the assistant in chat, not a button here.
+      hidden: this.permissionCard || !this.terminal || this.outcome === "access" || this.outcome === "account_required" || this.outcome === "upload_required" || !this.hostCapabilities()?.message,
       label: this.sent ? "Added to chat" : "Continue in chat", disabled: this.sent,
     };
     this.set(patch);

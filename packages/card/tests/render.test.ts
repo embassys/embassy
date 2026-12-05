@@ -282,4 +282,36 @@ describe('sent email attachments', () => {
     expect(card.text).toContain('application/pdf');
     expect(card.text).toContain('2 KB');
   }, 30_000);
+
+  test('renders a clean waiting state for upload_required', async () => {
+    const card = await host.render({
+      html: CARD_HTML,
+      toolResult: {
+        content: [],
+        structuredContent: {
+          status: 'upload_required',
+          stage: 'upload',
+          terminal: false,
+          owner,
+          uploads: [
+            {
+              upload_id: 'upl-1',
+              filename: 'report.pdf',
+              media_type: 'application/pdf',
+              size_bytes: 2048,
+              upload_url: 'https://embassy.example/v1/attachment-upload/upl-1',
+              upload_token: 'tok',
+              expires_at: '2026-10-18T12:15:00Z',
+            },
+          ],
+          message: 'Upload the requested attachment files before continuing.',
+          next_step: 'Upload each file then call send_email again.',
+        },
+      },
+      waitForText: 'Uploading attachments',
+    });
+    expect(card.errors).toEqual([]);
+    expect(card.text).toContain('Uploading attachments');
+    expect(card.text).toContain('Uploading in chat');
+  }, 30_000);
 });

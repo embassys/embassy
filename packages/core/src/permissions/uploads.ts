@@ -157,11 +157,14 @@ export class Uploads {
   /**
    * Stores raw bytes for one pending upload slot, verified against its
    * vault-sealed single-use token, active assistant, and declared byte cap.
+   * When `caller` is given (as from the MCP `upload_attachment` tool), the
+   * token must also belong to that authenticated user and assistant.
    */
   async complete(
     uploadId: Id<'upload'>,
     token: string,
     bytes: Uint8Array<ArrayBuffer>,
+    caller?: { userId: Id<'user'>; clientId: string },
   ): Promise<CompletedUpload> {
     const store = this.requireStore();
     let claim: UploadClaim;
@@ -172,6 +175,8 @@ export class Uploads {
     }
     if (claim.upload !== uploadId)
       throw new AccessError('upload_invalid', 'upload token does not match this upload');
+    if (caller && (claim.owner !== caller.userId || claim.client !== caller.clientId))
+      throw new AccessError('upload_invalid', 'upload token does not belong to this caller');
     const now = this.clock.now();
     if (now.getTime() - claim.issued > UPLOAD_TTL_MS)
       throw new AccessError('upload_expired', 'this upload link has expired');

@@ -116,7 +116,7 @@ const REFUSALS: Record<string, Explain> = {
   upload_not_found: () =>
     'No attachment upload of yours has that upload_id. Call the tool with attachments first to get upload links.',
   upload_incomplete: (e) =>
-    `${detail(e, 'An attachment has not been uploaded yet')}. Upload the file bytes to upload_url first, then call the tool again with attachment_ids.`,
+    `${detail(e, 'An attachment has not been uploaded yet')}. Upload the file bytes to upload_url or via upload_attachment first, then call the tool again with attachment_ids.`,
   upload_already_completed: () => 'That attachment upload already received its bytes.',
   upload_already_used: () =>
     'That attachment upload was already used by another write. Call the tool with attachments again for a fresh upload link.',

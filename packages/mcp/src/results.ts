@@ -281,8 +281,10 @@ export function uploadRequiredResult(
   }));
   const message = 'Upload the requested attachment files before continuing.';
   const nextStep =
-    'For each entry in uploads, send an HTTP PUT with the raw file bytes to upload_url with header ' +
-    'X-Upload-Token set to upload_token and Content-Type set to media_type. Once all uploads succeed, ' +
+    'For each entry in uploads, either send an HTTP PUT with the raw file bytes to upload_url ' +
+    '(header X-Upload-Token set to upload_token and Content-Type set to media_type), or call ' +
+    'upload_attachment with upload_id, upload_token, and content_base64 (or content_text) if ' +
+    'direct HTTP PUT is not available. Once all uploads succeed, ' +
     `call ${capability.toolName} again with the same inputs, replacing attachments with attachment_ids ` +
     'set to the list of upload_id values.';
   const output: Fields = {
