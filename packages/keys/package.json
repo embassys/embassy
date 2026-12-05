@@ -1,6 +1,6 @@
 {
   "name": "@embassys/keys",
-  "version": "0.64.0",
+  "version": "0.65.0",
   "description": "The keys that lock a person's connected accounts (D198): their secret, root and account keys, device and agent keys, with WebCrypto only, for the server, the web app and anyone writing another client.",
   "license": "Apache-2.0",
   "repository": {

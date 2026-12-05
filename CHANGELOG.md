@@ -2,6 +2,11 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.65.0 (2026-12-05)
+
+- Post-quantum `ML-DSA-65` OAuth access tokens via `security.signer` (`security.tokenAlg: 'ES512' | 'ML-DSA-65'`, D270): when set to `'ML-DSA-65'`, OAuth access tokens (`typ: "at+jwt"`, verified in-process by Embassy via `jose`) are signed with RFC 9964 `ML-DSA-65` while OIDC ID tokens stay on `ES512` to match `id_token_signing_alg_values_supported` for external relying parties. `/api/auth/jwks` and `/mcp` serve and verify all active and grace keys across algorithms.
+- `Signer.keys(purpose, options?)` now receives `{ refresh: true }` on `/mcp` JWKS cache misses so multi-replica deployments pick up newly rotated keys immediately while public `GET /api/auth/jwks` remains cached. No migration (#109).
+
 ## 0.64.0 (2026-12-05)
 
 - Automatic `ml-dsa-65` federation negotiation (`security.federationAlg: 'auto'`, D272): inspects central's published keys (`/.well-known/embassys-central`) and the tenant's directory entry at startup so deployments stay on `Ed25519` until central advertises `ml-dsa-65`, stage the `ml-dsa-65` key in their handshake while still signing `Ed25519` until central syncs it (or immediately on initial registration), and then automatically switch outbound signing to `ML-DSA-65` with zero 401s regardless of deployment order. No migration (#105).
