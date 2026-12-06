@@ -1,0 +1,26 @@
+{
+  "name": "@embassys/mock-google",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mock HTTP server for Google OAuth2, Calendar v3, Gmail v1, Drive v3 and Docs v1.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "serve": "node src/serve.ts",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@embassys/mock-provider": "workspace:*",
+    "@embassys/people": "workspace:*"
+  },
+  "devDependencies": {
+    "@embassys/connector-google": "workspace:*",
+    "@embassys/connector-sdk": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

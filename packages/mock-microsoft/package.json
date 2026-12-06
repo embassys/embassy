@@ -1,0 +1,26 @@
+{
+  "name": "@embassys/mock-microsoft",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mock HTTP server for Microsoft Entra v2.0 OAuth and Microsoft Graph v1.0 (Calendar and Mail).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "serve": "node src/serve.ts",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@embassys/mock-provider": "workspace:*",
+    "@embassys/people": "workspace:*"
+  },
+  "devDependencies": {
+    "@embassys/connector-microsoft": "workspace:*",
+    "@embassys/connector-sdk": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

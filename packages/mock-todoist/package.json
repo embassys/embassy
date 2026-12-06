@@ -1,0 +1,26 @@
+{
+  "name": "@embassys/mock-todoist",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mock HTTP server for Todoist OAuth2 and Todoist API v1 (user, projects and tasks).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "serve": "node src/serve.ts",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@embassys/mock-provider": "workspace:*",
+    "@embassys/people": "workspace:*"
+  },
+  "devDependencies": {
+    "@embassys/connector-sdk": "workspace:*",
+    "@embassys/connector-todoist": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

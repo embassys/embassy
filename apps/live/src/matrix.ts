@@ -43,7 +43,8 @@ export type FeatureId =
   | 'outlook-calendar'
   | 'outlook-email'
   | 'outlook-write'
-  | 'custom-connector';
+  | 'custom-connector'
+  | 'mock-parity';
 
 export interface Provider {
   id: ProviderId;
@@ -213,6 +214,11 @@ export const features: Feature[] = [
     title:
       'A connector file is published, connected with an API key and its action found, read and run over MCP (D208)',
     clients: ['protocol', ...agentClients],
+  },
+  {
+    id: 'mock-parity',
+    title: 'Local provider mock servers match the real providers wire shapes and status codes',
+    clients: ['protocol'],
   },
 ];
 

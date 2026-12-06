@@ -61,6 +61,12 @@ import {
   sendToSelf,
   type MicrosoftTokens,
 } from './microsoft.ts';
+import { formatParityReport, type ParityReport } from '@embassys/mock-provider';
+import {
+  verifyEchoMockParity,
+  verifyGoogleMockParity,
+  verifyMicrosoftMockParity,
+} from './parity.ts';
 import { writeReport } from './report.ts';
 import { score, summarize, type Scored } from './score.ts';
 import { cloudflareTarget, localTarget } from './targets/cloudflare.ts';
@@ -1100,6 +1106,37 @@ async function runProvider(
     } else {
       await outlookChecks(providerId, deployment, secret, result, microsoft);
     }
+    // 4. Mock parity: verify local provider mocks still match the real provider APIs.
+    await check(providerId, 'mock-parity', 'protocol', async () => {
+      const reports: ParityReport[] = [];
+      if (google && env.google) {
+        reports.push(
+          await verifyGoogleMockParity({
+            settings: { clientId: env.google.clientId, clientSecret: env.google.clientSecret },
+            accessToken: google.accessToken,
+          }),
+        );
+      }
+      if (microsoft && env.microsoft) {
+        reports.push(
+          await verifyMicrosoftMockParity({
+            settings: {
+              clientId: env.microsoft.clientId,
+              clientSecret: env.microsoft.clientSecret,
+            },
+            accessToken: microsoft.accessToken,
+          }),
+        );
+      }
+      if (reports.length === 0) {
+        reports.push(await verifyEchoMockParity());
+      }
+      const failed = reports.filter((r) => !r.passed);
+      if (failed.length > 0) {
+        throw new Error(failed.map((r) => formatParityReport(r)).join('\n'));
+      }
+      return reports.map((r) => `${r.provider} (${r.endpoints.length} endpoints ok)`).join(', ');
+    });
     const settingFor: Record<string, string> = {
       'claude-api': 'ANTHROPIC_API_KEY',
       'openai-api': 'OPENAI_API_KEY and LIVE_OPENAI_MODEL',

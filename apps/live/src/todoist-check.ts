@@ -12,6 +12,8 @@
 import { ConnectorError, type Capability } from '@embassys/connector-sdk';
 import { testContext } from '@embassys/connector-sdk/testing';
 import { projects, todoist, type TodoistSettings } from '@embassys/connector-todoist';
+import { formatParityReport } from '@embassys/mock-provider';
+import { verifyTodoistMockParity } from './parity.ts';
 import { storedToken, storeToken } from './todoist-token.ts';
 
 const clientId = process.env.LIVE_TODOIST_CLIENT_ID;
@@ -131,5 +133,12 @@ if (added) {
   results.push(await update('update_task, complete again', { completed: true }, true));
   console.log(`The completed task ${added} stays in Todoist; delete it there.`);
 }
+results.push(
+  await step('mock parity (@embassys/mock-todoist)', async () => {
+    const report = await verifyTodoistMockParity({ settings, accessToken: tokens.accessToken });
+    if (!report.passed) throw new Error(formatParityReport(report));
+    return `${report.endpoints.length} endpoints matched`;
+  }),
+);
 console.log(first ? '' : '\nNo open task: add one in Todoist and run again.');
 process.exitCode = results.every(Boolean) ? 0 : 1;

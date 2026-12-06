@@ -12,6 +12,7 @@
     "microsoft-check": "node src/microsoft-check.ts",
     "todoist-login": "node src/todoist-login.ts",
     "todoist-check": "node src/todoist-check.ts",
+    "verify-mocks": "node src/verify-mocks.ts",
     "servers": "node src/servers.ts",
     "test": "vp test"
   },
@@ -24,6 +25,11 @@
     "@embassys/connector-sdk": "workspace:*",
     "@embassys/connector-todoist": "workspace:*",
     "@embassys/core": "workspace:*",
+    "@embassys/mock-echo": "workspace:*",
+    "@embassys/mock-google": "workspace:*",
+    "@embassys/mock-microsoft": "workspace:*",
+    "@embassys/mock-provider": "workspace:*",
+    "@embassys/mock-todoist": "workspace:*",
     "@embassys/server": "workspace:*",
     "@embassys/storage": "workspace:*",
     "@embassys/storage-d1": "workspace:*",
@@ -33,6 +39,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@embassys/people": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"

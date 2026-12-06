@@ -10,6 +10,8 @@
 import { ConnectorError, type Capability } from '@embassys/connector-sdk';
 import { testContext } from '@embassys/connector-sdk/testing';
 import { microsoft, type MicrosoftSettings } from '@embassys/connector-microsoft';
+import { formatParityReport } from '@embassys/mock-provider';
+import { verifyMicrosoftMockParity } from './parity.ts';
 
 const clientId = process.env.LIVE_MICROSOFT_CLIENT_ID;
 const clientSecret = process.env.LIVE_MICROSOFT_CLIENT_SECRET;
@@ -111,6 +113,13 @@ if (write) {
     }),
   );
 }
+results.push(
+  await step('mock parity (@embassys/mock-microsoft)', async () => {
+    const report = await verifyMicrosoftMockParity({ settings, accessToken: tokens.accessToken });
+    if (!report.passed) throw new Error(formatParityReport(report));
+    return `${report.endpoints.length} endpoints matched`;
+  }),
+);
 console.log(
   firstMessage ? '' : '\nNo message in the last 90 days: send the account one and run again.',
 );

@@ -1,6 +1,6 @@
 # End-to-end test matrix
 
-Status: current. Last reviewed: 2026-10-31.
+Status: current. Last reviewed: 2026-12-06.
 
 The end-to-end tests cover every feature on every provider adapter through every kind of client. The matrix is defined in code, in `apps/live/src/matrix.ts`; the live runner reports one cell per feature, provider and client, and `apps/live/tests/matrix.test.ts` fails when this page leaves out an id from it. How to run it is in [Live testing](live-testing.md).
 
@@ -68,8 +68,11 @@ A provider that is not built yet shows as `planned` in every report, so the gap 
 | `outlook-email`            | read_email finds an Outlook message; its body and attachment open                                                     | protocol               |
 | `outlook-write`            | write_calendar and send_email on the Outlook account                                                                  | protocol               |
 | `custom-connector`         | A connector file is published, connected with an API key, and its action found, read and run over MCP                 | protocol, agents       |
+| `mock-parity`              | Local provider mock servers (`packages/mock-<id>`) match the real providers' wire shapes and status codes (D274)      | protocol               |
 
 `custom-connector` needs no account: the owner turns custom connectors on, publishes a connector file whose provider is Postman Echo (or `LIVE_ECHO_URL`), connects it with a generated key, and the assistant finds, reads and runs its action; the echo shows the key arrived in the header the file names, through the platform's own egress ([Custom connectors](custom-connectors.md)). The agents are then asked, in the owner's words, to use the Echo service: each must find the action with `find_actions` and run it with `run_action`.
+
+`mock-parity` runs every configured provider's live-vs-mock wire parity check (`apps/live/src/parity.ts`, D274): it executes the real connector against both the real provider and a fresh local instance of `packages/mock-<id>`, comparing HTTP status classes, content types, and PII-free JSON wire shapes endpoint by endpoint so any provider or mock drift fails the live run. Without Google or Microsoft configured, it checks `@embassys/mock-echo` against the echo service.
 
 `several-accounts` is skipped in live runs (both test accounts belong to different people on the server); `packages/core/tests/core.test.ts` and `packages/mcp/tests/mcp.test.ts` cover it offline, and [App check](app-check.md) covers it in the apps.
 

@@ -1,6 +1,6 @@
 # Connectors
 
-Status: current. Last reviewed: 2026-12-05.
+Status: current. Last reviewed: 2026-12-06.
 
 A connector links one provider (Google, Microsoft, Todoist, others later) to the server. It is a single package that exports a `defineConnector({...})` value and the plugin the server takes it as (`defineConnectorPlugin`, D109): the connector with its setup guide, its headless variables and the client API's names for it. A deployment gives `createEmbassy` its list of plugins (`connectors`); core, the MCP server and the API see connectors only through the `ConnectorRegistry`, so adding one changes no other package, the server's included. Composio is not used; connectors call provider APIs directly with the self-hoster's own OAuth client, unless a deployment puts its own credential broker in front of one ([below](#a-deployments-credential-broker), D104).
 
@@ -60,6 +60,8 @@ A connector supplies only how its provider's failed answers read: `mapError(resp
 ### Testing a connector
 
 `@embassys/connector-sdk/testing` has `testContext({ settings, fetch, connector?, account?, accessToken?, now?, bindings?, device? })`, the context the core gives a run, with the same `http` over the test's fetch, and `connectorContract(definition, fixtures)`, a test suite every connector should run (D103): the connector registers (settings, kinds, every field reference), and for each capability's fixtures (`{ input, fetch | device, bindings? }`) the run's output matches its schema, its records carry only fields of its kind's record and, when kept, an `id`; a kept read's `recall` returns the same output by ID (but its next cursor); and a listed record opened in full (`keep.details.open`) is the listed one with more. A capability without a fixture is listed as a test to write. The Google and device connectors run it (`packages/connector-google/tests/contract.test.ts`, `packages/connector-device/tests/device.test.ts`).
+
+Every external HTTP connector in this repository (any connector where `auth.type !== 'device'`) must also ship a standalone mock server package at `packages/mock-<id>` (`@embassys/mock-<id>`, on `@embassys/mock-provider`) with a `serve` script (`pnpm --filter @embassys/mock-<id> serve`) and a live-vs-mock wire parity verifier in `MOCK_PARITY_VERIFIERS` (`apps/live/src/parity.ts`, D274). Each mock package runs the real connector's `connectorContract` and OAuth flows over local HTTP, and every live check verifies that the mock's wire shapes and status codes still match the real provider. `apps/live/tests/connector-mocks.test.ts` fails if any external connector lacks either.
 
 ### Several accounts
 
@@ -135,7 +137,8 @@ A connector is a package of its own, in this repository or a third party's; noth
 1. Create the package depending only on `@embassys/connector-sdk` and `zod`.
 2. Implement settings (an object schema, secrets in `secret()`), auth (usually `oauth2Auth`) and capabilities: for email, calendar or documents the provider interface above, otherwise capabilities as above, calling the provider through `context.http` and reading its errors with a `mapError`; define a kind of data with `defineKind` when none of the SDK's fits, or a refusal of its own with a namespaced code. Test it with `testContext` and `connectorContract` from `@embassys/connector-sdk/testing`, over a fetch the test answers. Results are drawn by the one MCP App card ([Web app and design](web-app.md#the-mcp-app-card-embassycard)), not by the connector.
 3. Export a plugin with `defineConnectorPlugin`: a `setupGuide` with its steps (and screenshots) and the fields the admin pastes, an `env` prefix for headless servers, and its `clientContract` names.
-4. The deployment adds it to the list it gives the server: `createEmbassy({ …, connectors })`, and `embassyOptionsFromEnv(env, { connectors })` when the server is headless (`startPostgresEmbassy` passes its `connectors` to both). `examples/custom-host` adds a toy connector this way.
+4. For an external HTTP connector in this repository, add its standalone mock server package `packages/mock-<id>` (`@embassys/mock-<id>` with a `serve` script) and register its live-vs-mock parity verifier in `apps/live/src/parity.ts` (D274).
+5. The deployment adds it to the list it gives the server: `createEmbassy({ …, connectors })`, and `embassyOptionsFromEnv(env, { connectors })` when the server is headless (`startPostgresEmbassy` passes its `connectors` to both). `examples/custom-host` adds a toy connector this way.
 
 A third party's notes connector, in short (`apps/server/tests/connector-plugin.test.ts` has it whole: its admin saves the settings, an owner connects, an assistant lists and calls `read_notes`, and a headless deployment sets it from `EMBASSY_NOTES_WORKSPACE` and `EMBASSY_NOTES_API_KEY`):
 

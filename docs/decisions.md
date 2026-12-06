@@ -1,6 +1,6 @@
 # Decisions
 
-Status: decision history. Last reviewed: 2026-12-04.
+Status: decision history. Last reviewed: 2026-12-06.
 
 Each entry records a choice and the technical reason for it. Mark superseded entries instead of rewriting them.
 
@@ -239,6 +239,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D271](#d271-staged-attachment-uploads-for-send_email-2026-12-04): Staged attachment uploads for `send_email`. _current._
 - [D272](#d272-post-quantum-ml-dsa-65-federation-signing-and-hybrid-v2-push-encryption-2026-12-04): Post-quantum `ml-dsa-65` federation signing and hybrid `v2` push encryption. _current._
 - [D273](#d273-auto-asks-when-the-judge-finds-a-call-may-hold-sensitive-data-above-01-2026-12-06): Auto asks when the judge finds a call may hold sensitive data above 0.1. _current._
+- [D274](#d274-every-external-provider-connector-ships-its-own-mock-server-verified-against-live-runs-2026-12-06): Every external-provider connector ships its own mock server verified against live runs. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1663,3 +1664,7 @@ Two further cryptographic upgrades build on native WebCrypto and `security.signe
 ## D273. Auto asks when the judge finds a call may hold sensitive data above 0.1 (2026-12-06)
 
 Embassy's own; amends D269. A call that reaches the judge is approved only if the judge's probability that it holds sensitive data (a password, a code, bank or card details) is at most 0.1, down from 0.5; above that it asks, with the note "It may contain sensitive information". The bar for text aimed at an AI stays at 0.5, low and medium risk still pass, and `fits` still decides nothing (`AUTO_THRESHOLDS`).
+
+## D274. Every external-provider connector ships its own mock server verified against live runs (2026-12-06)
+
+Every external HTTP connector (`auth.type !== 'device'`) ships a standalone mock server package at `packages/mock-<id>` (`@embassys/mock-<id>`) built on `@embassys/mock-provider`, plus a live-vs-mock wire parity verifier registered in `MOCK_PARITY_VERIFIERS` (`apps/live/src/parity.ts`). Each mock server implements the provider's OAuth and REST endpoints over local HTTP (`pnpm --filter @embassys/mock-<id> serve`), routes real provider hostnames through `platform.connectorFetch` without changing connector URLs, and passes the real connector's `connectorContract` suite. Every live run (`pnpm live`, `microsoft-check`, `todoist-check`, and `verify-mocks`) compares the real provider's HTTP status classes, content types, and PII-free JSON wire shapes against a fresh local mock server instance so provider or mock drift fails the check. `apps/live/tests/connector-mocks.test.ts` fails if any existing or newly added external connector omits its mock server package or parity verifier.

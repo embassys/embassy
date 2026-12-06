@@ -1,6 +1,6 @@
 # Live testing
 
-Status: current guide. Last reviewed: 2026-11-17.
+Status: current guide. Last reviewed: 2026-12-06.
 
 How to run the on-demand end-to-end run that walks the [test matrix](test-matrix.md). It runs on a maintainer's laptop, not in GitHub Actions, and uses separate test accounts only. Secrets never go in the repository: `.env.live.example` lists the names, and the values come from a password manager through a maintainer's own references file, `.env.live.1password`, which git ignores ([1Password](#1password)).
 
@@ -15,6 +15,12 @@ op run --env-file .env.live.1password -- bash scripts/check.sh --live=local,clou
 
 # Only the live run, all providers (unbuilt ones are reported as planned).
 op run --env-file .env.live.1password -- pnpm live --target all
+
+# Verify local provider mock servers against every configured real provider (no deploy).
+op run --env-file .env.live.1password -- pnpm --filter @embassys/live verify-mocks
+
+# Bring up any provider mock server locally on demand.
+pnpm --filter @embassys/mock-google serve --port 9101
 
 # A pull request, with the result posted to it (docs/testing.md); reads .env.live.1password,
 # or the file EMBASSY_LIVE_ENV names.
@@ -35,7 +41,8 @@ For each target the runner:
 3. checks the refusal before Google is connected, through the protocol client, the card host and the agents;
 4. writes known events to the test calendar, stores the test account's tokens in the server (access token already expired, so the first call must refresh it), then checks `read_calendar`, the refresh, the card and the agent cases;
 5. with the second test account set, adds a second person: the admin invites `member@example.com`, who joins, lets in their own assistant and gets the second account's Google tokens. Then the admin's assistant asks for the member's calendar and the member approves with the place left out, the member's assistant asks for the admin's and the admin declines, the admin's assistant adds an event to the member's calendar once they approve, and the member ends the first permission. Each decision goes through the app's `/v1` API, as the Home page sends it, so no person is needed;
-6. checks the access log, then deletes the Worker, its database and the seeded events, even when a check failed.
+6. verifies local provider mock parity (`mock-parity`, D274): runs each configured connector against both the real provider and a fresh local instance of `packages/mock-<id>`, failing the run if HTTP status classes, content types or JSON wire shapes drift (`microsoft-check` and `todoist-check` run the same check automatically);
+7. checks the access log, then deletes the Worker, its database and the seeded events, even when a check failed.
 
 The report is written to `test-results/live/<time>-<run>/`: `report.md` (matrix tables, agent cases with pass^k, failed runs), `transcripts.json` and card screenshots in `cards/`. With a Claude key set, each failed agent run gets a short note on its likely cause; the note is not scored. The run exits non-zero when any cell fails.
 
@@ -191,7 +198,7 @@ The card host uses Chromium through Playwright. `scripts/check.sh` installs it u
 
 ## Sources
 
-- `apps/live/src/run.ts`, `apps/live/src/env.ts`, `apps/live/src/google.ts`, `apps/live/src/google-login.ts`, `apps/live/src/microsoft-login.ts`, `apps/live/src/microsoft-check.ts`, `apps/live/src/todoist-login.ts`, `apps/live/src/todoist-check.ts`, `apps/live/src/todoist-token.ts`
+- `apps/live/src/run.ts`, `apps/live/src/env.ts`, `apps/live/src/google.ts`, `apps/live/src/google-login.ts`, `apps/live/src/microsoft-login.ts`, `apps/live/src/microsoft-check.ts`, `apps/live/src/todoist-login.ts`, `apps/live/src/todoist-check.ts`, `apps/live/src/todoist-token.ts`, `apps/live/src/parity.ts`, `apps/live/src/verify-mocks.ts`
 - `apps/live/src/targets/cloudflare.ts`, `apps/live/src/report.ts`, `.env.live.example`, `scripts/check.sh`, `scripts/pr-check.sh`
 - `apps/live/src/agents/claude-code.ts`, `apps/live/src/agents/codex.ts`, `apps/live/src/agents/cli.ts`, `apps/live/tests/cli.test.ts`
 

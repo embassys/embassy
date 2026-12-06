@@ -1,0 +1,23 @@
+{
+  "name": "@embassys/mock-echo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mock HTTP echo server for custom connector tests (matches Postman Echo wire format).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "serve": "node src/serve.ts",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@embassys/mock-provider": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

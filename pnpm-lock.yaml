@@ -524,6 +524,21 @@ importers:
       '@embassys/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@embassys/mock-echo':
+        specifier: workspace:*
+        version: link:../../packages/mock-echo
+      '@embassys/mock-google':
+        specifier: workspace:*
+        version: link:../../packages/mock-google
+      '@embassys/mock-microsoft':
+        specifier: workspace:*
+        version: link:../../packages/mock-microsoft
+      '@embassys/mock-provider':
+        specifier: workspace:*
+        version: link:../../packages/mock-provider
+      '@embassys/mock-todoist':
+        specifier: workspace:*
+        version: link:../../packages/mock-todoist
       '@embassys/server':
         specifier: workspace:*
         version: link:../server
@@ -546,6 +561,9 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@embassys/people':
+        specifier: workspace:*
+        version: link:../../packages/people
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
@@ -1093,6 +1111,109 @@ importers:
       '@modelcontextprotocol/client':
         specifier: 'catalog:'
         version: 2.3.1
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.5.1(@types/node@24.19.2)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)
+
+  packages/mock-echo:
+    dependencies:
+      '@embassys/mock-provider':
+        specifier: workspace:*
+        version: link:../mock-provider
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.5.1(@types/node@24.19.2)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)
+
+  packages/mock-google:
+    dependencies:
+      '@embassys/mock-provider':
+        specifier: workspace:*
+        version: link:../mock-provider
+      '@embassys/people':
+        specifier: workspace:*
+        version: link:../people
+    devDependencies:
+      '@embassys/connector-google':
+        specifier: workspace:*
+        version: link:../connector-google
+      '@embassys/connector-sdk':
+        specifier: workspace:*
+        version: link:../connector-sdk
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.5.1(@types/node@24.19.2)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)
+
+  packages/mock-microsoft:
+    dependencies:
+      '@embassys/mock-provider':
+        specifier: workspace:*
+        version: link:../mock-provider
+      '@embassys/people':
+        specifier: workspace:*
+        version: link:../people
+    devDependencies:
+      '@embassys/connector-microsoft':
+        specifier: workspace:*
+        version: link:../connector-microsoft
+      '@embassys/connector-sdk':
+        specifier: workspace:*
+        version: link:../connector-sdk
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.5.1(@types/node@24.19.2)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)
+
+  packages/mock-provider:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.5.1(@types/node@24.19.2)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)
+
+  packages/mock-todoist:
+    dependencies:
+      '@embassys/mock-provider':
+        specifier: workspace:*
+        version: link:../mock-provider
+      '@embassys/people':
+        specifier: workspace:*
+        version: link:../people
+    devDependencies:
+      '@embassys/connector-sdk':
+        specifier: workspace:*
+        version: link:../connector-sdk
+      '@embassys/connector-todoist':
+        specifier: workspace:*
+        version: link:../connector-todoist
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
