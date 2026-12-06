@@ -6,13 +6,20 @@ Tests run with Vitest through Vite+. They need no network, no Docker and no clou
 
 ## Behavior
 
-### Run everything
+### Run checks (fast daily dev vs full pre-push)
 
 ```sh
-bash scripts/check.sh
+pnpm test                              # unit, integration, and hermetic E2E suite (fast)
+pnpm typecheck                         # format, lint, and type check (vp check)
+pnpm e2e                               # hermetic Playwright + MCP + Card Host E2E (node target)
+pnpm check:fast                        # bash scripts/check.sh --fast (privacy, export, whitespace, vp check, vp test)
+pnpm check:builds                      # bash scripts/check.sh --builds (all 5 adapter builds, pack-check, aws-ecs CDK)
+bash scripts/check.sh                  # full check (fast + builds); run before pushing
+bash scripts/check.sh --e2e=node,cloudflare  # add extra hermetic E2E targets
+bash scripts/check.sh --live=local     # add the autonomous live suite (docs/live-testing.md)
 ```
 
-This installs from the lockfile, installs Chromium for the card tests (skipped when `CHROMIUM_PATH` names one), runs the privacy check (`scripts/privacy-check.sh`, D234), in the private repository builds what the public copy would get and checks it (`node scripts/export-public.ts check`, D253), checks whitespace, runs `vp check` (format, lint, types), `vp test`, builds the Cloudflare Worker (and dry-runs its deploy), builds the Vercel and Netlify functions and loads each in Node, builds the Docker image's Node server and starts it with no settings to see it name the missing one (the image itself is not built), builds the AWS bundle and starts it without a database the same way, builds the example host in `examples/custom-host` and starts it with no settings the same way, packs the public packages and installs them in a throwaway project outside the repository, where it imports every subpath, type-checks against their declarations, builds a deployment's own web app with `buildWebApp` and runs a host on PGlite with it (`node scripts/pack-check.ts`, [Tooling](tooling.md#packages-outside-the-workspace)), and, for the AWS ECS CDK app in `deploy/aws-ecs`, which is outside the workspace with its own lockfile, installs it (`pnpm --dir deploy/aws-ecs install`), runs its lint, types and tests (`run check`), and synthesizes its stacks from its example configuration and with every option on (`tests/full.config.json`), with no AWS credentials and failing on CloudFormation's own checks (`run synth:offline` and `synth:offline:full`). `bash deploy/aws-ecs/local/check.sh`, which needs Docker and is not part of it, builds the image and runs it as the ECS task does ([Deploy on AWS with ECS](deploy-aws-ecs.md#run-it-locally)). Run it before every push; a pull request is checked with `scripts/pr-check.sh` (below). `--live[=targets]` adds the end-to-end run afterwards; see [Live testing](live-testing.md). Run single steps with `pnpm exec vp check --fix` or `pnpm exec vp test <path>`.
+`bash scripts/check.sh` (the default full mode) runs both fast checks and heavy build checks: installs from the lockfile, installs Chromium for the card/E2E tests (skipped when `CHROMIUM_PATH` names one), runs the privacy check (`scripts/privacy-check.sh`, D234), in the private repository checks the public export (`node scripts/export-public.ts check`, D253), checks whitespace, runs `vp check` (format, lint, types) and `vp test`, then builds the Cloudflare Worker (and dry-runs its deploy), builds the Vercel and Netlify functions and loads each in Node, builds the Docker image's Node server, the AWS Lambda bundle, and `examples/custom-host` and starts each with no settings to verify its startup diagnostics, packs the public packages and installs them in a throwaway project outside the repository (`node scripts/pack-check.ts`, [Tooling](tooling.md#packages-outside-the-workspace)), and runs `deploy/aws-ecs` install, check, and offline CDK synthesis (`synth:offline` and `synth:offline:full`). Use `pnpm check:fast` (`bash scripts/check.sh --fast`) for fast iteration while developing, and `bash scripts/check.sh` before pushing (D277). `bash deploy/aws-ecs/local/check.sh`, which needs Docker and is not part of it, builds the image and runs it as the ECS task does ([Deploy on AWS with ECS](deploy-aws-ecs.md#run-it-locally)).
 
 The tests give the same result on any machine: they do not depend on its language or on which supported Node version runs them. A test of words with dates picks its reader's locale (`apps/web/tests/search-window.test.ts`), and `publicFetch` makes its calls with undici's own `fetch`, since an undici `Agent` works only with the `fetch` of its own release and the one built into Node changes with the Node version.
 
@@ -32,7 +39,8 @@ pnpm e2e --headed --trace        # visible Chromium and saved traces in test-res
 
 Every change goes in through a pull request; nothing is pushed to `main` directly. Two checks run on it:
 
-- **GitHub Actions** (`.github/workflows/check.yml`): installs from the lockfile, installs Chromium, and runs `vp check` and `vp test` on every pull request and push to `main`, with no secrets and read-only access, so it is safe on pull requests from forks. Its job runs only while the repository is public (`if: ${{ !github.event.repository.private }}`); while it is private the job is skipped and costs no Actions minutes, since the GitHub account has none (D18, D85). It does not build the deploy targets or synthesize the CDK app.
+- **GitHub Actions** (`.github/workflows/check.yml`): runs two secret-free, read-only jobs on every pull request and push to `main` (safe for forks): `check` (privacy, `vp check`, `vp test`, `deploy/aws-ecs` check) and `e2e` (`pnpm e2e --target node --trace`, uploading Playwright traces in `test-results/e2e/` on failure). On the public repository both jobs run on `ubuntu-latest`; on the private repository they run when the repository variable `CHECK_RUNNER` names a self-hosted runner label (and skip with zero Actions minutes when unset, D18, D85, D277). It does not build every adapter or synthesize the CDK app; the full build check stays in `bash scripts/check.sh`.
+- **Nightly / post-merge live E2E** (`.github/workflows/e2e-live.yml`, private repository only via `.public-ignore`): runs `pnpm e2e:live` autonomously on the runner named by `vars.LIVE_RUNNER` (gated by `vars.LIVE_E2E_ENABLED == 'true'`, plus optional `vars.LIVE_E2E_ON_MAIN == 'true'` for pushes to `main`), using secrets from the `live-e2e` GitHub Actions Environment, publishing `report.md` to the job summary, uploading `test-results/live/`, and running `reap` on failure or cancellation (D277).
 - **The full check on a maintainer's machine**, which the script below runs and posts to the pull request:
 
 ```sh

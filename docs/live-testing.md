@@ -212,6 +212,15 @@ Vault items and gotchas:
 
 To use other accounts or keys, copy `.env.live.example` to `.env.live` (ignored by git), fill it with your own references and pass `--env-file .env.live` instead (and `EMBASSY_LIVE_ENV=.env.live` to `pr-check.sh`).
 
+### Automated CI execution (`e2e-live.yml`)
+
+In the private repository, `.github/workflows/e2e-live.yml` (kept private via `.public-ignore`) runs `pnpm e2e:live` on a nightly schedule (`0 5 * * *` UTC), on manual `workflow_dispatch`, and optionally on pushes to `main` (D277). Configure:
+
+- Repository variables: `LIVE_E2E_ENABLED=true`, `LIVE_RUNNER=<self-hosted-runner-label>` (optional, defaults to `ubuntu-latest`), `LIVE_E2E_TARGETS=local,cloudflare`, and optionally `LIVE_E2E_ON_MAIN=true`.
+- GitHub Actions Environment `live-e2e`: test-account secrets and variables matching `.env.live.example` (only Path A programmatic clients: `protocol`, `card-host`, `claude-api`, `openai-api`, `claude-code`, `codex-cli`).
+
+Concurrency is locked (`cancel-in-progress: false`) so deployments always finish teardown, `report.md` is appended to the job summary, `test-results/live/` is uploaded as an artifact for 14 days, and `pnpm --filter @embassys/live reap` runs automatically on failure or cancellation.
+
 ### Browser
 
 The card host uses Chromium through Playwright. `scripts/check.sh` installs it unless `CHROMIUM_PATH` names a Chromium already installed.

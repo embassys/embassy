@@ -6,6 +6,10 @@
   "type": "module",
   "scripts": {
     "check": "bash scripts/check.sh",
+    "check:fast": "bash scripts/check.sh --fast",
+    "check:builds": "bash scripts/check.sh --builds",
+    "test": "vp test",
+    "typecheck": "vp check",
     "dev": "vp run @embassys/cloudflare#dev",
     "dev:init": "node scripts/dev-init.ts",
     "deploy": "pnpm --filter @embassys/cloudflare run deploy",

@@ -1,7 +1,8 @@
-# Format, lint, types and tests for pull requests and main. Uses no secrets,
-# so it is safe on pull requests from forks. While the repository is private
-# every job is skipped, so it costs no Actions minutes (D18, D85); the full
-# check, builds included, is still `bash scripts/check.sh` (docs/testing.md).
+# Format, lint, types, unit tests and hermetic E2E for pull requests and main.
+# Uses no secrets, so it is safe on pull requests from forks. While the
+# repository is private, jobs run only when CHECK_RUNNER names a self-hosted
+# runner label (so it costs no Actions minutes, D18, D85, D277). The full local
+# check, all adapter builds included, is `bash scripts/check.sh` (docs/testing.md).
 name: check
 
 on:
@@ -18,8 +19,8 @@ concurrency:
 
 jobs:
   check:
-    if: ${{ !github.event.repository.private }}
-    runs-on: ubuntu-latest
+    if: ${{ !github.event.repository.private || vars.CHECK_RUNNER != '' }}
+    runs-on: ${{ github.event.repository.private && vars.CHECK_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +42,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: browser
         # The card and web app tests render in Chromium.
-        run: pnpm --filter @embassys/card-host exec playwright-core install --with-deps chromium
+        run: |
+          if [ -z "${CHROMIUM_PATH:-}" ]; then
+            pnpm --filter @embassys/card-host exec playwright-core install --with-deps chromium
+          fi
       - name: format, lint, types
         run: pnpm exec vp check
       - name: tests
@@ -51,3 +55,36 @@ jobs:
         run: |
           pnpm --dir deploy/aws-ecs install --frozen-lockfile
           pnpm --dir deploy/aws-ecs run check
+
+  e2e:
+    if: ${{ !github.event.repository.private || vars.CHECK_RUNNER != '' }}
+    runs-on: ${{ github.event.repository.private && vars.CHECK_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: install
+        run: pnpm install --frozen-lockfile
+      - name: browser
+        run: |
+          if [ -z "${CHROMIUM_PATH:-}" ]; then
+            pnpm --filter @embassys/card-host exec playwright-core install --with-deps chromium
+          fi
+      - name: hermetic e2e suite
+        run: pnpm e2e --target node --trace
+      - name: upload e2e traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-traces-${{ github.run_id }}
+          path: test-results/e2e/
+          if-no-files-found: ignore
+          retention-days: 7
