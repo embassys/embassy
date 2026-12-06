@@ -1,41 +1,72 @@
 /**
- * Where the Todoist test account's refresh token lives between live checks.
- * Todoist sends a new refresh token on every refresh and revokes every token
- * when an old one is used again a minute later, so each check must keep the
- * newest. With `LIVE_TODOIST_KEYCHAIN` (a macOS Keychain service name) the
- * scripts read and replace it there themselves, never printing it; without
- * it, `LIVE_TODOIST_REFRESH_TOKEN` is read and the new token is printed.
+ * Thin wrapper around `token-store.ts` for scripts that need the configured
+ * Todoist refresh token store from `process.env`.
  */
-import { execFileSync } from 'node:child_process';
-import { userInfo } from 'node:os';
+import { readEnv } from './env.ts';
+import { createTodoistTokenStore, type TokenStore } from './token-store.ts';
 
-const service = process.env.LIVE_TODOIST_KEYCHAIN;
+/** Resolves the configured Todoist token store from environment variables. */
+export function todoistTokenStore(
+  source: Record<string, string | undefined> = process.env,
+): TokenStore | undefined {
+  const env = readEnv(source);
+  if (env.todoist) {
+    return createTodoistTokenStore(env.todoist.tokenStore, {
+      log: (line) => console.log(line),
+    });
+  }
+  // Allow todoist-login to write to a configured store even before a seed token exists.
+  const tokenFile = source.LIVE_TODOIST_TOKEN_FILE?.trim();
+  if (tokenFile) {
+    return createTodoistTokenStore(
+      { backend: 'file', path: tokenFile },
+      { log: (line) => console.log(line) },
+    );
+  }
+  const opItem = source.LIVE_TODOIST_1PASSWORD_ITEM?.trim();
+  if (opItem) {
+    return createTodoistTokenStore(
+      {
+        backend: '1password',
+        item: opItem,
+        vault: source.LIVE_TODOIST_1PASSWORD_VAULT?.trim() || undefined,
+        field: source.LIVE_TODOIST_1PASSWORD_FIELD?.trim() || 'refresh_token',
+      },
+      { log: (line) => console.log(line) },
+    );
+  }
+  const keychain = source.LIVE_TODOIST_KEYCHAIN?.trim();
+  if (keychain) {
+    return createTodoistTokenStore(
+      { backend: 'keychain', service: keychain },
+      { log: (line) => console.log(line) },
+    );
+  }
+  if (source.LIVE_TODOIST_REFRESH_TOKEN?.trim()) {
+    return createTodoistTokenStore(
+      { backend: 'env', token: source.LIVE_TODOIST_REFRESH_TOKEN.trim() },
+      { log: (line) => console.log(line) },
+    );
+  }
+  return createTodoistTokenStore(
+    { backend: 'env', token: '' },
+    { log: (line) => console.log(line) },
+  );
+}
 
 /** The stored refresh token, or undefined. */
-export function storedToken(): string | undefined {
-  if (!service) return process.env.LIVE_TODOIST_REFRESH_TOKEN || undefined;
-  try {
-    return execFileSync(
-      'security',
-      ['find-generic-password', '-a', userInfo().username, '-s', service, '-w'],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-    ).trim();
-  } catch {
-    return undefined;
-  }
+export async function storedToken(
+  source: Record<string, string | undefined> = process.env,
+): Promise<string | undefined> {
+  return todoistTokenStore(source)?.read();
 }
 
 /** Keeps `token` as the stored refresh token. */
-export function storeToken(token: string): void {
-  if (!service) {
-    console.log('\nStore this as LIVE_TODOIST_REFRESH_TOKEN; the one before it stops working:\n');
-    console.log(token);
-    return;
-  }
-  execFileSync(
-    'security',
-    ['add-generic-password', '-U', '-a', userInfo().username, '-s', service, '-w', token],
-    { stdio: 'ignore' },
-  );
-  console.log(`Kept the new refresh token in the Keychain (${service}).`);
+export async function storeToken(
+  token: string,
+  source: Record<string, string | undefined> = process.env,
+): Promise<void> {
+  const store = todoistTokenStore(source);
+  if (!store) return;
+  await store.withLock(() => store.write(token));
 }

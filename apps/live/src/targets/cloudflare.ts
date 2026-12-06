@@ -3,8 +3,9 @@
  * (`adapters/cloudflare/dist`) with its own D1 database:
  *
  * - `cloudflare`: a throwaway Worker and D1 database on the test account,
- *   deleted at the end. Wrangler must be signed in to that account, ideally as
- *   a named profile (`wrangler auth create embassy-test`).
+ *   deleted at the end. Authenticated via pure env vars (`CLOUDFLARE_API_TOKEN`
+ *   + `CLOUDFLARE_ACCOUNT_ID`) so laptops and CI run identically; a legacy
+ *   Wrangler profile (`LIVE_CLOUDFLARE_PROFILE`) still works locally.
  * - `local`: `wrangler dev` in workerd with a local D1 database in a temporary
  *   folder. It needs no account, so it also checks the runner itself.
  */
@@ -14,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { schema } from '@embassys/storage-d1';
 import { drizzle } from 'drizzle-orm/sqlite-proxy';
+import type { CloudflareAuth } from '../env.ts';
 import {
   inlineSql,
   REPO,
@@ -35,11 +37,47 @@ interface WranglerConfig {
   [key: string]: unknown;
 }
 
-export function wrangler(args: string[], profile: string | undefined): Promise<string> {
-  return run('pnpm', ['exec', 'wrangler', ...args, ...(profile ? ['--profile', profile] : [])], {
-    cwd: ADAPTER,
+/** Normalizes legacy string profile or structured `CloudflareAuth`. */
+function normalizeAuth(auth: CloudflareAuth | string | undefined): CloudflareAuth | undefined {
+  if (!auth) return undefined;
+  if (typeof auth === 'string') return { mode: 'profile', profile: auth };
+  return auth;
+}
+
+/** Builds Wrangler CLI args and env for either pure env-var auth or a legacy profile. */
+export function wranglerInvocation(
+  args: string[],
+  auth: CloudflareAuth | string | undefined,
+): { args: string[]; env: Record<string, string | undefined> } {
+  const normalized = normalizeAuth(auth);
+  if (normalized?.mode === 'api-token') {
+    return {
+      args: ['exec', 'wrangler', ...args],
+      env: {
+        WRANGLER_SEND_METRICS: 'false',
+        CI: '1',
+        CLOUDFLARE_API_TOKEN: normalized.apiToken,
+        CLOUDFLARE_ACCOUNT_ID: normalized.accountId,
+      },
+    };
+  }
+  return {
+    args: [
+      'exec',
+      'wrangler',
+      ...args,
+      ...(normalized?.mode === 'profile' ? ['--profile', normalized.profile] : []),
+    ],
     env: { WRANGLER_SEND_METRICS: 'false', CI: '1' },
-  });
+  };
+}
+
+export function wrangler(
+  args: string[],
+  auth: CloudflareAuth | string | undefined,
+): Promise<string> {
+  const invocation = wranglerInvocation(args, auth);
+  return run('pnpm', invocation.args, { cwd: ADAPTER, env: invocation.env });
 }
 
 /** Writes a copy of the built config with this run's name, database and vars. */
@@ -84,10 +122,17 @@ function rows(output: string): Record<string, unknown>[] {
   return parsed.flatMap((result) => result.results ?? []);
 }
 
-export function cloudflareTarget(profile: string | undefined): Target {
+export function cloudflareTarget(auth: CloudflareAuth | string | undefined): Target {
+  const resolved = normalizeAuth(auth);
   return {
     id: 'cloudflare',
     async deploy({ runId, vars, secrets, log }: DeployOptions): Promise<Deployment> {
+      if (!resolved) {
+        throw new Error(
+          'Cloudflare target requires CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID ' +
+            '(or legacy LIVE_CLOUDFLARE_PROFILE) so no personal Wrangler login is ever used.',
+        );
+      }
       const name = `embassy-live-${runId}`;
       const dir = await mkdtemp(join(tmpdir(), 'embassy-live-'));
       let configPath: string | null = null;
@@ -96,13 +141,13 @@ export function cloudflareTarget(profile: string | undefined): Target {
 
       const destroy = async () => {
         if (workerCreated) {
-          await wrangler(['delete', '--name', name, '--force'], profile).catch((error) =>
+          await wrangler(['delete', '--name', name, '--force'], resolved).catch((error) =>
             log(`could not delete Worker ${name}: ${error.message}`),
           );
           workerCreated = false;
         }
         if (databaseCreated) {
-          await wrangler(['d1', 'delete', name, '--skip-confirmation'], profile).catch((error) =>
+          await wrangler(['d1', 'delete', name, '--skip-confirmation'], resolved).catch((error) =>
             log(`could not delete D1 database ${name}: ${error.message}`),
           );
           databaseCreated = false;
@@ -112,9 +157,9 @@ export function cloudflareTarget(profile: string | undefined): Target {
       };
 
       try {
-        await wrangler(['d1', 'create', name], profile);
+        await wrangler(['d1', 'create', name], resolved);
         databaseCreated = true;
-        const databases = JSON.parse(await wrangler(['d1', 'list', '--json'], profile)) as {
+        const databases = JSON.parse(await wrangler(['d1', 'list', '--json'], resolved)) as {
           name: string;
           uuid: string;
         }[];
@@ -125,13 +170,13 @@ export function cloudflareTarget(profile: string | undefined): Target {
         configPath = await writeConfig(runId, { name, id: database.uuid }, vars);
         await wrangler(
           ['d1', 'migrations', 'apply', 'DB', '--remote', '--config', configPath],
-          profile,
+          resolved,
         );
         log('applied migrations');
         const secretsPath = await secretsFile(dir, secrets);
         const first = await wrangler(
           ['deploy', '--config', configPath, '--secrets-file', secretsPath],
-          profile,
+          resolved,
         );
         workerCreated = true;
         await rm(secretsPath, { force: true });
@@ -157,7 +202,7 @@ export function cloudflareTarget(profile: string | undefined): Target {
                   '--command',
                   sql,
                 ],
-                profile,
+                resolved,
               ),
             );
           },

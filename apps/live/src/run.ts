@@ -15,6 +15,7 @@ import { parseArgs } from 'node:util';
 import { openCardHost, type CardHost } from '@embassys/card-host';
 import { google as googleConnector } from '@embassys/connector-google';
 import { microsoft as microsoftConnector } from '@embassys/connector-microsoft';
+import { todoist as todoistConnector } from '@embassys/connector-todoist';
 import { Keyring, tokenContext, Vault } from '@embassys/core';
 import { smoke, type SmokeResult, type SmokeSignIn } from '@embassys/server/testing';
 import type { SettingsStore } from '@embassys/storage';
@@ -28,16 +29,17 @@ import { openaiAgent } from './agents/openai.ts';
 import { customConnectorFlow } from './custom.ts';
 import { agentCases, seedEventsFor, type AgentCase } from './cases.ts';
 import { readEnv, type LiveEnv } from './env.ts';
+import { runTwoServerFederationCheck } from './federation.ts';
 import {
+  acquireGoogleTokens,
   deleteEvent,
   deleteFile,
   getEvent,
   googleProblems,
-  refreshGoogle,
-  removeSeededEvents,
   seedEvents,
   type GoogleTokens,
 } from './google.ts';
+import { makeLiveRunId, reapCloudflareLeftovers, reapProviderLeftovers } from './janitor.ts';
 import {
   agentClients,
   features,
@@ -66,24 +68,31 @@ import {
   verifyEchoMockParity,
   verifyGoogleMockParity,
   verifyMicrosoftMockParity,
+  verifyTodoistMockParity,
 } from './parity.ts';
 import { writeReport } from './report.ts';
 import { score, summarize, type Scored } from './score.ts';
 import { cloudflareTarget, localTarget } from './targets/cloudflare.ts';
 import { REPO, run, type Deployment, type Target } from './targets/target.ts';
+import {
+  createTodoistTokenStore,
+  refreshAndPersistTodoist,
+  type TodoistRefreshResult,
+} from './token-store.ts';
 
 const { values } = parseArgs({
   options: {
     target: { type: 'string', default: 'local' },
     runs: { type: 'string' },
     'skip-agents': { type: 'boolean', default: false },
+    'no-reap': { type: 'boolean', default: false },
   },
 });
 
 const env: LiveEnv = readEnv();
 const runs = values.runs ? Number(values.runs) : env.runs;
 const now = new Date();
-const runId = `${now.getTime().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const runId = makeLiveRunId(now);
 const outDir = join(
   REPO,
   'test-results/live',
@@ -143,7 +152,7 @@ function assert(condition: unknown, message: string): asserts condition {
 
 function targetFor(id: ProviderId): Target {
   if (id === 'local') return localTarget();
-  if (id === 'cloudflare') return cloudflareTarget(env.cloudflareProfile);
+  if (id === 'cloudflare') return cloudflareTarget(env.cloudflareAuth);
   throw new Error(`no live target for ${id} yet`);
 }
 
@@ -408,13 +417,20 @@ async function anotherPerson(
       (input, init) => fetch(input, init),
     );
     const key = { ownerId: member.owner.id, connector: 'google', subject: identity.subject };
+    const auth2 = env.google2!;
     await deployment.addConnection({
       ...key,
       label: identity.label,
       scopes: google2.scopes,
-      accessToken: await vault.seal('expired-access-token', tokenContext(key, 'access')),
-      refreshToken: await vault.seal(env.google2!.refreshToken, tokenContext(key, 'refresh')),
-      expiresAt: new Date(now.getTime() - 60_000),
+      accessToken: await vault.seal(
+        auth2.mode === 'oauth' ? 'expired-access-token' : google2.accessToken,
+        tokenContext(key, 'access'),
+      ),
+      refreshToken:
+        auth2.mode === 'oauth'
+          ? await vault.seal(auth2.refreshToken, tokenContext(key, 'refresh'))
+          : null,
+      expiresAt: auth2.mode === 'oauth' ? new Date(now.getTime() - 60_000) : google2.expiresAt,
     });
     return `joined by invite, assistant let in, ${identity.label} connected`;
   });
@@ -593,9 +609,13 @@ async function outlookChecks(
   const saved = await result.request('/v1/admin/connectors/microsoft', {
     clientId: env.microsoft!.clientId,
     clientSecret: env.microsoft!.clientSecret,
+    ...(env.microsoft!.tenant ? { tenant: env.microsoft!.tenant } : {}),
   });
   assert(saved.status === 200, `saving the Microsoft app: ${await saved.text()}`);
-  const removed = await removeOutlookLeftovers(microsoft.accessToken);
+  const removed = await removeOutlookLeftovers(microsoft.accessToken, {
+    olderThanMs: env.reapMaxAgeMinutes * 60_000,
+    excludeRunId: runId,
+  });
   if (removed) log(`removed ${removed} Outlook events left by earlier runs`);
   const identity = await microsoftConnector.auth.identify(
     { accessToken: microsoft.accessToken },
@@ -746,6 +766,7 @@ async function runProvider(
   google: GoogleTokens | null,
   google2: GoogleTokens | null,
   microsoft: MicrosoftTokens | null,
+  todoistTokens: TodoistRefreshResult | null,
 ) {
   const provider = providers.find((p) => p.id === providerId);
   if (!provider) throw new Error(`unknown target ${providerId}`);
@@ -762,7 +783,7 @@ async function runProvider(
   const secret = randomSecret();
   const deployment = await target.deploy({
     runId,
-    vars: {},
+    vars: env.central?.url ? { CENTRAL_URL: env.central.url } : {},
     secrets: { EMBASSY_SECRET: secret },
     log,
   });
@@ -861,11 +882,12 @@ async function runProvider(
       );
 
     if (!google) {
-      skipRemaining(providerId, 'needs the Google test account (LIVE_GOOGLE_*)');
+      skipRemaining(
+        providerId,
+        'needs the Google test account (LIVE_GOOGLE_SERVICE_ACCOUNT_JSON or LIVE_GOOGLE_*)',
+      );
     } else {
       // 2. Connect the Google test account and seed known events.
-      const removed = await removeSeededEvents(google.accessToken);
-      if (removed) log(`removed ${removed} events left by earlier runs`);
       const seeded = seedEventsFor(now);
       await seedEvents(google.accessToken, runId, seeded);
       log(`seeded ${seeded.length} events`);
@@ -875,17 +897,25 @@ async function runProvider(
         (input, init) => fetch(input, init),
       );
       const key = { ownerId: result.owner.id, connector: 'google', subject: identity.subject };
-      // Already expired, so the first call must refresh it with the stored refresh token.
+      const auth1 = env.google!;
+      // In OAuth mode seed an expired access token so the first call refreshes it.
+      // In Workspace Service Account (DWD) mode seed the fresh access token directly.
       const expired = new Date(now.getTime() - 60_000);
       await deployment.addConnection({
         ...key,
         label: identity.label,
         scopes: google.scopes,
-        accessToken: await vault.seal('expired-access-token', tokenContext(key, 'access')),
-        refreshToken: await vault.seal(env.google!.refreshToken, tokenContext(key, 'refresh')),
-        expiresAt: expired,
+        accessToken: await vault.seal(
+          auth1.mode === 'oauth' ? 'expired-access-token' : google.accessToken,
+          tokenContext(key, 'access'),
+        ),
+        refreshToken:
+          auth1.mode === 'oauth'
+            ? await vault.seal(auth1.refreshToken, tokenContext(key, 'refresh'))
+            : null,
+        expiresAt: auth1.mode === 'oauth' ? expired : google.expiresAt,
       });
-      log(`connected ${identity.label}`);
+      log(`connected ${identity.label} (${auth1.mode})`);
 
       const firstDay = seeded[0]!.start;
       const window = {
@@ -960,17 +990,27 @@ async function runProvider(
           await client.close();
         }
       });
-      await check(providerId, 'token-refresh', 'protocol', async () => {
-        const rows = await deployment.query(
-          `select expires_at from connections where owner_id = '${result.owner.id.replace(/'/g, "''")}'`,
+      if (env.google!.mode === 'service-account') {
+        mark(
+          providerId,
+          'token-refresh',
+          'protocol',
+          'skip',
+          'Workspace service account uses minted JWT tokens (OAuth refresh covered by pnpm e2e)',
         );
-        const expiresAt = Number(rows[0]?.expires_at);
-        assert(
-          expiresAt > now.getTime(),
-          `token still expires at ${new Date(expiresAt).toISOString()}`,
-        );
-        return `refreshed; now expires ${new Date(expiresAt).toISOString()}`;
-      });
+      } else {
+        await check(providerId, 'token-refresh', 'protocol', async () => {
+          const rows = await deployment.query(
+            `select expires_at from connections where owner_id = '${result.owner.id.replace(/'/g, "''")}'`,
+          );
+          const expiresAt = Number(rows[0]?.expires_at);
+          assert(
+            expiresAt > now.getTime(),
+            `token still expires at ${new Date(expiresAt).toISOString()}`,
+          );
+          return `refreshed; now expires ${new Date(expiresAt).toISOString()}`;
+        });
+      }
       await check(providerId, 'calendar-card', 'card-host', async () =>
         // The card shows one day at a time, starting with the first day that has events.
         renderBoth(host, view, 'calendar', (text) => {
@@ -1079,8 +1119,39 @@ async function runProvider(
             feature,
             'protocol',
             'skip',
-            'needs the second Google test account (LIVE_GOOGLE_REFRESH_TOKEN_2)',
+            'needs the second Google test account (LIVE_GOOGLE_SUBJECT_2 or LIVE_GOOGLE_REFRESH_TOKEN_2)',
           );
+      if (provider.public && env.central) {
+        await check(providerId, 'federation', 'protocol', async () => {
+          const alphaClient = await mcpClient(result.mcpUrl, result.accessToken);
+          try {
+            return await runTwoServerFederationCheck({
+              runId,
+              now,
+              firstDay,
+              central: env.central!,
+              target,
+              alpha: result,
+              alphaClient,
+              peerGoogleAuth: env.google2 ?? env.google!,
+              peerGoogleTokens: google2 ?? google,
+              askAndDecide,
+              connectionFor,
+              log,
+            });
+          } finally {
+            await alphaClient.close();
+          }
+        });
+      } else {
+        mark(
+          providerId,
+          'federation',
+          'protocol',
+          'skip',
+          !provider.public ? 'only public targets can join Central' : 'needs LIVE_CENTRAL_API_KEY',
+        );
+      }
       await check(providerId, 'access-log', 'protocol', async () => {
         const rows = await deployment.query(
           'select outcome, count(*) as n from access_log group by outcome',
@@ -1106,7 +1177,58 @@ async function runProvider(
     } else {
       await outlookChecks(providerId, deployment, secret, result, microsoft);
     }
-    // 4. Mock parity: verify local provider mocks still match the real provider APIs.
+    // 4. Todoist (D189), using the locked refresh-token store so rotated tokens persist.
+    if (!todoistTokens || !env.todoist) {
+      mark(
+        providerId,
+        'todoist',
+        'protocol',
+        'skip',
+        'needs the Todoist test account (LIVE_TODOIST_*)',
+      );
+    } else {
+      await check(providerId, 'todoist', 'protocol', async () => {
+        const saved = await result.request('/v1/admin/connectors/todoist', {
+          clientId: env.todoist!.clientId,
+          clientSecret: env.todoist!.clientSecret,
+        });
+        assert(saved.status === 200, `saving the Todoist app: ${await saved.text()}`);
+        const identity = await todoistConnector.auth.identify(
+          { accessToken: todoistTokens.accessToken },
+          (input, init) => fetch(input, init),
+        );
+        const vault = await vaultOf(deployment, secret);
+        const key = { ownerId: result.owner.id, connector: 'todoist', subject: identity.subject };
+        // Seed the already-refreshed access token without refreshToken so the throwaway
+        // server cannot consume the rotated refresh token out-of-band.
+        await deployment.addConnection({
+          ...key,
+          label: identity.label,
+          scopes: todoistTokens.scopes,
+          accessToken: await vault.seal(todoistTokens.accessToken, tokenContext(key, 'access')),
+          refreshToken: null,
+          expiresAt: todoistTokens.expiresAt ?? new Date(now.getTime() + 3600_000),
+        });
+        const client = await mcpClient(result.mcpUrl, result.accessToken);
+        try {
+          const answer = await client.callTool({
+            name: 'read_tasks',
+            arguments: { target: result.owner.email, page_size: 10 },
+          });
+          assert(
+            !answer.isError,
+            `read_tasks refused: ${JSON.stringify(answer.content).slice(0, 300)}`,
+          );
+          const records =
+            (answer.structuredContent as { data?: { records?: unknown[] } } | undefined)?.data
+              ?.records ?? [];
+          return `read ${records.length} tasks via ${env.todoist!.tokenStore.backend} token store${todoistTokens.rotated ? ' (rotated token persisted)' : ''}`;
+        } finally {
+          await client.close();
+        }
+      });
+    }
+    // 5. Mock parity: verify local provider mocks still match the real provider APIs.
     await check(providerId, 'mock-parity', 'protocol', async () => {
       const reports: ParityReport[] = [];
       if (google && env.google) {
@@ -1123,8 +1245,17 @@ async function runProvider(
             settings: {
               clientId: env.microsoft.clientId,
               clientSecret: env.microsoft.clientSecret,
+              ...(env.microsoft.tenant ? { tenant: env.microsoft.tenant } : {}),
             },
             accessToken: microsoft.accessToken,
+          }),
+        );
+      }
+      if (todoistTokens && env.todoist) {
+        reports.push(
+          await verifyTodoistMockParity({
+            settings: { clientId: env.todoist.clientId, clientSecret: env.todoist.clientSecret },
+            accessToken: todoistTokens.accessToken,
           }),
         );
       }
@@ -1165,8 +1296,13 @@ async function runProvider(
   } finally {
     await deployment.destroy();
     log('removed the deployment');
-    if (google) await removeSeededEvents(google.accessToken).catch(() => 0);
-    if (google2) await removeSeededEvents(google2.accessToken).catch(() => 0);
+    await reapProviderLeftovers({
+      googleAccessTokens: [google?.accessToken, google2?.accessToken].filter(
+        (token): token is string => Boolean(token),
+      ),
+      microsoftAccessToken: microsoft?.accessToken,
+      runId,
+    }).catch(() => {});
   }
 }
 
@@ -1176,12 +1312,18 @@ if (requested.includes('all' as ProviderId))
 console.log(`Live run ${runId}: ${requested.join(', ')}; ${runs} run(s) per agent case`);
 if (env.missing.length) console.log(`Not configured, so skipped: ${env.missing.join('; ')}`);
 
-const google = env.google ? await refreshGoogle(env.google, env.google.refreshToken) : null;
+const google = env.google ? await acquireGoogleTokens(env.google) : null;
 const microsoft = env.microsoft
   ? await refreshMicrosoft(env.microsoft, env.microsoft.refreshToken)
   : null;
-const google2 =
-  env.google && env.google2 ? await refreshGoogle(env.google, env.google2.refreshToken) : null;
+const google2 = env.google2 ? await acquireGoogleTokens(env.google2) : null;
+const todoistTokens = env.todoist
+  ? await refreshAndPersistTodoist(
+      { clientId: env.todoist.clientId, clientSecret: env.todoist.clientSecret },
+      createTodoistTokenStore(env.todoist.tokenStore, { log }),
+      fetch,
+    )
+  : null;
 // Before deploying anything, so a scope or API missing on Google's side is named at once.
 const problems = [
   ...(google ? await googleProblems(google, 'The first test account') : []),
@@ -1192,11 +1334,52 @@ if (problems.length) {
   process.exit(1);
 }
 
+// Reap stale leftovers from earlier killed runs before deploying.
+if (!values['no-reap']) {
+  const maxAgeMs = env.reapMaxAgeMinutes * 60_000;
+  if (requested.includes('cloudflare') && env.cloudflareAuth) {
+    const cfReap = await reapCloudflareLeftovers(env.cloudflareAuth, {
+      maxAgeMs,
+      excludeRunId: runId,
+      log,
+    });
+    if (cfReap.workersDeleted.length || cfReap.databasesDeleted.length) {
+      console.log(
+        `Reaped ${cfReap.workersDeleted.length} leftover Worker(s) and ${cfReap.databasesDeleted.length} D1 database(s).`,
+      );
+    }
+    for (const err of cfReap.errors) notes.push(`startup reap (cloudflare): ${err}`);
+  }
+  const googleAccessTokens = [google?.accessToken, google2?.accessToken].filter(
+    (token): token is string => Boolean(token),
+  );
+  if (googleAccessTokens.length || microsoft?.accessToken) {
+    const provReap = await reapProviderLeftovers({
+      googleAccessTokens,
+      microsoftAccessToken: microsoft?.accessToken,
+      olderThanMs: maxAgeMs,
+      excludeRunId: runId,
+    });
+    if (
+      provReap.googleEventsDeleted ||
+      provReap.googleDocsDeleted ||
+      provReap.outlookEventsDeleted
+    ) {
+      console.log(
+        `Reaped leftovers: ${provReap.googleEventsDeleted} Google event(s), ` +
+          `${provReap.googleDocsDeleted} Google doc(s), ${provReap.outlookEventsDeleted} Outlook event(s).`,
+      );
+    }
+    for (const err of provReap.errors) notes.push(`startup reap (providers): ${err}`);
+  }
+}
+
 console.log('\n== building the Cloudflare Worker');
 await run('pnpm', ['--filter', '@embassys/cloudflare', 'build']);
 const host = await openCardHost();
 try {
-  for (const id of requested) await runProvider(id, host, google, google2, microsoft);
+  for (const id of requested)
+    await runProvider(id, host, google, google2, microsoft, todoistTokens);
 } finally {
   await host.close();
 }

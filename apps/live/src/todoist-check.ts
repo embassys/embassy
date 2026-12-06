@@ -1,38 +1,44 @@
 /**
  * Runs the Todoist connector's own code against a real test account, no
- * server needed: refreshes its token as the server would (keeping the new
- * one, `todoist-token.ts`), then lists tasks, one project's, those due by a
- * date, follows one by ID and, with `--write`, adds a task to the inbox,
- * changes it, completes it, reopens it and completes it again.
- * Prints counts and field names only, never what the tasks say.
+ * server needed: refreshes its token inside the configured token store lock
+ * (persisting any rotated refresh token, `token-store.ts`), then lists tasks,
+ * one project's, those due by a date, follows one by ID and, with `--write`,
+ * adds a task to the inbox, changes it, completes it, reopens it and completes
+ * it again. Prints counts and field names only, never what the tasks say.
  *
- *   LIVE_TODOIST_CLIENT_ID=… LIVE_TODOIST_CLIENT_SECRET=… LIVE_TODOIST_KEYCHAIN=… \
+ *   LIVE_TODOIST_CLIENT_ID=… LIVE_TODOIST_CLIENT_SECRET=… LIVE_TODOIST_TOKEN_FILE=… \
  *     pnpm --filter @embassys/live todoist-check [--write]
  */
 import { ConnectorError, type Capability } from '@embassys/connector-sdk';
 import { testContext } from '@embassys/connector-sdk/testing';
 import { projects, todoist, type TodoistSettings } from '@embassys/connector-todoist';
 import { formatParityReport } from '@embassys/mock-provider';
+import { readEnv } from './env.ts';
 import { verifyTodoistMockParity } from './parity.ts';
-import { storedToken, storeToken } from './todoist-token.ts';
+import { createTodoistTokenStore, refreshAndPersistTodoist } from './token-store.ts';
 
-const clientId = process.env.LIVE_TODOIST_CLIENT_ID;
-const clientSecret = process.env.LIVE_TODOIST_CLIENT_SECRET;
-const refreshToken = storedToken();
-if (!clientId || !clientSecret || !refreshToken) {
+const env = readEnv();
+if (!env.todoist) {
   console.error(
-    'Set LIVE_TODOIST_CLIENT_ID, LIVE_TODOIST_CLIENT_SECRET and LIVE_TODOIST_KEYCHAIN (or LIVE_TODOIST_REFRESH_TOKEN) first; pnpm --filter @embassys/live todoist-login gets the token.',
+    'Set LIVE_TODOIST_CLIENT_ID, LIVE_TODOIST_CLIENT_SECRET and a token store ' +
+      '(LIVE_TODOIST_TOKEN_FILE, LIVE_TODOIST_1PASSWORD_ITEM, LIVE_TODOIST_KEYCHAIN, or LIVE_TODOIST_REFRESH_TOKEN) first; ' +
+      'pnpm --filter @embassys/live todoist-login gets the token.',
   );
   process.exit(1);
 }
-const settings: TodoistSettings = { clientId, clientSecret };
+const settings: TodoistSettings = {
+  clientId: env.todoist.clientId,
+  clientSecret: env.todoist.clientSecret,
+};
 const write = process.argv.includes('--write');
 
-const tokens = await todoist.auth.refresh({ settings, refreshToken }, fetch);
-if (tokens.refreshToken && tokens.refreshToken !== refreshToken) storeToken(tokens.refreshToken);
-else console.log('Todoist sent no new refresh token.');
+const store = createTodoistTokenStore(env.todoist.tokenStore, {
+  log: (line) => console.log(line),
+});
+const tokens = await refreshAndPersistTodoist(settings, store, fetch);
+if (!tokens.rotated) console.log('Todoist sent no new refresh token.');
 const account = await todoist.auth.identify({ accessToken: tokens.accessToken }, fetch);
-console.log(`Signed in as ${account.label}.`);
+console.log(`Signed in as ${account.label} (token store: ${store.backend}).`);
 
 const context = testContext({
   settings,

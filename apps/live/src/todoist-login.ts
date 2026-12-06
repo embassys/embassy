@@ -1,10 +1,10 @@
 /**
  * One-time set-up: signs the Todoist test account in to the test Todoist
  * app with the connector's own authorization and code exchange, and keeps
- * the refresh token (`todoist-token.ts`). `todoist-check` then never needs
- * Todoist's consent page.
+ * the refresh token in the configured token store (`token-store.ts`).
+ * `todoist-check` and `pnpm live` then never need Todoist's consent page.
  *
- *   LIVE_TODOIST_CLIENT_ID=… LIVE_TODOIST_CLIENT_SECRET=… LIVE_TODOIST_KEYCHAIN=… \
+ *   LIVE_TODOIST_CLIENT_ID=… LIVE_TODOIST_CLIENT_SECRET=… LIVE_TODOIST_TOKEN_FILE=… \
  *     pnpm --filter @embassys/live todoist-login
  *
  * The app must list http://localhost:8765/v1/connections/todoist/callback as
@@ -63,7 +63,7 @@ const server = createServer(async (request, response) => {
     if (!tokens.refreshToken) {
       console.error('Todoist returned no refresh token: is the app new enough to have them?');
       process.exitCode = 1;
-    } else storeToken(tokens.refreshToken);
+    } else await storeToken(tokens.refreshToken);
   } catch (error) {
     response.writeHead(500, { 'content-type': 'text/plain' }).end('Failed; see the terminal.');
     console.error('The code exchange failed:', error instanceof Error ? error.message : error);

@@ -16,18 +16,25 @@ import { verifyMicrosoftMockParity } from './parity.ts';
 const clientId = process.env.LIVE_MICROSOFT_CLIENT_ID;
 const clientSecret = process.env.LIVE_MICROSOFT_CLIENT_SECRET;
 const refreshToken = process.env.LIVE_MICROSOFT_REFRESH_TOKEN;
+const tenant = process.env.LIVE_MICROSOFT_TENANT?.trim() || undefined;
 if (!clientId || !clientSecret || !refreshToken) {
   console.error(
     'Set LIVE_MICROSOFT_CLIENT_ID, LIVE_MICROSOFT_CLIENT_SECRET and LIVE_MICROSOFT_REFRESH_TOKEN first (pnpm --filter @embassys/live microsoft-login gets the token).',
   );
   process.exit(1);
 }
-const settings: MicrosoftSettings = { clientId, clientSecret };
+const settings: MicrosoftSettings = {
+  clientId,
+  clientSecret,
+  ...(tenant ? { tenant } : {}),
+};
 const write = process.argv.includes('--write');
 
 const tokens = await microsoft.auth.refresh({ settings, refreshToken }, fetch);
 const account = await microsoft.auth.identify({ accessToken: tokens.accessToken }, fetch);
-console.log(`Signed in as ${account.label}. Granted: ${tokens.scopes.join(' ') || '(not said)'}`);
+console.log(
+  `Signed in as ${account.label} (tenant: ${tenant ?? 'common'}). Granted: ${tokens.scopes.join(' ') || '(not said)'}`,
+);
 console.log(
   tokens.refreshToken && tokens.refreshToken !== refreshToken
     ? 'Microsoft sent a new refresh token, as it does on every refresh; the old one still works for now.'

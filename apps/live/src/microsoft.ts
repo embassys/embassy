@@ -1,36 +1,54 @@
 /**
- * The Microsoft test account (Outlook.com): fresh tokens from its stored
- * refresh token, and the events and messages the run writes there to read
- * back through the server. Its refresh token covers what the server asks
- * Microsoft for (`SCOPES` in `@embassys/connector-microsoft`), so the runner
- * can seed events and send itself mail, but not delete mail (no
- * `Mail.ReadWrite`): the messages it sends stay in the test inbox, each
- * subject starting with `Embassy live`.
+ * The Microsoft test account (M365 / Entra test tenant, or personal Outlook.com):
+ * fresh tokens from its stored refresh token, and the events and messages the
+ * run writes there to read back through the server.
+ *
+ * Set `LIVE_MICROSOFT_TENANT` to an M365 / Entra tenant ID or domain to avoid
+ * consumer Outlook.com abuse locks (`AADSTS70000`).
  */
 import * as z from 'zod';
 
 export const GRAPH = 'https://graph.microsoft.com/v1.0';
-const TOKEN_URL = 'https://login.microsoftonline.com/common/oauth2/v2.0/token';
+export const LOGIN_BASE = 'https://login.microsoftonline.com';
 /** Marks events this runner wrote, so a later run can remove leftovers. */
 export const MARKER = 'Embassy live';
 
 export interface MicrosoftClient {
   clientId: string;
   clientSecret: string;
+  /** Entra tenant (`common`, `organizations`, `consumers`, directory GUID, or domain). */
+  tenant?: string | undefined;
 }
 
 export interface MicrosoftTokens {
   accessToken: string;
+  refreshToken?: string | undefined;
   scopes: string[];
 }
 
-const tokenResponse = z.object({ access_token: z.string(), scope: z.string().default('') });
+const tokenResponse = z.object({
+  access_token: z.string(),
+  refresh_token: z.string().optional(),
+  scope: z.string().default(''),
+});
+
+/** Authority base URL for OAuth2 authorize/token endpoints. */
+export function microsoftLoginBase(tenant?: string): string {
+  return `${LOGIN_BASE}/${encodeURIComponent(tenant?.trim() || 'common')}/oauth2/v2.0`;
+}
+
+/** True when `tenant` targets an organizational M365 / Entra tenant rather than consumer Outlook.com. */
+export function isOrganizationalTenant(tenant?: string): boolean {
+  const normalized = (tenant ?? '').trim().toLowerCase();
+  return Boolean(normalized && normalized !== 'common' && normalized !== 'consumers');
+}
 
 export async function refreshMicrosoft(
   client: MicrosoftClient,
   refreshToken: string,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<MicrosoftTokens> {
-  const response = await fetch(TOKEN_URL, {
+  const response = await fetchImpl(`${microsoftLoginBase(client.tenant)}/token`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -42,21 +60,30 @@ export async function refreshMicrosoft(
     }),
   });
   const text = await response.text();
-  if (!response.ok)
+  if (!response.ok) {
+    const abuseHint = text.includes('AADSTS70000')
+      ? ' Consumer Outlook.com accounts trigger AADSTS70000 abuse locks; prefer an M365 / Entra test tenant (set LIVE_MICROSOFT_TENANT).'
+      : '';
     throw new Error(
-      `Microsoft refused the stored refresh token (${response.status}): ${text.slice(0, 200)}. ` +
+      `Microsoft refused the stored refresh token (${response.status}): ${text.slice(0, 200)}.${abuseHint} ` +
         'Get a new one with `pnpm --filter @embassys/live microsoft-login`.',
     );
+  }
   const body = tokenResponse.parse(JSON.parse(text));
-  return { accessToken: body.access_token, scopes: body.scope.split(' ').filter(Boolean) };
+  return {
+    accessToken: body.access_token,
+    refreshToken: body.refresh_token,
+    scopes: body.scope.split(' ').filter(Boolean),
+  };
 }
 
 async function graph(
   token: string,
   path: string,
   init: { method?: string; body?: string } = {},
+  fetchImpl: typeof fetch = fetch,
 ): Promise<Response> {
-  const response = await fetch(`${GRAPH}${path}`, {
+  const response = await fetchImpl(`${GRAPH}${path}`, {
     ...init,
     headers: {
       authorization: `Bearer ${token}`,
@@ -96,23 +123,62 @@ export async function getEvent(token: string, id: string): Promise<{ subject: st
   return z.object({ subject: z.string() }).parse(await response.json());
 }
 
-export async function deleteEvent(token: string, id: string): Promise<void> {
-  await graph(token, `/me/events/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export async function deleteEvent(
+  token: string,
+  id: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<void> {
+  await graph(token, `/me/events/${encodeURIComponent(id)}`, { method: 'DELETE' }, fetchImpl);
 }
 
-/** Removes the events earlier runs left in the next 60 days. */
-export async function removeLeftoverEvents(token: string): Promise<number> {
-  const from = new Date(Date.now() - 86_400_000).toISOString();
-  const to = new Date(Date.now() + 60 * 86_400_000).toISOString();
+export interface RemoveOutlookOptions {
+  runId?: string | undefined;
+  excludeRunId?: string | undefined;
+  olderThanMs?: number | undefined;
+  nowMs?: number | undefined;
+  dryRun?: boolean | undefined;
+  fetch?: typeof fetch | undefined;
+}
+
+/** Removes events earlier runs left in the next 60 days (optionally filtered by age or runId). */
+export async function removeLeftoverEvents(
+  token: string,
+  options: RemoveOutlookOptions = {},
+): Promise<number> {
+  const http = options.fetch ?? fetch;
+  const nowMs = options.nowMs ?? Date.now();
+  const from = new Date(nowMs - 86_400_000).toISOString();
+  const to = new Date(nowMs + 60 * 86_400_000).toISOString();
   const response = await graph(
     token,
-    `/me/calendar/calendarView?startDateTime=${from}&endDateTime=${to}&$select=id,subject&$top=200`,
+    `/me/calendar/calendarView?startDateTime=${from}&endDateTime=${to}&$select=id,subject,createdDateTime&$top=200`,
+    {},
+    http,
   );
   const page = z
-    .object({ value: z.array(z.object({ id: z.string(), subject: z.string().nullish() })) })
+    .object({
+      value: z.array(
+        z.object({
+          id: z.string(),
+          subject: z.string().nullish(),
+          createdDateTime: z.string().nullish(),
+        }),
+      ),
+    })
     .parse(await response.json());
-  const leftovers = page.value.filter((e) => e.subject?.startsWith(MARKER));
-  for (const event of leftovers) await deleteEvent(token, event.id);
+  const leftovers = page.value.filter((event) => {
+    if (!event.subject?.startsWith(MARKER)) return false;
+    if (options.runId && !event.subject.includes(options.runId)) return false;
+    if (options.excludeRunId && event.subject.includes(options.excludeRunId)) return false;
+    if (options.olderThanMs !== undefined && event.createdDateTime) {
+      const created = Date.parse(event.createdDateTime);
+      if (Number.isFinite(created) && nowMs - created < options.olderThanMs) return false;
+    }
+    return true;
+  });
+  if (!options.dryRun) {
+    for (const event of leftovers) await deleteEvent(token, event.id, http);
+  }
   return leftovers.length;
 }
 

@@ -40,7 +40,7 @@ export interface SmokeResult {
   tools: string[];
   readCalendar: { isError?: boolean; structuredContent?: unknown; content: { text: string }[] };
   /** A request in the signed-in person's browser session, for the app's `/v1` calls. */
-  request(path: string, body?: unknown): Promise<Response>;
+  request(path: string, body?: unknown, method?: string): Promise<Response>;
 }
 
 // Never visited: the flow reads the code from the consent answer.
@@ -294,13 +294,15 @@ export async function smoke(options: SmokeOptions): Promise<SmokeResult> {
     accessToken: tokens.access_token,
     tools: tools.tools.map((t) => t.name),
     readCalendar: result,
-    request: (path, body) =>
+    request: (path, body, method) =>
       call(
         path,
         body === undefined
-          ? {}
+          ? method
+            ? { method }
+            : {}
           : {
-              method: 'POST',
+              method: method ?? 'POST',
               headers: { 'content-type': 'application/json' },
               body: JSON.stringify(body),
             },

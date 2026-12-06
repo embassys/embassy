@@ -1,8 +1,7 @@
 /**
- * One-time set-up: signs a Microsoft test account in to the test Entra app
- * and prints the refresh token to store in your password manager. Run it once
- * for each test account; `microsoft-check` and the live run then never need
- * Microsoft's consent screen.
+ * One-time set-up: signs a Microsoft test account (M365 / Entra test tenant
+ * via `LIVE_MICROSOFT_TENANT`, or personal Outlook.com) in to the test Entra
+ * app and prints the refresh token to store in your password manager.
  *
  *   op run --env-file .env.live.1password -- pnpm --filter @embassys/live microsoft-login
  *
@@ -12,10 +11,12 @@
 import { createServer } from 'node:http';
 import { codeChallenge, randomToken } from '@embassys/connector-sdk';
 import { SCOPES } from '@embassys/connector-microsoft';
+import { microsoftLoginBase } from './microsoft.ts';
 
 const PORT = 8765;
 const REDIRECT = `http://localhost:${PORT}/callback`;
-const LOGIN = 'https://login.microsoftonline.com/common/oauth2/v2.0';
+const tenant = process.env.LIVE_MICROSOFT_TENANT?.trim() || undefined;
+const LOGIN = microsoftLoginBase(tenant);
 const clientId = process.env.LIVE_MICROSOFT_CLIENT_ID;
 const clientSecret = process.env.LIVE_MICROSOFT_CLIENT_SECRET;
 if (!clientId || !clientSecret) {
@@ -90,6 +91,8 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(PORT, () => {
-  console.log('Open this URL and sign in with the Microsoft test account:\n');
+  console.log(
+    `Open this URL and sign in with the Microsoft test account (tenant: ${tenant ?? 'common'}):\n`,
+  );
   console.log(authorize.href);
 });

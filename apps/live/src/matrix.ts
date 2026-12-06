@@ -43,6 +43,8 @@ export type FeatureId =
   | 'outlook-calendar'
   | 'outlook-email'
   | 'outlook-write'
+  | 'todoist'
+  | 'federation'
   | 'custom-connector'
   | 'mock-parity';
 
@@ -207,6 +209,16 @@ export const features: Feature[] = [
   {
     id: 'outlook-write',
     title: 'write_calendar and send_email on the Outlook account',
+    clients: ['protocol'],
+  },
+  {
+    id: 'todoist',
+    title: 'read_tasks reads Todoist with locked refresh-token persistence',
+    clients: ['protocol'],
+  },
+  {
+    id: 'federation',
+    title: 'Two throwaway servers register with Central and complete a cross-server read',
     clients: ['protocol'],
   },
   {

@@ -2,7 +2,7 @@
 
 Status: current guide. Last reviewed: 2026-12-06.
 
-How to run the on-demand end-to-end run that walks the [test matrix](test-matrix.md). It runs on a maintainer's laptop, not in GitHub Actions, and uses separate test accounts only. Secrets never go in the repository: `.env.live.example` lists the names, and the values come from a password manager through a maintainer's own references file, `.env.live.1password`, which git ignores ([1Password](#1password)).
+How to run the autonomous live end-to-end suite (`pnpm e2e:live` / `pnpm live`) that walks the [test matrix](test-matrix.md) against real deployments and real providers. All configuration comes from environment variables so local machines and CI runners execute identically, using separate test accounts only. Secrets never go in the repository: `.env.live.example` lists every variable name, and locally values come from a password manager through `.env.live.1password`, which git ignores ([1Password](#1password)).
 
 ## Run it
 
@@ -14,10 +14,13 @@ bash scripts/check.sh --live
 op run --env-file .env.live.1password -- bash scripts/check.sh --live=local,cloudflare
 
 # Only the live run, all providers (unbuilt ones are reported as planned).
-op run --env-file .env.live.1password -- pnpm live --target all
+op run --env-file .env.live.1password -- pnpm e2e:live --target all
 
 # Verify local provider mock servers against every configured real provider (no deploy).
 op run --env-file .env.live.1password -- pnpm --filter @embassys/live verify-mocks
+
+# Manually reap orphaned embassy-live-* Workers, D1 databases, events and docs (also runs automatically).
+op run --env-file .env.live.1password -- pnpm --filter @embassys/live reap --max-age-minutes 60
 
 # Bring up any provider mock server locally on demand.
 pnpm --filter @embassys/mock-google serve --port 9101
@@ -30,19 +33,21 @@ bash scripts/pr-check.sh 12 --live=local,cloudflare
 LIVE_CLI_AGENTS=claude-code pnpm --filter @embassys/live live --target local
 ```
 
-`--runs N` overrides `LIVE_RUNS`, and `--skip-agents` leaves out the paid model calls. Whatever is not configured is skipped and named in the report.
+`--runs N` overrides `LIVE_RUNS`, `--skip-agents` leaves out the paid model calls, and `--no-reap` skips the automatic startup reaper. Whatever is not configured is skipped and named in the report.
 
-Before deploying anything, the runner refreshes each test account's Google token and stops if a token lacks a scope the server asks for, or if one of the Calendar, Gmail, Drive and Docs APIs is not turned on in the OAuth client's project, naming what to fix.
+Before deploying anything, the runner acquires fresh Google tokens (via Workspace Service Account Domain-Wide Delegation or OAuth refresh token) and stops if a token lacks a required scope or API. It then reaps any orphaned `embassy-live-*` Cloudflare Workers, D1 databases, Calendar events, Drive docs, and Outlook events older than `LIVE_REAP_MAX_AGE_MINUTES` (default 60) while leaving active concurrent runs untouched (D276).
 
 For each target the runner:
 
-1. builds the Cloudflare Worker and deploys a throwaway server: a Worker named `embassy-live-<run>` with its own D1 database on the test account, or `wrangler dev` with a local D1 in a temporary folder;
-2. sets the server up with a generated deploy secret (the only secret it deploys with), creating the owner as admin with a password, and saves the test OAuth client through the admin API (`POST /v1/admin/connectors/google`) when the Google test account is configured; then signs in, registers a client, consents and gets a token, the way assistants do;
+1. builds the Cloudflare Worker and deploys a throwaway server with a timestamped name (`embassy-live-<sec36>-<rand4>`) and its own D1 database on the test account, or `wrangler dev` with a local D1 in a temporary folder;
+2. sets the server up with a generated deploy secret (the only secret it deploys with), creating the owner as admin with a password, and saves the Google connector settings through the admin API (`POST /v1/admin/connectors/google`) when Google is configured; then signs in, registers a client, consents and gets a token, the way assistants do;
 3. checks the refusal before Google is connected, through the protocol client, the card host and the agents;
-4. writes known events to the test calendar, stores the test account's tokens in the server (access token already expired, so the first call must refresh it), then checks `read_calendar`, the refresh, the card and the agent cases;
-5. with the second test account set, adds a second person: the admin invites `member@example.com`, who joins, lets in their own assistant and gets the second account's Google tokens. Then the admin's assistant asks for the member's calendar and the member approves with the place left out, the member's assistant asks for the admin's and the admin declines, the admin's assistant adds an event to the member's calendar once they approve, and the member ends the first permission. Each decision goes through the app's `/v1` API, as the Home page sends it, so no person is needed;
-6. verifies local provider mock parity (`mock-parity`, D274): runs each configured connector against both the real provider and a fresh local instance of `packages/mock-<id>`, failing the run if HTTP status classes, content types or JSON wire shapes drift (`microsoft-check` and `todoist-check` run the same check automatically);
-7. checks the access log, then deletes the Worker, its database and the seeded events, even when a check failed.
+4. writes known events to the test calendar, stores the test account's tokens in the server (an expired access token + refresh token in OAuth mode so the first call refreshes it, or the freshly minted access token in Workspace Service Account mode), then checks `read_calendar`, token refresh (OAuth mode), the card and the agent cases;
+5. with the second Google test account set (`LIVE_GOOGLE_SUBJECT_2` or `LIVE_GOOGLE_REFRESH_TOKEN_2`), adds a second person (`member@example.com`), runs the invite, narrowed approval, decline, delegated write, and revoke checks through `/v1`;
+6. on a public target with `LIVE_CENTRAL_API_KEY` set (`federation`), registers the server and a second throwaway server (`embassy-live-<runId>-b`) with Central (using `LIVE_CENTRAL_URL` when set), turns Public on for the peer, runs a cross-server `read_calendar` approved through `/v1`, and destroys the peer deployment;
+7. when `LIVE_MICROSOFT_*` or `LIVE_TODOIST_*` are set, runs the Outlook (`outlook-calendar`, `outlook-email`, `outlook-write`) and Todoist (`todoist`, using the locked writable token store so rotated refresh tokens persist) checks;
+8. verifies local provider mock parity (`mock-parity`, D274): runs each configured connector against both the real provider and a fresh local instance of `packages/mock-<id>`, failing the run if HTTP status classes, content types or JSON wire shapes drift (`microsoft-check` and `todoist-check` run the same check automatically);
+9. checks the access log, then deletes the Worker, its database, and every event/doc created for this run, even when a check failed.
 
 The report is written to `test-results/live/<time>-<run>/`: `report.md` (matrix tables, agent cases with pass^k, failed runs), `transcripts.json` and card screenshots in `cards/`. With a Claude key set, each failed agent run gets a short note on its likely cause; the note is not scored. The run exits non-zero when any cell fails.
 
@@ -50,21 +55,33 @@ The report is written to `test-results/live/<time>-<run>/`: `report.md` (matrix 
 
 ### Cloudflare test account
 
-Use a separate Cloudflare account. Sign Wrangler in to it as a named profile, so your own account is never used:
+Use a separate Cloudflare account and authenticate with pure environment variables so laptops and CI runners work identically (D276):
 
-```sh
-cd adapters/cloudflare
-pnpm exec wrangler auth create embassy-test
-```
+- `CLOUDFLARE_API_TOKEN`: an API token for the test account with **Workers Scripts Edit** and **D1 Edit**.
+- `CLOUDFLARE_ACCOUNT_ID`: the test account's ID.
 
-Set `LIVE_CLOUDFLARE_PROFILE=embassy-test`. Where there is no browser to sign in (a cloud session), leave the profile empty and set `CLOUDFLARE_API_TOKEN` (an API token for the test account from the "Edit Cloudflare Workers" template, with D1 edit added) and `CLOUDFLARE_ACCOUNT_ID` instead; Wrangler reads both from the environment. A run creates and deletes one Worker and one D1 database. The account needs the Workers Paid plan, as every Embassy Worker does ([Deploy on Cloudflare](deploy-cloudflare.md#the-workers-paid-plan), D73): on the free plan requests start failing with error 1102 once Cloudflare stops tolerating their CPU time.
+Both variables must be set together. The runner refuses to deploy to `cloudflare` without explicit credentials so a personal Wrangler sign-in is never touched. A legacy local Wrangler profile (`LIVE_CLOUDFLARE_PROFILE=embassy-test`, created with `wrangler auth create`) still works locally when `CLOUDFLARE_API_TOKEN` is unset, but `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` always take precedence and also power the Cloudflare REST API leftover reaper.
 
-### Google test account and OAuth client
+The account needs the Workers Paid plan, as every Embassy Worker does ([Deploy on Cloudflare](deploy-cloudflare.md#the-workers-paid-plan), D73): on the free plan requests start failing with error 1102 once Cloudflare stops tolerating their CPU time.
+
+### Google test accounts (Service Account DWD or OAuth)
+
+Two auth modes are supported:
+
+**Option A — Google Workspace Service Account with Domain-Wide Delegation (recommended for CI / unattended runs, D276):**
+
+1. In a Google Cloud project, enable the Calendar, Gmail, Drive, and Docs APIs and create a Service Account with a JSON key.
+2. In the Google Workspace Admin Console (**Security → API Controls → Domain-wide Delegation**), authorize the service account's Client ID for all Google connector scopes (`openid`, `email`, `calendar.events.readonly`, `calendar.events.owned`, `calendar.calendarlist.readonly`, `gmail.readonly`, `gmail.send`, `documents`, `drive.readonly`, `drive.file`).
+3. Set `LIVE_GOOGLE_SERVICE_ACCOUNT_JSON` (raw JSON or base64-encoded JSON) and `LIVE_GOOGLE_SUBJECT` (the Workspace test user email), plus optional `LIVE_GOOGLE_SUBJECT_2` for the second person.
+
+Service account tokens are minted fresh on every run via RS256 RFC 7523 JWT bearer grants — no interactive consent screen and no 7-day Testing token expirations.
+
+**Option B — OAuth refresh tokens:**
 
 1. Create two Google accounts used only for testing, one for each person the run puts on the server, and give each a calendar.
 2. In a Google Cloud project owned by that account, enable the Google Calendar, Gmail, Drive and Docs APIs, configure the OAuth consent screen (External) with the scopes below, and publish it (In production). Leave the logo empty and don't submit it for verification: an unverified app works for up to 100 users after a one-time "Google hasn't verified this app" screen.
 3. Create an OAuth client of type Web application with the redirect URI `http://localhost:8765/callback`. For the [App check](app-check.md), also add the test server's redirect URI (see [Connectors](connectors.md)).
-4. Get a refresh token for each account, once (Google lets no automated browser or agent through its sign-in, so this is the only step a person does):
+4. Get a refresh token for each account, once:
 
    ```sh
    LIVE_GOOGLE_CLIENT_ID=… LIVE_GOOGLE_CLIENT_SECRET=… pnpm --filter @embassys/live google-login
@@ -82,11 +99,11 @@ A published app's refresh token lasts until it goes unused for six months, the a
 
 The live run covers Microsoft when `LIVE_MICROSOFT_*` is set (`outlook-calendar`, `outlook-email`, `outlook-write`, [Test matrix](test-matrix.md)); `microsoft-check` runs the connector's own code against the account without a server (D181).
 
-Outlook.com locks a new account that sends itself mail too often: its tokens are then refused with AADSTS70000 ("User account is found to be in service abuse mode") until its owner signs in at outlook.com and passes Microsoft's check. So the run sends as little as it can: `outlook-email` reuses the attachment message an earlier run sent while it is still in the Inbox, and `outlook-write` tries `send_email` only with `LIVE_MICROSOFT_SEND=1`.
+Prefer a dedicated **Microsoft 365 / Entra test tenant** (set `LIVE_MICROSOFT_TENANT=<tenant-id-or-domain>`, D276) rather than a personal Outlook.com account: Outlook.com locks accounts that send themselves mail too often (`AADSTS70000`, "User account is found to be in service abuse mode"). When `LIVE_MICROSOFT_TENANT` targets an organizational tenant (a directory GUID, domain, or `organizations`), `send_email` runs by default (override with `LIVE_MICROSOFT_SEND=0`). On consumer Outlook.com (`common` or `consumers`), `outlook-email` reuses the attachment message an earlier run sent while it is still in the Inbox, and `outlook-write` tries `send_email` only with `LIVE_MICROSOFT_SEND=1`.
 
-1. Create a personal Microsoft account used only for testing (Outlook.com), and put a few events and messages in it.
-2. In the Microsoft Entra admin center, register an app for any organizational directory and personal Microsoft accounts, with the Web redirect URI `http://localhost:8765/callback`, the delegated Graph permissions in [Connectors](connectors.md#self-hosters-microsoft-entra-app), and a client secret.
-3. Save the Application (client) ID and the secret's Value in the vault as `LIVE_MICROSOFT_CLIENT_ID` and `LIVE_MICROSOFT_CLIENT_SECRET`, and get a refresh token for the account, once:
+1. Create a test user in an M365 / Entra test tenant (recommended) or a personal Outlook.com test account, and put a few events and messages in it.
+2. In the Microsoft Entra admin center, register an app with the Web redirect URI `http://localhost:8765/callback`, the delegated Graph permissions in [Connectors](connectors.md#self-hosters-microsoft-entra-app), and a client secret.
+3. Save the Application (client) ID, secret Value, and optional tenant ID/domain as `LIVE_MICROSOFT_CLIENT_ID`, `LIVE_MICROSOFT_CLIENT_SECRET`, and `LIVE_MICROSOFT_TENANT`, then get a refresh token once:
 
    ```sh
    op run --no-masking --env-file .env.live.1password -- pnpm --filter @embassys/live microsoft-login
@@ -102,15 +119,20 @@ Outlook.com locks a new account that sends itself mail too often: its tokens are
 
    It prints counts and field names, never what the mail or events say.
 
-### Todoist test account and app
+### Todoist test account and rotating token store
 
-`todoist-check` runs the Todoist connector's own code against a test account without a server (D189); the live run does not cover Todoist yet.
+Both `pnpm e2e:live` (`todoist` cell + `mock-parity`) and `todoist-check` (D189) cover Todoist when `LIVE_TODOIST_*` is set.
 
-Todoist sends a new refresh token on every refresh and revokes every token the account gave the app when an old one is used again after a minute, so each check must keep the newest. With `LIVE_TODOIST_KEYCHAIN`, a macOS Keychain service name, the scripts read the token from the Keychain and replace it there themselves, never printing it; without it, they read `LIVE_TODOIST_REFRESH_TOKEN` and print the new one, which must be saved before the next run.
+Todoist rotates its refresh token on every refresh and revokes all tokens when an old one is reused after a minute. `apps/live/src/token-store.ts` provides a pluggable writable token store with cross-process locking so concurrent local or CI runs serialize `read → refresh → persist` automatically (D276). Configure one backend (highest priority first):
+
+- **`file` (`LIVE_TODOIST_TOKEN_FILE`)**: atomic `0o600` JSON file with an exclusive `<path>.lock` lockfile and stale-lock recovery. Recommended for self-hosted CI runners and Linux/macOS laptops.
+- **`1password` (`LIVE_TODOIST_1PASSWORD_ITEM` + optional `LIVE_TODOIST_1PASSWORD_VAULT`, `LIVE_TODOIST_1PASSWORD_FIELD`)**: reads and edits a 1Password item field via `op item get` / `op item edit` (requires a writable service account token).
+- **`keychain` (`LIVE_TODOIST_KEYCHAIN`)**: macOS Keychain service name.
+- **`env` (`LIVE_TODOIST_REFRESH_TOKEN`)**: initial seed token for any writable backend above, or read-only fallback (never prints raw tokens when `CI` is set).
 
 1. Create a Todoist account used only for testing.
 2. In Todoist's App Management Console, create a test app with the OAuth redirect URL `http://localhost:8765/v1/connections/todoist/callback`, and save its Client ID and secret as `LIVE_TODOIST_CLIENT_ID` and `LIVE_TODOIST_CLIENT_SECRET`.
-3. Sign the account in once:
+3. Sign the account in once (with your chosen writable store configured):
 
    ```sh
    op run --env-file .env.live.1password -- pnpm --filter @embassys/live todoist-login
@@ -125,6 +147,10 @@ Todoist sends a new refresh token on every refresh and revokes every token the a
    ```
 
    It prints counts and field names, never what the tasks say. On an empty account the reads find nothing; run it again after `--write` to read the added task.
+
+### Staging Central federation (optional)
+
+Set `LIVE_CENTRAL_API_KEY` (and optionally `LIVE_CENTRAL_URL` for a staging Central instance, plus `LIVE_CENTRAL_NAME_PREFIX`, default `emb-live`) to run the autonomous two-server `federation` check on public targets (`cloudflare`). The runner deploys a peer throwaway Worker (`embassy-live-<runId>-b`), registers both servers on Central, turns Public on for the peer, completes a cross-server `read_calendar` approved through `/v1`, and destroys the peer in `finally`.
 
 ### Coding-agent CLIs
 
@@ -192,15 +218,15 @@ The card host uses Chromium through Playwright. `scripts/check.sh` installs it u
 
 ## Known limits and open questions
 
-- Connecting Google through the consent screen is not part of the live run; it is done in the real apps in the [App check](app-check.md).
-- If a run is killed, its Worker and D1 database stay on the test account, named `embassy-live-<run>`; delete them with `wrangler delete --name …` and `wrangler d1 delete …`. Claude may delete these leftovers without asking; nothing else on the test accounts.
+- Connecting Google through the consent screen is not part of the live run (browser OAuth consent is verified offline against local mocks in `pnpm e2e` and manually in real apps in the [App check](app-check.md)).
+- Every run stamps throwaway Cloudflare Workers and D1 databases (`embassy-live-<sec36>-<rand4>`) and automatically reaps leftovers older than `LIVE_REAP_MAX_AGE_MINUTES` (default 60) at startup, plus this run's resources on teardown. Run `pnpm --filter @embassys/live reap --max-age-minutes 0` to force-clean all `embassy-live-*` resources immediately.
 - Only Cloudflare can be deployed until the other adapters exist.
 
 ## Sources
 
-- `apps/live/src/run.ts`, `apps/live/src/env.ts`, `apps/live/src/google.ts`, `apps/live/src/google-login.ts`, `apps/live/src/microsoft-login.ts`, `apps/live/src/microsoft-check.ts`, `apps/live/src/todoist-login.ts`, `apps/live/src/todoist-check.ts`, `apps/live/src/todoist-token.ts`, `apps/live/src/parity.ts`, `apps/live/src/verify-mocks.ts`
+- `apps/live/src/run.ts`, `apps/live/src/env.ts`, `apps/live/src/google.ts`, `apps/live/src/google-login.ts`, `apps/live/src/microsoft.ts`, `apps/live/src/microsoft-login.ts`, `apps/live/src/microsoft-check.ts`, `apps/live/src/todoist-login.ts`, `apps/live/src/todoist-check.ts`, `apps/live/src/todoist-token.ts`, `apps/live/src/token-store.ts`, `apps/live/src/federation.ts`, `apps/live/src/janitor.ts`, `apps/live/src/reap.ts`, `apps/live/src/parity.ts`, `apps/live/src/verify-mocks.ts`
 - `apps/live/src/targets/cloudflare.ts`, `apps/live/src/report.ts`, `.env.live.example`, `scripts/check.sh`, `scripts/pr-check.sh`
-- `apps/live/src/agents/claude-code.ts`, `apps/live/src/agents/codex.ts`, `apps/live/src/agents/cli.ts`, `apps/live/tests/cli.test.ts`
+- `apps/live/src/agents/claude-code.ts`, `apps/live/src/agents/codex.ts`, `apps/live/src/agents/cli.ts`, `apps/live/tests/cli.test.ts`, `apps/live/tests/autonomous.test.ts`
 
 ## Related pages
 

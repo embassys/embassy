@@ -4,10 +4,9 @@
  *
  *   op run --env-file .env.live.1password -- pnpm --filter @embassys/live verify-mocks
  */
-import { todoist } from '@embassys/connector-todoist';
 import { formatParityReport, type ParityReport } from '@embassys/mock-provider';
 import { readEnv } from './env.ts';
-import { refreshGoogle } from './google.ts';
+import { acquireGoogleTokens } from './google.ts';
 import { refreshMicrosoft } from './microsoft.ts';
 import {
   verifyEchoMockParity,
@@ -15,13 +14,13 @@ import {
   verifyMicrosoftMockParity,
   verifyTodoistMockParity,
 } from './parity.ts';
-import { storedToken, storeToken } from './todoist-token.ts';
+import { createTodoistTokenStore, refreshAndPersistTodoist } from './token-store.ts';
 
 const env = readEnv();
 const reports: ParityReport[] = [];
 
 if (env.google) {
-  const google = await refreshGoogle(env.google, env.google.refreshToken);
+  const google = await acquireGoogleTokens(env.google);
   reports.push(
     await verifyGoogleMockParity({
       settings: { clientId: env.google.clientId, clientSecret: env.google.clientSecret },
@@ -29,14 +28,18 @@ if (env.google) {
     }),
   );
 } else {
-  console.log('[google] skipped (LIVE_GOOGLE_* not set)');
+  console.log('[google] skipped (LIVE_GOOGLE_* / LIVE_GOOGLE_SERVICE_ACCOUNT_JSON not set)');
 }
 
 if (env.microsoft) {
   const ms = await refreshMicrosoft(env.microsoft, env.microsoft.refreshToken);
   reports.push(
     await verifyMicrosoftMockParity({
-      settings: { clientId: env.microsoft.clientId, clientSecret: env.microsoft.clientSecret },
+      settings: {
+        clientId: env.microsoft.clientId,
+        clientSecret: env.microsoft.clientSecret,
+        ...(env.microsoft.tenant ? { tenant: env.microsoft.tenant } : {}),
+      },
       accessToken: ms.accessToken,
     }),
   );
@@ -44,15 +47,12 @@ if (env.microsoft) {
   console.log('[microsoft] skipped (LIVE_MICROSOFT_* not set)');
 }
 
-const todoistId = process.env.LIVE_TODOIST_CLIENT_ID;
-const todoistSecret = process.env.LIVE_TODOIST_CLIENT_SECRET;
-const todoistRefresh = storedToken();
-if (todoistId && todoistSecret && todoistRefresh) {
-  const settings = { clientId: todoistId, clientSecret: todoistSecret };
-  const tokens = await todoist.auth.refresh({ settings, refreshToken: todoistRefresh }, fetch);
-  if (tokens.refreshToken && tokens.refreshToken !== todoistRefresh) {
-    storeToken(tokens.refreshToken);
-  }
+if (env.todoist) {
+  const settings = { clientId: env.todoist.clientId, clientSecret: env.todoist.clientSecret };
+  const store = createTodoistTokenStore(env.todoist.tokenStore, {
+    log: (line) => console.log(line),
+  });
+  const tokens = await refreshAndPersistTodoist(settings, store, fetch);
   reports.push(
     await verifyTodoistMockParity({
       settings,

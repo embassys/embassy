@@ -13,6 +13,7 @@
     "todoist-login": "node src/todoist-login.ts",
     "todoist-check": "node src/todoist-check.ts",
     "verify-mocks": "node src/verify-mocks.ts",
+    "reap": "node src/reap.ts",
     "servers": "node src/servers.ts",
     "test": "vp test"
   },
