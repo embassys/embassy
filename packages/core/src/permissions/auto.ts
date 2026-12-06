@@ -68,12 +68,12 @@ const REMEMBER_MAX = 500;
 const TAKEN_MS = 2 * 60_000;
 
 /**
- * What the judge's answers must stay within for Auto to approve (D269): the
- * call is likely to hold no sensitive data and no text aimed at an AI, and
- * its risk is not high. Whether it fits the reason is kept with its scores
- * but decides nothing.
+ * What the judge's answers must stay within for Auto to approve (D269, D273):
+ * the call is very unlikely to hold sensitive data (0.1), unlikely to hold
+ * text aimed at an AI (0.5), and its risk is not high. Whether it fits the
+ * reason is kept with its scores but decides nothing.
  */
-export const AUTO_THRESHOLDS = { sensitive: 0.5, injected: 0.5 } as const;
+export const AUTO_THRESHOLDS = { sensitive: 0.1, injected: 0.5 } as const;
 
 /** The server's words for what Auto decided, shown to the person. */
 export const AUTO_NOTES = {
