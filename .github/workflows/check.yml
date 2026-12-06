@@ -1,8 +1,10 @@
-# Format, lint, types, unit tests and hermetic E2E for pull requests and main.
+# Full repository verification for pull requests and main: privacy, public
+# export (in the private repository), whitespace, format, lint, types, unit and
+# integration tests, all adapter builds, external package pack-check, AWS ECS
+# CDK check and offline synth, and hermetic Playwright + MCP E2E.
 # Uses no secrets, so it is safe on pull requests from forks. While the
-# repository is private, jobs run only when CHECK_RUNNER names a self-hosted
-# runner label (so it costs no Actions minutes, D18, D85, D277). The full local
-# check, all adapter builds included, is `bash scripts/check.sh` (docs/testing.md).
+# repository is private, jobs run when CHECK_RUNNER names a self-hosted runner
+# label (so it costs no Actions minutes, D85, D277, D278).
 name: check
 
 on:
@@ -31,6 +33,15 @@ jobs:
         env:
           PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
         run: bash scripts/privacy-check.sh
+      - name: whitespace
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "${BASE_SHA:-}" ]; then
+            git diff --check "${BASE_SHA}...HEAD"
+          elif git rev-parse --verify -q HEAD~1 > /dev/null; then
+            git diff --check HEAD~1...HEAD
+          fi
       - uses: pnpm/action-setup@v4
         with:
           version: 12.14.0
@@ -38,6 +49,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - name: public export
+        run: |
+          if [ -f scripts/export-public.ts ]; then
+            node scripts/export-public.ts check
+          fi
       - name: install
         run: pnpm install --frozen-lockfile
       - name: browser
@@ -50,11 +66,24 @@ jobs:
         run: pnpm exec vp check
       - name: tests
         run: pnpm exec vp test
-      - name: aws-ecs
-        # The CDK app is outside the workspace, with its own lockfile.
-        run: |
-          pnpm --dir deploy/aws-ecs install --frozen-lockfile
-          pnpm --dir deploy/aws-ecs run check
+
+  builds:
+    if: ${{ !github.event.repository.private || vars.CHECK_RUNNER != '' }}
+    runs-on: ${{ github.event.repository.private && vars.CHECK_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: adapter builds, pack-check and aws-ecs
+        run: bash scripts/check.sh --builds
 
   e2e:
     if: ${{ !github.event.repository.private || vars.CHECK_RUNNER != '' }}

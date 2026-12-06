@@ -25,10 +25,6 @@ op run --env-file .env.live.1password -- pnpm --filter @embassys/live reap --max
 # Bring up any provider mock server locally on demand.
 pnpm --filter @embassys/mock-google serve --port 9101
 
-# A pull request, with the result posted to it (docs/testing.md); reads .env.live.1password,
-# or the file EMBASSY_LIVE_ENV names.
-bash scripts/pr-check.sh 12 --live=local,cloudflare
-
 # While developing: a local server asked through Claude Code, no accounts beyond its sign-in.
 LIVE_CLI_AGENTS=claude-code pnpm --filter @embassys/live live --target local
 ```
@@ -170,7 +166,7 @@ Use keys from test or low-limit projects. A full run asks each model 6 cases × 
 
 ### 1Password
 
-The project's test secrets live in the 1Password vault "Embassys Test". A maintainer's `.env.live.1password`, kept in their checkout and ignored by git, lists them as `op://` references, never values, and `op run --env-file .env.live.1password -- …` resolves them for that one command. It has the names in `.env.live.example`, each set to `op://Embassys Test/<item>/<field>`; a maintainer shares it privately, never through the repository or an issue. `scripts/pr-check.sh --live` reads it from the checkout it runs in, or the file `EMBASSY_LIVE_ENV` names. To run the live checks on a new machine:
+The project's test secrets live in the 1Password vault "Embassys Test". A maintainer's `.env.live.1password`, kept in their checkout and ignored by git, lists them as `op://` references, never values, and `op run --env-file .env.live.1password -- …` resolves them for that one command. It has the names in `.env.live.example`, each set to `op://Embassys Test/<item>/<field>`; a maintainer shares it privately, never through the repository or an issue. To run the live checks on a new machine:
 
 1. Install the 1Password CLI (`brew install 1password-cli` on macOS; on Linux, the zip from 1Password's download page) and check `op --version` prints 2.x.
 2. Ask a maintainer for the token of the vault's read-only service account (stored in their own 1Password as "Service Account Auth Token: Embassy test (Claude)"). Never paste it in chat, an issue or the repository.
@@ -183,7 +179,7 @@ The project's test secrets live in the 1Password vault "Embassys Test". A mainta
 
    With it set, `op` in that terminal sees only the test vault; `unset OP_SERVICE_ACCOUNT_TOKEN` for your own vaults.
 
-4. Put `.env.live.1password` at the root of your checkout (or anywhere, with `EMBASSY_LIVE_ENV` naming it for `pr-check.sh`). Check: `op run --env-file .env.live.1password -- true` exits without an error.
+4. Put `.env.live.1password` at the root of your checkout (or pass its path to `op run --env-file`). Check: `op run --env-file .env.live.1password -- true` exits without an error.
 
 For a cloud session (Claude Code on the web), set `OP_SERVICE_ACCOUNT_TOKEN` as an environment variable of the cloud environment (not a network secret: `op` decrypts on the machine) and allow `*.1password.com` and `*.googleapis.com` in its network access (the runner refreshes the test tokens and writes test events itself). A fresh cloud container then needs three things before the run:
 
@@ -210,7 +206,7 @@ Vault items and gotchas:
   op run --no-masking -- pnpm --filter @embassys/live google-login
   ```
 
-To use other accounts or keys, copy `.env.live.example` to `.env.live` (ignored by git), fill it with your own references and pass `--env-file .env.live` instead (and `EMBASSY_LIVE_ENV=.env.live` to `pr-check.sh`).
+To use other accounts or keys, copy `.env.live.example` to `.env.live` (ignored by git), fill it with your own references and pass `--env-file .env.live` instead.
 
 ### Automated CI execution (`e2e-live.yml`)
 
@@ -234,7 +230,7 @@ The card host uses Chromium through Playwright. `scripts/check.sh` installs it u
 ## Sources
 
 - `apps/live/src/run.ts`, `apps/live/src/env.ts`, `apps/live/src/google.ts`, `apps/live/src/google-login.ts`, `apps/live/src/microsoft.ts`, `apps/live/src/microsoft-login.ts`, `apps/live/src/microsoft-check.ts`, `apps/live/src/todoist-login.ts`, `apps/live/src/todoist-check.ts`, `apps/live/src/todoist-token.ts`, `apps/live/src/token-store.ts`, `apps/live/src/federation.ts`, `apps/live/src/janitor.ts`, `apps/live/src/reap.ts`, `apps/live/src/parity.ts`, `apps/live/src/verify-mocks.ts`
-- `apps/live/src/targets/cloudflare.ts`, `apps/live/src/report.ts`, `.env.live.example`, `scripts/check.sh`, `scripts/pr-check.sh`
+- `apps/live/src/targets/cloudflare.ts`, `apps/live/src/report.ts`, `.env.live.example`, `scripts/check.sh`
 - `apps/live/src/agents/claude-code.ts`, `apps/live/src/agents/codex.ts`, `apps/live/src/agents/cli.ts`, `apps/live/tests/cli.test.ts`, `apps/live/tests/autonomous.test.ts`
 
 ## Related pages

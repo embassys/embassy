@@ -1,26 +1,38 @@
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vite-plus/test';
 
 const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 
+function repoUrl(relative: string): URL {
+  return new URL(`../../../${relative}`, import.meta.url);
+}
+
 async function readRepoFile(relative: string): Promise<string> {
-  return readFile(new URL(`../../../${relative}`, import.meta.url), 'utf8');
+  return readFile(repoUrl(relative), 'utf8');
 }
 
 describe('CI workflows and split check script', () => {
-  it('keeps check.yml secret-free and runs the hermetic e2e gate', async () => {
+  it('keeps check.yml secret-free and runs check, builds, and hermetic e2e gates', async () => {
     const checkYml = await readRepoFile('.github/workflows/check.yml');
     expect(checkYml).not.toMatch(/\bsecrets\./);
     expect(checkYml).toContain('pnpm exec vp check');
     expect(checkYml).toContain('pnpm exec vp test');
+    expect(checkYml).toContain('bash scripts/check.sh --builds');
     expect(checkYml).toContain('pnpm e2e --target node --trace');
     expect(checkYml).toContain('vars.CHECK_RUNNER');
     expect(checkYml).toContain('test-results/e2e/');
   });
 
   it('keeps e2e-live.yml private, non-overlapping, and wired with reap and summary', async () => {
+    if (!existsSync(repoUrl('.public-ignore'))) {
+      // Published public copy: private workflow must not be exported.
+      expect(existsSync(repoUrl('.github/workflows/e2e-live.yml'))).toBe(false);
+      return;
+    }
+
     const [liveYml, publicIgnore] = await Promise.all([
       readRepoFile('.github/workflows/e2e-live.yml'),
       readRepoFile('.public-ignore'),

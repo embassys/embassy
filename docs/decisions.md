@@ -25,7 +25,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D15](#d15-email-through-central-by-default-or-the-self-hosters-own-provider-2026-10-17-how-central-is-called-superseded-by-d47): Email through central by default, or the self-hoster's own provider. _current; how central is called superseded by D47._
 - [D16](#d16-no-supabase-adapter-2026-10-17): No Supabase adapter. _current._
 - [D17](#d17-the-real-apps-are-the-end-to-end-check-clis-test-while-developing-2026-10-18): The real apps are the end-to-end check; CLIs test while developing. _current._
-- [D18](#d18-pull-requests-only-checked-on-a-maintainers-machine-2026-10-18): Pull requests only, checked on a maintainer's machine. _current, amended by D85._
+- [D18](#d18-pull-requests-only-checked-on-a-maintainers-machine-2026-10-18): Pull requests only, checked on a maintainer's machine. _amended by D85; manual `pr-check.sh` superseded by D278._
 - [D19](#d19-sensitive-device-answers-are-stored-encrypted-to-a-key-only-the-assistant-keeps-2026-10-18): Sensitive device answers are stored encrypted to a key only the assistant keeps. _current._
 - [D20](#d20-one-deploy-secret-that-wraps-a-data-key-setup-and-every-setting-in-the-app-2026-10-18-google-sign-in-superseded-by-d65): One deploy secret that wraps a data key; setup and every setting in the app. _current; Google sign-in superseded by D65._
 - [D21](#d21-vercel-one-bundled-node-function-on-neon-postgres-migrated-in-the-build-2026-10-18): Vercel: one bundled Node function on Neon Postgres, migrated in the build. _current._
@@ -243,6 +243,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D275](#d275-hermetic-end-to-end-suite-behind-one-command-and-pluggable-runtime-targets-2026-12-06): Hermetic end-to-end suite behind one command and pluggable runtime targets. _current._
 - [D276](#d276-autonomous-live-runner-with-ci-safe-auth-pluggable-token-store-federation-and-janitor-2026-12-06): Autonomous live runner with CI-safe auth, pluggable token store, federation, and janitor. _current._
 - [D277](#d277-automated-ci-gates-for-hermetic-and-live-e2e-and-split-local-check-modes-2026-12-06): Automated CI gates for hermetic and live E2E and split local check modes. _current._
+- [D278](#d278-full-check-suite-in-github-actions-and-removal-of-manual-pr-checksh-2026-12-06): Full check suite in GitHub Actions and removal of manual `pr-check.sh`. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -319,6 +320,8 @@ The end-to-end check of an assistant is done in the real claude.ai and ChatGPT a
 ## D18. Pull requests only, checked on a maintainer's machine (2026-10-18)
 
 Every change goes in through a pull request; nothing is pushed to `main` directly. Until the repository has CI, a maintainer runs `scripts/pr-check.sh <pr>` on their own machine: it runs `scripts/check.sh` on the PR's head commit in a temporary worktree and posts the result as the commit status `embassy/check`. `--live` adds the live run with secrets from the project's 1Password vault through the committed reference file `.env.live.1password`.
+
+Superseded in part by D278 (2026-12-06): `.github/workflows/check.yml` now runs the full check suite (privacy, whitespace, public export check, `vp check`, `vp test`, all adapter builds, `pack-check`, `deploy/aws-ecs` check and offline CDK synth, and hermetic E2E) automatically on every PR and push to `main`, replacing `scripts/pr-check.sh` and the manual `embassy/check` status.
 
 ## D19. Sensitive device answers are stored encrypted to a key only the assistant keeps (2026-10-18)
 
@@ -1683,3 +1686,7 @@ Every external HTTP connector (`auth.type !== 'device'`) ships a standalone mock
 ## D277. Automated CI gates for hermetic and live E2E and split local check modes (2026-12-06)
 
 `scripts/check.sh` splits into `--fast` (privacy, public export, whitespace, `vp check`, `vp test` — exposed as `pnpm check:fast`, alongside `pnpm test` and `pnpm typecheck`), `--builds` (all five adapter builds, example host, tarball `pack-check.ts`, and `deploy/aws-ecs` CDK check/synth — exposed as `pnpm check:builds`), and `--full` (default, running both), plus optional `--e2e[=targets]` and `--live[=targets]`. `.github/workflows/check.yml` runs secret-free `check` and `e2e` (`pnpm e2e --target node --trace`, uploading Playwright traces on failure) on every PR and push to `main` (on `ubuntu-latest` in the public repo, or on `vars.CHECK_RUNNER` in the private repo). `.github/workflows/e2e-live.yml` (private-only via `.public-ignore`) runs `pnpm e2e:live` nightly, on manual dispatch, and optionally on `main` pushes (`vars.LIVE_E2E_ENABLED == 'true'`, `vars.LIVE_E2E_ON_MAIN == 'true'`) against a dedicated `live-e2e` environment using programmatic clients only, publishing `report.md` to the job summary, uploading artifacts, and reaping leftovers on failure or cancellation.
+
+## D278. Full check suite in GitHub Actions and removal of manual `pr-check.sh` (2026-12-06)
+
+`.github/workflows/check.yml` runs the entire secret-free repository check suite automatically on every pull request and push to `main` across three jobs: `check` (privacy, whitespace, public export check in the private repository, `vp check`, and `vp test`), `builds` (`bash scripts/check.sh --builds`: all five adapter builds, example host, `scripts/pack-check.ts`, and `deploy/aws-ecs` check and offline CDK synthesis), and `e2e` (`pnpm e2e --target node --trace`). On the private repository all three jobs run on the self-hosted runner named by `vars.CHECK_RUNNER`; on the public repository they run on `ubuntu-latest`. Because CI now covers everything `scripts/pr-check.sh` ran, `scripts/pr-check.sh` and the manual `embassy/check` status workflow are removed (superseding that part of D18).

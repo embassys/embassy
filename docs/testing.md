@@ -37,20 +37,14 @@ pnpm e2e --headed --trace        # visible Chromium and saved traces in test-res
 
 ### Check a pull request
 
-Every change goes in through a pull request; nothing is pushed to `main` directly. Two checks run on it:
+Every change goes in through a pull request; nothing is pushed to `main` directly. Automated workflows check every pull request and push to `main`:
 
-- **GitHub Actions** (`.github/workflows/check.yml`): runs two secret-free, read-only jobs on every pull request and push to `main` (safe for forks): `check` (privacy, `vp check`, `vp test`, `deploy/aws-ecs` check) and `e2e` (`pnpm e2e --target node --trace`, uploading Playwright traces in `test-results/e2e/` on failure). On the public repository both jobs run on `ubuntu-latest`; on the private repository they run when the repository variable `CHECK_RUNNER` names a self-hosted runner label (and skip with zero Actions minutes when unset, D18, D85, D277). It does not build every adapter or synthesize the CDK app; the full build check stays in `bash scripts/check.sh`.
+- **GitHub Actions** (`.github/workflows/check.yml`): runs three secret-free, read-only jobs on every pull request and push to `main` (safe for forks):
+  - `check`: privacy (`scripts/privacy-check.sh`), whitespace (`git diff --check`), public export verification (`node scripts/export-public.ts check` in the private repository), `vp check` (format, lint, types), and `vp test`.
+  - `builds`: runs `bash scripts/check.sh --builds` — builds all five deploy adapters (Cloudflare + `wrangler deploy --dry-run`, Vercel, Netlify, Node/Docker, AWS Lambda) and `examples/custom-host`, packs every public package and installs/verifies them outside the workspace (`scripts/pack-check.ts`), and runs `deploy/aws-ecs` lint, tests, and offline CDK synthesis (`synth:offline` and `synth:offline:full`).
+  - `e2e`: runs `pnpm e2e --target node --trace`, uploading Playwright traces in `test-results/e2e/` on failure.
+    On the public repository all three jobs run on `ubuntu-latest`; on the private repository they run on the self-hosted runner label named by `vars.CHECK_RUNNER` (and skip with zero Actions minutes when unset, D85, D277, D278). Merge only when all three jobs are green on the latest commit.
 - **Nightly / post-merge live E2E** (`.github/workflows/e2e-live.yml`, private repository only via `.public-ignore`): runs `pnpm e2e:live` autonomously on the runner named by `vars.LIVE_RUNNER` (gated by `vars.LIVE_E2E_ENABLED == 'true'`, plus optional `vars.LIVE_E2E_ON_MAIN == 'true'` for pushes to `main`), using secrets from the `live-e2e` GitHub Actions Environment, publishing `report.md` to the job summary, uploading `test-results/live/`, and running `reap` on failure or cancellation (D277).
-- **The full check on a maintainer's machine**, which the script below runs and posts to the pull request:
-
-```sh
-bash scripts/pr-check.sh 12                                  # check.sh on PR #12's head commit
-bash scripts/pr-check.sh 12 --live=local                     # then the live run, secrets from 1Password
-```
-
-It needs `gh` signed in with write access. It checks out the PR's head commit in a temporary worktree, runs `scripts/check.sh` there, and sets the commit status `embassy/check` to pending, then success or failure (naming the step that failed and the machine). The full output stays in a log file next to the temporary folder, whose path the script prints. Merge only when `embassy/check` is green on the latest commit.
-
-The PR's code runs on that machine, so the script refuses pull requests from forks and closed ones. Without `--live` it removes `OP_SERVICE_ACCOUNT_TOKEN` from the check's environment; with `--live` it runs the check under `op run --env-file` with the maintainer's references file, `.env.live.1password` in the checkout the script runs from or the file `EMBASSY_LIVE_ENV` names (a relative path counts from where the script is run), resolved before the script moves into the temporary worktree, which has no ignored files (see [Live testing](live-testing.md)), which hands the test secrets to the PR's code, so use `--live` only on changes you have read.
 
 ### Test the deploy buttons
 
@@ -122,11 +116,11 @@ Without a connected Google account, `read_calendar` on your own data answers `st
 ## Known limits and open questions
 
 - workerd prints a warning when Better Auth reads a form-encoded token request as text; it is harmless.
-- While the repository is private there is no check on GitHub: the account has no Actions minutes, so the workflow's job is skipped and checks run on a maintainer's machine through `scripts/pr-check.sh` (decisions D18, D85). Nothing makes GitHub require `embassy/check` or the workflow before merging; maintainers check them by hand. Agent evals run only in the on-demand live run (see [Agent evals](evals.md)).
+- On the private repository, `.github/workflows/check.yml` runs on the self-hosted runner named by `vars.CHECK_RUNNER` (D278); when unset, jobs skip so no private Actions minutes are consumed. Agent evals run only in the live run (see [Agent evals](evals.md)).
 
 ## Sources
 
-- `scripts/check.sh`, `scripts/pack-check.ts`, `.github/workflows/check.yml`, `scripts/pr-check.sh`, `scripts/button-repo.sh`, `scripts/smoke.ts`, `vite.config.ts`, `packages/card-host/src`
+- `scripts/check.sh`, `scripts/pack-check.ts`, `.github/workflows/check.yml`, `scripts/button-repo.sh`, `scripts/smoke.ts`, `vite.config.ts`, `packages/card-host/src`
 - `packages/storage/contract/`, `packages/storage-postgres/testing/index.ts`, `apps/server/testing/smoke.ts`, `apps/server/testing/adapter.ts`
 - Each package's `tests/`
 
