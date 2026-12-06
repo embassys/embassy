@@ -498,6 +498,67 @@ importers:
         specifier: 'catalog:'
         version: 1.5.1(@types/node@24.19.2)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)
 
+  apps/e2e:
+    dependencies:
+      '@embassys/card-host':
+        specifier: workspace:*
+        version: link:../../packages/card-host
+      '@embassys/connector-manifest':
+        specifier: workspace:*
+        version: link:../../packages/connector-manifest
+      '@embassys/connector-sdk':
+        specifier: workspace:*
+        version: link:../../packages/connector-sdk
+      '@embassys/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@embassys/mock-echo':
+        specifier: workspace:*
+        version: link:../../packages/mock-echo
+      '@embassys/mock-google':
+        specifier: workspace:*
+        version: link:../../packages/mock-google
+      '@embassys/mock-microsoft':
+        specifier: workspace:*
+        version: link:../../packages/mock-microsoft
+      '@embassys/mock-provider':
+        specifier: workspace:*
+        version: link:../../packages/mock-provider
+      '@embassys/mock-todoist':
+        specifier: workspace:*
+        version: link:../../packages/mock-todoist
+      '@embassys/people':
+        specifier: workspace:*
+        version: link:../../packages/people
+      '@embassys/runtime-node':
+        specifier: workspace:*
+        version: link:../../packages/runtime-node
+      '@embassys/server':
+        specifier: workspace:*
+        version: link:../server
+      '@embassys/storage-postgres':
+        specifier: workspace:*
+        version: link:../../packages/storage-postgres
+      '@modelcontextprotocol/client':
+        specifier: 'catalog:'
+        version: 2.3.1
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(@aws-sdk/client-rds-data@3.1148.0)(@cloudflare/workers-types@5.20261016.1)(@electric-sql/pglite@0.5.10)(@neondatabase/serverless@1.2.0)(@types/pg@8.23.1)(kysely@0.29.6)(pg@8.23.1)(postgres@3.4.9)
+      playwright-core:
+        specifier: 'catalog:'
+        version: 1.64.0
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.5.1(@types/node@24.19.2)(@vitest/ui@5.1.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)
+
   apps/live:
     dependencies:
       '@anthropic-ai/sdk':

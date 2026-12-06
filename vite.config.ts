@@ -78,7 +78,8 @@ export default defineConfig({
           'packages/runtime-node/**',
           // Examples of a host of one's own, on Node.
           'examples/**',
-          // Node-only tools: the live runner, the card host and the provider mock servers.
+          // Node-only tools: the live runner, E2E suite, card host and provider mock servers.
+          'apps/e2e/**',
           'apps/live/**',
           'packages/card-host/**',
           'packages/mock-*/**',

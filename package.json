@@ -9,6 +9,7 @@
     "dev": "vp run @embassys/cloudflare#dev",
     "dev:init": "node scripts/dev-init.ts",
     "deploy": "pnpm --filter @embassys/cloudflare run deploy",
+    "e2e": "node apps/e2e/src/cli.ts",
     "live": "pnpm --filter @embassys/live live"
   },
   "devDependencies": {
