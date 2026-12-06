@@ -2,6 +2,10 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.66.1 (2026-12-06)
+
+- Auto asks when its judge finds a call may hold sensitive data above 0.1, down from 0.5 (`AUTO_THRESHOLDS.sensitive`, D273). Text aimed at an AI stays at 0.5; low and medium risk still pass. No migration (#113).
+
 ## 0.66.0 (2026-12-05)
 
 - Seamless DB-to-KMS federation key handover (`apps/server/src/directory.ts`, `services.ts`): when an already-registered server first enables `security.signer`, `federationFor` checks central's directory keys (`GET /v1/tenants/<name>`) and keeps signing outbound calls with its trusted pre-KMS `entry.signingKey` while advertising the new KMS key(s) in `/.well-known/embassys-tenant`, scheduling an automatic 60-second rebuild (`retryAt`) and re-syncing once central adopts the KMS key(s) so handover completes with zero 401s and no extra deploy. No migration (#111).
