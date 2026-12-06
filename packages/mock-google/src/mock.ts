@@ -79,6 +79,7 @@ export interface MockGoogleMessage {
   receivedAt: string;
   bodyText?: string;
   bodyHtml?: string;
+  labelIds?: string[];
   attachments?: MockGoogleAttachment[];
 }
 
@@ -973,10 +974,12 @@ export function createMockGoogle(options: MockGoogleOptions = {}): GoogleMockPro
           { name: 'Date', value: new Date(msg.receivedAt).toUTCString() },
         ];
         const internalDate = String(Date.parse(msg.receivedAt));
+        const labelIds = msg.labelIds ?? ['INBOX'];
         if (format === 'metadata') {
           return json({
             id: msg.id,
             threadId: msg.threadId ?? msg.id,
+            labelIds,
             snippet: msg.snippet,
             internalDate,
             payload: { headers },
@@ -1005,6 +1008,7 @@ export function createMockGoogle(options: MockGoogleOptions = {}): GoogleMockPro
         return json({
           id: msg.id,
           threadId: msg.threadId ?? msg.id,
+          labelIds,
           snippet: msg.snippet,
           internalDate,
           payload: {

@@ -146,7 +146,10 @@ export async function verifyGoogleMockParity(options: GoogleParityOptions): Prom
         ids: ['nonexistent-embassy-parity-id'],
         full: [],
       });
-      await mailCap.run(context, mailCap.input.parse({ query_search: 'embassy', page_size: 5 }));
+      await mailCap.run(
+        context,
+        mailCap.input.parse({ query_search: 'date:[2020-01-01 TO *]', page_size: 5 }),
+      );
       await docCap.run(context, docCap.input.parse({ query_search: 'Plan', page_size: 5 }));
     };
 
