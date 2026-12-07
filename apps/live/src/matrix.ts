@@ -132,7 +132,7 @@ export const features: Feature[] = [
   {
     id: 'busy-times',
     title: 'read_calendar with show_titles false returns busy times only',
-    clients: ['protocol'],
+    clients: ['protocol', ...apps],
   },
   {
     id: 'write-calendar',
@@ -199,33 +199,33 @@ export const features: Feature[] = [
     id: 'outlook-calendar',
     title:
       'read_calendar reads Outlook: an expired token refreshed, a seeded event, busy times without titles',
-    clients: ['protocol'],
+    clients: ['protocol', ...apps],
   },
   {
     id: 'outlook-email',
     title: 'read_email finds an Outlook message; its body and attachment open',
-    clients: ['protocol'],
+    clients: ['protocol', ...apps],
   },
   {
     id: 'outlook-write',
     title: 'write_calendar and send_email on the Outlook account',
-    clients: ['protocol'],
+    clients: ['protocol', ...apps],
   },
   {
     id: 'todoist',
     title: 'read_tasks reads Todoist with locked refresh-token persistence',
-    clients: ['protocol'],
+    clients: ['protocol', ...apps],
   },
   {
     id: 'federation',
     title: 'Two throwaway servers register with Central and complete a cross-server read',
-    clients: ['protocol'],
+    clients: ['protocol', ...apps],
   },
   {
     id: 'custom-connector',
     title:
       'A connector file is published, connected with an API key and its action found, read and run over MCP (D208)',
-    clients: ['protocol', ...agentClients],
+    clients: ['protocol', ...agentClients, ...apps],
   },
   {
     id: 'mock-parity',

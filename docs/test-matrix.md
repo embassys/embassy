@@ -1,6 +1,6 @@
 # End-to-end test matrix
 
-Status: current. Last reviewed: 2026-12-06.
+Status: current. Last reviewed: 2026-12-07.
 
 The end-to-end tests cover every feature on every provider adapter through every kind of client. The matrix is defined in code, in `apps/live/src/matrix.ts`; the live runner reports one cell per feature, provider and client, and `apps/live/tests/matrix.test.ts` fails when this page leaves out an id from it. How to run it is in [Live testing](live-testing.md).
 
@@ -51,7 +51,7 @@ A provider that is not built yet shows as `planned` in every report, so the gap 
 | `connect-google`           | The owner connects Google on the server's web pages                                                                   | apps only              |
 | `token-refresh`            | An expired Google access token is refreshed                                                                           | protocol               |
 | `read-calendar`            | `read_calendar` answers from the real calendar                                                                        | protocol, agents, apps |
-| `busy-times`               | `read_calendar` with `show_titles: false` returns busy times only                                                     | protocol               |
+| `busy-times`               | `read_calendar` with `show_titles: false` returns busy times only                                                     | protocol, apps         |
 | `write-calendar`           | `write_calendar` adds an event to the real calendar                                                                   | protocol, apps         |
 | `read-email`               | `read_email` searches the real mailbox; the result is labelled untrusted                                              | protocol, apps         |
 | `docs`                     | `write_doc` creates and appends to a real document; `read_doc` finds and opens it                                     | protocol, apps         |
@@ -64,12 +64,12 @@ A provider that is not built yet shows as `planned` in every report, so the gap 
 | `decline`                  | The owner declines; following the request answers `declined`                                                          | protocol, apps         |
 | `write-for-another-person` | An assistant adds an event to another person's calendar once they approve it                                          | protocol, apps         |
 | `end-access`               | The owner ends a permission; the next read is refused                                                                 | protocol, apps         |
-| `outlook-calendar`         | read_calendar reads Outlook: an expired token refreshed, a seeded event, busy times without titles                    | protocol               |
-| `outlook-email`            | read_email finds an Outlook message; its body and attachment open                                                     | protocol               |
-| `outlook-write`            | write_calendar and send_email on the Outlook account                                                                  | protocol               |
-| `todoist`                  | `read_tasks` reads Todoist with locked refresh-token persistence (D276)                                               | protocol               |
-| `federation`               | Two throwaway servers register with Central and complete a cross-server read (D276)                                   | protocol               |
-| `custom-connector`         | A connector file is published, connected with an API key, and its action found, read and run over MCP                 | protocol, agents       |
+| `outlook-calendar`         | read_calendar reads Outlook: an expired token refreshed, a seeded event, busy times without titles                    | protocol, apps         |
+| `outlook-email`            | read_email finds an Outlook message; its body and attachment open                                                     | protocol, apps         |
+| `outlook-write`            | write_calendar and send_email on the Outlook account                                                                  | protocol, apps         |
+| `todoist`                  | `read_tasks` reads Todoist with locked refresh-token persistence (D276)                                               | protocol, apps         |
+| `federation`               | Two throwaway servers register with Central and complete a cross-server read (D276)                                   | protocol, apps         |
+| `custom-connector`         | A connector file is published, connected with an API key, and its action found, read and run over MCP                 | protocol, agents, apps |
 | `mock-parity`              | Local provider mock servers (`packages/mock-<id>`) match the real providers' wire shapes and status codes (D274)      | protocol               |
 
 `custom-connector` needs no account: the owner turns custom connectors on, publishes a connector file whose provider is Postman Echo (or `LIVE_ECHO_URL`), connects it with a generated key, and the assistant finds, reads and runs its action; the echo shows the key arrived in the header the file names, through the platform's own egress ([Custom connectors](custom-connectors.md)). The agents are then asked, in the owner's words, to use the Echo service: each must find the action with `find_actions` and run it with `run_action`.
