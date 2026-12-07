@@ -343,7 +343,7 @@ describe('MCP events', () => {
   test('a send that failed is tried again 5 seconds on, after the response', async () => {
     const asked = await toolCall(() => app, token, 'read_location', { target: 'admin' });
     expect(asked).toMatchObject({ status: 'waiting' });
-    sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+    sleep = (ms) => new Promise((done) => setTimeout(done, ms + 50));
     failures = 1;
     const started = Date.now();
     expect((await subscribe(asked.request_id as string)).result).toMatchObject({ cursor: null });

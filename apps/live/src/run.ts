@@ -660,8 +660,14 @@ async function outlookChecks(
         from: new Date(start.getTime() - 3600_000).toISOString(),
         to: new Date(start.getTime() + 3600_000).toISOString(),
       };
-      const read = await call('read_calendar', { show_titles: true, ...window });
-      const titles = (read.data?.records ?? []).map((e) => e.title);
+      // Outlook calendarView is briefly eventually consistent right after event creation.
+      let titles: unknown[] = [];
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const read = await call('read_calendar', { show_titles: true, ...window });
+        titles = (read.data?.records ?? []).map((e) => e.title);
+        if (titles.includes(title)) break;
+        await new Promise((done) => setTimeout(done, 1_500));
+      }
       assert(titles.includes(title), `"${title}" missing from ${JSON.stringify(titles)}`);
       const busy = await call('read_calendar', { show_titles: false, ...window });
       assert((busy.data?.records ?? []).length >= 1, 'no busy times');

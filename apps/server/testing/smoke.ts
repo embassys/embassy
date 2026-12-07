@@ -134,11 +134,20 @@ export async function smoke(options: SmokeOptions): Promise<SmokeResult> {
     step('turned client registration on');
   }
 
-  const unauthorized = await fetch(`${base}/mcp`, {
+  // Fresh edge deployments (e.g. a new Cloudflare Worker) can briefly answer 404 right after setup.
+  let unauthorized = await fetch(`${base}/mcp`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: '{}',
   });
+  for (let attempt = 0; attempt < 5 && unauthorized.status === 404; attempt++) {
+    await new Promise((done) => setTimeout(done, 1_000));
+    unauthorized = await fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    });
+  }
   const challenge = unauthorized.headers.get('www-authenticate') ?? '';
   const metadataUrl = /resource_metadata="([^"]+)"/.exec(challenge)?.[1];
   if (unauthorized.status !== 401 || !metadataUrl)
