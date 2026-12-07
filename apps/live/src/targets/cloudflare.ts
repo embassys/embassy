@@ -184,7 +184,8 @@ export function cloudflareTarget(auth: CloudflareAuth | string | undefined): Tar
         const url = /https:\/\/[a-z0-9.-]+\.workers\.dev/.exec(first)?.[0];
         if (!url) throw new Error(`could not find the workers.dev URL in:\n${first}`);
         log(`deployed ${url}`);
-        await waitUntilServing(url);
+        // Require consecutive 200/302 answers so fresh *.workers.dev edge routing settles across POPs.
+        await waitUntilServing(url, 90_000, 5);
 
         const deployment: Deployment = {
           url,

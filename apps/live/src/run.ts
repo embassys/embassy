@@ -634,6 +634,18 @@ async function outlookChecks(
     expiresAt: new Date(now.getTime() - 60_000),
   });
   log(`connected Outlook ${account}`);
+  // `addConnection` writes straight to the DB, bypassing the OAuth callback's `joinOwn`.
+  // Add the new Outlook connection to the owner's live own calendar and email permissions.
+  const ownerSql = result.owner.id.replace(/'/g, "''");
+  const [msRow] = await deployment.query(
+    `select id from connections where connector = 'microsoft' and owner_id = '${ownerSql}' limit 1`,
+  );
+  const msConnId = typeof msRow?.id === 'string' ? msRow.id.replace(/'/g, "''") : '';
+  if (msConnId) {
+    await deployment.query(
+      `update permissions set connection_ids = json_insert(connection_ids, '$[#]', '${msConnId}') where owner_id = '${ownerSql}' and holder_id = '${ownerSql}' and status = 'approved' and capability in ('calendar.events', 'email.search')`,
+    );
+  }
   const call = async (name: string, args: Record<string, unknown>) => {
     const client = await mcpClient(result.mcpUrl, result.accessToken);
     try {

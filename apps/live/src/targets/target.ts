@@ -78,16 +78,27 @@ export function run(command: string, args: string[], options: RunOptions = {}): 
 }
 
 /** Waits until the server answers its setup page (or sends a set-up server's visitor on). */
-export async function waitUntilServing(url: string, timeoutMs = 90_000): Promise<void> {
+export async function waitUntilServing(
+  url: string,
+  timeoutMs = 90_000,
+  consecutive = 1,
+): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   let last = '';
+  let okStreak = 0;
   while (Date.now() < deadline) {
     try {
       const response = await fetch(`${url}/setup`, { redirect: 'manual' });
-      if (response.status === 200 || response.status === 302) return;
-      if (response.status === 500) last = `500 ${(await response.text()).slice(0, 300)}`;
-      else last = `${response.status}`;
+      if (response.status === 200 || response.status === 302) {
+        okStreak++;
+        if (okStreak >= consecutive) return;
+      } else {
+        okStreak = 0;
+        if (response.status === 500) last = `500 ${(await response.text()).slice(0, 300)}`;
+        else last = `${response.status}`;
+      }
     } catch (error) {
+      okStreak = 0;
       last = error instanceof Error ? error.message : String(error);
     }
     await new Promise((resolve) => setTimeout(resolve, 2000));
