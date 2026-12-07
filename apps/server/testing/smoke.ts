@@ -59,7 +59,7 @@ async function json<T>(response: Response, step: string): Promise<T> {
   return JSON.parse(text) as T;
 }
 
-async function isTransientWorkerNotFound(response: Response): Promise<boolean> {
+export async function isTransientWorkerNotFound(response: Response): Promise<boolean> {
   if (response.status !== 404) return false;
   const contentType = response.headers.get('content-type') ?? '';
   if (!response.headers.has('cf-ray') && !contentType.includes('text/html')) return false;
@@ -67,23 +67,48 @@ async function isTransientWorkerNotFound(response: Response): Promise<boolean> {
   return (
     body.includes('Error 1042') ||
     body.includes('No Workers script was found') ||
-    body.includes('There is nothing here yet')
+    body.includes('There is nothing here yet') ||
+    body.includes('cf-error-details') ||
+    body.includes('class="no-js ie6 oldie"')
   );
+}
+
+/**
+ * Wraps `fetch` to retry transient Cloudflare Workers edge-propagation `404` HTML
+ * responses on freshly deployed `*.workers.dev` origins without retrying real
+ * application `404` responses.
+ */
+export async function fetchWithEdgeRetry(
+  input: string | URL,
+  init?: RequestInit,
+  options: {
+    fetch?: (input: string | URL, init?: RequestInit) => Promise<Response>;
+    retries?: number;
+    delayMs?: number;
+  } = {},
+): Promise<Response> {
+  const rawFetch = options.fetch ?? ((url, req) => globalThis.fetch(url, req));
+  const retries = options.retries ?? 5;
+  const delayMs = options.delayMs ?? 1_500;
+  let response = await rawFetch(input, init);
+  for (
+    let attempt = 0;
+    attempt < retries && (await isTransientWorkerNotFound(response));
+    attempt++
+  ) {
+    await new Promise((done) => setTimeout(done, delayMs));
+    response = await rawFetch(input, init);
+  }
+  return response;
 }
 
 export async function smoke(options: SmokeOptions): Promise<SmokeResult> {
   const { base, signIn } = options;
   const rawFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
-  // Fresh edge deployments (e.g. a new Cloudflare Worker) can briefly answer 404 Error 1042
-  // on a POP whose route table has not finished propagating yet.
-  const fetch = async (input: string, init?: RequestInit): Promise<Response> => {
-    let response = await rawFetch(input, init);
-    for (let attempt = 0; attempt < 5 && (await isTransientWorkerNotFound(response)); attempt++) {
-      await new Promise((done) => setTimeout(done, 1_500));
-      response = await rawFetch(input, init);
-    }
-    return response;
-  };
+  const fetch = (input: string, init?: RequestInit): Promise<Response> =>
+    fetchWithEdgeRetry(input, init, {
+      fetch: (url, req) => rawFetch(String(url), req),
+    });
   const step = (name: string, detail = '') => options.log?.(name, detail);
   const cookies = new Map<string, string>();
 

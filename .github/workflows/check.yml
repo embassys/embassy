@@ -62,10 +62,7 @@ jobs:
           pnpm --dir deploy/aws-ecs audit --audit-level high
       - name: browser
         # The card and web app tests render in Chromium.
-        run: |
-          if [ -z "${CHROMIUM_PATH:-}" ]; then
-            pnpm --filter @embassys/card-host exec playwright-core install --with-deps chromium
-          fi
+        run: bash scripts/install-chromium.sh
       - name: format, lint, types
         run: pnpm exec vp check
       - name: tests
@@ -107,10 +104,7 @@ jobs:
       - name: install
         run: pnpm install --frozen-lockfile
       - name: browser
-        run: |
-          if [ -z "${CHROMIUM_PATH:-}" ]; then
-            pnpm --filter @embassys/card-host exec playwright-core install --with-deps chromium
-          fi
+        run: bash scripts/install-chromium.sh
       - name: hermetic e2e suite (node)
         run: pnpm e2e --target node --trace
       - name: hermetic e2e suite (cloudflare)

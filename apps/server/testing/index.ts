@@ -4,6 +4,8 @@
  */
 // The flow an assistant follows against a running server, and the check every adapter passes.
 export {
+  fetchWithEdgeRetry,
+  isTransientWorkerNotFound,
   smoke,
   type SmokeOptions,
   type SmokeResult,

@@ -17,7 +17,12 @@ import { google as googleConnector } from '@embassys/connector-google';
 import { microsoft as microsoftConnector } from '@embassys/connector-microsoft';
 import { todoist as todoistConnector } from '@embassys/connector-todoist';
 import { Keyring, tokenContext, Vault } from '@embassys/core';
-import { smoke, type SmokeResult, type SmokeSignIn } from '@embassys/server/testing';
+import {
+  fetchWithEdgeRetry,
+  smoke,
+  type SmokeResult,
+  type SmokeSignIn,
+} from '@embassys/server/testing';
 import type { SettingsStore } from '@embassys/storage';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import type { Agent } from './agents/agent.ts';
@@ -189,6 +194,7 @@ async function mcpClient(mcpUrl: string, accessToken: string): Promise<Client> {
   await client.connect(
     new StreamableHTTPClientTransport(new URL(mcpUrl), {
       requestInit: { headers: { authorization: `Bearer ${accessToken}` } },
+      fetch: (input, init) => fetchWithEdgeRetry(input, init),
     }),
   );
   return client;
@@ -396,7 +402,7 @@ async function anotherPerson(
     assert(invite.link, `no invite link in ${JSON.stringify(invite)}`);
     const password = randomSecret().slice(0, 24);
     await body(
-      await fetch(`${deployment.url}/v1/invites/accept`, {
+      await fetchWithEdgeRetry(`${deployment.url}/v1/invites/accept`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', origin: deployment.url },
         body: JSON.stringify({
@@ -730,12 +736,15 @@ async function outlookChecks(
     const url = String((download as { download_url?: string }).download_url ?? '');
     const [executionId, token] = url.split('#')[1]?.split('/') ?? [];
     assert(executionId && token, `no download link in ${JSON.stringify(download).slice(0, 200)}`);
-    const file = await fetch(`${deployment.url}/v1/attachment-download/${executionId}`, {
-      method: 'POST',
-      // As the download page's form posts it: same origin, or the server refuses it.
-      headers: { 'content-type': 'application/x-www-form-urlencoded', origin: deployment.url },
-      body: new URLSearchParams({ token }),
-    });
+    const file = await fetchWithEdgeRetry(
+      `${deployment.url}/v1/attachment-download/${executionId}`,
+      {
+        method: 'POST',
+        // As the download page's form posts it: same origin, or the server refuses it.
+        headers: { 'content-type': 'application/x-www-form-urlencoded', origin: deployment.url },
+        body: new URLSearchParams({ token }),
+      },
+    );
     const bytes = await file.text();
     assert(file.ok && bytes === text, `the download gave ${file.status} "${bytes.slice(0, 80)}"`);
     return `found ${earlier ? "an earlier run's" : 'a new'} message by subject, with its text; downloaded its attachment intact`;
