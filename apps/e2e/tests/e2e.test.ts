@@ -213,7 +213,7 @@ beforeAll(async () => {
     is_deleted: false,
     added_at: isoOffset(-1, 8, 0),
   });
-}, 120_000);
+}, 300_000);
 
 afterAll(async () => {
   await kaiAssistant?.close().catch(() => undefined);

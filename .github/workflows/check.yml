@@ -116,7 +116,9 @@ jobs:
       - name: hermetic e2e suite (cloudflare)
         run: pnpm e2e --target cloudflare
       - name: hermetic e2e suite (docker)
-        run: pnpm e2e --target docker
+        run: |
+          docker build -t embassy-e2e:ci .
+          E2E_DOCKER_IMAGE=embassy-e2e:ci pnpm e2e --target docker
       - name: aws-ecs local container check
         run: |
           if ! docker compose version >/dev/null 2>&1; then

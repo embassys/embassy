@@ -64,7 +64,14 @@ ADMIN_PASSWORD="$(openssl rand -hex 24)"
 APP_PASSWORD="$(openssl rand -hex 24)"
 EMBASSY_SECRET="$(openssl rand -hex 32)"
 export CERTS ADMIN_PASSWORD APP_PASSWORD EMBASSY_SECRET
-export PORT="${PORT:-38770}"
+if [ -z "${PORT:-}" ]; then
+  if command -v node > /dev/null 2>&1; then
+    PORT="$(node -e "import('node:net').then(({createServer})=>{const s=createServer();s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close();});})")"
+  else
+    PORT=38770
+  fi
+fi
+export PORT
 
 step 'image'
 docker build -t embassy-ecs-local:check "$root"
