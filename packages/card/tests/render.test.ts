@@ -1,4 +1,10 @@
-import { openCardHost, type CardHost } from '@embassys/card-host';
+import {
+  assertHealthyCard,
+  HOST_PROFILES,
+  openCardHost,
+  type CardHost,
+  type HostProfileName,
+} from '@embassys/card-host';
 import { people } from '@embassys/people';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
@@ -313,5 +319,257 @@ describe('sent email attachments', () => {
     expect(card.errors).toEqual([]);
     expect(card.text).toContain('Uploading attachments');
     expect(card.text).toContain('Uploading in chat');
+  }, 30_000);
+});
+
+describe('MCP Apps host matrix (Claude narrow & ChatGPT wide, light & dark)', () => {
+  const hostProfiles = Object.keys(HOST_PROFILES) as HostProfileName[];
+  const themes = ['light', 'dark'] as const;
+
+  const scenarios: Array<{
+    id: string;
+    waitForText: string;
+    toolResult: Parameters<CardHost['render']>[0]['toolResult'];
+  }> = [
+    {
+      id: 'calendar-events',
+      waitForText: 'Quarterly planning',
+      toolResult: calendar([
+        event('e1', 'Quarterly planning with engineering and design', 9, {
+          location: 'Conference Room 4B',
+          account: kai.email,
+          account_id: 'c1',
+          calendar: { id: 'primary', name: 'Work', color: '#2f5f7c' },
+        }),
+        event('e2', 'Dentist appointment', 13, {
+          account: noor.email,
+          account_id: 'c2',
+          calendar: { id: 'personal', name: 'Personal', color: null },
+        }),
+      ]),
+    },
+    {
+      id: 'calendar-busy-times',
+      waitForText: 'Busy',
+      toolResult: calendar([
+        {
+          id: 'b1',
+          title: null,
+          time: at('2026-10-18T09:00:00.000Z', '2026-10-18T10:00:00.000Z'),
+          status: 'confirmed',
+        },
+        {
+          id: 'b2',
+          title: null,
+          time: at('2026-10-18T14:00:00.000Z', '2026-10-18T15:30:00.000Z'),
+          status: 'confirmed',
+        },
+      ]),
+    },
+    {
+      id: 'email-search',
+      waitForText: 'Quarterly invoice attached',
+      toolResult: emails([
+        message({
+          id: 'm1',
+          subject: 'Quarterly invoice attached',
+          snippet: 'Please review the attached PDF before Friday.',
+          attachments: [
+            { filename: 'invoice-q4.pdf', media_type: 'application/pdf', size_bytes: 14320 },
+          ],
+        }),
+        message({
+          id: 'm2',
+          subject: 'Project kickoff notes',
+          snippet: 'Agenda and action items from this morning.',
+        }),
+      ]),
+    },
+    {
+      id: 'calendar-write-receipt',
+      waitForText: 'Focus block',
+      toolResult: {
+        content: [],
+        structuredContent: {
+          status: 'succeeded',
+          owner,
+          data: {
+            status: 'created',
+            event_id: 'evt-1',
+            written: {
+              id: 'evt-1',
+              title: 'Focus block',
+              location: 'Room 4B',
+              time: at('2026-10-18T15:00:00.000Z', '2026-10-18T15:30:00.000Z'),
+            },
+          },
+          view: { kind: 'calendar.create_event' },
+        },
+      },
+    },
+    {
+      id: 'tasks-list',
+      waitForText: 'Prepare Q4 review slides',
+      toolResult: {
+        content: [],
+        structuredContent: {
+          status: 'succeeded',
+          owner,
+          data: {
+            records: [
+              {
+                id: 't1',
+                title: 'Prepare Q4 review slides',
+                due: '2026-10-20',
+                project: 'Work',
+              },
+              {
+                id: 't2',
+                title: 'Book flights',
+                due: null,
+                project: 'Personal',
+              },
+            ],
+            next_cursor: null,
+          },
+          view: { kind: 'tasks.list' },
+        },
+      },
+    },
+    {
+      id: 'documents-search',
+      waitForText: 'Architecture notes',
+      toolResult: {
+        content: [],
+        structuredContent: {
+          status: 'succeeded',
+          owner,
+          data: {
+            records: [
+              {
+                id: 'doc-1',
+                title: 'Architecture notes',
+                url: 'https://docs.example.com/document/d/doc-1',
+                updated_at: '2026-10-18T08:30:00Z',
+              },
+            ],
+            next_cursor: null,
+          },
+          view: { kind: 'documents.search' },
+        },
+      },
+    },
+    {
+      id: 'waiting-permission',
+      waitForText: 'Waiting for',
+      toolResult: {
+        content: [],
+        structuredContent: {
+          status: 'waiting',
+          stage: 'permission',
+          terminal: false,
+          owner,
+          request_id: 'req-wait-1',
+          message: 'Waiting for the owner to approve this request.',
+        },
+      },
+    },
+    {
+      id: 'declined-request',
+      waitForText: 'declined',
+      toolResult: {
+        content: [],
+        structuredContent: {
+          status: 'declined',
+          terminal: true,
+          owner,
+          request_id: 'req-dec-1',
+          message: 'The owner declined this request.',
+        },
+      },
+    },
+    {
+      id: 'custom-connector-fields',
+      waitForText: 'embassy-app-check',
+      toolResult: {
+        content: [],
+        structuredContent: {
+          status: 'succeeded',
+          owner,
+          data: {
+            records: [{ id: 'embassy-app-check', name: 'embassy-app-check', key_sent: true }],
+            next_cursor: null,
+          },
+          view: { kind: 'custom.echo' },
+        },
+        _meta: {
+          'ai.embassys/presentation': {
+            capability: {
+              id: 'custom.echo',
+              kind: 'custom.echo',
+              title: 'Echo',
+              effect: 'read',
+              renderer: 'fields',
+              present: {},
+            },
+            kind: {
+              id: 'custom.echo',
+              display_name: 'Echo',
+              symbol: 'file',
+              noun: { one: 'result', other: 'results' },
+              fields: { name: 'Name', key_sent: 'Key sent' },
+            },
+            connectors: {},
+          },
+        },
+      },
+    },
+  ];
+
+  for (const scenario of scenarios) {
+    test(`${scenario.id} renders cleanly across host viewports and themes`, async () => {
+      for (const profile of hostProfiles) {
+        for (const theme of themes) {
+          const card = await host.render({
+            html: CARD_HTML,
+            profile,
+            theme,
+            toolResult: scenario.toolResult,
+            waitForText: scenario.waitForText,
+          });
+          assertHealthyCard(card, `${scenario.id} (${profile}, ${theme})`);
+          expect(card.text.toLowerCase()).toContain(scenario.waitForText.toLowerCase());
+        }
+      }
+    }, 60_000);
+  }
+
+  test('waiting card polls via serverTools bridge and transitions to succeeded cleanly', async () => {
+    let polls = 0;
+    const card = await host.render({
+      html: CARD_HTML,
+      profile: 'claude-inline',
+      theme: 'dark',
+      toolResult: {
+        content: [],
+        structuredContent: {
+          status: 'waiting',
+          stage: 'approval',
+          terminal: false,
+          owner,
+          request_id: 'req-live-1',
+          next_poll_seconds: 0.05,
+          message: 'Waiting for owner approval.',
+        },
+      },
+      callTool: async () => {
+        polls += 1;
+        return calendar([event('e-live', 'Approved team sync', 10, {})]);
+      },
+      waitForText: 'Approved team sync',
+    });
+    expect(polls).toBeGreaterThanOrEqual(1);
+    assertHealthyCard(card, 'waiting-to-succeeded (claude-inline, dark)');
+    expect(card.text).toContain('Approved team sync');
   }, 30_000);
 });

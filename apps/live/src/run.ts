@@ -12,7 +12,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { openCardHost, type CardHost } from '@embassys/card-host';
+import {
+  assertHealthyCard,
+  HOST_PROFILES,
+  openCardHost,
+  type CardHost,
+  type HostProfileName,
+} from '@embassys/card-host';
 import { google as googleConnector } from '@embassys/connector-google';
 import { microsoft as microsoftConnector } from '@embassys/connector-microsoft';
 import { todoist as todoistConnector } from '@embassys/connector-todoist';
@@ -207,33 +213,44 @@ interface ToolAndView {
   result: Awaited<ReturnType<Client['callTool']>>;
 }
 
-async function readCalendarWithView(
+async function callToolWithView(
   mcpUrl: string,
   accessToken: string,
+  toolName: string,
   input: Record<string, unknown>,
 ): Promise<ToolAndView> {
   const client = await mcpClient(mcpUrl, accessToken);
   try {
     const { tools } = await client.listTools();
-    const tool = tools.find((t) => t.name === 'read_calendar');
-    assert(tool, 'read_calendar is not listed');
+    const tool = tools.find((t) => t.name === toolName);
+    assert(tool, `${toolName} is not listed`);
     const uri = (tool._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri;
-    assert(uri, 'read_calendar names no card');
+    assert(uri, `${toolName} names no card`);
     const view = (await client.readResource({ uri })).contents[0] as {
       text?: string;
       _meta?: { ui?: { csp?: Record<string, string[]> } };
     };
     assert(view?.text, 'the card resource is empty');
-    const result = await client.callTool({ name: 'read_calendar', arguments: input });
+    const result = await client.callTool({ name: toolName, arguments: input });
     return { html: view.text, csp: view._meta?.ui?.csp, input, result };
   } finally {
     await client.close();
   }
 }
 
+async function readCalendarWithView(
+  mcpUrl: string,
+  accessToken: string,
+  input: Record<string, unknown>,
+): Promise<ToolAndView> {
+  return callToolWithView(mcpUrl, accessToken, 'read_calendar', input);
+}
+
 /**
- * Renders a card in light and dark mode. With `server`, the card's own tool calls go to the
- * server, as a host forwards them: a card for a waiting request checks it at once.
+ * Renders a card across both simulated MCP Apps host profiles (`claude-inline` 420px
+ * and `chatgpt-inline` 680px) in light and dark mode, asserting zero console errors,
+ * zero CSP violations, and zero horizontal/vertical overflow. With `server`, the card's
+ * own tool calls go to the server, as a host forwards them.
  */
 async function renderBoth(
   host: CardHost,
@@ -243,32 +260,35 @@ async function renderBoth(
   server?: { mcpUrl: string; accessToken: string; waitForText?: string },
 ): Promise<string> {
   type Result = Parameters<CardHost['render']>[0]['toolResult'];
-  const heights: number[] = [];
+  const summary: string[] = [];
   const client = server && (await mcpClient(server.mcpUrl, server.accessToken));
+  const profiles = Object.keys(HOST_PROFILES) as HostProfileName[];
   try {
-    for (const theme of ['light', 'dark'] as const) {
-      const card = await host.render({
-        html: view.html,
-        csp: view.csp,
-        toolInput: view.input,
-        toolResult: view.result as Result,
-        theme,
-        ...(client && {
-          callTool: async (params) => (await client.callTool(params)) as Result,
-          waitForText: server.waitForText,
-        }),
-      });
-      await mkdir(join(outDir, 'cards'), { recursive: true });
-      await writeFile(join(outDir, 'cards', `${name}-${theme}.png`), card.screenshot);
-      assert(card.errors.length === 0, `console errors: ${card.errors.join('; ')}`);
-      assert(card.sizedAfterResult, 'the card did not report its size after the result');
-      expect(card.text);
-      heights.push(card.heights.at(-1) ?? 0);
+    for (const profile of profiles) {
+      for (const theme of ['light', 'dark'] as const) {
+        const card = await host.render({
+          html: view.html,
+          csp: view.csp,
+          toolInput: view.input,
+          toolResult: view.result as Result,
+          profile,
+          theme,
+          ...(client && {
+            callTool: async (params) => (await client.callTool(params)) as Result,
+            waitForText: server.waitForText,
+          }),
+        });
+        await mkdir(join(outDir, 'cards'), { recursive: true });
+        await writeFile(join(outDir, 'cards', `${name}-${profile}-${theme}.png`), card.screenshot);
+        assertHealthyCard(card, `${name} (${profile}, ${theme})`);
+        expect(card.text);
+        summary.push(`${profile}/${theme} ${card.layout.reportedHeight}px`);
+      }
     }
   } finally {
     await client?.close();
   }
-  return `rendered light and dark (${heights.join('px, ')}px); screenshots in cards/${name}-*.png`;
+  return `rendered across hosts (${summary.join(', ')}); screenshots in cards/${name}-*.png`;
 }
 
 async function runAgents(
@@ -608,6 +628,7 @@ const OUTLOOK: FeatureId[] = ['outlook-calendar', 'outlook-email', 'outlook-writ
  */
 async function outlookChecks(
   providerId: ProviderId,
+  host: CardHost,
   deployment: Deployment,
   secret: string,
   result: SmokeResult,
@@ -700,11 +721,13 @@ async function outlookChecks(
     }
   });
 
+  let outlookEmailSubject: string | undefined;
   await check(providerId, 'outlook-email', 'protocol', async () => {
     // An earlier run's message when there is one: each send to itself counts
     // towards Outlook.com locking the account (AADSTS70000).
     const earlier = await earlierAttachmentSubject(microsoft.accessToken);
     const subject = earlier ?? `${OUTLOOK_MARKER} attachment ${runId}`;
+    outlookEmailSubject = subject;
     const text = `Attachment check ${subject.split(' ').pop()}`;
     if (!earlier) {
       await sendToSelf(microsoft.accessToken, account, subject, { name: 'check.txt', text });
@@ -748,6 +771,20 @@ async function outlookChecks(
     const bytes = await file.text();
     assert(file.ok && bytes === text, `the download gave ${file.status} "${bytes.slice(0, 80)}"`);
     return `found ${earlier ? "an earlier run's" : 'a new'} message by subject, with its text; downloaded its attachment intact`;
+  });
+  await check(providerId, 'outlook-email', 'card-host', async () => {
+    assert(outlookEmailSubject, 'no Outlook attachment message subject');
+    const mailView = await callToolWithView(result.mcpUrl, result.accessToken, 'read_email', {
+      target: result.owner.email,
+      query_search: `subject:"${outlookEmailSubject}"`,
+      page_size: 5,
+    });
+    return renderBoth(host, mailView, 'outlook-email', (text) => {
+      assert(
+        text.includes(outlookEmailSubject!),
+        `the Outlook email card does not show "${outlookEmailSubject}"`,
+      );
+    });
   });
 
   const callWrite = async (name: string, args: Record<string, unknown>) => {
@@ -1010,31 +1047,29 @@ async function runProvider(
           await client.close();
         }
       });
-      await check(providerId, 'read-email', 'protocol', async () => {
-        const client = await mcpClient(result.mcpUrl, result.accessToken);
-        try {
-          const mail = await client.callTool({
-            name: 'read_email',
-            arguments: {
-              target: result.owner.email,
-              query_search: 'date:[2020-01-01 TO *]',
-              page_size: 3,
-            },
-          });
-          assert(!mail.isError, `read_email refused: ${JSON.stringify(mail.content)}`);
-          const content =
-            (
-              mail.structuredContent as {
-                data?: { untrusted_content?: boolean; records?: unknown[] };
-              }
-            ).data ?? {};
-          assert(content.untrusted_content === true, 'the result is not labelled untrusted');
-          assert(Array.isArray(content.records), 'no records array');
-          return `${content.records.length} messages, labelled untrusted`;
-        } finally {
-          await client.close();
-        }
+      const emailView = await callToolWithView(result.mcpUrl, result.accessToken, 'read_email', {
+        target: result.owner.email,
+        query_search: 'date:[2020-01-01 TO *]',
+        page_size: 3,
       });
+      await check(providerId, 'read-email', 'protocol', async () => {
+        const mail = emailView.result;
+        assert(!mail.isError, `read_email refused: ${JSON.stringify(mail.content)}`);
+        const content =
+          (
+            mail.structuredContent as {
+              data?: { untrusted_content?: boolean; records?: unknown[] };
+            }
+          ).data ?? {};
+        assert(content.untrusted_content === true, 'the result is not labelled untrusted');
+        assert(Array.isArray(content.records), 'no records array');
+        return `${content.records.length} messages, labelled untrusted`;
+      });
+      await check(providerId, 'read-email', 'card-host', async () =>
+        renderBoth(host, emailView, 'gmail-email', (text) => {
+          assert(text.trim().length > 0, 'the Gmail email card rendered empty');
+        }),
+      );
       if (env.google!.mode === 'service-account') {
         mark(
           providerId,
@@ -1210,8 +1245,15 @@ async function runProvider(
           'skip',
           'needs the Microsoft test account (LIVE_MICROSOFT_*)',
         );
+      mark(
+        providerId,
+        'outlook-email',
+        'card-host',
+        'skip',
+        'needs the Microsoft test account (LIVE_MICROSOFT_*)',
+      );
     } else {
-      await outlookChecks(providerId, deployment, secret, result, microsoft);
+      await outlookChecks(providerId, host, deployment, secret, result, microsoft);
     }
     // 4. Todoist (D189), using the locked refresh-token store so rotated tokens persist.
     if (!todoistTokens || !env.todoist) {
@@ -1222,7 +1264,15 @@ async function runProvider(
         'skip',
         'needs the Todoist test account (LIVE_TODOIST_*)',
       );
+      mark(
+        providerId,
+        'todoist',
+        'card-host',
+        'skip',
+        'needs the Todoist test account (LIVE_TODOIST_*)',
+      );
     } else {
+      let todoistView: ToolAndView | undefined;
       await check(providerId, 'todoist', 'protocol', async () => {
         const saved = await result.request('/v1/admin/connectors/todoist', {
           clientId: env.todoist!.clientId,
@@ -1245,23 +1295,25 @@ async function runProvider(
           refreshToken: null,
           expiresAt: todoistTokens.expiresAt ?? new Date(now.getTime() + 3600_000),
         });
-        const client = await mcpClient(result.mcpUrl, result.accessToken);
-        try {
-          const answer = await client.callTool({
-            name: 'read_tasks',
-            arguments: { target: result.owner.email, page_size: 10 },
-          });
-          assert(
-            !answer.isError,
-            `read_tasks refused: ${JSON.stringify(answer.content).slice(0, 300)}`,
-          );
-          const records =
-            (answer.structuredContent as { data?: { records?: unknown[] } } | undefined)?.data
-              ?.records ?? [];
-          return `read ${records.length} tasks via ${env.todoist!.tokenStore.backend} token store${todoistTokens.rotated ? ' (rotated token persisted)' : ''}`;
-        } finally {
-          await client.close();
-        }
+        todoistView = await callToolWithView(result.mcpUrl, result.accessToken, 'read_tasks', {
+          target: result.owner.email,
+          page_size: 10,
+        });
+        const answer = todoistView.result;
+        assert(
+          !answer.isError,
+          `read_tasks refused: ${JSON.stringify(answer.content).slice(0, 300)}`,
+        );
+        const records =
+          (answer.structuredContent as { data?: { records?: unknown[] } } | undefined)?.data
+            ?.records ?? [];
+        return `read ${records.length} tasks via ${env.todoist!.tokenStore.backend} token store${todoistTokens.rotated ? ' (rotated token persisted)' : ''}`;
+      });
+      await check(providerId, 'todoist', 'card-host', async () => {
+        assert(todoistView, 'Todoist protocol check did not return a view');
+        return renderBoth(host, todoistView, 'todoist-tasks', (text) => {
+          assert(text.includes('Tasks'), 'the Todoist card does not show Tasks heading');
+        });
       });
     }
     // 5. Mock parity: verify local provider mocks still match the real provider APIs.

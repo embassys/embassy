@@ -142,7 +142,7 @@ export const features: Feature[] = [
   {
     id: 'read-email',
     title: 'read_email searches the real mailbox and labels the result untrusted',
-    clients: ['protocol', ...apps],
+    clients: ['protocol', 'card-host', ...apps],
   },
   {
     id: 'docs',
@@ -204,7 +204,7 @@ export const features: Feature[] = [
   {
     id: 'outlook-email',
     title: 'read_email finds an Outlook message; its body and attachment open',
-    clients: ['protocol', ...apps],
+    clients: ['protocol', 'card-host', ...apps],
   },
   {
     id: 'outlook-write',
@@ -214,7 +214,7 @@ export const features: Feature[] = [
   {
     id: 'todoist',
     title: 'read_tasks reads Todoist with locked refresh-token persistence',
-    clients: ['protocol', ...apps],
+    clients: ['protocol', 'card-host', ...apps],
   },
   {
     id: 'federation',

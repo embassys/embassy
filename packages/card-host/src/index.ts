@@ -18,6 +18,30 @@ import type { HostRenderInput, HostRenderOutput } from './host.ts';
 const HOST_ORIGIN = 'http://host.card-host.test';
 const SANDBOX_ORIGIN = 'http://sandbox.card-host.test';
 
+/**
+ * Simulated MCP Apps host container profiles matching real consumer hosts:
+ * - `claude-inline`: narrow chat-column inline container (420px)
+ * - `chatgpt-inline`: wider chat-column inline container (680px)
+ */
+export const HOST_PROFILES = {
+  'claude-inline': { width: 420 },
+  'chatgpt-inline': { width: 680 },
+} as const;
+
+export type HostProfileName = keyof typeof HOST_PROFILES;
+
+export interface CardLayoutMetrics {
+  clientWidth: number;
+  scrollWidth: number;
+  clientHeight: number;
+  scrollHeight: number;
+  reportedHeight: number;
+  /** True when the rendered card overflows horizontally beyond its host container. */
+  horizontalOverflow: boolean;
+  /** True when content overflows vertically beyond the reported iframe height (causing inner scrollbars). */
+  verticalOverflow: boolean;
+}
+
 export interface RenderInput {
   /** The card resource's HTML (`text/html;profile=mcp-app`). */
   html: string;
@@ -27,6 +51,8 @@ export interface RenderInput {
   /** The `CallToolResult` the host received. */
   toolResult: HostRenderInput['toolResult'];
   theme?: 'light' | 'dark';
+  /** Named host viewport profile; overridden if `width` is also given. */
+  profile?: HostProfileName;
   width?: number;
   /** Answers the card's own tool calls (`tools/call`), as a host forwards them to the server. */
   callTool?: (params: {
@@ -49,6 +75,10 @@ export interface RenderedCard {
   sizedAfterResult: boolean;
   /** Console errors from any frame, including CSP violations. */
   errors: string[];
+  /** SecurityPolicyViolation events captured inside the card frame. */
+  cspViolations: string[];
+  /** Measured layout and overflow geometry inside the card iframe after settling. */
+  layout: CardLayoutMetrics;
   /** A PNG of the card as the host shows it. */
   screenshot: Buffer;
   /** The card's markup after it drew the result and any clicks, without its scripts and styles. */
@@ -57,6 +87,38 @@ export interface RenderedCard {
   openedLinks: string[];
   /** Whether a click navigated the card's own frame or opened a window itself, which a link must never do. */
   navigated: boolean;
+}
+
+/**
+ * Asserts that a rendered card initialized cleanly without console errors, CSP
+ * violations, unintended frame navigation, horizontal overflow, or clipped inner scrollbars.
+ */
+export function assertHealthyCard(card: RenderedCard, label = 'card'): void {
+  if (card.errors.length > 0) {
+    throw new Error(`${label}: console errors: ${card.errors.join('; ')}`);
+  }
+  if (card.cspViolations.length > 0) {
+    throw new Error(`${label}: CSP violations: ${card.cspViolations.join('; ')}`);
+  }
+  if (!card.sizedAfterResult) {
+    throw new Error(`${label}: did not report its size after the result`);
+  }
+  if (card.layout.reportedHeight <= 0) {
+    throw new Error(`${label}: reported non-positive height (${card.layout.reportedHeight}px)`);
+  }
+  if (card.layout.horizontalOverflow) {
+    throw new Error(
+      `${label}: horizontal overflow (scrollWidth=${card.layout.scrollWidth}px > clientWidth=${card.layout.clientWidth}px)`,
+    );
+  }
+  if (card.layout.verticalOverflow) {
+    throw new Error(
+      `${label}: vertical overflow / inner scrollbar (scrollHeight=${card.layout.scrollHeight}px > clientHeight=${card.layout.clientHeight}px, reported=${card.layout.reportedHeight}px)`,
+    );
+  }
+  if (card.navigated) {
+    throw new Error(`${label}: card unexpectedly navigated its own frame or opened a popup`);
+  }
 }
 
 export interface CardHost {
@@ -115,6 +177,13 @@ body{display:flex;flex-direction:column}iframe{border:0;flex-grow:1;background:t
         if (typeof sandbox === 'string') inner.setAttribute('sandbox', sandbox);
         const doc = inner.contentDocument;
         doc.open(); doc.write(html); doc.close();
+        inner.contentWindow.addEventListener('securitypolicyviolation', (e) => {
+          window.parent.postMessage({
+            jsonrpc: '2.0',
+            method: 'card-host/csp-violation',
+            params: { directive: e.violatedDirective, blocked: e.blockedURI },
+          }, HOST);
+        });
       } else if (inner.contentWindow) {
         inner.contentWindow.postMessage(event.data, '*');
       }
@@ -167,7 +236,7 @@ export async function openCardHost(options: CardHostOptions = {}): Promise<CardH
   return {
     async render(input) {
       const theme = input.theme ?? 'light';
-      const width = input.width ?? 640;
+      const width = input.width ?? (input.profile ? HOST_PROFILES[input.profile].width : 640);
       const context = await browser.newContext({
         colorScheme: theme,
         viewport: { width: width + 40, height: 900 },
@@ -176,14 +245,21 @@ export async function openCardHost(options: CardHostOptions = {}): Promise<CardH
         if (input.now) await context.clock.setFixedTime(input.now);
         const page = await context.newPage();
         const errors: string[] = [];
+        const cspViolations: string[] = [];
         page.on('console', (message) => {
           if (message.type() === 'error') errors.push(message.text());
         });
         page.on('pageerror', (error) => errors.push(error.message));
+        await page.exposeFunction(
+          'cardHostReportCspViolation',
+          (directive: string, blocked: string) => {
+            cspViolations.push(`${directive}${blocked ? ` (${blocked})` : ''}`);
+          },
+        );
         await page.route(`${HOST_ORIGIN}/**`, (route) =>
           route.fulfill({
             contentType: 'text/html',
-            body: `<!doctype html><html><head><meta charset="utf-8"></head><body><script>${script}</script></body></html>`,
+            body: `<!doctype html><html><head><meta charset="utf-8"></head><body><script>window.addEventListener('message',(e)=>{if(e.data&&e.data.method==='card-host/csp-violation'&&window.cardHostReportCspViolation){window.cardHostReportCspViolation(e.data.params.directive||'',e.data.params.blocked||'');}});${script}</script></body></html>`,
           }),
         );
         await page.route(`${SANDBOX_ORIGIN}/**`, (route) => {
@@ -248,12 +324,35 @@ export async function openCardHost(options: CardHostOptions = {}): Promise<CardH
           while ((await openedCount()) === before && Date.now() < until)
             await new Promise((resolve) => setTimeout(resolve, 25));
         }
+        const settledHeights = await page.evaluate(() =>
+          (
+            globalThis as unknown as { cardHostWaitSettle?: () => Promise<number[]> }
+          ).cardHostWaitSettle?.(),
+        );
+        const heights = settledHeights?.length ? settledHeights : result.heights;
         const text = await card.evaluate(() => document.body.innerText);
         const html = await card.evaluate(() => {
           const body = document.body.cloneNode(true) as HTMLElement;
           body.querySelectorAll('script, style').forEach((node) => node.remove());
           return body.innerHTML;
         });
+        const geometry = await card.evaluate(() => {
+          const doc = document.documentElement;
+          const body = document.body;
+          return {
+            clientWidth: doc.clientWidth,
+            scrollWidth: Math.max(doc.scrollWidth, body.scrollWidth),
+            clientHeight: doc.clientHeight,
+            scrollHeight: Math.max(doc.scrollHeight, body.scrollHeight),
+          };
+        });
+        const reportedHeight = heights.at(-1) ?? 0;
+        const layout: CardLayoutMetrics = {
+          ...geometry,
+          reportedHeight,
+          horizontalOverflow: geometry.scrollWidth > geometry.clientWidth + 1,
+          verticalOverflow: geometry.scrollHeight > geometry.clientHeight + 2,
+        };
         const openedLinks = await page.evaluate(() => [
           ...((globalThis as { cardHostOpenedLinks?: string[] }).cardHostOpenedLinks ?? []),
         ]);
@@ -261,7 +360,10 @@ export async function openCardHost(options: CardHostOptions = {}): Promise<CardH
         return {
           text,
           ...result,
+          heights,
           errors,
+          cspViolations,
+          layout,
           screenshot,
           html,
           openedLinks,

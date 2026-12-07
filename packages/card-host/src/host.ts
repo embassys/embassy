@@ -130,10 +130,18 @@ async function renderCard(input: HostRenderInput): Promise<HostRenderOutput> {
     () => {},
   );
   // A card may draw in steps; its size has settled once it stops changing.
-  const settledBy = performance.now() + input.timeoutMs;
-  while (performance.now() - lastSize < 300 && performance.now() < settledBy) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
+  const waitSettle = async (maxMs = input.timeoutMs): Promise<number[]> => {
+    // Allow one animation frame for ResizeObserver callbacks after DOM mutations.
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    const settledBy = performance.now() + maxMs;
+    while (performance.now() - lastSize < 300 && performance.now() < settledBy) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    return [...heights];
+  };
+  (globalThis as { cardHostWaitSettle?: () => Promise<number[]> }).cardHostWaitSettle = () =>
+    waitSettle();
+  await waitSettle();
   return { heights, sizedAfterResult };
 }
 

@@ -1,6 +1,6 @@
 # Live testing
 
-Status: current guide. Last reviewed: 2026-12-06.
+Status: current guide. Last reviewed: 2026-12-07.
 
 How to run the autonomous live end-to-end suite (`pnpm e2e:live` / `pnpm live`) that walks the [test matrix](test-matrix.md) against real deployments and real providers. All configuration comes from environment variables so local machines and CI runners execute identically, using separate test accounts only. Secrets never go in the repository: `.env.live.example` lists every variable name, and locally values come from a password manager through `.env.live.1password`, which git ignores ([1Password](#1password)).
 
@@ -38,7 +38,7 @@ For each target the runner:
 1. builds the Cloudflare Worker and deploys a throwaway server with a timestamped name (`embassy-live-<sec36>-<rand4>`) and its own D1 database on the test account, or `wrangler dev` with a local D1 in a temporary folder;
 2. sets the server up with a generated deploy secret (the only secret it deploys with), creating the owner as admin with a password, and saves the Google connector settings through the admin API (`POST /v1/admin/connectors/google`) when Google is configured; then signs in, registers a client, consents and gets a token, the way assistants do;
 3. checks the refusal before Google is connected, through the protocol client, the card host and the agents;
-4. writes known events to the test calendar, stores the test account's tokens in the server (an expired access token + refresh token in OAuth mode so the first call refreshes it, or the freshly minted access token in Workspace Service Account mode), then checks `read_calendar`, token refresh (OAuth mode), the card and the agent cases;
+4. writes known events to the test calendar, stores the test account's tokens in the server (an expired access token + refresh token in OAuth mode so the first call refreshes it, or the freshly minted access token in Workspace Service Account mode), then checks `read_calendar`, `read_email`, token refresh (OAuth mode), MCP Apps cards (`not-connected`, `calendar-card`, `read-email`, `outlook-email`, `todoist`) across simulated narrow (`claude-inline`, 420px) and wide (`chatgpt-inline`, 680px) host viewports in light and dark mode, and the agent cases;
 5. with the second Google test account set (`LIVE_GOOGLE_SUBJECT_2` or `LIVE_GOOGLE_REFRESH_TOKEN_2`), adds a second person (`member@example.com`), runs the invite, narrowed approval, decline, delegated write, and revoke checks through `/v1`;
 6. on a public target with `LIVE_CENTRAL_API_KEY` set (`federation`), registers the server and a second throwaway server (`embassy-live-<runId>-b`) with Central (using `LIVE_CENTRAL_URL` when set), turns Public on for the peer, runs a cross-server `read_calendar` approved through `/v1`, and destroys the peer deployment;
 7. when `LIVE_MICROSOFT_*` or `LIVE_TODOIST_*` are set, runs the Outlook (`outlook-calendar`, `outlook-email`, `outlook-write`) and Todoist (`todoist`, using the locked writable token store so rotated refresh tokens persist) checks;

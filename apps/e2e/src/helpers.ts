@@ -5,7 +5,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { CardHost } from '@embassys/card-host';
+import { assertHealthyCard, type CardHost } from '@embassys/card-host';
 import { codeChallenge, randomToken } from '@embassys/connector-sdk';
 import { rewriteRequestToMock } from '@embassys/mock-provider';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
@@ -294,19 +294,16 @@ export async function renderToolCardBothThemes(options: {
   type RenderResult = Parameters<CardHost['render']>[0]['toolResult'];
   const texts: Record<'light' | 'dark', string> = { light: '', dark: '' };
   for (const theme of ['light', 'dark'] as const) {
+    const profile = theme === 'light' ? 'claude-inline' : 'chatgpt-inline';
     const rendered = await options.host.render({
       html: view.text,
       csp: view._meta?.ui?.csp,
       toolInput: options.input,
       toolResult: options.result as RenderResult,
+      profile,
       theme,
     });
-    if (rendered.errors.length > 0) {
-      throw new Error(`Card (${theme}) console errors: ${rendered.errors.join('; ')}`);
-    }
-    if (!rendered.sizedAfterResult) {
-      throw new Error(`Card (${theme}) did not report its content height`);
-    }
+    assertHealthyCard(rendered, `${options.toolName} (${profile}, ${theme})`);
     texts[theme] = rendered.text;
     if (options.screenshotPrefix && process.env.E2E_TRACE === '1') {
       await mkdir(ARTIFACTS_DIR, { recursive: true });

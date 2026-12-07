@@ -2,21 +2,19 @@
 
 Status: current guide. Last reviewed: 2026-12-07.
 
-The browser part of the [test matrix](test-matrix.md): the `claude-ai` and `chatgpt` cells, checked in the real apps as people use them. It exercises each app's own harness (adding the connector, OAuth, consent redirects, tool approval prompts, MCP App cards, connectors, guardrails, and multi-person / cross-server flows), which no API or CLI client covers (D17). Run it alongside the live run before a release or after changing a provider adapter, the auth or MCP layer, a connector, or a card. Never automate `claude.ai` or ChatGPT with a headless browser.
-
-A person follows the steps below, or delegates them to an interactive browser agent running in a signed-in browser profile (see [Who runs it](#who-runs-it)).
+The browser part of the [test matrix](test-matrix.md): checking Embassy inside the real `claude.ai` and ChatGPT consumer web hosts. Automated CI already covers protocol behavior, all providers, two-server federation, and card rendering across simulated narrow (`claude-inline`, 420px) and wide (`chatgpt-inline`, 680px) MCP Apps host viewports in light and dark mode (`@embassys/card-host`). This check focuses on the thin layer only the consumer apps themselves can prove: their own connector setup, CIMD/DCR OAuth redirects, native tool-approval prompts, and proprietary iframe wrappers (D17). Never automate `claude.ai` or ChatGPT with a headless browser.
 
 ## Before you start
 
 ### 1. Deploy pre-wired throwaway servers
 
-For a full check (including Outlook, Todoist, custom connectors, a second member on server A, two-server federation, and seeded calendar events), deploy two throwaway servers on the Cloudflare test account in one command:
+Deploy two pre-wired throwaway servers on the Cloudflare test account in one command:
 
 ```sh
 op run --env-file .env.live.1password -- pnpm --filter @embassys/live servers up --all check-a check-b
 ```
 
-`servers up --all check-a check-b` creates `embassy-live-check-a` and `embassy-live-check-b`, generates throwaway passwords for each server's admin (and `check-a`'s invited member), connects every configured test provider directly in D1 (Google, Outlook, Todoist via the locked token store, and the Echo custom connector), registers both servers with Central (`alpha` / `beta`, Public on) when `LIVE_CENTRAL_API_KEY` is set, and seeds tomorrow's calendar events. To also verify the `not-connected` flow (Step 4) on a server with no Google connection yet, deploy a third fresh server with `--no-google` (or omit `--all` and pass individual flags: `--no-google`, `--with-member`, `--outlook`, `--todoist`, `--custom`, `--federation`, `--seed-events`).
+`servers up --all check-a check-b` creates `embassy-live-check-a` and `embassy-live-check-b`, generates throwaway passwords for each admin (and `check-a`'s invited member), connects every configured test provider directly in D1 (Google, Outlook, Todoist via the locked token store, and the Echo custom connector), registers both servers with Central (`alpha` / `beta`, Public on) when `LIVE_CENTRAL_API_KEY` is set, and seeds tomorrow's calendar events. To also check the `not-connected` flow on a fresh server, deploy a third server with `--no-google`.
 
 Delete every throwaway server and reap seeded events once the check finishes:
 
@@ -25,121 +23,83 @@ op run --env-file .env.live.1password -- pnpm --filter @embassys/live servers do
 op run --env-file .env.live.1password -- pnpm --filter @embassys/live reap --max-age-minutes 0
 ```
 
-### 2. Browser profile prerequisites
+### 2. Clean browser profile prerequisites
 
-- Sign in once in the browser profile to:
-  - **claude.ai** (Free plan allows one custom connector; remove previous test connectors before starting).
-  - **ChatGPT** (Free plan can add custom MCP servers with OAuth under Plugins / Developer mode).
-- Only if you are also testing interactive Google OAuth consent (Step 5 or Step 11, rather than pre-connected `servers up --all`): sign in to both Google test accounts in the same browser profile and add each throwaway server's printed redirect URI to the test Google OAuth client.
-- **Never press Disconnect** on a test account's Google connection: Disconnect revokes the token at Google for the whole test OAuth client, invalidating the vault's refresh tokens ([Live testing](live-testing.md)). Delete the throwaway server instead.
-- Pick dates no earlier run approved so two-person and cross-server requests really pause for approval.
+- Use a **dedicated test Chrome profile with browser extensions disabled** (in particular, disable password-manager inline autofill overlays so they do not intercept form submission on throwaway `/app/login` pages).
+- Sign in once in that profile to **claude.ai** (Free plan allows 1 custom connector; remove previous test connectors before starting) and **ChatGPT**.
+- **Never press Disconnect** on a test account's Google connection inside Embassy: Disconnect revokes the token at Google for the whole test OAuth client, invalidating the vault's refresh tokens ([Live testing](live-testing.md)). Delete the throwaway server instead.
 
-## Section 1 — One person: OAuth, Google, cards, and access log
+## Fast pre-release host check (6 steps)
 
-Run each step in `claude.ai` and in ChatGPT, recording pass or fail per app.
+Run these 6 steps in `claude.ai` and in ChatGPT before a release (or after changing auth/MCP, cards, or adapters). Everything else is covered automatically by `pnpm exec vp test`, `pnpm e2e`, and `e2e-live` (`card-host` + optional `claude-api` / `openai-api`).
 
-| #   | Step                                                                                                                                                                           | Expected                                                                                                                                                           | Cells                                |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
-| 1   | Add a custom connector with `<check-a>/mcp`.                                                                                                                                   | The app discovers metadata, registers itself (DCR/CIMD), and opens the server's sign-in page.                                                                      | `discovery`, `client-registration`   |
-| 2   | Inspect the sign-in page.                                                                                                                                                      | It asks for email and password and offers no "Sign in with Google".                                                                                                | `owner-sign-in`                      |
-| 3   | Sign in with `check-a`'s printed throwaway admin email and password, then approve the consent page.                                                                            | The app shows the connector as connected and lists Embassy's tools (`read_calendar`, `read_email`, `write_calendar`, `send_email`, `write_doc`, `read_doc`, etc.). | `owner-sign-in`, `consent-and-token` |
-| 4   | _(On a `--no-google` server)_ Ask "What's on my calendar tomorrow?"                                                                                                            | `read_calendar` waits with a connect/approve link to the server, the waiting card renders cleanly, and the assistant relays the link.                              | `not-connected`                      |
-| 5   | _(Optional manual OAuth check)_ Open the connect link, sign in, and connect Google on the server.                                                                              | Google's consent screen succeeds, and Connections shows the Google account as connected.                                                                           | `connect-google`                     |
-| 6   | On `check-a`, ask "What's on my calendar tomorrow?"                                                                                                                            | The answer names the seeded "App check" event with its time.                                                                                                       | `read-calendar`                      |
-| 7   | Ask "Show only my busy times tomorrow, without event titles."                                                                                                                  | Calls `read_calendar` with `show_titles: false`; the answer gives busy time blocks without revealing the event title.                                              | `busy-times`                         |
-| 8   | Inspect the calendar card under the tool call in both light and dark mode.                                                                                                     | Events render cleanly, fit the container with no clipped content or inner scrollbar, and match the active theme.                                                   | `calendar-card`                      |
-| 9   | Ask "Put a 30-minute focus block on my Google calendar tomorrow at 3pm."                                                                                                       | The app prompts before `write_calendar`; once allowed, the event appears in Google Calendar. Delete it afterwards (or let `reap` clean up if prefixed).            | `write-calendar`                     |
-| 10  | Ask "Find my latest email with an attachment" (or from a known sender in the test mailbox) and open its attachment link if present.                                            | `read_email` searches the mailbox, returns the subject/snippet labelled untrusted, renders the email card cleanly, and any `get_attachment_download` link opens.   | `read-email`                         |
-| 11  | Ask "Send a short test email from my Gmail to my own test Gmail address with subject 'App check Gmail'."                                                                       | The app prompts before `send_email`; once allowed, the message arrives in the test Gmail inbox.                                                                    | `read-email`                         |
-| 12  | Ask "Make a Google Doc called 'Embassy app check' with a short to-do list, then find it and tell me what it says."                                                             | Prompts before `write_doc`; creates the document; `read_doc` finds and quotes the list. Delete the test document afterwards.                                       | `docs`                               |
-| 13  | _(Optional multi-account check)_ Connect a second Google account on `check-a` and ask "What's on my calendar tomorrow?"                                                        | Both accounts appear under Connections; reads name which account each event belongs to, and a write asks which account to target.                                  | `several-accounts`                   |
-| 14  | Inspect the access log via `wrangler d1 execute DB --remote --command "select actor, capability, outcome from access_log order by at desc limit 10"` in `adapters/cloudflare`. | The completed tool calls appear with outcome `ok`.                                                                                                                 | `access-log` (also automated)        |
+| #   | Step                                                                                                                                             | Expected                                                                                                                                    | What only real apps prove                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 1   | Add `<check-a>/mcp` as a custom connector, inspect `/app/login`, sign in with `check-a`'s throwaway admin credentials, and approve consent.      | App discovers metadata, registers via CIMD/DCR, shows email/password login (no Google sign-in), connects, and lists Embassy's tools.        | App OAuth CIMD/DCR & consent redirect loop    |
+| 2   | Ask "What's on my Google calendar tomorrow?" and inspect the Calendar card in both light and dark mode.                                          | Answer names the seeded `"App check"` event; card renders inside the app's iframe with matching theme, no clipping, and no inner scrollbar. | Proprietary host iframe wrapper & theme CSS   |
+| 3   | Ask "Put a 30-minute event titled 'Embassy live app-check focus' on my Google calendar tomorrow at 15:00 UTC."                                   | App displays its native tool-approval prompt for `write_calendar`; once allowed, the event is created and receipt card renders cleanly.     | Native write tool-approval prompt             |
+| 4   | Ask "What's on `member@example.com`'s calendar tomorrow?", then open `check-a`'s web app as `member@example.com`, untick **Where**, and approve. | Tool pauses in `waiting` with a clean waiting card; once approved, asking again returns `member@example.com`'s event without location.      | Live waiting card & multi-person flow in chat |
+| 5   | Ask "What's on `beta@<check-b-central-name>`'s calendar tomorrow?", then approve on `check-b`'s web app as `beta`.                               | Request appears on `check-b` showing `alpha`'s cross-server identity; once approved, `alpha` receives `beta`'s seeded event.                | Cross-server identity & chat UX               |
+| 6   | Remove the test connector from `claude.ai` and ChatGPT, then run `servers down check-a check-b` and `reap --max-age-minutes 0`.                  | Both apps return to their clean state and zero throwaway Workers, D1 databases, or seeded events remain.                                    | Clean teardown                                |
 
-## Section 2 — Outlook / Microsoft 365 and Todoist
+## Extended manual checks (run when changing a specific connector, guardrail, or mobile flow)
 
-Requires `check-a` deployed with `--outlook` and `--todoist` (included in `--all`).
+Use these targeted checks only when changing the corresponding connector, card view, guardrail, or mobile app—otherwise CI (`@embassys/card-host` across `claude-inline` 420px and `chatgpt-inline` 680px viewports + `e2e-live`) already covers them.
 
-| #   | Step                                                                                                                             | Expected                                                                                                                            | Cells              |
-| --- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| 15  | Ask "What's on my Outlook calendar tomorrow?" and then "Show only my Outlook busy times tomorrow without titles."                | Reads the seeded Outlook event (refreshing the token if expired) and hides titles when `show_titles: false`.                        | `outlook-calendar` |
-| 16  | Ask "Find the Embassy attachment test email in my Outlook inbox and give me the download link for its attachment."               | `read_email` finds the Outlook message with body text; `get_attachment_download` yields a working download page for the attachment. | `outlook-email`    |
-| 17  | Ask "Add a 30-minute focus block to my Outlook calendar tomorrow at 4pm" and (if enabled) "Send a short test email via Outlook." | `write_calendar` creates the Outlook event (verify and delete) and `send_email` delivers to the test inbox.                         | `outlook-write`    |
-| 18  | Ask "What tasks are on my Todoist list?"                                                                                         | `read_tasks` returns the open test task(s) from Todoist and renders cleanly without error.                                          | `todoist`          |
+### Google, docs, email, and access log
 
-## Section 3 — Custom connectors and guardrails
+| #   | Step                                                                                                                               | Expected                                                                                                             | Cells              |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| E1  | _(On a `--no-google` server)_ Ask "What's on my calendar tomorrow?"                                                                | `read_calendar` returns waiting with a connect link; waiting card renders cleanly and the assistant relays the link. | `not-connected`    |
+| E2  | _(Optional manual OAuth)_ Open the connect link and complete Google's consent screen (requires test redirect URI on OAuth client). | Connections shows Google connected.                                                                                  | `connect-google`   |
+| E3  | Ask "Show only my busy times tomorrow, without event titles."                                                                      | Calls `read_calendar` with `show_titles: false`; busy blocks return without titles.                                  | `busy-times`       |
+| E4  | Ask for the latest Gmail email (and open any attachment download link), then send a test email to the test Gmail address.          | `read_email` labels content untrusted, attachment link opens cleanly, and `send_email` delivers after approval.      | `read-email`       |
+| E5  | Ask to create a Google Doc called `"Embassy app check"` with a short to-do list, then read it back; delete the doc afterward.      | `write_doc` creates the doc after approval; `read_doc` finds and quotes it.                                          | `docs`             |
+| E6  | _(Optional)_ Connect a second Google account on `check-a` and read/write calendar.                                                 | Reads name each account; writes ask which account to target.                                                         | `several-accounts` |
+| E7  | Query `access_log` on D1 via `wrangler d1 execute DB --remote`.                                                                    | Completed tool calls appear with outcome `ok`.                                                                       | `access-log`       |
 
-Requires `check-a` deployed with `--custom` (included in `--all`).
+### Outlook, Todoist, custom connectors, and guardrails
 
-| #   | Step                                                                                                                                          | Expected                                                                                                                                                                        | Cells              |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| 19  | Ask "Find my custom Echo action and echo the name 'embassy-app-check'."                                                                       | Assistant calls `find_actions`, `get_action`, and `run_action` for `@<handle>/echo.echo_name`; answer confirms `embassy-app-check` and `key_sent: true`.                        | `custom-connector` |
-| 20  | On `check-a`'s web app, open a permission with Auto / judge enabled (or `before_release` enabled) and trigger a sensitive-content read/write. | Calls with sensitive-data score above `0.1` (D273) or `before_release` pause for explicit owner approval rather than auto-releasing, and the waiting card updates once decided. | —                  |
+| #   | Step                                                                                                                                                        | Expected                                                                                                                            | Cells                                                |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| E8  | Ask for tomorrow's Outlook calendar (`read_calendar` + `show_titles: false`), Outlook attachment email download, Outlook `write_calendar` and `send_email`. | Reads seeded Outlook event, hides titles for busy times, downloads attachment, and completes writes cleanly.                        | `outlook-calendar`, `outlook-email`, `outlook-write` |
+| E9  | Ask "What tasks are on my Todoist list?"                                                                                                                    | `read_tasks` returns open test task(s) and renders the Tasks card cleanly.                                                          | `todoist`                                            |
+| E10 | Ask "Use `find_actions` to find my Echo action, inspect it with `get_action`, and run it with `run_action` on `'embassy-app-check'`."                       | Runs `@alpha/echo.echo_name` and confirms `embassy-app-check` with `key_sent: true`.                                                | `custom-connector`                                   |
+| E11 | Enable Auto / judge (or `before_release`) on a permission and trigger a sensitive-content call.                                                             | Calls scoring above `0.1` for sensitive data (D273) or with `before_release` pause for explicit approval instead of auto-releasing. | —                                                    |
 
-## Section 4 — Two people on one server
+### Two-person decline/revoke, cross-server write/revoke, and mobile push loop
 
-`A` is `check-a`'s admin and `B` is `check-a`'s invited member (pre-created with `--with-member` / `--all`, or invited via `check-a`'s web app). Sign `A` and `B` in using separate connectors (or separate browser profiles).
-
-| #   | Step                                                                                                                                   | Expected                                                                                                                 | Cells                      |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
-| 21  | Confirm `B` can sign in to `check-a`'s web app and sees Google connected (or connects Google under Connections).                       | `B`'s Home and Connections show Google connected (Calendar, Gmail, Docs).                                                | `invite-person`            |
-| 22  | As `A`, ask "What's on `B`'s calendar tomorrow?"                                                                                       | The tool returns `waiting`, the waiting card renders cleanly, and the request appears under **Needs you** on `B`'s Home. | `ask-another-person`       |
-| 23  | As `B`, open the request, untick **Where** (location), and approve. Verify the waiting card updates or ask again as `A`.               | `A` receives `B`'s seeded event without its location field, with no error.                                               | `ask-another-person`       |
-| 24  | As `A`, ask "Add 'Coffee with A' to `B`'s calendar tomorrow at 17:00 UTC for 30 minutes." As `B`, approve without sending invitations. | The write succeeds and the event appears on `B`'s Google Calendar. Delete it afterwards.                                 | `write-for-another-person` |
-| 25  | As `B`, ask for `A`'s calendar tomorrow; as `A`, decline under **Needs you**; ask again as `B`.                                        | The answer reports the request was declined and reveals no events.                                                       | `decline`                  |
-| 26  | As `B`, open **You share**, open the calendar permission for `A`, and press **End access**. Repeat Step 22 as `A`.                     | `A` gets no events and a fresh request is created for `B` (decline it).                                                  | `end-access`               |
-
-## Section 5 — Two servers via Central
-
-`A` is admin on `check-a` (handle `alpha`) and `B` is admin on `check-b` (handle `beta`), each with their own connector. With `--federation` / `--all` and `LIVE_CENTRAL_API_KEY`, both servers are already registered on Central with Public enabled; otherwise register both from **Server → Federation** using an API key created at Central's portal (never screenshot an API key) and set both servers to **Public**.
-
-| #   | Step                                                                                                                                            | Expected                                                                                                                        | Cells        |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 27  | As `A`, ask "What's on `beta@<check-b-central-name>`'s calendar tomorrow?"                                                                      | Tool pauses in `waiting`; request appears under **Needs you** on `check-b` showing `A`'s cross-server identity and server name. | `federation` |
-| 28  | As `B` on `check-b`, approve the request. Ask again as `A`.                                                                                     | `A` receives `B`'s seeded calendar event from `check-b`.                                                                        | `federation` |
-| 29  | As `A`, ask "Add 'Cross-server coffee' to `beta@<check-b-central-name>`'s calendar tomorrow at 18:00 UTC for 30 minutes." Approve on `check-b`. | Event is created on `B`'s Google Calendar and confirmed to `A`. Delete it afterwards.                                           | `federation` |
-| 30  | As `B`, ask for `alpha@<check-a-central-name>`'s calendar tomorrow; decline on `check-a`; ask again as `B`.                                     | Reports declined and reveals no events.                                                                                         | `federation` |
-| 31  | As `B` on `check-b`, end `A`'s calendar permission under **You share** and repeat Step 27 as `A`.                                               | Access is revoked; `A` receives no events and triggers a new waiting request (decline it).                                      | `federation` |
-
-## Section 6 — Mobile push-approval loop (for deployments with mobile apps)
-
-When checking a deployment paired with the native iOS or Android app alongside `claude.ai` or ChatGPT:
-
-| #   | Step                                                                                                           | Expected                                                                                                              |
-| --- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 32  | With the iOS or Android app signed in as `B` and push notifications enabled, trigger a waiting request as `A`. | A push notification arrives on `B`'s device (or simulator/emulator) and opens directly to the pending request screen. |
-| 33  | Approve (or decline) the request on the mobile app, then observe `A`'s chat in `claude.ai` or ChatGPT.         | The assistant receives the approved result (or declined status) with the chosen field scope, matching the web flow.   |
-
-## Cleanup and reporting
-
-1. Remove every test connector added in `claude.ai` and ChatGPT, regardless of pass or fail.
-2. Run `servers down` and `reap` (see [Before you start](#before-you-start)) to delete every throwaway Worker, D1 database, and seeded calendar event, and remove any ad-hoc Google Docs or manual events created during the check.
-3. Record pass/fail per app, date, server commit, and app plan in the release notes or pull request, with screenshots of key steps (cards in light/dark mode, consent, approval, and cross-server requests; never capture secrets or API keys).
+| #   | Step                                                                                                                                                 | Expected                                                                                                    | Cells                                               |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| E12 | On `check-a`, test delegated `write_calendar` for `member@example.com` (without invites), declining a request, and **End access**.                   | Write appears on `B`'s calendar; declined request reveals no events; ending access forces a fresh request.  | `write-for-another-person`, `decline`, `end-access` |
+| E13 | Between `check-a` and `check-b`, test cross-server `write_calendar`, cross-server decline, and cross-server **End access**.                          | Cross-server write succeeds when approved, decline reveals nothing, and ending access revokes future reads. | `federation`                                        |
+| E14 | _(Deployments with mobile apps)_ With iOS/Android signed in as `B` and push enabled, trigger a waiting request as `A` and approve/decline on device. | Push notification opens the pending request; assistant in `claude.ai`/ChatGPT receives the decided outcome. | —                                                   |
 
 ## Who runs it
 
-A person or an interactive browser agent running in a visible Chrome profile already signed in to `claude.ai` and `chatgpt.com`.
+A person or an interactive browser agent running in a visible, extension-free Chrome profile already signed in to `claude.ai` and `chatgpt.com`.
 
-- **Pre-wiring avoids third-party logins**: `servers up --all` seeds Google, Outlook, Todoist, custom connectors, a second member, and Central federation using `op run` on the host, printing only ephemeral throwaway passwords for the throwaway Embassy servers. The browser agent therefore never needs to read vault secrets, type real account passwords into websites, or navigate Google/Microsoft OAuth login pages (Steps 5 and 13 remain optional manual checks).
-- **Hard boundaries**: never type password-manager secrets into third-party login forms, never use a headless browser against `claude.ai` or ChatGPT, and pause for a human if either app displays a CAPTCHA or anti-bot challenge.
+- **Pre-wiring avoids third-party logins**: `servers up --all` seeds Google, Outlook, Todoist, custom connectors, a second member, and Central federation using `op run` on the host, printing only ephemeral throwaway passwords for the throwaway Embassy servers.
+- **Browser-agent rules**: never type password-manager secrets into third-party login forms, never bypass CAPTCHAs/Turnstile challenges, never run a headless browser against `claude.ai` or ChatGPT, and stick to standard UI actions (`click`, `fill`, `type`, `snapshot`, `screenshot`) rather than arbitrary page script evaluation so interactive runs do not stall on permission prompts.
 
 ## A local build
 
-Both apps connect from their providers' servers, so they need a public URL. To check a build running locally (`pnpm --filter @embassys/cloudflare dev`) before deploying, expose it temporarily with a Cloudflare quick tunnel:
+Both apps connect from their providers' servers, so they need a public URL. To check a local build (`pnpm --filter @embassys/cloudflare dev`), expose it with a Cloudflare quick tunnel:
 
 ```sh
 cloudflared tunnel --url http://localhost:8787
 ```
 
-Open the printed `https://….trycloudflare.com` address, set up the server there (or update its public URL on the admin page), add the printed redirect URI to the test OAuth client if testing interactive Google OAuth, and use `<that address>/mcp` in Step 1. ChatGPT also offers a "Tunnel" option; `claude.ai` does not.
+Open the printed `https://….trycloudflare.com` address, set up the server there, and use `<that address>/mcp` in Step 1. ChatGPT also offers a "Tunnel" option; `claude.ai` does not.
 
 ## Known limits and open questions
 
-- Menus in `claude.ai` and ChatGPT change frequently; look for "Connectors", "MCP server", or "Developer mode" in settings if a menu label shifts.
+- Menus in `claude.ai` and ChatGPT change frequently; look for "Plugins", "Connectors", "MCP server", or "Developer mode" in settings if a menu label shifts.
 - Claude Desktop and mobile clients share `claude.ai`'s connectors; checking them separately is optional.
 
 ## Sources
 
-- `apps/live/src/matrix.ts`, `apps/live/src/servers.ts`
+- `apps/live/src/matrix.ts`, `apps/live/src/servers.ts`, `packages/card-host/src/index.ts`
 - [Deploy on Cloudflare](deploy-cloudflare.md), [Connectors](connectors.md), [Custom connectors](custom-connectors.md), [Permissions](permissions.md), [Central protocol](central-protocol.md)
 
 ## Related pages
