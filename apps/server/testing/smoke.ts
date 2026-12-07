@@ -59,9 +59,31 @@ async function json<T>(response: Response, step: string): Promise<T> {
   return JSON.parse(text) as T;
 }
 
+async function isTransientWorkerNotFound(response: Response): Promise<boolean> {
+  if (response.status !== 404) return false;
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!response.headers.has('cf-ray') && !contentType.includes('text/html')) return false;
+  const body = await response.clone().text();
+  return (
+    body.includes('Error 1042') ||
+    body.includes('No Workers script was found') ||
+    body.includes('There is nothing here yet')
+  );
+}
+
 export async function smoke(options: SmokeOptions): Promise<SmokeResult> {
   const { base, signIn } = options;
-  const fetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const rawFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  // Fresh edge deployments (e.g. a new Cloudflare Worker) can briefly answer 404 Error 1042
+  // on a POP whose route table has not finished propagating yet.
+  const fetch = async (input: string, init?: RequestInit): Promise<Response> => {
+    let response = await rawFetch(input, init);
+    for (let attempt = 0; attempt < 5 && (await isTransientWorkerNotFound(response)); attempt++) {
+      await new Promise((done) => setTimeout(done, 1_500));
+      response = await rawFetch(input, init);
+    }
+    return response;
+  };
   const step = (name: string, detail = '') => options.log?.(name, detail);
   const cookies = new Map<string, string>();
 
