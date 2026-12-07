@@ -53,6 +53,7 @@ describe('CI workflows and split check script', () => {
     expect(liveYml).toContain('LIVE_MICROSOFT_TENANT');
     expect(liveYml).toContain('LIVE_TODOIST_TOKEN_FILE');
     expect(liveYml).toContain('1password/install-cli-action@v4');
+    expect(liveYml).toContain('1password/load-secrets-action@v5');
     expect(liveYml).toContain('LIVE_CENTRAL_API_KEY');
     expect(liveYml).not.toContain('CF_KV');
   });
