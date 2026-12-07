@@ -60,7 +60,10 @@ describe('calls to addresses someone else chose, from Node (D243)', () => {
         let body = '';
         request.on('data', (chunk: Buffer) => (body += chunk.toString()));
         request.on('end', () => {
-          bodies.push(`${request.method} ${request.headers['x-call'] ?? ''} ${body}`);
+          const xCall = Array.isArray(request.headers['x-call'])
+            ? request.headers['x-call'].join(',')
+            : (request.headers['x-call'] ?? '');
+          bodies.push(`${request.method ?? ''} ${xCall} ${body}`);
           // A new connection for every call, so each is resolved again.
           response.setHeader('connection', 'close');
           response.setHeader('x-answer', 'yes');

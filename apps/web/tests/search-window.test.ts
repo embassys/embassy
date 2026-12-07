@@ -22,13 +22,14 @@ const w = (
 // rather than taking the language of the machine it runs on.
 function readerIn(locale: string) {
   vi.restoreAllMocks();
-  const own = Date.prototype.toLocaleDateString;
+  const own = (date: Date, locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions) =>
+    Intl.DateTimeFormat(locales, options).format(date);
   vi.spyOn(Date.prototype, 'toLocaleDateString').mockImplementation(function (
     this: Date,
     locales?: Intl.LocalesArgument,
     options?: Intl.DateTimeFormatOptions,
   ) {
-    return own.call(this, locales ?? locale, options);
+    return own(this, locales ?? locale, options);
   });
 }
 

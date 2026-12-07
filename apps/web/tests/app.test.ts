@@ -2785,7 +2785,7 @@ describe('the developer portal (D212, D221, D232)', () => {
       });
       const saved = posted.findLast((p) => p.path === '/v1/dev/form/save')?.body;
       expect(saved?.oauth).toBeUndefined();
-      expect((saved?.api_key as Record<string, unknown>).key).toBeUndefined();
+      expect((saved?.api_key as Record<string, unknown> | undefined)?.key).toBeUndefined();
       expect(posted.some((p) => p.path === '/v1/connections/key')).toBe(false);
       await page.getByText('Connect your account with its key below').waitFor();
       await page

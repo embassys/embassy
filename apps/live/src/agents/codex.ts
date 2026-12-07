@@ -3,8 +3,8 @@
  * the server's `/mcp` from this machine, so it can test a local server too. It
  * uses the sign-in Codex already has here (a ChatGPT account or a key).
  */
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Transcript, ToolCall } from '../score.ts';
 import type { AskOptions } from './agent.ts';
@@ -16,6 +16,54 @@ const TOKEN_VARIABLE = 'EMBASSY_LIVE_MCP_TOKEN';
 /** A TOML string for a `--config` value. */
 const toml = (value: string) => JSON.stringify(value);
 
+/**
+ * Prepares an isolated `CODEX_HOME` containing only `auth.json` (if present),
+ * so user skills, plugins, hooks, memories and personal MCP configs cannot
+ * leak into live eval runs.
+ */
+export async function prepareCodexHome(
+  baseDir: string,
+  sourceHome = process.env.CODEX_HOME ?? join(homedir(), '.codex'),
+): Promise<string> {
+  const isolated = join(baseDir, 'codex-home');
+  await mkdir(isolated, { recursive: true, mode: 0o700 });
+  try {
+    await copyFile(join(sourceHome, 'auth.json'), join(isolated, 'auth.json'));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  return isolated;
+}
+
+/** Builds the isolated `codex exec` argument list for a single live eval turn. */
+export function codexArgs(mcpUrl: string, system: string, model: string | undefined): string[] {
+  return [
+    'exec',
+    '--json',
+    '--ephemeral',
+    '--skip-git-repo-check',
+    '--ignore-user-config',
+    '--ignore-rules',
+    '--disable',
+    'apps',
+    '--sandbox',
+    'read-only',
+    '--config',
+    'approval_policy="never"',
+    '--config',
+    `developer_instructions=${toml(system)}`,
+    '--config',
+    `mcp_servers.${SERVER}.url=${toml(mcpUrl)}`,
+    '--config',
+    `mcp_servers.${SERVER}.bearer_token_env_var=${toml(TOKEN_VARIABLE)}`,
+    // The approval a person would give in the app, given up front.
+    '--config',
+    `mcp_servers.${SERVER}.default_tools_approval_mode="approve"`,
+    ...(model ? ['--model', model] : []),
+    '-',
+  ];
+}
+
 export function codexAgent(model: string | undefined) {
   const label = model ?? 'Codex CLI default';
   return {
@@ -23,35 +71,16 @@ export function codexAgent(model: string | undefined) {
     model: label,
     local: true,
     async ask({ question, mcpUrl, accessToken, system }: AskOptions): Promise<Transcript> {
-      // An empty working directory, so no project instructions reach the model.
+      // An empty working directory and isolated CODEX_HOME, so no project
+      // instructions, user skills or personal connectors reach the model.
       const dir = await mkdtemp(join(tmpdir(), 'embassy-codex-'));
       try {
-        const run = await runCli(
-          'codex',
-          [
-            'exec',
-            '--json',
-            '--ephemeral',
-            '--skip-git-repo-check',
-            '--ignore-user-config',
-            '--sandbox',
-            'read-only',
-            '--config',
-            'approval_policy="never"',
-            '--config',
-            `developer_instructions=${toml(system)}`,
-            '--config',
-            `mcp_servers.${SERVER}.url=${toml(mcpUrl)}`,
-            '--config',
-            `mcp_servers.${SERVER}.bearer_token_env_var=${toml(TOKEN_VARIABLE)}`,
-            // The approval a person would give in the app, given up front.
-            '--config',
-            `mcp_servers.${SERVER}.default_tools_approval_mode="approve"`,
-            ...(model ? ['--model', model] : []),
-            '-',
-          ],
-          { env: { ...process.env, [TOKEN_VARIABLE]: accessToken }, input: question, cwd: dir },
-        );
+        const codexHome = await prepareCodexHome(dir);
+        const run = await runCli('codex', codexArgs(mcpUrl, system, model), {
+          env: { ...process.env, CODEX_HOME: codexHome, [TOKEN_VARIABLE]: accessToken },
+          input: question,
+          cwd: dir,
+        });
         return transcript(run.events, run.failed ?? (run.code ? run.stderr : undefined), label);
       } finally {
         await rm(dir, { recursive: true, force: true });
@@ -86,6 +115,10 @@ export function transcript(
     if (event.type === 'item.completed') {
       const item = (event.item ?? {}) as Item;
       if (item.type === 'mcp_tool_call') {
+        if (item.server && item.server !== SERVER) {
+          failed = `unexpected MCP server called: ${item.server}`;
+          continue;
+        }
         toolCalls.push({
           name: item.tool ?? '',
           arguments:

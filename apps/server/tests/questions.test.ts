@@ -171,7 +171,7 @@ beforeAll(async () => {
 /** The tools an agent is offered. */
 async function toolNames(token: string): Promise<string[]> {
   const listed = await rpc(token, 'tools/list', {});
-  return (listed.result?.tools as { name: string }[]).map((tool) => tool.name);
+  return ((listed.result?.tools as { name: string }[] | undefined) ?? []).map((tool) => tool.name);
 }
 
 const QUESTION_TOOLS = ['ask_agent', 'read_questions', 'answer_question'];
@@ -181,10 +181,9 @@ describe('off until the admin turns questions on (D260)', () => {
     const tools = await toolNames(tokens.asker);
     for (const name of QUESTION_TOOLS) expect(tools).not.toContain(name);
     const listed = await rpc(tokens.chat, 'events/list', {});
-    expect((listed.result?.events as { name: string }[]).map((e) => e.name).sort()).toEqual([
-      'execution.updated',
-      'permission.updated',
-    ]);
+    expect(
+      ((listed.result?.events as { name: string }[] | undefined) ?? []).map((e) => e.name).sort(),
+    ).toEqual(['execution.updated', 'permission.updated']);
     expect((await listen(tokens.chat)).error).toMatchObject({ code: -32014 });
     expect((await owner.request('/v1/questions')).status).toBe(404);
     expect(await body(await owner.request('/app/api/setup'))).toMatchObject({ questions: false });
@@ -225,12 +224,9 @@ describe('asking another person’s agents', () => {
 
   test('an agent takes questions by subscribing; the list names the event', async () => {
     const listed = await rpc(tokens.chat, 'events/list', {});
-    expect((listed.result?.events as { name: string }[]).map((e) => e.name).sort()).toEqual([
-      'execution.updated',
-      'permission.updated',
-      'question.asked',
-      'question.updated',
-    ]);
+    expect(
+      ((listed.result?.events as { name: string }[] | undefined) ?? []).map((e) => e.name).sort(),
+    ).toEqual(['execution.updated', 'permission.updated', 'question.asked', 'question.updated']);
     // `question.asked` takes no argument.
     expect(
       (

@@ -18,10 +18,14 @@ describe('CI workflows and split check script', () => {
   it('keeps check.yml secret-free and runs check, builds, and hermetic e2e gates', async () => {
     const checkYml = await readRepoFile('.github/workflows/check.yml');
     expect(checkYml).not.toMatch(/\bsecrets\./);
+    expect(checkYml).toContain('pnpm audit --audit-level high');
     expect(checkYml).toContain('pnpm exec vp check');
     expect(checkYml).toContain('pnpm exec vp test');
     expect(checkYml).toContain('bash scripts/check.sh --builds');
     expect(checkYml).toContain('pnpm e2e --target node --trace');
+    expect(checkYml).toContain('pnpm e2e --target cloudflare');
+    expect(checkYml).toContain('pnpm e2e --target docker');
+    expect(checkYml).toContain('bash deploy/aws-ecs/local/check.sh');
     expect(checkYml).toContain('vars.CHECK_RUNNER');
     expect(checkYml).toContain('test-results/e2e/');
   });

@@ -1,6 +1,6 @@
 # Testing
 
-Status: current. Last reviewed: 2026-12-06.
+Status: current. Last reviewed: 2026-12-07.
 
 Tests run with Vitest through Vite+. They need no network, no Docker and no cloud account: Postgres is PGlite in memory, D1 is a local D1 inside workerd, providers are stubbed `fetch` functions, and cards render in a local Chromium. The on-demand end-to-end run against real deployments, Google and assistants is separate: see [End-to-end test matrix](test-matrix.md).
 
@@ -40,9 +40,9 @@ pnpm e2e --headed --trace        # visible Chromium and saved traces in test-res
 Every change goes in through a pull request; nothing is pushed to `main` directly. Automated workflows check every pull request and push to `main`:
 
 - **GitHub Actions** (`.github/workflows/check.yml`): runs three secret-free, read-only jobs on every pull request and push to `main` (safe for forks):
-  - `check`: privacy (`scripts/privacy-check.sh`), whitespace (`git diff --check`), public export verification (`node scripts/export-public.ts check` in the private repository), `vp check` (format, lint, types), and `vp test`.
-  - `builds`: runs `bash scripts/check.sh --builds` — builds all five deploy adapters (Cloudflare + `wrangler deploy --dry-run`, Vercel, Netlify, Node/Docker, AWS Lambda) and `examples/custom-host`, packs every public package and installs/verifies them outside the workspace (`scripts/pack-check.ts`), and runs `deploy/aws-ecs` lint, tests, and offline CDK synthesis (`synth:offline` and `synth:offline:full`).
-  - `e2e`: runs `pnpm e2e --target node --trace`, uploading Playwright traces in `test-results/e2e/` on failure.
+  - `check`: privacy (`scripts/privacy-check.sh`), whitespace (`git diff --check`), public export verification (`node scripts/export-public.ts check` in the private repository), dependency vulnerability audit (`pnpm audit --audit-level high` on root and `deploy/aws-ecs`), `vp check` (format, lint, types), and `vp test`.
+  - `builds`: runs `bash scripts/check.sh --builds` — builds all five deploy adapters (Cloudflare + `wrangler deploy --dry-run`, Vercel, Netlify, Node/Docker, AWS Lambda) and `examples/custom-host`, packs every public package and installs/verifies them outside the workspace (`scripts/pack-check.ts`), runs `deploy/aws-ecs` lint, tests, and offline CDK synthesis (`synth:offline` and `synth:offline:full`), and runs `pnpm audit --audit-level high`.
+  - `e2e`: runs `pnpm e2e --target node --trace`, `pnpm e2e --target cloudflare`, `pnpm e2e --target docker`, and `bash deploy/aws-ecs/local/check.sh`, uploading Playwright traces in `test-results/e2e/` on failure.
     On the public repository all three jobs run on `ubuntu-latest`; on the private repository they run on the self-hosted runner label named by `vars.CHECK_RUNNER` (and skip with zero Actions minutes when unset, D85, D277, D278). Merge only when all three jobs are green on the latest commit.
 - **Nightly / post-merge live E2E** (`.github/workflows/e2e-live.yml`, private repository only via `.public-ignore`): runs `pnpm e2e:live` autonomously on the runner named by `vars.LIVE_RUNNER` (gated by `vars.LIVE_E2E_ENABLED == 'true'`, plus optional `vars.LIVE_E2E_ON_MAIN == 'true'` for pushes to `main`), using secrets from the `live-e2e` GitHub Actions Environment, publishing `report.md` to the job summary, uploading `test-results/live/`, and running `reap` on failure or cancellation (D277).
 

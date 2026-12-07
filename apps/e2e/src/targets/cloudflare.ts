@@ -75,9 +75,19 @@ export async function startCloudflareTarget(): Promise<RunningE2eTarget> {
 
   try {
     if (!existsSync(join(BUILT, 'wrangler.json')) || process.env.E2E_REBUILD === '1') {
+      // Strip Vitest env vars so adapters/cloudflare/vite.config.ts selects the
+      // Cloudflare Worker build plugin rather than cloudflareTest().
+      const buildEnv: NodeJS.ProcessEnv = {
+        ...process.env,
+        WRANGLER_SEND_METRICS: 'false',
+        CI: '1',
+      };
+      delete buildEnv.VITEST;
+      delete buildEnv.VITEST_WORKER_ID;
+      delete buildEnv.VITEST_POOL_ID;
       await execFileAsync('pnpm', ['--filter', '@embassys/cloudflare', 'build'], {
         cwd: REPO,
-        env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' },
+        env: buildEnv,
       });
     }
 

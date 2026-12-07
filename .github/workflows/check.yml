@@ -25,7 +25,7 @@ jobs:
     runs-on: ${{ github.event.repository.private && vars.CHECK_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -42,10 +42,10 @@ jobs:
           elif git rev-parse --verify -q HEAD~1 > /dev/null; then
             git diff --check HEAD~1...HEAD
           fi
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 12.14.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -56,6 +56,10 @@ jobs:
           fi
       - name: install
         run: pnpm install --frozen-lockfile
+      - name: dependency audit
+        run: |
+          pnpm audit --audit-level high
+          pnpm --dir deploy/aws-ecs audit --audit-level high
       - name: browser
         # The card and web app tests render in Chromium.
         run: |
@@ -72,13 +76,13 @@ jobs:
     runs-on: ${{ github.event.repository.private && vars.CHECK_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 12.14.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -88,15 +92,15 @@ jobs:
   e2e:
     if: ${{ !github.event.repository.private || vars.CHECK_RUNNER != '' }}
     runs-on: ${{ github.event.repository.private && vars.CHECK_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 12.14.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -107,11 +111,21 @@ jobs:
           if [ -z "${CHROMIUM_PATH:-}" ]; then
             pnpm --filter @embassys/card-host exec playwright-core install --with-deps chromium
           fi
-      - name: hermetic e2e suite
+      - name: hermetic e2e suite (node)
         run: pnpm e2e --target node --trace
+      - name: hermetic e2e suite (cloudflare)
+        run: pnpm e2e --target cloudflare
+      - name: hermetic e2e suite (docker)
+        run: pnpm e2e --target docker
+      - name: aws-ecs local container check
+        run: |
+          if ! docker compose version >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq docker-compose-v2
+          fi
+          bash deploy/aws-ecs/local/check.sh
       - name: upload e2e traces on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-traces-${{ github.run_id }}
           path: test-results/e2e/

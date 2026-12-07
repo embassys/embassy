@@ -168,7 +168,7 @@ async function approved(tool: string, args: Record<string, unknown>, account: st
 async function asksAgain(tool: string, args: Record<string, unknown>) {
   const asked = await ask(tool, args);
   expect(asked, JSON.stringify(args)).toMatchObject({ status: 'waiting' });
-  expect((await owner.json(`/v1/requests/${asked.request_id}/deny`, {})).status).toBe(200);
+  expect((await owner.json(`/v1/requests/${String(asked.request_id)}/deny`, {})).status).toBe(200);
 }
 
 /** Runs at once, under the permission `id`, and the access log says so. */

@@ -5,6 +5,7 @@
 
 overrides:
   vite@*: 'npm:@voidzero-dev/vite-plus-core@1.5.1'
+  ws@>=8.0.0 <8.23.1: 8.23.1
 
 peerDependencyRules:
   allowAny:

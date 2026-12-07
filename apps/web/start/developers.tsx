@@ -48,7 +48,7 @@ export interface DevListed {
 export interface DevAccount {
   id: string;
   external_account_label: string;
-  status: 'connected' | 'needs_reauth' | 'revoked' | string;
+  status: 'connected' | 'needs_reauth' | 'revoked' | (string & {});
 }
 
 /** How your account of a connector is, in the portal's words (D236). */

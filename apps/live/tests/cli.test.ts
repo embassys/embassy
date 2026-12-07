@@ -1,7 +1,10 @@
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 import { transcript as claudeCode } from '../src/agents/claude-code.ts';
 import { providerTrouble } from '../src/agents/cli.ts';
-import { transcript as codex } from '../src/agents/codex.ts';
+import { codexArgs, prepareCodexHome, transcript as codex } from '../src/agents/codex.ts';
 
 const refusal = [{ type: 'text', text: 'Connect Google at http://localhost:8801' }];
 
@@ -124,5 +127,56 @@ describe('Codex transcripts', () => {
   it('recognises provider trouble', () => {
     expect(providerTrouble('You have hit your usage limit')).toBe(true);
     expect(providerTrouble('read_calendar is not listed')).toBe(false);
+  });
+
+  it('isolates CODEX_HOME to auth.json only and disables user rules and apps', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'embassy-codex-test-'));
+    try {
+      const source = join(dir, 'source');
+      const runDir = join(dir, 'run');
+      await writeFile(join(dir, 'dummy'), '');
+      const { mkdir } = await import('node:fs/promises');
+      await mkdir(join(source, 'skills'), { recursive: true });
+      await writeFile(join(source, 'auth.json'), '{"token":"ok"}');
+      await writeFile(join(source, 'config.toml'), 'model = "personal"');
+      await writeFile(join(source, 'skills', 'personal.md'), 'do not leak');
+
+      const isolated = await prepareCodexHome(runDir, source);
+      expect(await readdir(isolated)).toEqual(['auth.json']);
+      expect(await readFile(join(isolated, 'auth.json'), 'utf8')).toBe('{"token":"ok"}');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+
+    const args = codexArgs('http://127.0.0.1:8888/mcp', 'system', undefined);
+    expect(args).toContain('--ignore-user-config');
+    expect(args).toContain('--ignore-rules');
+    expect(args.slice(args.indexOf('--disable'), args.indexOf('--disable') + 2)).toEqual([
+      '--disable',
+      'apps',
+    ]);
+  });
+
+  it('fails the transcript if an unexpected external MCP server is called', () => {
+    const leaked = codex(
+      [
+        {
+          type: 'item.completed',
+          item: {
+            id: 'item_1',
+            type: 'mcp_tool_call',
+            server: 'personal-connector',
+            tool: 'read_calendar',
+            arguments: {},
+            status: 'completed',
+          },
+        },
+        { type: 'turn.completed', usage: {} },
+      ],
+      undefined,
+      'x',
+    );
+    expect(leaked.answer).toContain('unexpected MCP server called: personal-connector');
+    expect(leaked.toolCalls).toEqual([]);
   });
 });

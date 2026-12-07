@@ -177,6 +177,10 @@ throw new Error('the example host did not answer');
   for stack in embassy-registry embassy-certificate embassy embassy-baseline embassy-budget; do
     test -s "deploy/aws-ecs/cdk.out.full/$stack.template.json"
   done
+
+  step 'dependency audit'
+  pnpm audit --audit-level high
+  pnpm --dir deploy/aws-ecs audit --audit-level high
 fi
 
 if [ -n "$e2e" ]; then

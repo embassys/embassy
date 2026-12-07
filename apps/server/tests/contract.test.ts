@@ -2520,7 +2520,7 @@ describe('a write waiting with its request', () => {
       from: '2030-01-02T12:00:00Z',
       to: '2030-01-02T13:00:00Z',
     });
-    expect(await body(await owner.request(`/v1/requests/${mine.id}`), 200)).toMatchObject({
+    expect(await body(await owner.request(`/v1/requests/${String(mine.id)}`), 200)).toMatchObject({
       first_write: mine.first_write,
     });
     expect(await find(member, 'requester')).not.toHaveProperty('first_write');
