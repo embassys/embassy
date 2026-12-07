@@ -234,16 +234,17 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D266](#d266-mcp-events-are-advertised-under-the-specifications-extension-key-too-with-its-error-codes-for-a-client-that-declares-it-2026-12-04): MCP events are advertised under the specification's extension key too, with its error codes for a client that declares it. _current._
 - [D267](#d267-a-persons-own-agents-read-that-their-setting-holds-for-them-asks-them-before-anything-is-read-2026-12-04): A person's own agent's read that their setting holds for them asks them before anything is read. _current._
 - [D268](#d268-autos-decisions-keep-the-judges-scores-2026-12-04): Auto's decisions keep the judge's scores. _current; amended by D269._
-- [D269](#d269-auto-approves-a-read-approved-before-mail-from-people-the-person-emailed-and-an-event-added-after-reading-mail-and-asks-the-judge-about-high-risk-only-2026-12-04): Auto approves a read approved before, mail from people the person emailed and an event added after reading mail, and asks the judge about high risk only. _current; amended by D273._
+- [D269](#d269-auto-approves-a-read-approved-before-mail-from-people-the-person-emailed-and-an-event-added-after-reading-mail-and-asks-the-judge-about-high-risk-only-2026-12-04): Auto approves a read approved before, mail from people the person emailed and an event added after reading mail, and asks the judge about high risk only. _current; amended by D279._
 - [D270](#d270-unified-external-signer-es512-tokens-and-hybrid-ml-kem-device-answers-2026-12-04): Unified external signer, ES512 tokens and hybrid ML-KEM device answers. _current._
 - [D271](#d271-staged-attachment-uploads-for-send_email-2026-12-04): Staged attachment uploads for `send_email`. _current._
 - [D272](#d272-post-quantum-ml-dsa-65-federation-signing-and-hybrid-v2-push-encryption-2026-12-04): Post-quantum `ml-dsa-65` federation signing and hybrid `v2` push encryption. _current._
-- [D273](#d273-auto-asks-when-the-judge-finds-a-call-may-hold-sensitive-data-above-01-2026-12-06): Auto asks when the judge finds a call may hold sensitive data above 0.1. _current._
+- [D273](#d273-auto-asks-when-the-judge-finds-a-call-may-hold-sensitive-data-above-01-2026-12-06): Auto asks when the judge finds a call may hold sensitive data above 0.1. _superseded by D279._
 - [D274](#d274-every-external-provider-connector-ships-its-own-mock-server-verified-against-live-runs-2026-12-06): Every external-provider connector ships its own mock server verified against live runs. _current._
 - [D275](#d275-hermetic-end-to-end-suite-behind-one-command-and-pluggable-runtime-targets-2026-12-06): Hermetic end-to-end suite behind one command and pluggable runtime targets. _current._
 - [D276](#d276-autonomous-live-runner-with-ci-safe-auth-pluggable-token-store-federation-and-janitor-2026-12-06): Autonomous live runner with CI-safe auth, pluggable token store, federation, and janitor. _current._
 - [D277](#d277-automated-ci-gates-for-hermetic-and-live-e2e-and-split-local-check-modes-2026-12-06): Automated CI gates for hermetic and live E2E and split local check modes. _current._
 - [D278](#d278-full-check-suite-in-github-actions-and-removal-of-manual-pr-checksh-2026-12-06): Full check suite in GitHub Actions and removal of manual `pr-check.sh`. _current._
+- [D279](#d279-auto-asks-when-the-judge-finds-a-call-may-hold-sensitive-data-above-03-2026-12-07): Auto asks when the judge finds a call may hold sensitive data above 0.3. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1690,3 +1691,7 @@ Every external HTTP connector (`auth.type !== 'device'`) ships a standalone mock
 ## D278. Full check suite in GitHub Actions and removal of manual `pr-check.sh` (2026-12-06)
 
 `.github/workflows/check.yml` runs the entire secret-free repository check suite automatically on every pull request and push to `main` across three jobs: `check` (privacy, whitespace, public export check in the private repository, `vp check`, and `vp test`), `builds` (`bash scripts/check.sh --builds`: all five adapter builds, example host, `scripts/pack-check.ts`, and `deploy/aws-ecs` check and offline CDK synthesis), and `e2e` (`pnpm e2e --target node --trace`). On the private repository all three jobs run on the self-hosted runner named by `vars.CHECK_RUNNER`; on the public repository they run on `ubuntu-latest`. Because CI now covers everything `scripts/pr-check.sh` ran, `scripts/pr-check.sh` and the manual `embassy/check` status workflow are removed (superseding that part of D18).
+
+## D279. Auto asks when the judge finds a call may hold sensitive data above 0.3 (2026-12-07)
+
+Embassy's own; amends D269 and supersedes D273. A call that reaches the judge is approved only if the judge's probability that it holds sensitive data (a password, a code, bank or card details) is at most 0.3, up from 0.1; above that it asks, with the note "It may contain sensitive information". The bar for text aimed at an AI stays at 0.5, low and medium risk still pass, and `fits` still decides nothing (`AUTO_THRESHOLDS`).

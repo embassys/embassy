@@ -567,8 +567,8 @@ describe('writes', () => {
   test('each answer past the bar asks, with its own note; fitting the reason decides nothing', async () => {
     await set('calendar.write', 'auto');
     const cases: [Partial<Judgement>, string][] = [
-      [{ sensitive: 0.11 }, AUTO_NOTES.sensitive],
-      [{ sensitive: 0.3 }, AUTO_NOTES.sensitive],
+      [{ sensitive: 0.31 }, AUTO_NOTES.sensitive],
+      [{ sensitive: 0.5 }, AUTO_NOTES.sensitive],
       [{ injected: 0.51 }, AUTO_NOTES.injected],
       [{ risk: { level: 'high', confidence: 0.5 } }, AUTO_NOTES.risk],
       // Anything but a probability, or a level it doesn't know, asks.
@@ -589,7 +589,7 @@ describe('writes', () => {
     }
     answer = {
       fits: 0.1,
-      sensitive: 0.1,
+      sensitive: 0.3,
       injected: 0.5,
       risk: { level: 'medium', confidence: 0.4 },
     };
