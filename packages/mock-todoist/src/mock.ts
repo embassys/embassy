@@ -390,6 +390,8 @@ export function createMockTodoist(options: MockTodoistOptions = {}): TodoistMock
           id: account.id,
           email: account.email,
           full_name: account.fullName,
+          days_off: [],
+          onboarding_use_cases: [],
         });
       }
 

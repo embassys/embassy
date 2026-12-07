@@ -280,7 +280,7 @@ export async function verifyTodoistMockParity(
       const week = new Date(now.getTime() + 7 * 86_400_000).toISOString().slice(0, 10);
       await listCap.run(context, listCap.input.parse({ due_by: week, page_size: 10 }));
       await listCap.keep!.recall(context, listCap.input.parse({}), {
-        ids: ['nonexistent-embassy-parity-id'],
+        ids: ['6j7mmxPF7RwHWp9D'],
         full: [],
       });
     };

@@ -557,6 +557,7 @@ export function createMockMicrosoft(options: MockMicrosoftOptions = {}): Microso
           id: account.id,
           mail: account.email,
           userPrincipalName: account.email,
+          businessPhones: [],
         });
       }
 
