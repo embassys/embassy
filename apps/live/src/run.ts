@@ -64,6 +64,7 @@ import {
   type MicrosoftTokens,
 } from './microsoft.ts';
 import { formatParityReport, type ParityReport } from '@embassys/mock-provider';
+import { callOwnWrite } from './own-write.ts';
 import {
   verifyEchoMockParity,
   verifyGoogleMockParity,
@@ -722,12 +723,29 @@ async function outlookChecks(
     return `found ${earlier ? "an earlier run's" : 'a new'} message by subject, with its text; downloaded its attachment intact`;
   });
 
+  const callWrite = async (name: string, args: Record<string, unknown>) => {
+    const client = await mcpClient(result.mcpUrl, result.accessToken);
+    try {
+      const answer = await callOwnWrite(client, result, name, {
+        target: result.owner.email,
+        ...args,
+      });
+      assert(!answer.isError, `${name} refused: ${JSON.stringify(answer.content).slice(0, 300)}`);
+      return answer.structuredContent as Record<string, unknown> & {
+        execution_id?: string;
+        data?: { records?: Record<string, unknown>[]; event_id?: string; message_id?: string };
+      };
+    } finally {
+      await client.close();
+    }
+  };
+
   await check(providerId, 'outlook-write', 'protocol', async () => {
     const title = `${OUTLOOK_MARKER} write ${runId}`;
     const start = new Date(Math.ceil(now.getTime() / 3600_000) * 3600_000 + 3 * 86_400_000);
     let id: string | undefined;
     try {
-      const written = await call('write_calendar', {
+      const written = await callWrite('write_calendar', {
         account,
         from: start.toISOString(),
         to: new Date(start.getTime() + 30 * 60_000).toISOString(),
@@ -743,7 +761,7 @@ async function outlookChecks(
     if (!env.microsoft!.send)
       return 'added an event and read it back from Outlook; send_email not tried (LIVE_MICROSOFT_SEND=1 tries it)';
     const subject = `${OUTLOOK_MARKER} send ${runId}`;
-    const sent = await call('send_email', {
+    const sent = await callWrite('send_email', {
       account,
       to: account,
       subject,
@@ -1001,7 +1019,7 @@ async function runProvider(
       } else {
         await check(providerId, 'token-refresh', 'protocol', async () => {
           const rows = await deployment.query(
-            `select expires_at from connections where owner_id = '${result.owner.id.replace(/'/g, "''")}'`,
+            `select expires_at from connections where connector = 'google' and owner_id = '${result.owner.id.replace(/'/g, "''")}'`,
           );
           const expiresAt = Number(rows[0]?.expires_at);
           assert(
@@ -1039,14 +1057,11 @@ async function runProvider(
         const title = `Embassy write check ${runId}`;
         let id: string | undefined;
         try {
-          const written = await client.callTool({
-            name: 'write_calendar',
-            arguments: {
-              target: result.owner.email,
-              from: start.toISOString(),
-              to: new Date(start.getTime() + 30 * 60_000).toISOString(),
-              title,
-            },
+          const written = await callOwnWrite(client, result, 'write_calendar', {
+            target: result.owner.email,
+            from: start.toISOString(),
+            to: new Date(start.getTime() + 30 * 60_000).toISOString(),
+            title,
           });
           assert(!written.isError, `write_calendar refused: ${JSON.stringify(written.content)}`);
           id = (written.structuredContent as { data?: { event_id?: string } })?.data?.event_id;
@@ -1064,26 +1079,20 @@ async function runProvider(
         const word = `embassylive${runId.replace(/[^a-z0-9]/gi, '')}`;
         let id: string | undefined;
         try {
-          const created = await client.callTool({
-            name: 'write_doc',
-            arguments: {
-              target: result.owner.email,
-              action: 'create',
-              title: `embassy-live-${runId}`,
-              content: `# Docs check\n\nThe word is ${word}.`,
-            },
+          const created = await callOwnWrite(client, result, 'write_doc', {
+            target: result.owner.email,
+            action: 'create',
+            title: `embassy-live-${runId}`,
+            content: `# Docs check\n\nThe word is ${word}.`,
           });
           assert(!created.isError, `write_doc create refused: ${JSON.stringify(created.content)}`);
           id = (created.structuredContent as { data?: { document_id?: string } }).data?.document_id;
           assert(id, `no document_id in ${JSON.stringify(created.structuredContent)}`);
-          const appended = await client.callTool({
-            name: 'write_doc',
-            arguments: {
-              target: result.owner.email,
-              action: 'append',
-              document: id,
-              content: 'Appended.',
-            },
+          const appended = await callOwnWrite(client, result, 'write_doc', {
+            target: result.owner.email,
+            action: 'append',
+            document: id,
+            content: 'Appended.',
           });
           assert(
             !appended.isError,
