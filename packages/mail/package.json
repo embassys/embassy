@@ -1,6 +1,6 @@
 {
   "name": "@embassys/mail",
-  "version": "0.66.1",
+  "version": "0.66.2",
   "description": "The email a tenant sends (invites, verification, password reset), through a pluggable sender.",
   "license": "Apache-2.0",
   "repository": {

@@ -2,6 +2,13 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.66.2 (2026-12-08)
+
+- Auto asks when its judge finds a call may hold sensitive data above 0.3, up from 0.1 (`AUTO_THRESHOLDS.sensitive`, D279, superseding D273). Text aimed at an AI stays at 0.5; low and medium risk still pass; searches for sign-in codes, passwords, banking, health or tax mail still always ask. No migration (#133).
+- A write on a person's own data that they do not check first (Allowed, or Auto that approved it) no longer sends a `review_waiting` push that is cleared a moment later: the notifier never counts it as waiting, as it runs as soon as it is held (#134).
+- Dependencies from an audit: DOMPurify 3.5.1, with the card bundle rebuilt on it, and patched `cross-spawn` and `ws` (#123).
+- For development: provider mock servers checked against live runs (D274), a hermetic end-to-end suite (`pnpm e2e`, D275), an autonomous live runner (D276), and the full check suite in GitHub Actions in place of `scripts/pr-check.sh` (D277, D278) (#115 to #132).
+
 ## 0.66.1 (2026-12-06)
 
 - Auto asks when its judge finds a call may hold sensitive data above 0.1, down from 0.5 (`AUTO_THRESHOLDS.sensitive`, D273). Text aimed at an AI stays at 0.5; low and medium risk still pass. No migration (#113).

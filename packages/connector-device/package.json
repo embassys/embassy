@@ -1,6 +1,6 @@
 {
   "name": "@embassys/connector-device",
-  "version": "0.66.1",
+  "version": "0.66.2",
   "description": "The owner's own devices as accounts: a phone that reports where it is.",
   "license": "Apache-2.0",
   "repository": {
