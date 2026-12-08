@@ -6,11 +6,9 @@
  * its tarball), then, in that project (scripts/pack-check/):
  *
  * - imports every subpath each package exports, in plain Node (imports.ts);
- * - builds a deployment's own web app with the installed `buildWebApp`
- *   (web/build.ts, a page of its own in web/start/);
- * - type-checks the host and the web app against the installed declarations;
- * - runs the host: `createEmbassy` on PGlite with that web app, set up by its
- *   admin, rendering the deployment's page (host.ts). Nothing listens on a port.
+ * - type-checks the host against the installed declarations;
+ * - runs the host: `createEmbassy` on PGlite serving the built-in web SPA, set
+ *   up by its admin (host.ts). Nothing listens on a port.
  *
  *   node scripts/pack-check.ts [--keep]     --keep leaves the folder and prints it
  *
@@ -92,19 +90,10 @@ try {
         type: 'module',
         dependencies: {
           ...tarballs,
-          // What the deployment's own web build imports, as its package would depend on.
-          ...from(
-            '@tanstack/react-query',
-            '@tanstack/react-router',
-            '@tanstack/react-start',
-            'react',
-            'react-dom',
-          ),
         },
         devDependencies: {
-          // The optional peers: the web build's Vite+ and the test storage's PGlite.
-          ...from('@electric-sql/pglite', 'vite-plus'),
-          ...from('@types/node', '@types/react', '@types/react-dom', 'typescript'),
+          // Optional peers for the test storage's PGlite and test-contract subpaths.
+          ...from('@electric-sql/pglite', '@types/node', 'typescript', 'vite-plus'),
         },
       },
       null,
@@ -123,9 +112,7 @@ try {
 
   run('pnpm', ['install'], project);
   run('node', ['imports.ts'], project);
-  run('node', ['web/build.ts'], project);
   typeCheck('tsconfig.json');
-  typeCheck('web/tsconfig.json');
   run('node', ['host.ts'], project);
   console.log('\nThe packed packages install and work outside the workspace.');
 } finally {

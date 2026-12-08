@@ -8,11 +8,10 @@
  */
 import { publishes } from './developers.ts';
 import { SOCIAL_LABELS, SOCIAL_PROVIDERS, signedOAuthQuery } from '@embassys/auth';
-import type { RequestAsker } from '@embassys/contracts';
+import type { Brand, RequestAsker } from '@embassys/contracts';
 import { parseId } from '@embassys/storage';
 import type { WebApp } from '@embassys/web';
 import type { Context, Hono } from 'hono';
-import { csrf } from 'hono/csrf';
 import { apiError } from '../api.ts';
 import { appPath } from '../app-paths.ts';
 import { askerOf } from '../asker.ts';
@@ -40,6 +39,7 @@ export function appPage(
   web: WebApp,
   handler: Hono<any>,
   origin: string,
+  brand?: Brand,
 ): Promise<Response> {
   const cookie = c.req.header('cookie');
   return web.render(c.req.raw, {
@@ -47,6 +47,7 @@ export function appPage(
     // The other servers this browser signs in to, which alone the page may call (D152).
     servers: otherServers(c),
     server: activeServer(c),
+    ...(brand ? { brand } : {}),
     api: (path, init) => {
       const method = (init.method ?? 'GET').toUpperCase();
       if (!READS.has(method))
@@ -260,13 +261,9 @@ export const appPageRoutes: RouteModule = (app, s) => {
     );
   });
 
-  // The app's server functions: none in the server's own build, so closed
-  // unless a deployment's own build calls them; then checked like /v1.
-  if (web.serverFunctions) app.use('/app/_serverFn/*', csrf({ origin: publicUrl }));
-  else
-    app.all('/app/_serverFn/*', (c) =>
-      apiError(c, 404, 'not_found', 'nothing is served at this address'),
-    );
+  app.all('/app/_serverFn/*', (c) =>
+    apiError(c, 404, 'not_found', 'nothing is served at this address'),
+  );
 
   // When the provider is the only way in, the sign-in page answers with the
   // provider itself, as the page would send the browser there anyway, so no
@@ -303,13 +300,13 @@ export const appPageRoutes: RouteModule = (app, s) => {
       });
       if (started) return started;
     }
-    return appPage(c, web, app, publicUrl);
+    return appPage(c, web, app, publicUrl, s.brandNamed ? s.brand : undefined);
   });
   // The admin's own privacy policy and terms replace the app's.
   app.get('/app/privacy', (c, next) => (value.privacyUrl ? c.redirect(value.privacyUrl) : next()));
   app.get('/app/terms', (c, next) => (value.termsUrl ? c.redirect(value.termsUrl) : next()));
-  app.all('/app', (c) => appPage(c, web, app, publicUrl));
-  app.all('/app/*', (c) => appPage(c, web, app, publicUrl));
+  app.all('/app', (c) => appPage(c, web, app, publicUrl, s.brandNamed ? s.brand : undefined));
+  app.all('/app/*', (c) => appPage(c, web, app, publicUrl, s.brandNamed ? s.brand : undefined));
 
   // Home is the app now.
   app.get('/', (c) => c.redirect(path(signedInOf(c) ? links.home() : links.login())));

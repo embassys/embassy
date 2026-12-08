@@ -3,8 +3,6 @@
 // cookies the page's Content Security Policy is made from; each server's
 // session stays in the browser tab, never on this server and never on disk
 // past the tab (sessionStorage), and is lent to this site's other open tabs.
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { pageServer, pageServers } from "../start/context";
 
 export interface Servers {
   /** Other servers' origins, newest first. */
@@ -13,22 +11,33 @@ export interface Servers {
   active: string | null;
 }
 
-let known: Servers = { servers: [], active: null };
+function initialServers(): Servers {
+  if (typeof document === "undefined") return { servers: [], active: null };
+  const raw = document.querySelector('meta[name="embassy-servers"]')?.getAttribute("content");
+  if (!raw) return { servers: [], active: null };
+  try {
+    const parsed = JSON.parse(raw) as Partial<Servers>;
+    return {
+      servers: Array.isArray(parsed.servers) ? parsed.servers : [],
+      active: typeof parsed.active === "string" ? parsed.active : null,
+    };
+  } catch {
+    return { servers: [], active: null };
+  }
+}
+
+let known: Servers = initialServers();
 
 /** In the browser, what the page was rendered with and what has changed since. */
 export const setServers = (servers: Servers) => {
   if (typeof window !== "undefined") known = servers;
 };
 
-/** The other servers this browser signs in to: the visitor's, as the server rendered the page, then the browser's. */
-export const otherServers = createIsomorphicFn()
-  .server((): string[] => pageServers())
-  .client((): string[] => known.servers);
+/** The other servers this browser signs in to. */
+export const otherServers = (): string[] => known.servers;
 
-/** The other server in use: the visitor's, as the server rendered the page, then the browser's. */
-export const activeServer = createIsomorphicFn()
-  .server((): string | null => pageServer())
-  .client((): string | null => known.active);
+/** The other server in use, or null for this server. */
+export const activeServer = (): string | null => known.active;
 
 /** A server's name in the app: its host, never a name it chose for itself. */
 export const serverLabel = (origin: string) => origin.replace(/^https:\/\//, "");

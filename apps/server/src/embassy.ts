@@ -20,7 +20,7 @@ import type {
   ShouldThrottle,
   Signer,
 } from '@embassys/core';
-import type { BlobStore, Cache, Storage, SweepReport } from '@embassys/storage';
+import type { BlobStore, Cache, RateLimitStore, Storage, SweepReport } from '@embassys/storage';
 import type { WebApp } from '@embassys/web';
 import type { Context, Hono } from 'hono';
 import type { Clients } from './clients.ts';
@@ -299,6 +299,11 @@ export interface ScaleOptions {
    * vault-sealed chunks in the server's database.
    */
   blobs?: BlobStore | undefined;
+  /**
+   * Shared counter store for the default limiter and auth limits (such as Redis/Valkey).
+   * Left out, counters are kept in the server's database (`storage.system.rateLimits`).
+   */
+  rateLimits?: RateLimitStore | undefined;
 }
 
 /** How long calls wait, for a platform that ends requests sooner, and how long guests are kept. */

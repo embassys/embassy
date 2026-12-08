@@ -13,14 +13,17 @@
  * still see the resource; when it may not, the subscription stops. Bodies
  * carry only identifiers, the status and the time.
  */
+import { URL_NAMESPACE as NAMESPACE_URL, uuid5 } from './catalog.ts';
 import {
   actionStatus,
   canonical,
   readStatus,
+  SEALED,
   throttled,
   type ShouldThrottle,
   type Vault,
 } from '@embassys/core';
+import * as z from 'zod';
 import {
   McpEventError,
   RATE_LIMITED_CODE,
@@ -115,24 +118,8 @@ const MAX_ATTEMPTS = 10;
 const CHECKS = 100;
 const SENDS = 100;
 const SENDS_AFTER_CHANGE = 5;
-/** RFC 4122's URL namespace, for `uuid5(NAMESPACE_URL, …)`. */
-const NAMESPACE_URL = '6ba7b811-9dad-11d1-80b4-00c04fd430c8';
-
 const unavailable = () => new McpEventError(-32012, 'Event access unavailable');
-
-/** A name-based UUID (version 5), as Python's `uuid.uuid5`. */
-export async function uuid5(namespace: string, name: string): Promise<string> {
-  const ns = Uint8Array.from(namespace.replace(/-/g, '').match(/../g)!, (h) => parseInt(h, 16));
-  const text = new TextEncoder().encode(name);
-  const input = new Uint8Array(ns.length + text.length);
-  input.set(ns);
-  input.set(text, ns.length);
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-1', input)).slice(0, 16);
-  hash[6] = (hash[6]! & 0x0f) | 0x50;
-  hash[8] = (hash[8]! & 0x3f) | 0x80;
-  const hex = [...hash].map((b) => b.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
+export { uuid5 };
 
 export interface McpEventsOptions {
   /** Told of each event delivery that will not be tried again (D78). */
@@ -268,7 +255,7 @@ export class McpEvents implements McpEventsPort {
       (!credential?.authorizedAfter || row.verifiedAt >= credential.authorizedAfter);
     let sealed: string;
     try {
-      sealed = await vault.seal(secret, `mcp-subscription:${identity.id}`);
+      sealed = await vault.box(SEALED.mcpSubscription, z.string()).seal(secret, identity.id);
     } catch {
       throw new McpEventError(-32603, 'Event secret storage unavailable', {
         reason: 'storage_unavailable',
@@ -576,7 +563,7 @@ export class McpEvents implements McpEventsPort {
   private async secretOf(row: McpSubscription): Promise<string> {
     const sealed = await this.options.storage.system.mcpSubscriptions.secret(row.id);
     if (!sealed) throw new Error('subscription without a signing secret');
-    return this.options.vault.open(sealed, `mcp-subscription:${row.id}`);
+    return this.options.vault.box(SEALED.mcpSubscription, z.string()).open(sealed, row.id);
   }
 
   /** The subscription's ID and what it watches. */

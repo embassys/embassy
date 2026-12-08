@@ -11,19 +11,14 @@
  * which says the additional data each is bound to, and a schema every opened
  * value is checked against.
  */
+import { b64url } from '@embassys/keys';
 import type * as z from 'zod';
 
 const VERSION = 'v1';
 
-export function b64url(bytes: Uint8Array): string {
-  const CHUNK = 0x8000;
-  let text = '';
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    text += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+export { b64url };
 
+/** Decodes base64url or standard base64. */
 export function fromB64url(text: string): Uint8Array<ArrayBuffer> {
   const clean = text.replace(/-/g, '+').replace(/_/g, '/');
   const raw = atob(clean + '='.repeat((4 - (clean.length % 4)) % 4));

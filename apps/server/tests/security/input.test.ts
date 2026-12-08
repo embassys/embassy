@@ -17,7 +17,7 @@ import { testStorage } from '@embassys/storage-postgres/testing';
 import type { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { postgresDialect } from '../../../../packages/storage-sql/src/dialect.ts';
-import { publicLookup } from '../../../../packages/runtime-node/src/webhook.ts';
+import { publicLookup } from '../../../../packages/runtime-node/src/lookup.ts';
 import { MAX_API_BODY, MAX_BODY } from '../../src/body-limit.ts';
 import { resolveClients } from '../../src/clients.ts';
 import { createEmbassy, type Embassy } from '../../src/index.ts';

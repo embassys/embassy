@@ -5,8 +5,11 @@ export type Bytes = Uint8Array<ArrayBuffer>;
 export const encoder = new TextEncoder();
 
 export function b64url(bytes: Uint8Array): string {
+  const CHUNK = 0x8000;
   let text = '';
-  for (const byte of bytes) text += String.fromCharCode(byte);
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    text += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
   return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 

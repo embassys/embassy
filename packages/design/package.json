@@ -1,20 +1,9 @@
 {
   "name": "@embassys/design",
-  "version": "0.66.2",
+  "version": "0.0.0",
+  "private": true,
   "description": "Envoy's design system: tokens, stylesheets, fonts, wordmark, brand icons and art, served by every page of the tenant.",
   "license": "Apache-2.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/embassys/embassy.git",
-    "directory": "packages/design"
-  },
-  "files": [
-    "dist",
-    "styles",
-    "fonts",
-    "art",
-    "tokens.json"
-  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -25,41 +14,9 @@
     "./wordmark": "./src/wordmark.ts",
     "./links": "./src/links.ts"
   },
-  "publishConfig": {
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js"
-      },
-      "./tokens.json": "./tokens.json",
-      "./brand": {
-        "types": "./dist/brand.d.ts",
-        "import": "./dist/brand.js"
-      },
-      "./eyes": {
-        "types": "./dist/eyes.d.ts",
-        "import": "./dist/eyes.js"
-      },
-      "./brandIcons": {
-        "types": "./dist/brandIcons.d.ts",
-        "import": "./dist/brandIcons.js"
-      },
-      "./wordmark": {
-        "types": "./dist/wordmark.d.ts",
-        "import": "./dist/wordmark.js"
-      },
-      "./links": {
-        "types": "./dist/links.d.ts",
-        "import": "./dist/links.js"
-      },
-      "./package.json": "./package.json"
-    },
-    "registry": "https://npm.pkg.github.com"
-  },
   "scripts": {
     "test": "vp test",
-    "assets": "node scripts/assets.ts",
-    "prepack": "node ../../scripts/build-package.ts"
+    "assets": "node scripts/assets.ts"
   },
   "devDependencies": {
     "@types/node": "catalog:",

@@ -382,6 +382,7 @@ export async function createEmbassy(options: EmbassyOptions): Promise<Embassy> {
     auditFailClosed: security.audit?.failClosed ?? false,
     cache: scale.cache,
     blobs: scale.blobs,
+    rateLimits: scale.rateLimits,
     decisions: scale.decisions,
     jobsAfterRequests: scale.jobs !== 'external',
     requestWaitMs: timing.requestWaitMs,
@@ -448,10 +449,11 @@ export async function createEmbassy(options: EmbassyOptions): Promise<Embassy> {
     return ports.clientIp?.(c.req.raw) ?? null;
   }
 
+  const rateLimits = scale.rateLimits ?? rawStorage.system.rateLimits;
   const runtime: EmbassyRuntime = new EmbassyRuntime({
     settings,
     build: (loaded) => buildServer(loaded, base),
-    rateLimits: rawStorage.system.rateLimits,
+    rateLimits,
     jobs: () => jobs(),
     jobsAfterRequests: ports.jobsAfterRequests,
     log,
@@ -471,7 +473,8 @@ export async function createEmbassy(options: EmbassyOptions): Promise<Embassy> {
     web: options.web ?? ownWeb,
     runtime,
     clientIp,
-    limits: limits(rawStorage.system.rateLimits),
+    limits: limits(rateLimits),
+    bootstrapped: { done: false },
     rawStorage,
   };
   const unconfigured = unconfiguredApp(base);
@@ -530,6 +533,24 @@ export async function createEmbassy(options: EmbassyOptions): Promise<Embassy> {
   app.get('/health', () => healthResponse());
   // Here rather than in the server built from the settings, so a refusal at the edge carries it too.
   app.use('/mcp', MCP_CORS);
+  // Default baseline security headers on every response, preserving route-specific headers.
+  app.use('*', async (c, next) => {
+    await next();
+    const headers = c.res.headers;
+    if (!headers.has('x-content-type-options')) headers.set('x-content-type-options', 'nosniff');
+    if (!headers.has('x-frame-options')) headers.set('x-frame-options', 'DENY');
+    if (!headers.has('referrer-policy')) headers.set('referrer-policy', 'no-referrer');
+    if (!headers.has('permissions-policy'))
+      headers.set(
+        'permissions-policy',
+        'geolocation=(), camera=(), microphone=(), payment=(), usb=()',
+      );
+    if (!headers.has('cross-origin-resource-policy'))
+      headers.set('cross-origin-resource-policy', 'same-origin');
+    const proto = c.req.header('x-forwarded-proto') ?? new URL(c.req.url).protocol.slice(0, -1);
+    if (proto === 'https' && !headers.has('strict-transport-security'))
+      headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
+  });
   // Before anything reads a body (D130).
   app.use('*', bodySizeLimit());
   // The deployment's limiter, before any token or session is checked and

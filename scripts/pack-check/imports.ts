@@ -1,7 +1,5 @@
 /**
- * Imports, in plain Node, every subpath each installed Embassy package
- * exports, except the web app's source that only a deployment's own web
- * build compiles (`@embassys/web/app`, `@embassys/web/router`).
+ * Imports, in plain Node, every subpath each installed Embassy package exports.
  */
 import { readdir, readFile } from 'node:fs/promises';
 
@@ -21,9 +19,7 @@ for (const folder of await readdir(installed)) {
     if (typeof target === 'string' || !target.import.startsWith('./dist/')) continue;
     const specifier = manifest.name + subpath.slice(1);
     const module = (await import(specifier)) as Record<string, unknown>;
-    // Only the contracts are types alone.
-    if (Object.keys(module).length === 0 && manifest.name !== '@embassys/contracts')
-      throw new Error(`${specifier} exports nothing`);
+    if (Object.keys(module).length === 0) throw new Error(`${specifier} exports nothing`);
     count += 1;
   }
 }

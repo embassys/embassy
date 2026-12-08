@@ -134,6 +134,30 @@ export const SEALED = {
   },
   /** The data key, sealed by the deploy secret's own key (`./keyring.ts`). */
   dataKey: fixed('data key', 'embassy/data-key', true),
+  /** A custom connector's OAuth client credentials, bound to its connector ID. */
+  customConnectorClient: {
+    name: 'custom connector client',
+    aad: (id: string) => `custom-connector/${id}/client`,
+  },
+  /** An MCP webhook subscription's signing secret, bound to the subscription ID. */
+  mcpSubscription: {
+    name: 'MCP subscription secret',
+    aad: (id: string) => `mcp-subscription:${id}`,
+    text: true,
+  },
+  /** An inter-agent question's text, bound to its question ID (D259). */
+  agentQuestion: {
+    name: 'agent question',
+    aad: (id: string) => `agent-question:${id}`,
+    text: true,
+  },
+  /** An inter-agent answer's text, bound to its question ID and answering client ID (D259). */
+  agentAnswer: {
+    name: 'agent answer',
+    aad: (answer: { id: string; clientId: string }) =>
+      `agent-answer:${answer.id}:${answer.clientId}`,
+    text: true,
+  },
 } satisfies Record<string, SealPurpose<never>>;
 
 /** A connected account as calls and results name it. */

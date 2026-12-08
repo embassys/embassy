@@ -81,78 +81,55 @@ if [ "$mode" != 'fast' ]; then
   # The function Netlify runs must load in plain Node, before any setting is read.
   node -e "await import('./adapters/netlify/dist/functions/embassy/embassy.mjs')"
 
-  step 'node build'
-  pnpm --filter @embassys/node build
-  # The server in the Docker image must start in plain Node and, with no settings,
-  # answer with the setting to fix. (The image itself is not built here.)
-  env -u EMBASSY_SECRET -u DATABASE_URL -u POSTGRES_URL -u NETLIFY_DB_URL PORT=38765 \
-    node adapters/node/dist/server.mjs > /dev/null 2>&1 &
-  server=$!
-  trap 'kill "$server" 2> /dev/null || true' EXIT
-  node -e "
+  # Starts a Node bundle, polls until it answers, asserts every expected substring, and stops it.
+  check_starts() {
+    local label="$1" port="$2" expected="$3"
+    shift 3
+    "$@" > /dev/null 2>&1 &
+    local server=$!
+    trap 'kill "$server" 2> /dev/null || true' EXIT
+    PORT_CHECK="$port" EXPECTED_CHECK="$expected" LABEL_CHECK="$label" node -e "
+const expected = process.env.EXPECTED_CHECK.split('|');
 for (let i = 0; i < 100; i += 1) {
   try {
-    const text = await (await fetch('http://127.0.0.1:38765/')).text();
-    if (!text.includes('This server cannot start')) throw new Error(text);
+    const text = await (await fetch('http://127.0.0.1:' + process.env.PORT_CHECK + '/')).text();
+    for (const part of expected) if (!text.includes(part)) throw new Error(text);
     process.exit(0);
   } catch (error) {
     if (error.cause?.code !== 'ECONNREFUSED') throw error;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
 }
-throw new Error('the Node server did not answer');
+throw new Error(process.env.LABEL_CHECK + ' did not answer');
 "
-  kill "$server"
-  trap - EXIT
+    kill "$server"
+    trap - EXIT
+  }
+
+  step 'node build'
+  pnpm --filter @embassys/node build
+  # The server in the Docker image must start in plain Node and, with no settings,
+  # answer with the setting to fix. (The image itself is not built here.)
+  check_starts 'the Node server' 38765 'This server cannot start' \
+    env -u EMBASSY_SECRET -u DATABASE_URL -u POSTGRES_URL -u NETLIFY_DB_URL PORT=38765 \
+    node adapters/node/dist/server.mjs
 
   step 'aws build'
   pnpm --filter @embassys/aws build
   # The bundle the Lambda Web Function runs must start in plain Node, listen
   # where AWS_LAMBDA_HTTP_ENDPOINT says and, without a database, say which settings to add.
-  env -u DATABASE_HOST -u DATABASE_REGION -u AWS_REGION EMBASSY_SECRET=check-secret-0123456789abcdef0123456789 \
+  check_starts 'the AWS bundle' 38766 'This server cannot start|DATABASE_HOST' \
+    env -u DATABASE_HOST -u DATABASE_REGION -u AWS_REGION EMBASSY_SECRET=check-secret-0123456789abcdef0123456789 \
     AWS_LAMBDA_HTTP_ENDPOINT=127.0.0.1:38766 \
-    node adapters/aws/dist/index.js > /dev/null 2>&1 &
-  server=$!
-  trap 'kill "$server" 2> /dev/null || true' EXIT
-  node -e "
-for (let i = 0; i < 100; i += 1) {
-  try {
-    const text = await (await fetch('http://127.0.0.1:38766/')).text();
-    if (!text.includes('This server cannot start') || !text.includes('DATABASE_HOST')) throw new Error(text);
-    process.exit(0);
-  } catch (error) {
-    if (error.cause?.code !== 'ECONNREFUSED') throw error;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-}
-throw new Error('the AWS bundle did not answer');
-"
-  kill "$server"
-  trap - EXIT
+    node adapters/aws/dist/index.js
 
   step 'example host build'
   pnpm --filter @embassys/example-custom-host build
   # The example host of one's own (examples/custom-host) must start in plain Node
   # and, with no settings, answer with the setting to fix, as the Docker image's does.
-  env -u EMBASSY_SECRET -u DATABASE_URL -u POSTGRES_URL -u NETLIFY_DB_URL PORT=38767 \
-    node examples/custom-host/dist/server.mjs > /dev/null 2>&1 &
-  server=$!
-  trap 'kill "$server" 2> /dev/null || true' EXIT
-  node -e "
-for (let i = 0; i < 100; i += 1) {
-  try {
-    const text = await (await fetch('http://127.0.0.1:38767/')).text();
-    if (!text.includes('This server cannot start')) throw new Error(text);
-    process.exit(0);
-  } catch (error) {
-    if (error.cause?.code !== 'ECONNREFUSED') throw error;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-}
-throw new Error('the example host did not answer');
-"
-  kill "$server"
-  trap - EXIT
+  check_starts 'the example host' 38767 'This server cannot start' \
+    env -u EMBASSY_SECRET -u DATABASE_URL -u POSTGRES_URL -u NETLIFY_DB_URL PORT=38767 \
+    node examples/custom-host/dist/server.mjs
 
   step 'packages outside the workspace'
   # Packs every public package (scripts/pack.sh) and installs the tarballs in a

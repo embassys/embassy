@@ -22,6 +22,7 @@ import {
   AccessError,
   backoffMs,
   canonical,
+  SEALED,
   type AppLinks,
   type Decisions,
   type MayHold,
@@ -29,6 +30,7 @@ import {
   type Person,
   type Vault,
 } from '@embassys/core';
+import * as z from 'zod';
 import {
   QuestionError,
   type AskedQuestionResult,
@@ -186,7 +188,9 @@ export class Questions implements QuestionsPort {
         askerClientId: caller.clientId,
         ownerId: owner.id,
         agent,
-        question: await this.options.vault.seal(input.question.trim(), questionBinding(id)),
+        question: await this.options.vault
+          .box(SEALED.agentQuestion, z.string())
+          .seal(input.question.trim(), id),
         digest,
         recipients: recipients.flatMap((r) => r.clientIds),
         expiresAt: new Date(now.getTime() + QUESTION_TTL_MS),
@@ -298,7 +302,9 @@ export class Questions implements QuestionsPort {
         'question_closed',
         'The question was not sent to you, so it takes no answer.',
       );
-    const sealed = await vault.seal(answer.trim(), answerBinding(id, recipient));
+    const sealed = await vault
+      .box(SEALED.agentAnswer, z.string())
+      .seal(answer.trim(), { id, clientId: recipient });
     const answered = await storage.system.questions.answer(
       id,
       caller.userId,
@@ -501,7 +507,9 @@ export class Questions implements QuestionsPort {
       rows.map(async (row) => ({
         clientId: row.clientId,
         name: names.get(row.clientId) ?? 'An assistant',
-        answer: await vault.open(row.answer, answerBinding(question.id, row.clientId)),
+        answer: await vault
+          .box(SEALED.agentAnswer, z.string())
+          .open(row.answer, { id: question.id, clientId: row.clientId }),
         answeredAt: row.answeredAt,
       })),
     );
@@ -513,7 +521,9 @@ export class Questions implements QuestionsPort {
     const brief = userBrief(await people.get(question.askerId), question.askerId);
     return {
       question_id: question.id,
-      question: await vault.open(question.question, questionBinding(question.id)),
+      question: await vault
+        .box(SEALED.agentQuestion, z.string())
+        .open(question.question, question.id),
       asked_by: { handle: brief.handle, display_name: brief.display_name || null },
       asked_through: (await auth.accounts.clientName(question.askerClientId)) ?? 'An assistant',
       self: question.askerId === question.ownerId,
@@ -549,7 +559,9 @@ export class Questions implements QuestionsPort {
     return {
       id: question.id,
       status: questionStatus(question, now),
-      question: await vault.open(question.question, questionBinding(question.id)),
+      question: await vault
+        .box(SEALED.agentQuestion, z.string())
+        .open(question.question, question.id),
       agent: question.agent,
       self: question.askerId === question.ownerId,
       asker: userBrief(asker, question.askerId),
@@ -589,11 +601,6 @@ const ASKER_STATUS: Record<QuestionStatus, AskedQuestionResult['status']> = {
   expired: 'expired',
   undeliverable: 'undeliverable',
 };
-
-/** What a question's text is sealed to: the question, so it cannot be moved to another. */
-const questionBinding = (id: Id<'question'>) => `agent-question:${id}`;
-/** What an answer is sealed to: the question and the agent that answered. */
-const answerBinding = (id: Id<'question'>, clientId: string) => `agent-answer:${id}:${clientId}`;
 
 /** The client API's refusal of an owner's decision, as a code and a message. */
 export class QuestionDecisionRefusal extends Error {

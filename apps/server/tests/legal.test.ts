@@ -37,13 +37,13 @@ describe('the built-in pages', () => {
     expect((await visitor.request('/terms')).headers.get('location')).toBe('/app/terms');
     const privacy = await visitor.request('/app/privacy');
     expect(privacy.status).toBe(200);
-    // Rendered on the server, so a reader that runs no script sees it all.
+    // Rendered in the server HTML, so a reader that runs no script sees it all.
     const html = await privacy.text();
-    expect(html).toContain('Privacy at <!-- -->Family');
+    expect(html).toContain('Privacy at Family');
     expect(html).toContain(`mailto:${ADMIN.email}`);
     expect(html).toContain('Limited Use');
     const terms = await (await visitor.request('/app/terms')).text();
-    expect(terms).toContain('Terms of <!-- -->Family');
+    expect(terms).toContain('Terms of Family');
     expect(terms).toContain(`mailto:${ADMIN.email}`);
     expect(await (await visitor.request('/app/login')).text()).toContain('href="/privacy"');
   });

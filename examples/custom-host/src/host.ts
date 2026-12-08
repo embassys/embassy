@@ -3,10 +3,9 @@
  * cache, health events, a page and a connector of its own. `server.ts` serves
  * it; the tests build it on an in-memory Postgres.
  */
-import type { ShouldThrottle } from '@embassys/core';
 import type { NodeEmbassyOptions } from '@embassys/runtime-node';
 import { startPostgresEmbassy } from '@embassys/runtime-node';
-import { defaultConnectors } from '@embassys/server';
+import { defaultConnectors, type ShouldThrottle } from '@embassys/server';
 import { memoryCache } from '@embassys/storage';
 import { notesPlugin } from './notes.ts';
 

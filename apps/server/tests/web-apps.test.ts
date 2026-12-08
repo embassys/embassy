@@ -215,7 +215,7 @@ describe('the web app here signing in to other servers', () => {
     });
   });
 
-  test('the page may call only the servers the browser named, and renders another’s loading', async () => {
+  test('the page may call only the servers the browser named, and names the active server in metadata', async () => {
     const browser = new Browser(() => app);
     expect((await browser.signIn(ADMIN.email, ADMIN.password)).status).toBe(200);
     const before = await browser.request('/app/home');
@@ -223,10 +223,13 @@ describe('the web app here signing in to other servers', () => {
     await browser.json('/app/api/servers', { address: ACME });
     const named = await browser.request('/app/home');
     expect(named.headers.get('content-security-policy')).toContain(`connect-src 'self' ${ACME};`);
-    expect(await named.text()).toContain(ADMIN.name);
-    // With Acme in use, this server's own account isn't shown: the browser loads Acme's.
+    const namedHtml = await named.text();
+    expect(namedHtml).toContain('embassy-servers');
+    expect(namedHtml).toContain('active&#34;:null');
+    // With Acme in use, the page metadata selects Acme and never embeds this server's account data.
     await browser.json('/app/api/servers/active', { origin: ACME });
     const page = await (await browser.request('/app/home')).text();
+    expect(page).toContain(`active&#34;:&#34;${ACME}&#34;`);
     expect(page).not.toContain(ADMIN.email);
     expect(page).not.toContain(`>${ADMIN.name}<`);
   });

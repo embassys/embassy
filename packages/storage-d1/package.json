@@ -38,7 +38,6 @@
   },
   "dependencies": {
     "@embassys/storage": "workspace:*",
-    "@embassys/storage-sql": "workspace:*",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:"
   },
@@ -46,6 +45,7 @@
     "@cloudflare/vitest-plugin": "catalog:",
     "@cloudflare/workers-types": "catalog:",
     "@embassys/auth": "workspace:*",
+    "@embassys/storage-sql": "workspace:*",
     "@types/node": "catalog:",
     "auth": "catalog:",
     "drizzle-kit": "catalog:",

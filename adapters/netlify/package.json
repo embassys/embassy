@@ -15,7 +15,6 @@
     "@embassys/server": "workspace:*"
   },
   "devDependencies": {
-    "@embassys/auth": "workspace:*",
     "@embassys/storage-postgres": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",

@@ -63,7 +63,7 @@ describe('before setup', () => {
     expect(css.status).toBe(200);
     expect(css.headers.get('cache-control')).toContain('immutable');
     expect(await css.text()).toContain('--lagoon');
-    const font = await visitor.request('/assets/landing/fonts/inter-latin.woff2');
+    const font = await visitor.request('/assets/landing/fonts/albert-sans-600-latin.woff2');
     expect(font.headers.get('content-type')).toBe('font/woff2');
     expect(new TextDecoder().decode((await font.arrayBuffer()).slice(0, 4))).toBe('wOF2');
     expect((await visitor.request('/assets/app/art/favicon.svg')).status).toBe(200);
@@ -76,7 +76,8 @@ describe('before setup', () => {
     expect((await visitor.request('/setup')).headers.get('location')).toBe('/app/setup');
     const page = await visitor.request('/app/setup');
     expect(page.status).toBe(200);
-    expect(await page.text()).toContain('Deploy secret');
+    expect(await page.text()).toContain('<div id="root"></div>');
+    expect(await (await visitor.request('/app/api/sign-in')).json()).toMatchObject({ setup: true });
     expect((await visitor.request('/mcp', { method: 'POST' })).status).toBe(503);
     expect((await visitor.request('/.well-known/oauth-protected-resource/mcp')).status).toBe(503);
   });
@@ -195,8 +196,11 @@ describe('invites', () => {
     expect(link).toMatch(new RegExp(`^${BASE}/app/invite/[A-Za-z0-9_-]{43}$`));
     const member = new Browser(() => app);
     const page = await member.request(link);
-    expect(await page.text()).toContain('member@example.com');
+    expect(page.status).toBe(200);
     const token = link.split('/').at(-1)!;
+    expect(await (await member.request(`/app/api/invites/${token}`)).json()).toMatchObject({
+      email: 'member@example.com',
+    });
     const weak = await member.json('/v1/invites/accept', { token, name: 'Max', password: 'x' });
     expect(weak.status).toBe(400);
     const accepted = await member.json('/v1/invites/accept', {

@@ -12,12 +12,10 @@ test-results/
 .env.live.1password
 .vercel/
 .netlify/
-# Deployment builds the web app tests make.
-apps/web/.test-*/
 # Agent permissions are each maintainer's own (CONTRIBUTING.md).
 .claude/settings.json
 .claude/settings.local.json
 # Tarballs scripts/pack.sh writes.
 packed/
 # The build config scripts/build-package.ts writes for a package and deletes after.
-tsconfig.pack.json
+.tsconfig.pack.*.json

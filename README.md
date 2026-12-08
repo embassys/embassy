@@ -84,7 +84,7 @@ overrides:
   # … one line for each tarball
 ```
 
-Then depend on what the host imports (`"@embassys/runtime-node": "file:embassy/embassys-runtime-node-0.1.0.tgz"` and the like) and `pnpm install`. Each package is ESM JavaScript with declarations; what a host may import is each package's entry and its listed subpaths, such as `@embassys/server/testing` for tests and `@embassys/storage-postgres/migrations` for the migrations a bundle carries. A web app of your own builds with `buildWebApp` from `@embassys/web/build` ([Web app and design](docs/web-app.md#a-deployments-own-build)). The list of packages and how they are built is in [Tooling](docs/tooling.md#packages-outside-the-workspace); `scripts/check.sh` installs them this way in a throwaway project on every check.
+Then depend on what the host imports (`"@embassys/runtime-node": "file:embassy/embassys-runtime-node-0.1.0.tgz"` and the like) and `pnpm install`. Each package is ESM JavaScript with declarations; what a host may import is each package's entry and its listed subpaths, such as `@embassys/server/testing` for tests and `@embassys/storage-postgres/migrations` for the migrations a bundle carries. The list of public packages and how they are built is in [Tooling](docs/tooling.md#packages-outside-the-workspace); `scripts/check.sh` installs them this way in a throwaway project on every check.
 
 ## Deploy
 
@@ -133,7 +133,7 @@ packages/
   storage-sql/        the storage implementation both SQL backends share
 apps/
   server/             the server as one Hono app: /v1, /mcp, /api/auth, /.well-known
-  web/                Envoy's web app at /app, on React 19 and TanStack Start
+  web/                web app at /app, built as a Vite React 19 SPA
   live/               the on-demand end-to-end run against real deployments and assistants
 adapters/
   cloudflare/         Worker entry point
@@ -146,7 +146,7 @@ examples/
 deploy/
   aws-ecs/            AWS CDK app: ECS Fargate and RDS for a hosted service (its own install)
   certs/              AWS's RDS certificate authorities, carried by the Docker image
-contracts/            Envoy's client API contract (OpenAPI, examples, catalog), copied unchanged
+contracts/            client API contract (OpenAPI, examples, catalog)
 scripts/              checks, packing the public packages, local setup, the smoke test and the Cloud Run deploy
 docs/                 the wiki
 ```

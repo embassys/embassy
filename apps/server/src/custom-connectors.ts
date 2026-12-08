@@ -30,7 +30,7 @@ import {
   type Operation,
 } from '@embassys/connector-manifest';
 import { ConnectorError, type ConnectorRegistry, type Fetch } from '@embassys/connector-sdk';
-import type { Vault } from '@embassys/core';
+import { SEALED, type Vault } from '@embassys/core';
 import type { Id, SettingsStore } from '@embassys/storage';
 import * as z from 'zod';
 import { messageOf, type Log } from './log.ts';
@@ -110,7 +110,6 @@ const stored = z.object({
 export type StoredVersion = z.infer<typeof stored>;
 
 const client = z.object({ clientId: z.string(), clientSecret: z.string() });
-const CLIENT_CONTEXT = (id: string) => `custom-connector/${id}/client`;
 
 /** Whether a connector ID is a custom connector's: their names are `@namespace/connector`. */
 export const isCustomId = (id: string) => id.startsWith('@');
@@ -180,14 +179,11 @@ export class CustomConnectorStore {
 
   /** The OAuth client sealed for the index, bound to its connector. */
   sealClient(id: string, value: { clientId: string; clientSecret: string }): Promise<string> {
-    return this.vault.seal(JSON.stringify(value), CLIENT_CONTEXT(id));
+    return this.vault.box(SEALED.customConnectorClient, client).seal(value, id);
   }
 
-  async openClient(
-    id: string,
-    sealed: string,
-  ): Promise<{ clientId: string; clientSecret: string }> {
-    return client.parse(JSON.parse(await this.vault.open(sealed, CLIENT_CONTEXT(id))));
+  openClient(id: string, sealed: string): Promise<{ clientId: string; clientSecret: string }> {
+    return this.vault.box(SEALED.customConnectorClient, client).open(sealed, id);
   }
 }
 

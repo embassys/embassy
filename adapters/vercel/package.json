@@ -15,7 +15,6 @@
     "@vercel/functions": "catalog:"
   },
   "devDependencies": {
-    "@embassys/auth": "workspace:*",
     "@embassys/server": "workspace:*",
     "@embassys/storage-postgres": "workspace:*",
     "@types/node": "catalog:",

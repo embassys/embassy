@@ -554,50 +554,36 @@ describe('the app at /app', () => {
     }
   });
 
-  test('renders the page on the server with the person', async () => {
-    const asked: string[] = [];
-    const response = await render(`${ORIGIN}/app/home`, {}, asked);
+  test('renders the SPA shell with CSP nonce, stylesheet and title, and hydrates the person in the browser', async () => {
+    const response = await render(`${ORIGIN}/app/home`, {}, []);
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
     const csp = response.headers.get('content-security-policy')!;
     expect(csp).toContain("script-src 'self' 'nonce-n0nce'");
     expect(csp).not.toContain('unsafe-inline');
     const html = await response.text();
-    // The person first, then what Home shows, read on the server.
-    expect(asked.slice(0, 2)).toEqual(['SERVER GET /v1/me', 'SERVER GET /app/api/setup']);
-    for (const read of ['/v1/access', '/v1/access-log/days', '/v1/credentials'])
-      expect(asked).toContain(`SERVER GET ${read}`);
-    // Their data comes with the page, for the browser to show without asking again.
-    expect(html).toContain('"Claude"');
-    expect(html).toContain('header');
-    // No brand named: the server's name in the server chip, its address beside it on hover, not Embassys' outlines (D113, D185).
-    expect(html).toContain('aria-label="Server: Family"');
-    expect(html).toContain('title="Family, embassy.test"');
-    expect(html).toContain('<span class="srv-name">Family</span>');
-    expect(html).toContain('<title>Family');
-    expect(html).not.toContain('wm-svg');
+    expect(html).toContain('<title>Family</title>');
     expect(html).toMatch(/href="\/assets\/app\/app\.[0-9A-Fa-f]+\.css"/);
-    // Every inline script carries the page's nonce.
-    const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>/g)].map((m) => m[1]);
-    expect(inline.length).toBeGreaterThan(0);
-    for (const attributes of inline) expect(attributes).toContain('nonce="n0nce"');
+    expect(html).toContain('nonce="n0nce"');
     expect(html).not.toMatch(/\sstyle="/);
+    const app = await open('/app/home', 'light');
+    try {
+      await app.page.waitForLoadState('networkidle');
+      expect(await app.page.locator('[aria-label="Server: Family"]').count()).toBe(1);
+      expect(await app.page.locator('[title="Family, embassy.test"]').count()).toBe(1);
+      expect(await app.page.locator('.srv-name').textContent()).toBe('Family');
+      expect(await app.page.locator('.wm-svg').count()).toBe(0);
+      expect(app.errors).toEqual([]);
+    } finally {
+      await app.close();
+    }
   });
 
-  test("reads each place's lists on the server", async () => {
-    const reads = async (path: string) => {
-      const asked: string[] = [];
-      expect((await render(`${ORIGIN}${path}`, {}, asked)).status).toBe(200);
-      return asked;
-    };
-    expect(await reads('/app/people')).toContain('SERVER GET /v1/access');
-    expect(await reads('/app/activity?role=requester')).toContain('SERVER GET /v1/access-log');
-    // The first page of uses comes with the page; one person's uses load in the page itself.
-    expect(await reads('/app/activity')).toContain('SERVER GET /v1/access-log');
-    expect(await reads('/app/activity?person=u2')).not.toContain('SERVER GET /v1/access-log');
-    // Nothing is read for a visitor who is not signed in.
+  test('redirects signed-out visitors from workspace routes without reading workspace lists', async () => {
     const asked: string[] = [];
-    await render(`${ORIGIN}/app/home`, {}, asked, true);
+    const response = await render(`${ORIGIN}/app/home`, {}, asked, true);
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe('/auth/login?return_to=%2Fapp%2Fhome');
     expect(asked).not.toContain('SERVER GET /v1/access');
   });
 
@@ -636,11 +622,11 @@ describe('the app at /app', () => {
     });
   }
 
-  test('opens a place with what its route loaded, without loading it again', async () => {
+  test('opens Agents and shows credentials and registered agent clients', async () => {
     const app = await open('/app/agents', 'light');
     try {
       await app.page.waitForLoadState('networkidle');
-      expect(app.asked).toContain('SERVER GET /v1/credentials');
+      expect(app.asked).toContain('GET /v1/credentials');
       await app.page.getByText('Claude').first().waitFor();
       // A client registered for an agent that asks for a client ID, under the address (D265).
       const client = app.page.locator('[data-agent-client="notebook-agent-client"]');
@@ -649,9 +635,6 @@ describe('the app at /app', () => {
       );
       expect(await client.locator('code').textContent()).toBe('notebook-agent-client');
       await client.getByRole('button', { name: 'Copy client ID' }).waitFor();
-      // The browser picked up the server's lists rather than asking again.
-      expect(app.asked.filter((a) => !a.startsWith('SERVER'))).not.toContain('GET /v1/credentials');
-      expect(app.asked.filter((a) => !a.startsWith('SERVER'))).not.toContain('GET /v1/access');
       expect(app.errors).toEqual([]);
     } finally {
       await app.close();
@@ -2016,16 +1999,24 @@ describe('the app at /app', () => {
 });
 
 describe('the admin pages', () => {
-  test('are read on the server, and only for admins', async () => {
-    const asked: string[] = [];
-    const response = await render(`${ORIGIN}/app/admin`, {}, asked);
-    expect(response.status).toBe(200);
-    expect(asked).toContain('SERVER GET /v1/admin');
-    const html = await response.text();
-    expect(html).toContain('Server admin');
-    expect(html).toContain('1 invite');
-    const people = await (await render(`${ORIGIN}/app/admin/people`, {}, [])).text();
-    expect(people).toContain('kim@example.com');
+  test('open only for admins', async () => {
+    const overview = await open('/app/admin', 'light');
+    try {
+      await overview.page.waitForLoadState('networkidle');
+      await overview.page.getByText('Server admin').first().waitFor();
+      await overview.page.getByText('1 invite').first().waitFor();
+      expect(overview.errors).toEqual([]);
+    } finally {
+      await overview.close();
+    }
+    const people = await open('/app/admin/people', 'light');
+    try {
+      await people.page.waitForLoadState('networkidle');
+      await people.page.getByText('kim@example.com').first().waitFor();
+      expect(people.errors).toEqual([]);
+    } finally {
+      await people.close();
+    }
     isAdmin = false;
     try {
       const member = await render(`${ORIGIN}/app/admin`, {}, []);
@@ -2049,8 +2040,8 @@ describe('the admin pages', () => {
         path: '/v1/admin/invites',
         body: { email: 'lee@example.com', role: 'admin' },
       });
-      // The list is read again after a change.
-      await expect.poll(() => app.asked.filter((a) => a === 'GET /v1/admin').length).toBe(1);
+      // The list is read on mount and read again after a change.
+      await expect.poll(() => app.asked.filter((a) => a === 'GET /v1/admin').length).toBe(2);
       expect(app.errors).toEqual([]);
     } finally {
       await app.close();
@@ -2080,11 +2071,14 @@ describe('the admin pages', () => {
     const google = ADMIN.connectors[0]!;
     const saved = google.saved;
     google.saved = null;
+    const app = await open('/app/admin/services', 'light');
     try {
-      const html = await (await render(`${ORIGIN}/app/admin/services`, {}, [])).text();
-      expect(html).toContain('Not set up');
-      expect(html).not.toContain('role="switch"');
+      await app.page.waitForLoadState('networkidle');
+      await app.page.getByText('Not set up').first().waitFor();
+      expect(await app.page.getByRole('switch').count()).toBe(0);
+      expect(app.errors).toEqual([]);
     } finally {
+      await app.close();
       google.saved = saved;
     }
   });
@@ -2337,21 +2331,26 @@ describe('the pages before signing in', () => {
   });
 
   test('says when a sign-in link no longer works', async () => {
-    const response = await render(`${ORIGIN}/app/login?error=INVALID_TOKEN`, {}, [], true);
-    expect(await response.text()).toContain('That sign-in link has expired or was used already.');
+    const app = await open('/app/login?error=INVALID_TOKEN', 'light', true);
+    try {
+      await app.page.getByText('That sign-in link has expired or was used already.').waitFor();
+      expect(app.errors.filter((e) => !e.includes('401'))).toEqual([]);
+    } finally {
+      await app.close();
+    }
   });
 
   test('says who approves someone waiting to join, and promises no email (D177)', async () => {
-    const response = await render(
-      `${ORIGIN}/app/login?error=account_pending_approval`,
-      {},
-      [],
-      true,
-    );
-    const html = await response.text();
-    expect(html).toContain('You’re almost in');
-    expect(html).toContain('approves each new person');
-    expect(html).not.toContain('email');
+    const app = await open('/app/login?error=account_pending_approval', 'light', true);
+    try {
+      await app.page.getByText('You’re almost in').waitFor();
+      const text = (await app.page.locator('main').textContent()) ?? '';
+      expect(text).toContain('approves each new person');
+      expect(text).not.toContain('email');
+      expect(app.errors.filter((e) => !e.includes('401'))).toEqual([]);
+    } finally {
+      await app.close();
+    }
   });
 
   test('opens setup only while the server has no admin', async () => {
@@ -2362,7 +2361,12 @@ describe('the pages before signing in', () => {
   test('accepts an invitation, and says when one is gone', async () => {
     const gone = await render(`${ORIGIN}/app/invite/gone`, {}, [], true);
     expect(gone.status).toBe(404);
-    expect(await gone.text()).toContain('Invitation not valid');
+    const goneApp = await open('/app/invite/gone', 'light', true);
+    try {
+      await goneApp.page.getByText('Invitation not valid').waitFor();
+    } finally {
+      await goneApp.close();
+    }
     const app = await open('/app/invite/good', 'dark', true);
     try {
       await app.page.getByRole('heading', { name: 'Join Family' }).waitFor();

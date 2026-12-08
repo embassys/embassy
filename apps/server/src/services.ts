@@ -57,7 +57,14 @@ import {
 import type { ClientMetadataFetch } from '@embassys/auth';
 import type { Mail, MailSender } from '@embassys/mail';
 import { EmbassyMcp } from '@embassys/mcp';
-import { parseId, type BlobStore, type Cache, type Id, type Storage } from '@embassys/storage';
+import {
+  parseId,
+  type BlobStore,
+  type Cache,
+  type Id,
+  type RateLimitStore,
+  type Storage,
+} from '@embassys/storage';
 import type { WebApp } from '@embassys/web';
 import type { Context, Hono } from 'hono';
 import type { Brand } from '@embassys/contracts';
@@ -124,6 +131,8 @@ export interface Ports {
   cache: Cache | undefined;
   /** External blob store for staged attachment uploads (D271); left out, stored as DB chunks. */
   blobs: BlobStore | undefined;
+  /** Shared rate-limit store (such as Redis); left out, uses `storage.system.rateLimits`. */
+  rateLimits: RateLimitStore | undefined;
   /** What wakes held calls (D135); left out, they poll. */
   decisions: Decisions | undefined;
   jobsAfterRequests: boolean;
@@ -159,6 +168,8 @@ export interface EmbassyBase {
   clients: ResolvedClients;
   /** Embassy's own limits: wrong passwords per account, sign-in links per address (D134). */
   limits: Limits;
+  /** Runs one-time startup backfills once per server instance rather than on every settings rebuild. */
+  bootstrapped: { done: boolean };
 }
 
 export interface Services extends EmbassyBase {
@@ -288,7 +299,7 @@ export async function buildServices(
     observedThrottle(
       defaultLimiter({
         limits: value.limits,
-        store: rawStorage.system.rateLimits,
+        store: ports.rateLimits ?? rawStorage.system.rateLimits,
         hash: (text) => keyring.hashAddress(text),
         isSelf: async (userId, target) => {
           const found = await people.get(userId);
@@ -684,7 +695,7 @@ export async function buildServices(
       return account !== null && account.approval === null;
     },
   });
-  await auth.accounts.backfillUsernames();
+  if (!shared.bootstrapped.done) await auth.accounts.backfillUsernames();
   const { people, hookContext } = peopleOn(auth, storage, {
     federation: value.federation?.name ?? null,
     hooks,
@@ -740,7 +751,10 @@ export async function buildServices(
   });
   // What was set on each permission before D187 becomes the setting per
   // account or per person and kind of data, once; until it is, nothing would apply it.
-  await permissions.carryLimits();
+  if (!shared.bootstrapped.done) {
+    await permissions.carryLimits();
+    shared.bootstrapped.done = true;
+  }
   // Then those, the D150 switch and own permissions a person ended become
   // tool settings (D263), once: a later start would bring back a setting
   // the person has since put back to its default.

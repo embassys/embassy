@@ -6,7 +6,7 @@ import * as schema from './schema/index.ts';
 export { schema };
 export { openPostgres, type OpenPostgresOptions } from './connect.ts';
 export { databaseUrls, NO_DATABASE, type DatabaseUrls } from './env.ts';
-export { migratePostgres, prepareAppRole, type MigrateOptions } from './migrate.ts';
+export { ensureDatabase, migratePostgres, prepareAppRole, type MigrateOptions } from './migrate.ts';
 export {
   APPEND_ONLY_TABLES,
   appRoleStatements,

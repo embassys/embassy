@@ -4,7 +4,7 @@
  * client API.
  */
 import { testStorage } from '@embassys/storage-postgres/testing';
-import { CLIENT, webApp, type AppRequest } from '@embassys/web';
+import { CLIENT, spaWebApp, type AppRequest, type WebApp } from '@embassys/web';
 import type { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
@@ -41,9 +41,7 @@ describe('the app at /app', () => {
     expect(script && CLIENT[script]).toBeTruthy();
     expect(html).toMatch(/href="\/assets\/app\/app\.[0-9A-Fa-f]+\.css"/);
     expect(html).toContain(`nonce="${nonce}"`);
-    // The page came with the person, read from /v1/me as them while rendering.
-    expect(html).toContain('header class="topbar');
-    expect(html).toContain('Activity');
+    expect(html).toContain('<div id="root"></div>');
     // Each page gets its own nonce.
     const again = (await admin.request('/app/activity')).headers.get('content-security-policy');
     expect(again).not.toBe(csp);
@@ -66,7 +64,7 @@ describe('the app at /app', () => {
     expect(login.headers.get('location')).toBe('/app/login?next=%2Fapp%2Factivity');
     const page = await visitor.request('/app/login?next=%2Fapp%2Factivity');
     expect(page.status).toBe(200);
-    expect(await page.text()).toContain('Sign in');
+    expect(await page.text()).toContain('<div id="root"></div>');
     // The old sign-in address leads to the app's, query and all.
     expect((await visitor.request('/login?next=%2Fapp%2Factivity')).headers.get('location')).toBe(
       '/app/login?next=%2Fapp%2Factivity',
@@ -188,25 +186,27 @@ describe('an address nothing serves', () => {
   });
 });
 
-describe("a deployment's own build of the app (D68)", () => {
+describe("a deployment's own web handler", () => {
   test('renders every page and serves every file from it instead', async () => {
     const seen: { path: string; me: number }[] = [];
+    const customWeb: WebApp = {
+      files: { '/assets/app/js/own.js': 'own()' },
+      async render(request: Request, appReq: AppRequest) {
+        const me = await appReq.api('/v1/me', { method: 'GET' });
+        seen.push({ path: new URL(request.url).pathname, me: me.status });
+        return new Response('<p>own build</p>', {
+          headers: {
+            'content-type': 'text/html',
+            'content-security-policy': `default-src 'self'; script-src 'self' 'nonce-${appReq.nonce}'`,
+          },
+        });
+      },
+    };
     const own = await createEmbassy({
       secret: SECRET,
       storage: harness.storage,
       platform: { fetch: unexpected, fetchClientMetadata: unexpected },
-      web: webApp(
-        {
-          fetch: async (request, options) => {
-            // It reads the server's own API as the visitor, as the server's build does.
-            const api = options?.context?.api as AppRequest['api'];
-            const me = await api('/v1/me', { method: 'GET' });
-            seen.push({ path: new URL(request.url).pathname, me: me.status });
-            return new Response('<p>own build</p>', { headers: { 'content-type': 'text/html' } });
-          },
-        },
-        { '/assets/app/js/own.js': 'own()' },
-      ),
+      web: customWeb,
     });
     const browser = new Browser(() => own.app);
     await browser.signIn(ADMIN.email, ADMIN.password);
@@ -217,5 +217,6 @@ describe("a deployment's own build of the app (D68)", () => {
     expect(await (await browser.request('/assets/app/js/own.js')).text()).toBe('own()');
     const theirs = Object.keys(CLIENT)[0]!;
     expect((await browser.request(theirs)).status).toBe(404);
+    expect(spaWebApp).toBeTypeOf('function');
   });
 });

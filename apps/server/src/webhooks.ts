@@ -275,9 +275,19 @@ export function fetchWebhook(fetch: typeof globalThis.fetch): PostWebhook {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch (error) {
-      throw new CallbackError(
-        error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'connection_failed',
-      );
+      if (error instanceof CallbackError) throw error;
+      const cause = error instanceof Error ? (error as { cause?: unknown }).cause : undefined;
+      if (error instanceof BlockedAddress || cause instanceof BlockedAddress)
+        throw new CallbackError('blocked_address');
+      if (error instanceof Error && error.name === 'TimeoutError')
+        throw new CallbackError('timeout');
+      const code =
+        cause && typeof cause === 'object' && 'code' in cause
+          ? (cause as { code?: unknown }).code
+          : undefined;
+      if (code === 'ENOTFOUND' || code === 'EAI_AGAIN' || code === 'ENODATA')
+        throw new CallbackError('dns_failed');
+      throw new CallbackError('connection_failed');
     }
     return { status: response.status, body: await cappedBody(response) };
   };

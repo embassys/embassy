@@ -1,34 +1,16 @@
 {
   "name": "@embassys/contracts",
-  "version": "0.66.2",
+  "version": "0.0.0",
+  "private": true,
   "description": "The types of what the server answers: Envoy's client API, generated from contracts/openapi.json, and Embassy's own routes (setup, sign-in, invites, consent, admin), shared by the server and the web app.",
   "license": "Apache-2.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/embassys/embassy.git",
-    "directory": "packages/contracts"
-  },
-  "files": [
-    "dist"
-  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
-  "publishConfig": {
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js"
-      },
-      "./package.json": "./package.json"
-    },
-    "registry": "https://npm.pkg.github.com"
-  },
   "scripts": {
     "test": "vp test",
-    "generate": "node scripts/generate.ts",
-    "prepack": "node ../../scripts/build-package.ts"
+    "generate": "node scripts/generate.ts"
   },
   "devDependencies": {
     "@types/node": "catalog:",

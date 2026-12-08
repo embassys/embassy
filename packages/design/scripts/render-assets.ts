@@ -13,18 +13,11 @@ const hash = (data: string | Buffer) =>
   createHash('sha256').update(data).digest('hex').slice(0, 8).toUpperCase();
 
 export async function renderAssets(): Promise<string> {
-  // The design system, then the app's stylesheet in its parts' order (each
-  // file one stretch of it, numbered, so later rules still win as before),
-  // then Embassy's own pages.
-  const parts = (await readdir(new URL('styles/app/', root)))
-    .filter((name) => name.endsWith('.css'))
-    .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
-  let app = '';
-  for (const name of parts) app += await readFile(new URL(`styles/app/${name}`, root), 'utf8');
+  // The design tokens/base, the consolidated app stylesheet, then Embassy's own pages.
   const css =
     (await readFile(new URL('styles/design.css', root), 'utf8')) +
     '\n' +
-    app +
+    (await readFile(new URL('styles/app.css', root), 'utf8')) +
     '\n' +
     (await readFile(new URL('styles/embassy.css', root), 'utf8'));
   const stylesheet = `/assets/app/app.${hash(css)}.css`;

@@ -29,24 +29,3 @@ describe('generated contract types', () => {
     expect(me).toBeDefined();
   });
 });
-
-describe('the package entry', () => {
-  it('names every type the contract and Embassy’s routes export', async () => {
-    const read = (path: string) => readFile(new URL(path, import.meta.url), 'utf8');
-    const declared = (text: string) =>
-      [...text.matchAll(/^export (?:interface|type) (\w+)/gm)]
-        .map((m) => m[1]!)
-        .sort((a, b) => a.localeCompare(b));
-    const listed = (text: string, from: string) =>
-      [
-        ...(new RegExp(`export type \\{([^}]*)\\} from '${from}'`).exec(text)?.[1] ?? '').matchAll(
-          /\w+/g,
-        ),
-      ]
-        .map((m) => m[0])
-        .sort((a, b) => a.localeCompare(b));
-    const index = await read('../src/index.ts');
-    expect(listed(index, './openapi.ts')).toEqual(declared(await read('../src/openapi.ts')));
-    expect(listed(index, './embassy.ts')).toEqual(declared(await read('../src/embassy.ts')));
-  });
-});

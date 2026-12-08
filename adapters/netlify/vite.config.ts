@@ -1,7 +1,7 @@
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite-plus';
 import { copyRepository } from '../../scripts/copy-repository.ts';
+import { nodeBundleConfig } from '../../scripts/node-bundle-config.ts';
 
 // What the root netlify.toml deploys: one function, `embassy`, bundled with
 // every dependency and serving every path, and a folder of static files that
@@ -17,37 +17,16 @@ export const config = { path: ['/', '/*'] };
 
 const note = 'Every path on this site is served by the embassy function.\n';
 
-export default defineConfig({
+export default nodeBundleConfig({
+  name: 'netlify',
+  outDir: functionDir,
+  cleanDir: dist,
   // The copy this is built from, for the admin page's Update now button (D179).
   define: { __EMBASSY_COPY__: JSON.stringify(copyRepository(process.env.REPOSITORY_URL)) },
-  build: {
-    ssr: 'src/index.ts',
-    outDir: functionDir,
-    emptyOutDir: true,
-    target: 'node24',
-    sourcemap: false,
-    rolldownOptions: { output: { entryFileNames: 'server.mjs', codeSplitting: false } },
-  },
-  ssr: { target: 'node', noExternal: true },
-  plugins: [
-    {
-      name: 'netlify-output',
-      apply: 'build',
-      async buildStart() {
-        await rm(dist, { recursive: true, force: true });
-      },
-      async closeBundle() {
-        await writeFile(`${functionDir}/embassy.mjs`, entry);
-        await mkdir(`${dist}/public`, { recursive: true });
-        // Netlify's CLI uploads nothing else, the database migrations included, when this folder is empty.
-        await writeFile(`${dist}/public/embassy.txt`, note);
-      },
-    },
-  ],
-  test: {
-    name: 'netlify',
-    include: ['tests/**/*.test.ts'],
-    // The whole sign-in and MCP flow runs on an in-memory Postgres.
-    testTimeout: 30_000,
+  async afterBundle() {
+    await writeFile(`${functionDir}/embassy.mjs`, entry);
+    await mkdir(`${dist}/public`, { recursive: true });
+    // Netlify's CLI uploads nothing else, the database migrations included, when this folder is empty.
+    await writeFile(`${dist}/public/embassy.txt`, note);
   },
 });

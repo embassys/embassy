@@ -54,6 +54,7 @@ export {
   BlockedAddress,
   CallbackError,
   callbackUrl,
+  fetchWebhook,
   isPublicAddress,
   privateHost,
   MAX_RESPONSE_BYTES,
@@ -69,11 +70,43 @@ export {
   type PausedService,
   type PausedServices,
 } from './paused.ts';
-// What a deployment's own sign-in with the provider gives (`hooks.signIn`, D81).
-export type { ProviderPerson, ProviderSignIn } from '@embassys/auth';
-export type { ManagedSigningKey, Signer, SigningAlgorithm, SigningPurpose } from '@embassys/core';
+// Auth helpers and types for deployments and adapters (D81).
+export {
+  breachedPasswordCheck,
+  platformFetchClientMetadata,
+  type ClientMetadataFetch,
+  type ProviderPerson,
+  type ProviderSignIn,
+  type SignUpMethod,
+} from '@embassys/auth';
+// Core extension ports and helpers bundled with the server.
+export {
+  appLinks,
+  pollingDecisions,
+  type AccessEvent,
+  type AppLinks,
+  type AuditSink,
+  type ConnectorFetch,
+  type CredentialBrokers,
+  type Decisions,
+  type LimitedCall,
+  type ManagedSigningKey,
+  type Person,
+  type RootKey,
+  type ShouldThrottle,
+  type Signer,
+  type SigningAlgorithm,
+  type SigningPurpose,
+} from '@embassys/core';
+// Brand contract and built-in Embassys mark assets.
+export type { Brand } from '@embassys/contracts';
+export { EMBASSYS_FAVICON } from '@embassys/design';
+export { EMBASSYS_WORDMARK } from '@embassys/design/wordmark';
+export type { WebApp } from '@embassys/web';
 // What a deployment may watch (D78) and where the server logs (D97).
 export type { Observe, ObservedEvent } from './observe.ts';
 export type { Log, LogFields } from './log.ts';
+// Who makes an assistant, from its metadata URL or redirect URIs (D142).
+export { assistantMaker, type AssistantMaker } from './assistant-maker.ts';
 // The 429 every refusal at the edge answers, for a deployment's own routes (`hooks.routes`).
 export { rateLimitedResponse } from './api.ts';

@@ -221,7 +221,7 @@ async function allow(browser: Browser, consent: URL, redirectUri: string): Promi
   expect(consent.pathname).toBe('/app/consent');
   const page = await browser.request(`${consent.pathname}${consent.search}`);
   expect(page.status).toBe(200);
-  expect(await page.text()).toContain('Connect');
+  expect(await page.text()).toContain('<div id="root">');
   // The page names who is signed in, as the browser may be from before.
   const me = (await (await browser.request('/v1/me')).json()) as {
     email: string;

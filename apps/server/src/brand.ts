@@ -27,6 +27,11 @@ export function brandProblems(
   const problems: string[] = [];
   if (brand.name !== undefined && (!brand.name.trim() || brand.name.length > 80))
     problems.push(`${name('name')} must be 1 to 80 characters`);
+  if (
+    brand.description !== undefined &&
+    (!brand.description.trim() || brand.description.length > 300)
+  )
+    problems.push(`${name('description')} must be 1 to 300 characters`);
   for (const field of ADDRESSES) {
     const value = brand[field];
     if (value !== undefined && !address(value))

@@ -50,7 +50,6 @@
   },
   "dependencies": {
     "@embassys/storage": "workspace:*",
-    "@embassys/storage-sql": "workspace:*",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "postgres": "catalog:"
@@ -58,6 +57,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "catalog:",
     "@embassys/auth": "workspace:*",
+    "@embassys/storage-sql": "workspace:*",
     "@types/node": "catalog:",
     "auth": "catalog:",
     "drizzle-kit": "catalog:",

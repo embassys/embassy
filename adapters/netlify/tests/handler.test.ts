@@ -3,8 +3,7 @@
  * from Netlify's context, waiting after responses, and the whole flow Claude
  * and ChatGPT follow, ending in read_calendar.
  */
-import { platformFetchClientMetadata } from '@embassys/auth';
-import { createEmbassy } from '@embassys/server';
+import { createEmbassy, platformFetchClientMetadata } from '@embassys/server';
 import { adapterSmoke } from '@embassys/server/testing';
 import { postgresStorage, schema } from '@embassys/storage-postgres';
 import { testDatabase } from '@embassys/storage-postgres/testing';

@@ -40,7 +40,7 @@ Keep personal details out: take people in tests and examples from `@embassys/peo
 
 ## Releasing
 
-The public packages (`@embassys/server`, `@embassys/runtime-node`, `@embassys/web`, the storage, connector and core packages; the list is in [docs/tooling.md](docs/tooling.md#packages-outside-the-workspace)) share the version in the root `package.json` and are published to GitHub Packages under the `@embassys` scope (D126). A maintainer releases from their own machine:
+The six public packages (`@embassys/server`, `@embassys/runtime-node`, `@embassys/storage`, `@embassys/storage-postgres`, `@embassys/storage-d1`, and `@embassys/connector-sdk`; see [docs/tooling.md](docs/tooling.md#packages-outside-the-workspace)) share the version in the root `package.json` and are published to GitHub Packages under the `@embassys` scope (D126, D281). A maintainer releases from their own machine:
 
 1. In a pull request, set the new version in the root `package.json` and in every public package's `package.json` (the build refuses a package whose version differs), and add the release's section to [CHANGELOG.md](CHANGELOG.md). Merge it as any change, with `bash scripts/check.sh` green; its step "packages outside the workspace" packs every public package and installs the tarballs in a throwaway project, as an integrator would.
 2. Check out the merged `main` in a clean checkout and run `NODE_AUTH_TOKEN=$(gh auth token) bash scripts/publish.sh --dry-run`. The token needs `write:packages` (`gh auth refresh -s write:packages`). The dry run builds and packs every package and lists anything a real run would refuse: changes in the working tree, a HEAD not on `origin/main`, a version that differs from the root's, a token without `write:packages`, or a version already published.

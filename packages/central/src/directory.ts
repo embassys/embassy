@@ -9,8 +9,9 @@
  * keeps at most `MAX_NAMES` names in memory, dropping the oldest, so lookups
  * of made-up names cannot grow it without end.
  */
-import type { Fetch } from '@embassys/connector-sdk';
 import type { Cache } from '@embassys/storage';
+
+type Fetch = (input: Request | string | URL, init?: RequestInit) => Promise<Response>;
 import {
   HANDSHAKE_PATH,
   HandshakeError,

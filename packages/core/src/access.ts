@@ -31,7 +31,6 @@ import {
   authTraits,
   bindingOf,
   ConnectorError,
-  ConnectorRegistry,
   apiKeyOf,
   connectorHttp,
   deviceOf,
@@ -40,7 +39,6 @@ import {
   type Fetch,
   type RecordList,
   type RecordParts,
-  type ResolvedUpload,
   type RunContext,
   outsideWindow as outsideOf,
   type WindowDays,
@@ -48,12 +46,8 @@ import {
 } from '@embassys/connector-sdk';
 import type {
   AccessAction,
-  AccessLogStore,
-  AuditStore,
-  AutoDecision,
   Connection,
   Execution,
-  ExecutionStore,
   HeldUse,
   Kept,
   KeptPart,
@@ -61,9 +55,7 @@ import type {
   Id,
 } from '@embassys/storage';
 import type { AgentUnlock } from './account-locks.ts';
-import { canonical, digest } from './canonical.ts';
-import { connectorFetchFor, type ConnectorFetch, type Connections } from './connections.ts';
-import type { Devices } from './devices.ts';
+import { connectorFetchFor } from './connections.ts';
 import {
   bindingChanged,
   cursorFingerprint,
@@ -71,464 +63,74 @@ import {
   grantOf,
   type CursorBinding,
 } from './cursor.ts';
-import {
-  grantAccounts,
-  holderOf,
-  isAuthorized,
-  ownerOf,
-  permissionIdOf,
-  termsOf,
-  type Authorized,
-} from './grant.ts';
-import type { Vault } from './vault.ts';
-import { labelRecords } from './untrusted.ts';
+import { termsOf, type Authorized } from './grant.ts';
 import { AccessError } from './errors.ts';
 import { AccessEvents, type AccessEvent, type CallFacts } from './events.ts';
-import { throttled, type ShouldThrottle } from './throttle.ts';
+import { throttled } from './throttle.ts';
 
-/**
- * One call to run under a grant (`Access.run`): what the caller says about
- * the call itself. Whose accounts, which of them, for whom and with which of
- * the owner's choices come from the grant.
- */
-export interface RunCall {
-  /** Who asked: the OAuth client ID for MCP, `app` for the owner's apps. */
-  actor: string;
-  capability: string;
-  input: unknown;
-  /** Picks one of the grant's accounts, by its connection ID or its label (email address). */
-  account?: string | undefined;
-  signal?: AbortSignal | undefined;
-  /** The trace ID of the request that asked, for the access log; a new one when left out. */
-  traceId?: string | undefined;
-  /** Keeps a read whose capability can be kept, for the assistant that asked. */
-  keep?: KeepRequest | undefined;
-  /** For a device connector: follows the ask this handle names instead of asking anew (D19). */
-  device?: { handle: string } | undefined;
-  /**
-   * The owner checks each result before it is released (the client API's
-   * `before_release` guardrail): a device calendar shows the owner the events on the
-   * phone, which answers only once they approve (D54); any other account's
-   * read is kept and held for them, after the holder when they check too.
-   */
-  ownerChecks?: boolean | undefined;
-  /** The calling agent's key, which opens the owner's locked accounts it has a copy for (D200). */
-  unlock?: AgentUnlock | undefined;
-  /**
-   * For a held write: its operation ID (the write's ID), which the
-   * connector passes to the provider as its idempotency key (D244).
-   */
-  operationId?: string | undefined;
-  /**
-   * The owner approved the time this read names itself, outside the search
-   * window on their accounts (D249): it runs as asked, without the window.
-   * Left out, each account's read keeps to its window.
-   */
-  outsideApproved?: boolean | undefined;
-  /**
-   * What Auto decided for this call (D264): kept with a read it keeps, and
-   * an approved one logged as the server's own approval.
-   */
-  auto?: AutoDecision | undefined;
-  /** Staged attachment uploads resolved for a write whose capability declares `uploads` (D270). */
-  uploads?: readonly ResolvedUpload[] | undefined;
-}
+import {
+  asFailure,
+  bindingsFor,
+  changed,
+  choices,
+  count,
+  digestOf,
+  holds,
+  kept,
+  leftOut,
+  mergeRecords,
+  names,
+  positionsOf,
+  recordsOf,
+  ref,
+  shown,
+  size,
+  without,
+} from './access/records.ts';
+import {
+  isWaiting,
+  KEEP_MS,
+  NotAnswered,
+  PREVIEW_NOTES,
+  PREVIEW_PAGES,
+  PREVIEW_RECORDS,
+  PREVIEW_TARGETS,
+  resolve,
+  resolveKept,
+  SERVICE_OFF_MESSAGE,
+  type AccessOptions,
+  type AccountRef,
+  type AccountWindow,
+  type Issued,
+  type KeepRequest,
+  type KeptRef,
+  type Paging,
+  type PreviewRequest,
+  type PreviewResult,
+  type RecordCall,
+  type RunCall,
+  type RunRequest,
+  type RunResult,
+  type RunWaiting,
+} from './access/types.ts';
 
-/**
- * Who reads a record of a kept read again (`Access.onRecord`, `open`): the
- * grant it is read under names the owner, the person asking and the terms.
- */
-export type RecordCall = Pick<RunCall, 'actor' | 'traceId' | 'signal' | 'unlock' | 'auto'>;
-
-/** A call with what its grant says, as a run reads it; made only by `resolve`. */
-interface RunRequest extends RunCall {
-  ownerId: Id<'user'>;
-  /** The person whose assistant asked; the owner when left out. */
-  requesterId?: Id<'user'> | undefined;
-  /** The permission this runs under: the access log names it and the limiter is asked. */
-  permissionId?: Id<'permission'> | undefined;
-  /**
-   * The share link this reads through, instead of a permission: the access
-   * log names it and no requester, and its page cursors are bound to it.
-   */
-  shareLinkId?: Id<'shareLink'> | undefined;
-  /** The owner's choices to run with (parts shared, bindings); none for the owner's own. */
-  terms?: PermissionTerms | undefined;
-  /** Only these of the owner's accounts; every one when left out. */
-  connectionIds?: readonly string[] | undefined;
-  /** The days each account's read keeps to (D249), set as it runs; none for an account without a window. */
-  windows?: ReadonlyMap<string, WindowDays> | undefined;
-}
-
-/** What a run reads from its grant; refuses anything not minted as one. */
-function resolve(grant: Authorized, call: RunCall): RunRequest {
-  if (!isAuthorized(grant)) throw new Error('Access runs only under an authorized grant');
-  const accounts = grantAccounts(grant);
-  return {
-    ...call,
-    ownerId: ownerOf(grant),
-    requesterId: holderOf(grant) ?? undefined,
-    permissionId: permissionIdOf(grant) ?? undefined,
-    shareLinkId: grant.kind === 'share_link' ? grant.link.id : undefined,
-    terms: termsOf(grant),
-    connectionIds: accounts ?? undefined,
-  };
-}
-
-/**
- * What reading a kept read again reads from its grant (D105): the read must
- * have run under it, the owner's own grant for a read of their own accounts
- * or the permission's for one under it, so the terms, the person asking and
- * the access log's permission are the grant's and never looked up again.
- */
-function resolveKept(grant: Authorized, execution: Execution, call: RunCall): RunRequest {
-  const request = resolve(grant, call);
-  if (
-    grant.kind === 'share_link' ||
-    request.ownerId !== execution.ownerId ||
-    (request.permissionId ?? null) !== execution.permissionId
-  )
-    throw new Error('a kept read is read again only under the grant it ran under');
-  return request;
-}
-
-/** Who a kept read is for, and how to find it again. */
-export interface KeepRequest {
-  /** The OAuth client ID of the assistant; only it can follow or open the read. */
-  clientId: string;
-  /** From the call's inputs and account; following the request matches it. */
-  fingerprint: string;
-  /** When the permission ends, if before the 10 minutes do. */
-  until?: Date | null | undefined;
-  /** Holds the read for the holder to confirm before their assistant gets it (Ask me). */
-  review?: boolean | undefined;
-  /** Why the assistant says it reads this, shown to whoever checks it or what is held from it. */
-  purpose?: string | undefined;
-}
-
-/** What asking a device gave a run besides its output. */
-interface Issued {
-  /** The handle that reads the answer again. */
-  handle?: string;
-  /** The owner approved the answer on the device. */
-  checked?: boolean;
-}
-
-/**
- * A run on the owner's device that has not answered yet (D19): not a use and
- * not a failure. The call returns waiting, and `handle` follows it as its
- * `request_id`.
- */
-export interface RunWaiting {
-  status: 'waiting';
-  handle: string;
-}
-
-/** Whether a run came to waiting on a device rather than a result. */
-export function isWaiting(ran: RunResult | RunWaiting): ran is RunWaiting {
-  return 'status' in ran && ran.status === 'waiting';
-}
-
-/**
- * Unwinds a connector's run when the device it asks has not answered yet;
- * `attempt` turns it into `RunWaiting`. Never leaves this module.
- */
-class NotAnswered extends Error {
-  readonly handle: string;
-
-  constructor(handle: string) {
-    super('the device has not answered yet');
-    this.handle = handle;
-  }
-}
-
-/** How long a read is kept. */
-export const KEEP_MS = 10 * 60 * 1000;
-
-/** A kept read as its result names it. */
-export interface KeptRef {
-  id: Id<'execution'>;
-  expiresAt: Date;
-  /** Per released record, for a capability whose records open in full: whether it was returned in full. */
-  details: ('loaded' | 'deferred')[] | null;
-}
-
-/** A connected account as calls and results name it. */
-export interface AccountRef {
-  id: Id<'connection'>;
-  connector: string;
-  label: string;
-}
-
-export interface RunResult {
-  /** The accounts that answered. */
-  accounts: AccountRef[];
-  /** Accounts left out of a merged read, and why. */
-  skipped: (AccountRef & { reason: string })[];
-  /**
-   * The capability's output. For a merged read, its records come from every
-   * account in `accounts`, each with `account` (the label) and `account_id`.
-   */
-  output: unknown;
-  /** The kept read this result is, or the record opened from one. */
-  execution?: KeptRef;
-  /** For a device's answer: the handle that reads it again, the call's `request_id` (D19). */
-  handle?: string;
-  /** The owner saw this answer on their device and approved it there. */
-  checked?: boolean;
-  /** The accounts whose read kept to their owner's search window (D249), with its days. */
-  windows?: AccountWindow[];
-}
-
-/** An account a read kept to its search window, and the days it kept (D249). */
-export interface AccountWindow extends AccountRef {
-  from: string | null;
-  to: string | null;
-}
-
-/** What the owner's preview of a request asks for. */
-export interface PreviewRequest {
-  ownerId: Id<'user'>;
-  capability: string;
-  /** The request's own inputs. */
-  input: unknown;
-  /** The account the owner would approve with. */
-  connectionId: Id<'connection'>;
-  /** The owner's choices, such as which calendars; left out, each option's default. */
-  bindings?: Record<string, unknown> | null | undefined;
-  signal?: AbortSignal | undefined;
-  /** The request names its own time outside the window, which approving it allows (D249). */
-  outsideApproved?: boolean | undefined;
-}
-
-/** The client API's `PreviewOut`, but for the request's own rows. */
-export interface PreviewResult {
-  outcome: 'results' | 'none' | 'unavailable' | 'action';
-  /** How many records there are, when the search ran out; otherwise null. */
-  count: number | null;
-  sample: Record<string, unknown>[];
-  note: string;
-}
-
-/** A preview is a few records, from a few small pages at most. */
-const PREVIEW_RECORDS = 3;
-const PREVIEW_PAGES = 5;
-/** A change's preview shows everything it names, up to this many records (D261). */
-const PREVIEW_TARGETS = 25;
-const PREVIEW_NOTES = {
-  action: 'Review the exact inputs above. Actions are never run to preview them.',
-  targets: 'What this change would touch in your account, as it is now, shown only to you.',
-  targetsNone: 'None of what this change names is in this account.',
-  results: 'Your own results for this request, shown only to you.',
-  none: 'Nothing matches this request right now.',
-  noneRecent: 'Nothing matches among your most recent items.',
-  unavailable: 'Your results could not be loaded right now.',
-} as const;
-
-export interface AccessOptions {
-  /**
-   * Where runs and the changes they make are recorded (`./events.ts`); left
-   * out, the storage sink over `log` and `audit` alone.
-   */
-  events?: AccessEvents;
-  /** The access log, when `events` is left out. */
-  log?: AccessLogStore;
-  registry: ConnectorRegistry;
-  connections: Connections;
-  /** Where reads are kept; left out, nothing is. */
-  executions?: ExecutionStore;
-  fetch: Fetch;
-  /** The deployment's middleware around connectors' calls to their providers (D68). */
-  connectorFetch?: ConnectorFetch | undefined;
-  now?: () => Date;
-  /** The contract a call runs, as the access log names it, such as `calendar.read@1`. */
-  templateOf?: (capability: string, input: unknown) => string | null;
-  /**
-   * The parts a read returns, by the client API's `returned_fields` names, under its
-   * permission's terms (the parts the owner kept), for the access log. Left
-   * out, reads record none.
-   */
-  fieldsOf?: (capability: string, input: unknown, terms: PermissionTerms | undefined) => string[];
-  /**
-   * The name the refusal carries, such as `google_gmail`, when the admin
-   * turned this kind of data off on the server; null while it is on. Asked
-   * before every provider call, so turning it off applies from the next one.
-   */
-  off?: (connector: string, kind: string) => string | null;
-  /** Seals page cursors (`./cursor.ts`); left out, a key made for this process. */
-  vault?: Vault;
-  /** The audit trail, when `events` is left out; left out too, no events are written. */
-  audit?: AuditStore;
-  /** Asks the owner's devices, for device connectors; left out, they cannot run. */
-  devices?: Devices;
-  /** A limiter asked before each run under a permission (`grant`); left out, nothing is limited. */
-  shouldThrottle?: ShouldThrottle;
-}
-
-/** A list read's paging: what its next cursor is bound to, and where a given cursor continues. */
-interface Paging {
-  binding: CursorBinding;
-  /** When the read's first page ran, in seconds. */
-  started: number;
-  /** Each account's page token from the cursor given, by connection ID; null on a first page. */
-  positions: Record<string, string> | null;
-}
-
-/** What the requester and the owner are told about a service the admin turned off. */
-export const SERVICE_OFF_MESSAGE =
-  "This server's admin has turned this service off. Nothing was read or sent.";
-
-/**
- * How many records a run returned, as the access log counts them: its list's
- * records, else the one thing a read without a list returns (where someone
- * is) or a write did. Counted by the first array in the output, a location
- * reading, which has none, was logged as a read that found nothing.
- */
-function count(list: RecordList | undefined, output: unknown): number | null {
-  if (list) return recordsOf(list, output).length;
-  return typeof output === 'object' && output !== null ? 1 : null;
-}
-
-/** The size of an output as JSON, in bytes. */
-function size(output: unknown): number {
-  return new TextEncoder().encode(JSON.stringify(output) ?? '').length;
-}
-
-/** The records of an output, by its list's field. */
-function recordsOf(list: RecordList, output: unknown): Record<string, unknown>[] {
-  const value = (output as Record<string, unknown>)[list.records];
-  return Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
-}
-
-function without(record: Record<string, unknown>, fields: string[]): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(record).filter(([k]) => !fields.includes(k)));
-}
-
-/**
- * The record fields of the parts a permission leaves out (`terms.returned_fields`,
- * the client API's names), given the parts of the capability's kind (`ConnectorRegistry.parts`):
- * none when it shares every part, or for the owner's own calls.
- */
-export function leftOut(parts: RecordParts, terms: PermissionTerms | undefined): string[] {
-  const shared = terms?.returned_fields;
-  if (!shared) return [];
-  return Object.entries(parts).flatMap(([part, fields]) =>
-    shared.includes(part) ? [] : [...fields],
-  );
-}
-
-/**
- * A merged output as it leaves: each record without the fields the list keeps
- * out of sight, or the parts the permission leaves out.
- */
-function shown(
-  list: RecordList,
-  input: unknown,
-  output: Record<string, unknown>,
-  omitted: string[] = [],
-) {
-  const hidden = [...(list.hidden?.((input ?? {}) as Record<string, unknown>) ?? []), ...omitted];
-  if (!hidden.length) return output;
-  return {
-    ...output,
-    [list.records]: recordsOf(list, output).map((record) => without(record, hidden)),
-  };
-}
-
-const digestOf = (value: unknown) => digest(canonical(value));
-
-/** Whether a read is held for someone to check, as `keep` holds it: by the holder, the owner or both. */
-function holds(request: RunRequest): boolean {
-  return !!request.keep && (request.keep.review === true || request.ownerChecks === true);
-}
-
-/** The accounts of a read that kept to their search window, for its result (D249). */
-function kept(request: RunRequest, rows: Connection[]): { windows?: AccountWindow[] } {
-  const windows = rows.flatMap((row) => {
-    const days = request.windows?.get(row.id);
-    return days ? [{ ...ref(row), from: days.from, to: days.to }] : [];
-  });
-  return windows.length ? { windows } : {};
-}
-
-function ref(row: Connection): AccountRef {
-  return { id: row.id, connector: row.connector, label: row.label };
-}
-
-/**
- * The owner's choices for one account: those approved for it
- * (`terms.account_bindings`), else those for every account (`terms.bindings`),
- * else, on the owner's own calls, each option's default.
- */
-function bindingsFor(
-  capability: Capability<unknown>,
-  connectionId: Id<'connection'>,
-  terms: PermissionTerms | undefined,
-): Record<string, unknown> {
-  const options = capability.bindings ?? [];
-  if (options.length === 0) return {};
-  const chosen = terms?.account_bindings?.[connectionId] ?? terms?.bindings ?? {};
-  return Object.fromEntries(options.map((o) => [o.name, chosen[o.name] ?? o.default]));
-}
-
-function asFailure(error: unknown): AccessError | null {
-  if (error instanceof AccessError) return error;
-  if (error instanceof ConnectorError)
-    return new AccessError(error.reason, error.detail, { retryAfter: error.retryAfter });
-  return null;
-}
-
-function changed(): AccessError {
-  return new AccessError('review_content_changed', 'the results changed since they were read');
-}
-
-function names(rows: Connection[]): string {
-  return rows.map((row) => row.label).join(', ');
-}
-
-/** The accounts to name one of, the `accounts` an `account_required` refusal carries. */
-function choices(rows: Connection[]): { accounts: { account_id: string; account: string }[] } {
-  return { accounts: rows.map((row) => ({ account_id: row.id, account: row.label })) };
-}
-
-/** Why an account was left out, in the reason codes the client API uses. */
-function skipReason(reason: string): string {
-  return reason === 'reconnect_required' ? 'connection_inactive:needs_reauth' : reason;
-}
-
-/** The sentence naming the accounts a read left out, for the result's `note`. */
-function skippedNote(skipped: { account: string; account_id: string; reason: string }[]): string {
-  const names = skipped.map((s) => s.account || s.account_id).join(', ');
-  return (
-    `Results from ${names} are not included (${skipped.map((s) => s.reason).join(', ')}). ` +
-    "The other accounts' results are complete for this page. Try again later to include the " +
-    'missing account; do not ask the owner for a new permission because of this.'
-  );
-}
-
-/** Each account's next page token in a list read's outputs, by connection ID. */
-function positionsOf(
-  list: RecordList,
-  answered: { row: Connection; output: unknown }[],
-): Record<string, string> {
-  const next: Record<string, string> = {};
-  if (!list.cursor) return next;
-  for (const { row, output } of answered) {
-    const value = (output as Record<string, unknown>)[list.cursor.output];
-    if (typeof value === 'string') next[row.id] = value;
-  }
-  return next;
-}
-
-/** Orders by an ISO 8601 date or date-time when both parse, else as text. */
-function compare(a: unknown, b: unknown): number {
-  const x = typeof a === 'string' ? Date.parse(a) : Number.NaN;
-  const y = typeof b === 'string' ? Date.parse(b) : Number.NaN;
-  if (!Number.isNaN(x) && !Number.isNaN(y)) return x - y;
-  const text = (value: unknown) =>
-    typeof value === 'string' || typeof value === 'number' ? String(value) : '';
-  return text(a).localeCompare(text(b));
-}
+export {
+  isWaiting,
+  KEEP_MS,
+  leftOut,
+  SERVICE_OFF_MESSAGE,
+  type AccessOptions,
+  type AccountRef,
+  type AccountWindow,
+  type KeepRequest,
+  type KeptRef,
+  type PreviewRequest,
+  type PreviewResult,
+  type RecordCall,
+  type RunCall,
+  type RunResult,
+  type RunWaiting,
+};
 
 export class Access {
   private readonly options: AccessOptions;
@@ -804,7 +406,7 @@ export class Access {
           };
         }
         const answered = [{ row, output }];
-        const merged = this.merge(list, answered, {}, await this.next(list, answered, paging));
+        const merged = mergeRecords(list, answered, {}, await this.next(list, answered, paging));
         const omitted = this.omitted(request.capability, request.terms);
         return {
           accounts: [ref(row)],
@@ -868,7 +470,7 @@ export class Access {
       throw first.failure;
     }
     const next = await this.next(fanOut, answered, paging);
-    const merged = this.merge(fanOut, answered, { skipped }, next);
+    const merged = mergeRecords(fanOut, answered, { skipped }, next);
     const omitted = this.omitted(request.capability, request.terms);
     return {
       accounts: answered.map((s) => ref(s.row)),
@@ -1225,7 +827,7 @@ export class Access {
     return {
       accounts: rows.map(ref),
       skipped,
-      output: shown(list, kept.input, this.merge(list, answered, { skipped }, cursor), omitted),
+      output: shown(list, kept.input, mergeRecords(list, answered, { skipped }, cursor), omitted),
       execution: this.ref(
         execution,
         !execution.parentId &&
@@ -1450,7 +1052,7 @@ export class Access {
       output: shown(
         list,
         parent.kept!.input,
-        this.merge(list, [{ row, output: { [list.records]: [record] } }], {}, null),
+        mergeRecords(list, [{ row, output: { [list.records]: [record] } }], {}, null),
         this.omitted(parent.capability, termsOf(grant)),
       ),
       execution: this.ref(execution, null),
@@ -1906,47 +1508,5 @@ export class Access {
       },
       this.asker(row, request, issued, merged),
     );
-  }
-
-  /**
-   * Combines the outputs of a list read: records tagged with their account and
-   * ordered, the other fields from the first account, and `cursor`, the one
-   * sealed cursor that carries each account's own (`next`).
-   */
-  private merge(
-    list: RecordList,
-    answered: { row: Connection; output: unknown }[],
-    extra: { skipped?: (AccountRef & { reason: string })[] },
-    cursor: string | null,
-  ): Record<string, unknown> {
-    const outputs = answered.map(({ row, output }) => ({
-      row,
-      output: output as Record<string, unknown>,
-    }));
-    const records: Record<string, unknown>[] = outputs.flatMap(({ row, output }) =>
-      ((output[list.records] as Record<string, unknown>[] | undefined) ?? []).map((record) => ({
-        ...record,
-        account: row.label,
-        account_id: row.id,
-      })),
-    );
-    if (list.orderBy && outputs.length > 1) {
-      const key = list.orderBy;
-      const of = typeof key === 'function' ? key : (record: Record<string, unknown>) => record[key];
-      const sign = list.descending ? -1 : 1;
-      records.sort((a, b) => sign * compare(of(a), of(b)));
-    }
-    const merged: Record<string, unknown> = { ...outputs[0]!.output, [list.records]: records };
-    if (list.cursor) merged[list.cursor.output] = cursor;
-    if (extra.skipped?.length) {
-      const skipped = extra.skipped.map((s) => ({
-        account: s.label,
-        account_id: s.id,
-        reason: skipReason(s.reason),
-      }));
-      merged.skipped_accounts = skipped;
-      merged.note = skippedNote(skipped);
-    }
-    return labelRecords(merged, list.records);
   }
 }

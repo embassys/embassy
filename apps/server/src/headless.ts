@@ -173,6 +173,7 @@ export interface EmbassySettings {
 /** The brand's variables (D113), by field; not settings: the row does not keep them. */
 const BRAND_VARIABLES: Record<keyof Brand, string> = {
   name: 'EMBASSY_BRAND_NAME',
+  description: 'EMBASSY_BRAND_DESCRIPTION',
   wordmark: 'EMBASSY_BRAND_WORDMARK',
   favicon: 'EMBASSY_BRAND_FAVICON',
   stylesheet: 'EMBASSY_BRAND_STYLESHEET',

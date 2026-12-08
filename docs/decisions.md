@@ -47,7 +47,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D37](#d37-kept-results-keep-ids-and-a-digest-as-envoy-does-2026-10-19): Kept results keep IDs and a digest, as Envoy does. _current._
 - [D38](#d38-an-attachment-download-link-carries-its-own-sealed-claim-instead-of-a-new-execution-row-2026-10-19): An attachment download link carries its own sealed claim instead of a new execution row. _superseded in part by D56._
 - [D39](#d39-a-busy-only-calendar-event-hides-its-id-as-in-envoy-2026-10-19): A busy-only calendar event hides its ID, as in Envoy. _current._
-- [D40](#d40-envoys-app-runs-on-react-19-and-tanstack-start-inside-the-server-2026-10-19): Envoy's app runs on React 19 and TanStack Start, inside the server. _current._
+- [D40](#d40-envoys-app-runs-on-react-19-and-tanstack-start-inside-the-server-2026-10-19): Envoy's app runs on React 19 and TanStack Start, inside the server. _superseded by D280._
 - [D41](#d41-the-repository-stays-private-deploy-buttons-are-tested-from-a-throwaway-public-copy-2026-10-19): The repository stays private; deploy buttons are tested from a throwaway public copy. _current._
 - [D42](#d42-your-own-data-is-a-permission-you-hold-as-envoys-own-agent-access-2026-10-19): Your own data is a permission you hold, as Envoy's own-agent access. _current; Allowed, Ask me and Blocked on each own permission superseded by D187, and own permissions are bookkeeping since D263._
 - [D43](#d43-the-admin-turns-each-service-on-or-off-from-the-admin-page-2026-10-19): The admin turns each service on or off from the admin page. _current._
@@ -76,7 +76,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D66](#d66-headless-every-setting-from-the-deployments-environment-2026-10-21): Headless: every setting from the deployment's environment. _current._
 - [D67](#d67-central-alone-decides-which-server-names-are-reserved-2026-10-21): Central alone decides which server names are reserved. _current._
 - [D68](#d68-no-composio-in-the-code-a-deployment-wraps-connectors-provider-calls-instead-2026-10-21): No Composio in the code; a deployment wraps connectors' provider calls instead. _current._
-- [D69](#d69-a-deployment-can-build-its-own-copy-of-the-web-app-with-pages-of-its-own-2026-10-21): A deployment can build its own copy of the web app, with pages of its own. _current._
+- [D69](#d69-a-deployment-can-build-its-own-copy-of-the-web-app-with-pages-of-its-own-2026-10-21): A deployment can build its own copy of the web app, with pages of its own. _superseded by D280._
 - [D70](#d70-the-unknownemail-hook-can-refuse-with-its-own-code-2026-10-21): The `unknownEmail` hook can refuse with its own code. _withdrawn._
 - [D71](#d71-share-links-read-embassys-own-read-tools-and-an-assistant-reads-a-saved-link-through-them-2026-10-21): Share links read Embassy's own read tools, and an assistant reads a saved link through them. _current._
 - [D72](#d72-first-sign-in-links-the-request-email-signs-in-an-owner-with-no-sign-in-of-their-own-2026-10-21): First sign-in links: the request email signs in an owner with no sign-in of their own. _current; who gets one narrowed by D124, how long a link lasts by D225._
@@ -118,7 +118,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D119](#d119-createembassy-takes-one-options-object-in-groups-and-every-hook-takes-input-ctx-2026-10-23): `createEmbassy` takes one options object in groups, and every hook takes `(input, ctx)`. _current._
 - [D120](#d120-settings-may-be-written-in-code-and-headless-is-reading-them-from-the-environment-2026-10-23): Settings may be written in code, and headless is reading them from the environment. _current._
 - [D121](#d121-one-noun-in-code-and-docs-the-server-embassy-wire-names-stay-2026-10-23): One noun in code and docs, the server (`Embassy`); wire names stay. _current._
-- [D122](#d122-the-public-packages-install-outside-the-workspace-built-to-dist-and-packed-not-yet-published-2026-10-23): The public packages install outside the workspace, built to `dist/` and packed; not yet published. _current; the scope and registry settled by D126._
+- [D122](#d122-the-public-packages-install-outside-the-workspace-built-to-dist-and-packed-not-yet-published-2026-10-23): The public packages install outside the workspace, built to `dist/` and packed; not yet published. _current; scope and registry settled by D126; consolidated to six public packages by D281._
 - [D123](#d123-an-integrator-imports-listed-subpaths-and-every-entry-names-its-exports-2026-10-23): An integrator imports listed subpaths, and every entry names its exports. _current._
 - [D124](#d124-only-a-guest-the-hook-added-gets-a-first-sign-in-link-2026-10-23): Only a guest the hook added gets a first sign-in link. _current._
 - [D125](#d125-an-assistant-allowed-before-goes-straight-back-unless-it-asks-for-consent-2026-10-23): An assistant allowed before goes straight back, unless it asks for consent. _current._
@@ -245,6 +245,8 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D277](#d277-automated-ci-gates-for-hermetic-and-live-e2e-and-split-local-check-modes-2026-12-06): Automated CI gates for hermetic and live E2E and split local check modes. _current._
 - [D278](#d278-full-check-suite-in-github-actions-and-removal-of-manual-pr-checksh-2026-12-06): Full check suite in GitHub Actions and removal of manual `pr-check.sh`. _current._
 - [D279](#d279-auto-asks-when-the-judge-finds-a-call-may-hold-sensitive-data-above-03-2026-12-07): Auto asks when the judge finds a call may hold sensitive data above 0.3. _current._
+- [D280](#d280-web-app-runs-as-a-vite-react-spa-configured-at-runtime-2026-12-08): Web app runs as a Vite React SPA configured at runtime; TanStack Start SSR and custom web builds removed. _current; supersedes D40 and D69._
+- [D281](#d281-six-public-packages-bundling-internal-workspace-modules-2026-12-08): Six public `@embassys/*` packages bundle internal workspace modules instead of publishing 22 separate packages. _current; amends D122._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1695,3 +1697,11 @@ Every external HTTP connector (`auth.type !== 'device'`) ships a standalone mock
 ## D279. Auto asks when the judge finds a call may hold sensitive data above 0.3 (2026-12-07)
 
 Embassy's own; amends D269 and supersedes D273. A call that reaches the judge is approved only if the judge's probability that it holds sensitive data (a password, a code, bank or card details) is at most 0.3, up from 0.1; above that it asks, with the note "It may contain sensitive information". The bar for text aimed at an AI stays at 0.5, low and medium risk still pass, and `fits` still decides nothing (`AUTO_THRESHOLDS`).
+
+## D280. Web app runs as a Vite React SPA configured at runtime (2026-12-08)
+
+Supersedes D40 and D69. `apps/web` builds as a plain Vite React 19 single-page application (`src/generated/client.ts`) with a lightweight History-API router (`app/router.tsx`) and zero server-side React runtime. The server serves `/app` as a minimal HTML shell carrying the request's CSP nonce, runtime `<title>`, `<meta name="description">`, and fast HTTP redirects for authentication, pre-setup redirects, consent, non-admin `/app/admin`, legacy paths, unknown paths, and invalid invites. Runtime `Brand.description` (and `EMBASSY_BRAND_DESCRIPTION`) lets deployments customise metadata without maintaining a separate custom web build, removing `@embassys/web/{app,build,router}` and the TanStack Start SSR stack.
+
+## D281. Six public packages bundling internal workspace modules (2026-12-08)
+
+Amends D122. Six packages are published under `@embassys/*`: `@embassys/server`, `@embassys/runtime-node`, `@embassys/storage`, `@embassys/storage-postgres`, `@embassys/storage-d1`, and `@embassys/connector-sdk`. The remaining workspace packages (`@embassys/auth`, `@embassys/core`, `@embassys/contracts`, `@embassys/web`, `@embassys/design`, `@embassys/mcp`, `@embassys/central`, `@embassys/mail`, `@embassys/card`, `@embassys/keys`, `@embassys/storage-sql`, and the built-in connectors) stay private inside the workspace and are bundled (code and declarations) into their public consumers at pack time by `scripts/build-package.ts`. `@embassys/server` re-exports the host extension helpers and types deployments need.

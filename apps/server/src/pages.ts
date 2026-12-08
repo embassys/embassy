@@ -122,56 +122,18 @@ export function layout(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>${escape(title)} · ${escape(brand.name)}</title>
+${brand.description ? `<meta name="description" content="${escape(brand.description)}">\n` : ''}<title>${escape(title)} · ${escape(brand.name)}</title>
 ${brand.favicon ? `<link rel="icon" href="${escape(brand.favicon)}">` : `<link rel="icon" href="${FAVICON}" type="image/svg+xml">`}
-${FONT_PRELOADS.map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`).join('\n')}
-<link rel="stylesheet" href="${STYLESHEET}">
+${FONT_PRELOADS.map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>\n`).join('')}<link rel="stylesheet" href="${STYLESHEET}">
 ${brand.stylesheet ? `<link rel="stylesheet" href="${escape(brand.stylesheet)}">\n` : ''}<style>${PAGE_CSS}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-${content}
-<script nonce="${nonce}">${script}</script>
+${content}${script ? `\n<script nonce="${nonce}">${script}</script>` : ''}
 </body>
 </html>`;
   return { html, nonce };
 }
-
-/**
- * Shared by the pages' scripts: `send` POSTs JSON and shows a refusal in the
- * page's error line; `post` sends to Better Auth and follows its answer.
- */
-export const CLIENT = `
-const error = document.getElementById('error');
-const oauthQuery = new URLSearchParams(location.search).has('sig') ? location.search.slice(1) : undefined;
-async function send(url, body) {
-  error.textContent = '';
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-    credentials: 'same-origin',
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) { error.textContent = data.message || data.detail || data.error_description || 'Something went wrong.'; return null; }
-  return data;
-}
-async function post(path, body) {
-  const data = await send('/api/auth' + path, { ...body, oauth_query: oauthQuery });
-  if (!data) return;
-  const next = data.url || data.redirect_uri || (data.redirect && data.location);
-  location.assign(next || '/');
-}
-// Says why the browser refused a form, next to it, instead of only in a passing bubble.
-document.addEventListener('invalid', (event) => {
-  const label = document.querySelector('label[for="' + event.target.id + '"]');
-  error.textContent = (label ? label.textContent + ': ' : '') + event.target.validationMessage;
-}, true);
-function onSubmit(id, handler) {
-  const form = document.getElementById(id);
-  form.addEventListener('submit', (event) => { event.preventDefault(); handler(form); });
-}
-`;
 
 /** `named`: the deployment names its brand (`brandNamed`), drawn above the card. */
 export function messagePage(title: string, message: string, brand: Brand, named: boolean): Page {

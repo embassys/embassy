@@ -232,9 +232,10 @@ describe('a custom connector, from Add a connector to an agent’s run', { timeo
     await page.getByText('Connect your account below to try its sign-in').waitFor();
     await page.getByRole('button', { name: 'Connect your account' }).click();
     // To the provider and back: the account is connected.
-    await page.waitForURL((url) => url.origin === BASE && !url.pathname.includes('/developers/'), {
+    await page.waitForURL((url) => url.origin === BASE && url.pathname === '/app/connections', {
       timeout: 30_000,
     });
+    await page.waitForLoadState('networkidle');
     const accounts = await (await owner.request('/v1/connections')).text();
     expect(accounts).toContain('olive@tasks.example');
     expect(accounts).toContain('olive@notes.example');

@@ -1,38 +1,16 @@
 {
   "name": "@embassys/auth",
-  "version": "0.66.2",
+  "version": "0.0.0",
+  "private": true,
   "description": "Sign-in and the tenant's own OAuth 2.1 authorization server for MCP clients and the apps.",
   "license": "Apache-2.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/embassys/embassy.git",
-    "directory": "packages/auth"
-  },
-  "files": [
-    "dist"
-  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts"
   },
-  "publishConfig": {
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js"
-      },
-      "./schema": {
-        "types": "./dist/schema.d.ts",
-        "import": "./dist/schema.js"
-      },
-      "./package.json": "./package.json"
-    },
-    "registry": "https://npm.pkg.github.com"
-  },
   "scripts": {
-    "test": "vp test",
-    "prepack": "node ../../scripts/build-package.ts"
+    "test": "vp test"
   },
   "dependencies": {
     "@better-auth/cimd": "catalog:",

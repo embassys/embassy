@@ -39,6 +39,7 @@ import { isPermissionNews, type DomainEvent } from './events.ts';
 import type { Asker } from './asker.ts';
 import type { GuestNote } from './guests.ts';
 import type { Log } from './log.ts';
+import { BackgroundQueue } from './queue.ts';
 import catalog from '../../../contracts/catalog/catalog.json' with { type: 'json' };
 
 const MINUTE_MS = 60_000;
@@ -315,7 +316,7 @@ export function settingsChangedText(payload: Record<string, unknown>): string {
 
 export class Notifier {
   private readonly options: NotifierOptions;
-  private chain: Promise<void> = Promise.resolve();
+  private readonly queue: BackgroundQueue;
   /** Quick retries waiting to run. */
   private readonly soon = new Set<Promise<void>>();
   /** Quick retries so far of each request email that failed, in this instance. */
@@ -323,6 +324,7 @@ export class Notifier {
 
   constructor(options: NotifierOptions) {
     this.options = options;
+    this.queue = new BackgroundQueue(options.log);
   }
 
   private now(): Date {
@@ -335,26 +337,20 @@ export class Notifier {
    * stands, as the scheduled job checks again.
    */
   later(task: () => Promise<void>): void {
-    this.chain = this.chain
-      .then(task)
-      .then(async () => {
-        await this.emails(EMAILS_AFTER_CHANGE);
-        await this.drain(DRAIN_AFTER_CHANGE);
-        await this.options.events?.drain(DRAIN_AFTER_CHANGE);
-      })
-      .catch((error: unknown) => {
-        this.options.log.error('notification.failed', {
-          message: error instanceof Error ? error.message : String(error),
-        });
-      });
+    this.queue.enqueue(async () => {
+      await task();
+      await this.emails(EMAILS_AFTER_CHANGE);
+      await this.drain(DRAIN_AFTER_CHANGE);
+      await this.options.events?.drain(DRAIN_AFTER_CHANGE);
+    }, 'notification.failed');
   }
 
   /** Settles once every change so far is recorded and its sends tried, quick retries included. */
   async idle(): Promise<void> {
     for (;;) {
-      const chain = this.chain;
-      await Promise.all([chain, ...this.soon]);
-      if (chain === this.chain && this.soon.size === 0) return;
+      await this.queue.idle();
+      if (this.soon.size === 0) return;
+      await Promise.all([...this.soon]);
     }
   }
 

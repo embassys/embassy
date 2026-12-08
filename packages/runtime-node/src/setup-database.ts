@@ -12,7 +12,7 @@
  *   EMBASSY_APP_ROLE_PASSWORD   its password
  */
 import { readFileSync } from 'node:fs';
-import { prepareAppRole } from '@embassys/storage-postgres';
+import { ensureDatabase, prepareAppRole } from '@embassys/storage-postgres';
 import { bundledMigrations } from './migrations.ts';
 
 export const SETUP_SETTINGS =
@@ -21,22 +21,25 @@ export const SETUP_SETTINGS =
 export interface SetupDatabaseOptions {
   /** The Postgres migrations; by default the `drizzle` folder next to the running bundle. */
   migrationsFolder?: string | undefined;
+  /** When true, creates the database named in `DATABASE_ADMIN_URL` if it does not exist yet. */
+  ensureDatabase?: boolean | undefined;
 }
 
 /** Applies the migrations as the owner and prepares the server's role; throws naming what to set. */
 export async function setupDatabase(
   env: Record<string, string | undefined>,
-  { migrationsFolder = bundledMigrations() }: SetupDatabaseOptions = {},
+  {
+    migrationsFolder = bundledMigrations(),
+    ensureDatabase: shouldEnsure = false,
+  }: SetupDatabaseOptions = {},
 ): Promise<string> {
   const admin = env.DATABASE_ADMIN_URL?.trim();
   const role = env.EMBASSY_APP_ROLE?.trim();
   const password = env.EMBASSY_APP_ROLE_PASSWORD;
   if (!admin || !role || !password) throw new Error(SETUP_SETTINGS);
-  await prepareAppRole(
-    admin,
-    migrationsFolder,
-    { role, password },
-    { readFile: (path) => readFileSync(path, 'utf8'), connectSeconds: 30 },
-  );
-  return `The database is migrated and ${role} may read and write its rows.`;
+  const io = { readFile: (path: string) => readFileSync(path, 'utf8'), connectSeconds: 30 };
+  const created = shouldEnsure ? (await ensureDatabase(admin, io)) === 'created' : false;
+  await prepareAppRole(admin, migrationsFolder, { role, password }, io);
+  const done = `The database is migrated and ${role} may read and write its rows.`;
+  return created ? `The database was created. ${done}` : done;
 }

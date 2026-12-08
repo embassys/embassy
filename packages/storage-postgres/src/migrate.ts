@@ -73,6 +73,32 @@ export async function migratePostgres(
   }
 }
 
+const DATABASE_NAME = /^[a-z_][a-z0-9_]{0,62}$/;
+
+/**
+ * Ensures the database named in `adminUrl` exists, creating it via the
+ * `postgres` maintenance database when missing.
+ */
+export async function ensureDatabase(
+  adminUrl: string,
+  options: MigrateOptions = {},
+): Promise<'created' | 'exists'> {
+  const url = new URL(adminUrl);
+  const name = decodeURIComponent(url.pathname.slice(1));
+  if (!DATABASE_NAME.test(name))
+    throw new Error('DATABASE_ADMIN_URL must name a database such as embassys');
+  url.pathname = '/postgres';
+  const client = openOne(url.toString(), options);
+  try {
+    const found = await client`select 1 from pg_database where datname = ${name}`;
+    if (found.length) return 'exists';
+    await client.unsafe(`CREATE DATABASE "${name}"`);
+    return 'created';
+  } finally {
+    await client.end({ timeout: 1 });
+  }
+}
+
 /**
  * For hosts that run the server as its own role (D63): connected as the
  * owner of the tables, applies the migrations and then creates or updates

@@ -8,17 +8,17 @@
  * the tests, adapters and scripts run directly. `publishConfig.exports` names
  * what the packed manifest exports instead (pnpm writes it over `exports` when
  * packing): `{ types, import }` in `dist/`. Each such entry is built from the
- * source file the workspace's `exports` gives for the same subpath. An entry
- * whose `types` are in `dist/` but whose code is source (`@embassys/web/app`,
- * which a deployment's own web build compiles) has its declarations built only.
+ * source file the workspace's `exports` gives for the same subpath.
  *
- * Relative imports are bundled (JSON from `contracts/` included); every
- * package import stays an import, and one the manifest does not depend on
- * fails the build. See docs/tooling.md, "Packages outside the workspace".
+ * Relative imports (JSON from `contracts/` included) and private `@embassys/*`
+ * workspace packages are bundled into the public package's `dist/` (both code
+ * and declarations). Public `@embassys/*` packages and third-party dependencies
+ * stay imports, and any import the manifest does not depend on fails the build.
+ * See docs/tooling.md, "Packages outside the workspace".
  */
 import { copyFile, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { builtinModules } from 'node:module';
-import { join, resolve } from 'node:path';
+import { basename, join, relative, resolve } from 'node:path';
 import { build } from 'vite-plus/pack';
 
 interface Manifest {
@@ -49,12 +49,37 @@ const subpaths = (exports: object = {}) =>
 if (subpaths(manifest.exports) !== subpaths(published))
   throw new Error(`${manifest.name}: exports and publishConfig.exports name different subpaths`);
 
+// Private workspace packages are bundled into their public consumers so external
+// installs never need unpublished @embassys/* packages from the registry.
+// Recording their workspace paths lets `tsgo` emit declarations for them
+// instead of treating symlinked `node_modules/@embassys/*` imports as external.
+const privateWorkspace: RegExp[] = [];
+const privatePaths: Record<string, string[]> = {};
+for (const group of ['apps', 'packages']) {
+  for (const name of await readdir(join(ROOT, group))) {
+    const pkgDir = join(ROOT, group, name);
+    try {
+      const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8')) as Manifest;
+      if (pkg.private === true && pkg.name.startsWith('@embassys/')) {
+        const escaped = pkg.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        privateWorkspace.push(new RegExp(`^${escaped}(?:/.*)?$`));
+        for (const [subpath, target] of Object.entries(pkg.exports ?? {})) {
+          if (typeof target !== 'string' || subpath === './package.json') continue;
+          const specifier = subpath === '.' ? pkg.name : `${pkg.name}${subpath.slice(1)}`;
+          privatePaths[specifier] = [`./${relative(ROOT, join(pkgDir, target))}`];
+        }
+      }
+    } catch {
+      // Not a workspace package folder.
+    }
+  }
+}
+
 /** `./dist/catalog.js` → `catalog`. */
 const distName = (path: string | undefined) =>
   /^\.\/dist\/(.+)\.(?:d\.ts|js)$/.exec(path ?? '')?.[1];
 
 const code: Record<string, string> = {};
-const typesOnly: Record<string, string> = {};
 for (const [subpath, target] of Object.entries(published)) {
   if (typeof target === 'string') continue; // a file shipped as it is, such as tokens.json
   const name = distName(target.types);
@@ -64,8 +89,9 @@ for (const [subpath, target] of Object.entries(published)) {
   // An entry lists what it exports, so nothing is published by accident.
   if (/^export (type )?\* from/m.test(await readFile(join(dir, source), 'utf8')))
     throw new Error(`${manifest.name} ${subpath}: ${source} re-exports a whole module (export *)`);
-  if (distName(target.import) === name) code[name] = source;
-  else typesOnly[name] = source;
+  if (distName(target.import) !== name)
+    throw new Error(`${manifest.name} ${subpath}: import and types must match in dist/`);
+  code[name] = source;
 }
 
 const allowed = [
@@ -82,30 +108,49 @@ const common = {
   report: false,
   logLevel: 'warn',
   failOnWarn: false,
-  deps: { neverBundle: true, onlyImport: allowed },
+  deps: {
+    alwaysBundle: privateWorkspace,
+    neverBundle: true,
+    onlyImport: allowed,
+  },
 } as const;
 
-// Declarations are made from the entries and what they import, not from every
-// file the package's tsconfig includes: TypeScript 7 writes a declaration
-// beside any file outside the package that one of its tests imports by a
-// relative path, which would leave the working tree changed. The config sits
-// in the package's folder, which sets the declarations' root, for the build only.
-const tsconfig = join(dir, 'tsconfig.pack.json');
-const entries = [...Object.values(code), ...Object.values(typesOnly)];
+// Declarations are generated from the entries and the workspace files they
+// bundle, with tsconfig at the repository root so `tsgo`'s rootDir covers
+// bundled private `@embassys/*` workspace packages without writing into the
+// working tree. Each parallel build gets its own temporary tsconfig filename.
+const slug = `${basename(resolve(dir, '..'))}-${basename(dir)}-${process.pid}`;
+const tsconfig = join(ROOT, `.tsconfig.pack.${slug}.json`);
+const entries = Object.values(code).map((entry) => relative(ROOT, join(dir, entry)));
+const pkgTsconfig = JSON.parse(await readFile(join(dir, 'tsconfig.json'), 'utf8')) as {
+  compilerOptions?: { types?: string[] };
+};
+const packTypes = pkgTsconfig.compilerOptions?.types?.filter((name) => !name.includes('vitest'));
 await writeFile(
   tsconfig,
-  JSON.stringify({ extends: './tsconfig.json', files: entries, include: [] }),
+  JSON.stringify({
+    extends: `./${relative(ROOT, join(dir, 'tsconfig.json'))}`,
+    compilerOptions: {
+      paths: privatePaths,
+      ...(packTypes ? { types: packTypes } : {}),
+      typeRoots: [
+        `./${relative(ROOT, join(dir, 'node_modules/@types'))}`,
+        `./${relative(ROOT, join(dir, 'node_modules'))}`,
+        './node_modules/@types',
+      ],
+    },
+    files: entries,
+    include: [],
+  }),
 );
 await rm(join(dir, 'dist'), { recursive: true, force: true });
 try {
   if (Object.keys(code).length)
-    await build({ ...common, entry: code, outDir: 'dist', dts: { tsconfig }, clean: false });
-  if (Object.keys(typesOnly).length)
     await build({
       ...common,
-      entry: typesOnly,
+      entry: code,
       outDir: 'dist',
-      dts: { emitDtsOnly: true, tsconfig },
+      dts: { tsconfig },
       clean: false,
     });
 } finally {

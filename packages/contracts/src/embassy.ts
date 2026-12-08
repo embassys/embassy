@@ -16,6 +16,8 @@
 export interface Brand {
   /** The product's name in titles and text, such as `Embassys`. */
   name: string;
+  /** Short page meta description shown in `<meta name="description">`. */
+  description?: string;
   /** Where the phone app is offered, for a guest without an account. */
   appUrl?: string;
   /**

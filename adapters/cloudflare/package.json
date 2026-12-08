@@ -13,7 +13,6 @@
     "migrate:local": "wrangler d1 migrations apply DB --local --config ../../wrangler.jsonc --persist-to .wrangler/state"
   },
   "dependencies": {
-    "@embassys/auth": "workspace:*",
     "@embassys/server": "workspace:*",
     "@embassys/storage-d1": "workspace:*"
   },

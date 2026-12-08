@@ -9,11 +9,11 @@
  * next request, and keeps the Worker running after each response until the
  * server's work beside it is done.
  */
-import { platformFetchClientMetadata } from '@embassys/auth';
 import {
   copyUpdate,
   createEmbassy,
   embassyOptionsFromEnv,
+  platformFetchClientMetadata,
   serveEmbassy,
   type EmbassyHandler,
 } from '@embassys/server';

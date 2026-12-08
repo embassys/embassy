@@ -378,10 +378,11 @@ export function accountsOf({ auth, store, isReserved, apple }: AccountsCore): Ac
       return !(await isReserved(username));
     },
     async backfillUsernames() {
+      const missing = (await store.list()).filter((user) => !user.username);
+      if (missing.length === 0) return;
       const { internalAdapter } = await context();
-      for (const user of await store.list())
-        if (!user.username)
-          await internalAdapter.updateUser(user.id, { username: await freeUsername(user.email) });
+      for (const user of missing)
+        await internalAdapter.updateUser(user.id, { username: await freeUsername(user.email) });
     },
     async setRole(id, role) {
       if (!(await store.setRole(id, role))) return;

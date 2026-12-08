@@ -15,11 +15,8 @@ export { EMBASSYS_WORDMARK } from './wordmark.ts';
 export type { Asset } from './types.ts';
 export { BRAND_ICONS, type BrandIconName };
 
-/** Fonts the first paint needs, worth a preload link. */
-export const FONT_PRELOADS = [
-  '/assets/landing/fonts/inter-latin.woff2',
-  '/assets/landing/fonts/familjen-grotesk-600-latin.woff2',
-];
+/** Fonts the first paint needs; empty since D219 switched body/display type to system fonts. */
+export const FONT_PRELOADS: readonly string[] = [];
 
 /**
  * The favicon of a server whose brand names none: a plain doorway on a

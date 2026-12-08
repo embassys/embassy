@@ -5,8 +5,12 @@
  */
 import { createServer, request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { platformFetchClientMetadata } from '@embassys/auth';
-import { createEmbassy, embassyOptionsFromEnv, type Embassy } from '@embassys/server';
+import {
+  createEmbassy,
+  embassyOptionsFromEnv,
+  platformFetchClientMetadata,
+  type Embassy,
+} from '@embassys/server';
 import { adapterSmoke } from '@embassys/server/testing';
 import { postgresStorage } from '@embassys/storage-postgres';
 import { testDatabase } from '@embassys/storage-postgres/testing';

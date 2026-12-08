@@ -1,7 +1,7 @@
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite-plus';
 import { copyRepository } from '../../scripts/copy-repository.ts';
+import { nodeBundleConfig } from '../../scripts/node-bundle-config.ts';
 
 // Vercel's Build Output API, at the repository root where Vercel looks for it:
 // one Node function, `index`, bundled with every dependency, serving every path.
@@ -21,7 +21,11 @@ const routes = {
   routes: [{ src: '/(.*)', dest: '/index' }],
 };
 
-export default defineConfig({
+export default nodeBundleConfig({
+  name: 'vercel',
+  outDir: functionDir,
+  cleanDir: output,
+  fileName: 'index.mjs',
   // The copy this is built from, for the admin page's Update now button (D179).
   define: {
     __EMBASSY_COPY__: JSON.stringify(
@@ -32,33 +36,9 @@ export default defineConfig({
       ),
     ),
   },
-  build: {
-    ssr: 'src/index.ts',
-    outDir: functionDir,
-    emptyOutDir: true,
-    target: 'node24',
-    sourcemap: false,
-    rolldownOptions: { output: { entryFileNames: 'index.mjs', codeSplitting: false } },
-  },
-  ssr: { target: 'node', noExternal: true },
-  plugins: [
-    {
-      name: 'vercel-build-output',
-      apply: 'build',
-      async buildStart() {
-        await rm(output, { recursive: true, force: true });
-      },
-      async closeBundle() {
-        await mkdir(functionDir, { recursive: true });
-        await writeFile(`${functionDir}/.vc-config.json`, JSON.stringify(functionConfig, null, 2));
-        await writeFile(`${output}/config.json`, JSON.stringify(routes, null, 2));
-      },
-    },
-  ],
-  test: {
-    name: 'vercel',
-    include: ['tests/**/*.test.ts'],
-    // The whole sign-in and MCP flow runs on an in-memory Postgres.
-    testTimeout: 30_000,
+  async afterBundle() {
+    await mkdir(functionDir, { recursive: true });
+    await writeFile(`${functionDir}/.vc-config.json`, JSON.stringify(functionConfig, null, 2));
+    await writeFile(`${output}/config.json`, JSON.stringify(routes, null, 2));
   },
 });

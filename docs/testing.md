@@ -46,20 +46,6 @@ Every change goes in through a pull request; nothing is pushed to `main` directl
     On the public repository all three jobs run on `ubuntu-latest`; on the private repository they run on the self-hosted runner label named by `vars.CHECK_RUNNER` (and skip with zero Actions minutes when unset, D85, D277, D278). Merge only when all three jobs are green on the latest commit.
 - **Nightly / post-merge live E2E** (`.github/workflows/e2e-live.yml`, private repository only via `.public-ignore`): runs `pnpm e2e:live` autonomously on the runner named by `vars.LIVE_RUNNER` (gated by `vars.LIVE_E2E_ENABLED == 'true'`, plus optional `vars.LIVE_E2E_ON_MAIN == 'true'` for pushes to `main`), using secrets from the `live-e2e` GitHub Actions Environment, publishing `report.md` to the job summary, uploading `test-results/live/`, and running `reap` on failure or cancellation (D277).
 
-### Test the deploy buttons
-
-The repository stays private (decision D41), but the provider deploy buttons read only public repositories. To test them, publish a throwaway public copy of one commit, click its buttons, then delete it:
-
-```sh
-bash scripts/button-repo.sh publish                  # HEAD as github.com/<owner>/t-<random>
-bash scripts/button-repo.sh publish --ref my-branch  # another commit
-bash scripts/button-repo.sh delete t-1a2b3c4d
-```
-
-`publish` needs `gh` signed in with the right to create repositories for the owner. It copies the committed tree as one commit with no history, leaves out `docs/`, `AGENTS.md` and `CLAUDE.md`, points every link to this repository (the README's buttons, the AWS template's default repository) at the copy, creates the public repository with issues and wiki off, and prints each button's link. `delete` needs the `delete_repo` scope (`gh auth refresh -s delete_repo`) and refuses any repository that is not one commit named `Button test snapshot`. The copy's README links into `docs/` lead nowhere, Vercel's help link on its deploy form included.
-
-GitHub's public event feed is archived by third parties within minutes, so the code of a published commit should be treated as seen even after `delete`. The providers also create a repository in the tester's GitHub account (choose private where the form offers it) and a project or Worker on theirs; delete those after the test as well.
-
 ### Layers
 
 | Layer                | Where                                                                                                                                                                                                   | What it proves                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -121,7 +107,7 @@ Without a connected Google account, `read_calendar` on your own data answers `st
 
 ## Sources
 
-- `scripts/check.sh`, `scripts/pack-check.ts`, `.github/workflows/check.yml`, `scripts/button-repo.sh`, `scripts/smoke.ts`, `vite.config.ts`, `packages/card-host/src`
+- `scripts/check.sh`, `scripts/pack-check.ts`, `.github/workflows/check.yml`, `scripts/smoke.ts`, `vite.config.ts`, `packages/card-host/src`
 - `packages/storage/contract/`, `packages/storage-postgres/testing/index.ts`, `apps/server/testing/smoke.ts`, `apps/server/testing/adapter.ts`
 - Each package's `tests/`
 
