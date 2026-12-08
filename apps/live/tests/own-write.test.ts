@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vite-plus/test';
-import { callOwnWrite, type ReviewOwner, type ReviewSummary } from '../src/own-write.ts';
+import {
+  callOwnWrite,
+  isTransientProviderOutage,
+  type ReviewOwner,
+  type ReviewSummary,
+} from '../src/own-write.ts';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -129,5 +134,93 @@ describe('callOwnWrite', () => {
       status: 'succeeded',
       data: { document_id: 'doc-1' },
     });
+  });
+
+  test('retries write_doc once on transient upstream temporarily_unavailable outage', async () => {
+    let calls = 0;
+    const owner: ReviewOwner = {
+      async request() {
+        return jsonResponse([]);
+      },
+    };
+    const client = {
+      async callTool() {
+        calls += 1;
+        if (calls === 1) {
+          return {
+            content: [{ type: 'text', text: 'unknown' }],
+            structuredContent: {
+              status: 'unknown',
+              code: 'temporarily_unavailable',
+              terminal: true,
+            },
+          };
+        }
+        return {
+          content: [{ type: 'text', text: 'created' }],
+          structuredContent: { status: 'succeeded', data: { document_id: 'doc-retry' } },
+        };
+      },
+    };
+
+    const result = await callOwnWrite(
+      client as never,
+      owner,
+      'write_doc',
+      { action: 'create', title: 'Retry spec' },
+      { pollMs: 1, transientRetryDelayMs: 0, sleep: async () => {} },
+    );
+    expect(calls).toBe(2);
+    expect(result.structuredContent).toEqual({
+      status: 'succeeded',
+      data: { document_id: 'doc-retry' },
+    });
+  });
+
+  test('does not retry send_email or non-transient failures by default', async () => {
+    let sendCalls = 0;
+    const owner: ReviewOwner = {
+      async request() {
+        return jsonResponse([]);
+      },
+    };
+    const sendClient = {
+      async callTool() {
+        sendCalls += 1;
+        return {
+          content: [{ type: 'text', text: 'unknown' }],
+          structuredContent: { status: 'unknown', code: 'temporarily_unavailable', terminal: true },
+        };
+      },
+    };
+    const sendResult = await callOwnWrite(
+      sendClient as never,
+      owner,
+      'send_email',
+      { subject: 'Test' },
+      { pollMs: 1, transientRetryDelayMs: 0, sleep: async () => {} },
+    );
+    expect(sendCalls).toBe(1);
+    expect(isTransientProviderOutage(sendResult)).toBe(true);
+
+    let declinedCalls = 0;
+    const declinedClient = {
+      async callTool() {
+        declinedCalls += 1;
+        return {
+          content: [{ type: 'text', text: 'declined' }],
+          structuredContent: { status: 'declined', terminal: true },
+        };
+      },
+    };
+    const declinedResult = await callOwnWrite(
+      declinedClient as never,
+      owner,
+      'write_doc',
+      { action: 'create', title: 'Declined' },
+      { pollMs: 1, transientRetryDelayMs: 0, sleep: async () => {} },
+    );
+    expect(declinedCalls).toBe(1);
+    expect(isTransientProviderOutage(declinedResult)).toBe(false);
   });
 });

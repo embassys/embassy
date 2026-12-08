@@ -21,11 +21,30 @@ export interface CallOwnWriteOptions {
   pollMs?: number;
   maxPollAttempts?: number;
   sleep?: (ms: number) => Promise<void>;
+  /**
+   * Number of retries when the upstream provider returns a transient outage
+   * (`code: 'temporarily_unavailable'`). Defaults to `1` for idempotent/cleaned-up
+   * test writes (`write_doc`, `write_calendar`) and `0` for `send_email`.
+   */
+  transientRetries?: number;
+  transientRetryDelayMs?: number;
 }
 
 type ToolCallResult = Awaited<ReturnType<Client['callTool']>>;
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Identifies a transient upstream provider outage reported by Embassy
+ * (for example a Google Docs / Calendar 5xx returning `status: 'unknown',
+ * code: 'temporarily_unavailable'`). Never matches policy refusals, declines,
+ * auth errors, or invalid inputs.
+ */
+export function isTransientProviderOutage(result: ToolCallResult): boolean {
+  const sc = (result.structuredContent ?? {}) as Record<string, unknown>;
+  const code = typeof sc.code === 'string' ? sc.code : typeof sc.error === 'string' ? sc.error : '';
+  return code === 'temporarily_unavailable';
+}
 
 async function parseJson<T>(response: Response, step: string): Promise<T> {
   const text = await response.text();
@@ -44,16 +63,12 @@ async function approveReview(owner: ReviewOwner, reviewId: string): Promise<void
   );
 }
 
-/**
- * Invokes `name` for the owner's own assistant, approves any mutation review
- * held for owner confirmation, and returns the completed tool result.
- */
-export async function callOwnWrite(
+async function callOwnWriteOnce(
   client: Pick<Client, 'callTool'>,
   owner: ReviewOwner,
   name: string,
   args: Record<string, unknown>,
-  options: CallOwnWriteOptions = {},
+  options: CallOwnWriteOptions,
 ): Promise<ToolCallResult> {
   const callTimeoutMs = options.callTimeoutMs ?? 150_000;
   const pollMs = options.pollMs ?? 500;
@@ -116,5 +131,33 @@ export async function callOwnWrite(
     );
   }
 
+  return result;
+}
+
+/**
+ * Invokes `name` for the owner's own assistant, approves any mutation review
+ * held for owner confirmation, and returns the completed tool result.
+ *
+ * Retries once on transient upstream provider outages (`temporarily_unavailable`)
+ * for test writes whose artifacts are tagged for janitor cleanup (`write_doc`,
+ * `write_calendar`), while leaving `send_email` at zero retries and never masking
+ * non-transient failures.
+ */
+export async function callOwnWrite(
+  client: Pick<Client, 'callTool'>,
+  owner: ReviewOwner,
+  name: string,
+  args: Record<string, unknown>,
+  options: CallOwnWriteOptions = {},
+): Promise<ToolCallResult> {
+  const sleep = options.sleep ?? defaultSleep;
+  const retries = options.transientRetries ?? (name === 'send_email' ? 0 : 1);
+  const retryDelayMs = options.transientRetryDelayMs ?? 3_000;
+
+  let result = await callOwnWriteOnce(client, owner, name, args, options);
+  for (let attempt = 0; attempt < retries && isTransientProviderOutage(result); attempt++) {
+    await sleep(retryDelayMs);
+    result = await callOwnWriteOnce(client, owner, name, args, options);
+  }
   return result;
 }

@@ -75,7 +75,7 @@ import {
   type MicrosoftTokens,
 } from './microsoft.ts';
 import { formatParityReport, type ParityReport } from '@embassys/mock-provider';
-import { callOwnWrite } from './own-write.ts';
+import { callOwnWrite, isTransientProviderOutage } from './own-write.ts';
 import {
   verifyEchoMockParity,
   verifyGoogleMockParity,
@@ -231,7 +231,11 @@ async function callToolWithView(
       _meta?: { ui?: { csp?: Record<string, string[]> } };
     };
     assert(view?.text, 'the card resource is empty');
-    const result = await client.callTool({ name: toolName, arguments: input });
+    let result = await client.callTool({ name: toolName, arguments: input });
+    for (let attempt = 0; attempt < 2 && isTransientProviderOutage(result); attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      result = await client.callTool({ name: toolName, arguments: input });
+    }
     return { html: view.text, csp: view._meta?.ui?.csp, input, result };
   } finally {
     await client.close();
