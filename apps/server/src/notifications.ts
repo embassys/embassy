@@ -1062,6 +1062,10 @@ export class Notifier {
     const write: Action | null = await storage.system.actions.get(id as Id<'action'>);
     if (write) {
       if (actionStatus(write, now) !== 'pending_review') return null;
+      // A write on the person's own data that they do not check first (Allowed,
+      // or Auto that approved it) runs as soon as it is held: it never waits
+      // for anyone, though it is held for a moment before it is sent.
+      if (write.ownerId === write.holderId && !write.holderCheck) return null;
       const permission = await storage.system.permissions.get(write.permissionId);
       // A first write waits with its request, which is the news.
       if (permission?.status === 'pending') return null;
