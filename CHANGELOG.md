@@ -2,6 +2,13 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.67.0 (2026-12-08)
+
+- The web app at `/app` now builds as a lightweight Vite React 19 SPA with runtime `Brand.description` (`EMBASSY_BRAND_DESCRIPTION`), removing TanStack Start SSR, custom web build machinery (`@embassys/web/{app,build,router}`), and server-side React runtime while preserving HTTP redirects, CSP nonces, and static HTML on `/app/privacy` and `/app/terms` (D280). No migration (#137).
+- Published `@embassys/*` packages are consolidated from 22 to 6 (`@embassys/server`, `@embassys/runtime-node`, `@embassys/storage`, `@embassys/storage-postgres`, `@embassys/storage-d1`, `@embassys/connector-sdk`), bundling internal workspace modules and re-exporting host extension helpers (`breachedPasswordCheck`, `platformFetchClientMetadata`, `pollingDecisions`, `appLinks`, `assistantMaker`, `EMBASSYS_WORDMARK`, `EMBASSYS_FAVICON`, and core/auth types) from `@embassys/server` (D281) (#137).
+- Added hosted primitives: `ensureDatabase` in `@embassys/storage-postgres` and `setupDatabase`, `scale.rateLimits` for shared rate-limit stores, baseline HTTP security headers middleware, and once-per-instance gating for username backfill and limit carry-over (#137).
+- Split `packages/storage-sql` into domain store modules, extracted developer portal domain logic and `BackgroundQueue`, flattened design stylesheets into `styles/app.css`, boxed remaining vault secrets via `SEALED`, and enforced repository architecture rules in `repo-rules.test.ts` (#136, #137).
+
 ## 0.66.2 (2026-12-08)
 
 - Auto asks when its judge finds a call may hold sensitive data above 0.3, up from 0.1 (`AUTO_THRESHOLDS.sensitive`, D279, superseding D273). Text aimed at an AI stays at 0.5; low and medium risk still pass; searches for sign-in codes, passwords, banking, health or tax mail still always ask. No migration (#133).

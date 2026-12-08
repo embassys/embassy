@@ -1,6 +1,6 @@
 {
   "name": "@embassys/storage",
-  "version": "0.66.2",
+  "version": "0.67.0",
   "description": "The storage interface every backend implements, and the tests each must pass.",
   "license": "Apache-2.0",
   "repository": {
