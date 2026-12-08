@@ -8,7 +8,7 @@ import {
 import { people } from '@embassys/people';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
-import { CARD_HTML } from '../src/index.ts';
+import { CARD_HTML, cardHtml } from '../src/index.ts';
 
 const { olive, kai, noor } = people;
 const owner = { handle: olive.handle, display_name: olive.name };
@@ -572,4 +572,33 @@ describe('MCP Apps host matrix (Claude narrow & ChatGPT wide, light & dark)', ()
     assertHealthyCard(card, 'waiting-to-succeeded (claude-inline, dark)');
     expect(card.text).toContain('Approved team sync');
   }, 30_000);
+
+  test('long text wordmark truncates in the footer without horizontal overflow', async () => {
+    const longBrand = 'embassy-long-hostname-example.my-organization.workers.dev';
+    const html = cardHtml(longBrand);
+    for (const profile of hostProfiles) {
+      for (const theme of themes) {
+        const card = await host.render({
+          html,
+          profile,
+          theme,
+          toolResult: {
+            content: [],
+            structuredContent: {
+              status: 'succeeded',
+              owner,
+              data: {
+                records: [{ id: 't-brand', title: 'Review long-hostname footer layout' }],
+                next_cursor: null,
+              },
+              view: { kind: 'tasks.list' },
+            },
+          },
+          waitForText: 'Review long-hostname footer layout',
+        });
+        assertHealthyCard(card, `long-wordmark (${profile}, ${theme})`);
+        expect(card.text).toContain(longBrand);
+      }
+    }
+  }, 60_000);
 });

@@ -69,7 +69,7 @@ strong {font-weight:var(--app-semibold)}
 
 /* Brand: wordmark, pennant, agent */
 .wordmark {height:15px;width:auto;flex-shrink:0;color:var(--app-muted);display:block}
-.wordmark-text {font-weight:600;font-size:14px;line-height:15px;letter-spacing:-0.02em;white-space:nowrap}
+.wordmark-text {font-weight:600;font-size:14px;line-height:15px;letter-spacing:-0.02em;white-space:nowrap;flex:0 4 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .flag {fill:var(--emb-flag)}
 .pennant {flex-shrink:0;color:var(--app-fg)}
 .agent {width:30px;height:30px;overflow:visible;flex-shrink:0}
@@ -392,7 +392,7 @@ dt {color:var(--app-muted);min-width:22px} dd {margin:0;overflow-wrap:anywhere}
 
 /* Footer: the wordmark signs every result card */
 footer {display:flex;align-items:center;gap:12px;margin:16px calc(-1 * var(--app-pad)) 0;padding:10px 12px 10px var(--app-pad);border-top:var(--app-border-width) solid var(--app-line)}
-#activity {flex:1;min-width:0;font-size:var(--app-small);line-height:var(--app-small-line);color:var(--app-muted);padding-left:12px;border-left:var(--app-border-width) solid var(--app-line)}
+#activity {flex:1 1 140px;min-width:0;overflow-wrap:anywhere;font-size:var(--app-small);line-height:var(--app-small-line);color:var(--app-muted);padding-left:12px;border-left:var(--app-border-width) solid var(--app-line)}
 #action {flex-shrink:0;font:var(--app-semibold) var(--app-small)/var(--app-small-line) var(--font-sans,system-ui,sans-serif);color:var(--app-action-fg);background:var(--app-action-bg);border:var(--app-border-width) solid var(--color-border-inverse,var(--app-action-bg));border-radius:var(--app-radius);padding:8px 14px;min-height:36px}
 #action:hover:not(:disabled) {background:color-mix(in srgb,var(--app-action-bg) 88%,var(--app-action-fg))}
 button:disabled,#action:disabled {cursor:default;color:var(--color-text-disabled,var(--app-muted));background:var(--color-background-disabled,var(--app-surface));border-color:var(--color-border-disabled,var(--app-line));opacity:.8}

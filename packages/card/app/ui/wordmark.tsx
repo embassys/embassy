@@ -8,7 +8,7 @@ import { AFTER, B_OFFSET, BEFORE, FLAG, PENNANT, VIEWBOX } from "@embassys/desig
 import { B_WITH_EYES } from "@embassys/design/eyes";
 
 export function Wordmark() {
-  if (textWordmark()) return <span class="wordmark wordmark-text">{brandName()}</span>;
+  if (textWordmark()) return <span class="wordmark wordmark-text" title={brandName()}>{brandName()}</span>;
   return <svg class="wordmark" viewBox={VIEWBOX} role="img" aria-label={brandName()}>
     <g fill="currentColor">{BEFORE.map(d => <path key={d} d={d} />)}</g>
     <g transform={`translate(${B_OFFSET} 0)`}>
