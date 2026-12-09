@@ -95,6 +95,8 @@ export type AccessErrorReason =
   | 'attachment_not_found'
   /** The attachment is larger than a download hands over. */
   | 'attachment_too_large'
+  /** The attachment is larger than an inline MCP download hands over. */
+  | 'download_too_large'
   /** A download link is older than a minute, or no longer allowed. */
   | 'download_expired'
   /** A download link that is not one this server made. */

@@ -154,7 +154,12 @@ export class Downloads {
       owner,
       capability: capability.id,
       executionId: read.id,
-      file: { filename: file.filename, mediaType: file.mimeType, sizeBytes: file.size },
+      file: {
+        filename: file.filename,
+        mediaType: file.mimeType,
+        sizeBytes: file.size,
+        sha256: digest,
+      },
       token: await this.links.seal({
         execution: read.id,
         record: recordIndex,
@@ -188,13 +193,24 @@ export class Downloads {
    * The file a download link names, read again from the provider and checked
    * as when the link was made: the same holder's assistant, a permission that
    * still lets them download attachments, the read still kept, and the same
-   * bytes. A link works for a minute.
+   * bytes. A link works for a minute. When `options.caller` is given (as from
+   * `download_attachment` or an authenticated `io.modelcontextprotocol/files`
+   * fetch), the token must also belong to that user and assistant.
    */
   async download(
     executionId: Id<'execution'>,
     token: string,
-    options: { signal?: AbortSignal | undefined } = {},
-  ): Promise<{ filename: string; mimeType: string; content: Uint8Array<ArrayBuffer> }> {
+    options: {
+      signal?: AbortSignal | undefined;
+      caller?: { userId: Id<'user'>; clientId: string } | undefined;
+      maxBytes?: number | undefined;
+    } = {},
+  ): Promise<{
+    filename: string;
+    mimeType: string;
+    content: Uint8Array<ArrayBuffer>;
+    sha256: string;
+  }> {
     let claim: DownloadClaim;
     try {
       claim = await this.links.open(token);
@@ -203,6 +219,11 @@ export class Downloads {
     }
     if (claim.execution !== executionId)
       throw new AccessError('download_invalid', 'not a download link this server made');
+    if (
+      options.caller &&
+      (claim.holder !== options.caller.userId || claim.client !== options.caller.clientId)
+    )
+      throw new AccessError('download_invalid', 'download token does not belong to this caller');
     if (this.clock.now().getTime() - claim.issued > DOWNLOAD_MS)
       throw new AccessError('download_expired', 'download links work for a minute');
     // The link's claim was sealed here, so its IDs are the ones it was made with.
@@ -240,7 +261,7 @@ export class Downloads {
       actor: claim.holder,
       after: { record_index: claim.record, attachment_index: claim.attachment },
     });
-    return file;
+    return { ...file, sha256: claim.sha256 };
   }
 
   /**
@@ -255,7 +276,11 @@ export class Downloads {
     recordIndex: number,
     attachmentIndex: number,
     caller: Caller,
-    options: { signal?: AbortSignal | undefined; traceId?: string | undefined },
+    options: {
+      signal?: AbortSignal | undefined;
+      traceId?: string | undefined;
+      maxBytes?: number | undefined;
+    },
     download = false,
   ): Promise<AttachmentFile> {
     const { access } = this.options;
@@ -287,7 +312,17 @@ export class Downloads {
             'attachment_too_large',
             'attachments of up to 10 MiB are downloaded',
           );
+        if (options.maxBytes !== undefined && file.size > options.maxBytes)
+          throw new AccessError(
+            'download_too_large',
+            `attachments over ${options.maxBytes} bytes cannot be returned inline`,
+          );
         content = await file.content();
+        if (options.maxBytes !== undefined && content.byteLength > options.maxBytes)
+          throw new AccessError(
+            'download_too_large',
+            `attachments over ${options.maxBytes} bytes cannot be returned inline`,
+          );
         // What the access log measures: the file's size, not its bytes.
         return { filename: file.filename, mimeType: file.mimeType, size: file.size };
       },

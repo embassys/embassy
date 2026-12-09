@@ -172,6 +172,7 @@ export {
   type Tool,
   extendable,
   extendsOf,
+  MAX_INLINE_DOWNLOAD_BYTES,
   MAX_OPEN_UPLOAD_BYTES_PER_USER,
   MAX_OPEN_UPLOADS_PER_USER,
   MAX_PENDING,

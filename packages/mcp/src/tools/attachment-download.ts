@@ -13,10 +13,12 @@ export const attachmentDownload = defineTool({
   name: NAME,
   title: 'Download an email attachment',
   description:
-    "Download one attachment from a released email. Requires the owner's explicit " +
+    "Prepare a download for one attachment from a released email. Requires the owner's explicit " +
     'attachment_downloads permission; metadata permission alone is insufficient. ' +
     'Use the execution_id and zero-based record_index and attachment_index. ' +
-    'Successful results include a download_url valid for 60 seconds. No provider IDs or URLs are accepted.',
+    'Successful results return a 60-second download_url (for browsers), download_endpoint and ' +
+    'download_token (for HTTP GET with X-Download-Token or the download_attachment tool), and ' +
+    'an io.modelcontextprotocol/files download target. No provider IDs or URLs are accepted.',
   schema: z.object({
     execution_id: z
       .string()

@@ -110,6 +110,11 @@ const REFUSALS: Record<string, Explain> = {
   attachment_not_found: (e) =>
     `That email has no attachment at that attachment_index (${detail(e)}).`,
   attachment_too_large: () => 'That attachment is larger than 10 MiB, so it is not downloaded.',
+  download_invalid: () => 'That attachment download token is not valid.',
+  download_expired: () =>
+    'That attachment download link expired. Call get_attachment_download again for a fresh link.',
+  download_too_large: () =>
+    'That attachment is larger than 2 MiB, so it cannot be returned inline over MCP. Download it from download_endpoint with X-Download-Token or open download_url in a browser.',
   upload_invalid: () => 'That attachment upload token is not valid.',
   upload_expired: () =>
     'That staged attachment upload expired. Call the tool with attachments again for a fresh upload link.',

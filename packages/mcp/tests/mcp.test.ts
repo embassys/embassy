@@ -691,6 +691,7 @@ describe('a connector without settings', () => {
       'write_doc',
       'get_record_details',
       'get_attachment_download',
+      'download_attachment',
       'upload_attachment',
       'list_grants',
       'revoke_grant',
@@ -839,6 +840,7 @@ describe('2025-era clients', () => {
       'write_doc',
       'get_record_details',
       'get_attachment_download',
+      'download_attachment',
       'upload_attachment',
       'list_grants',
       'revoke_grant',
@@ -1398,6 +1400,12 @@ describe('kept reads', () => {
     );
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name)).toContain('get_attachment_download');
+    expect(tools.map((t) => t.name)).toContain('download_attachment');
+    const serverCaps = client.getServerCapabilities() as {
+      extensions?: Record<string, unknown>;
+    };
+    expect(serverCaps.extensions?.['io.modelcontextprotocol/files']).toEqual({ downloads: true });
+    expect(serverCaps.extensions?.['io.modelcontextprotocol/skills']).toEqual({});
     const result = await client.callTool({
       name: 'read_filed_notes',
       arguments: { query: 'all', target: 'owner@example.com' },
@@ -1407,13 +1415,28 @@ describe('kept reads', () => {
       name: 'get_attachment_download',
       arguments: { execution_id, record_index: 0, attachment_index: 0 },
     });
-    const output = got.structuredContent as { download_url: string };
+    const output = got.structuredContent as {
+      download_url: string;
+      download_endpoint: string;
+      download_token: string;
+      sha256: string;
+    };
     expect(output).toMatchObject({
       status: 'succeeded',
       execution_id,
+      download_endpoint: `${PUBLIC_URL}/v1/attachment-download/${execution_id}`,
       data: {
         records: [
-          { attachments: [{ filename: 'plan.txt', media_type: 'text/plain', size_bytes: 4 }] },
+          {
+            attachments: [
+              {
+                filename: 'plan.txt',
+                media_type: 'text/plain',
+                size_bytes: 4,
+                sha256: output.sha256,
+              },
+            ],
+          },
         ],
         next_cursor: null,
       },
@@ -1421,12 +1444,83 @@ describe('kept reads', () => {
       view: { kind: 'notes.files', download_url: output.download_url },
       next_step: expect.stringContaining('within 60 seconds'),
     });
+    expect(got._meta).toMatchObject({
+      'io.modelcontextprotocol/files': {
+        downloads: [
+          {
+            path: `/v1/attachment-download/${execution_id}`,
+            credentials: 'include',
+            headers: { 'X-Download-Token': output.download_token },
+            filename: 'plan.txt',
+            mimeType: 'text/plain',
+            sizeBytes: 4,
+            sha256: output.sha256,
+          },
+        ],
+      },
+    });
     const [page, fragment] = output.download_url.split('#');
     expect(page).toBe(`${PUBLIC_URL}/v1/attachment-download`);
     const [id, token] = fragment!.split('/');
     expect(id).toBe(execution_id);
+    expect(token).toBe(output.download_token);
     const file = await permissions.download(idOf('execution', id!), token!);
     expect(new TextDecoder().decode(file.content)).toBe('plan');
+    // download_attachment returns UTF-8 text attachments as a text resource over MCP (D282).
+    const fetched = await client.callTool({
+      name: 'download_attachment',
+      arguments: { execution_id, download_token: output.download_token },
+    });
+    expect(fetched.isError).toBeFalsy();
+    expect(fetched.structuredContent).toMatchObject({
+      status: 'succeeded',
+      execution_id,
+      filename: 'plan.txt',
+      media_type: 'text/plain',
+      size_bytes: 4,
+      sha256: output.sha256,
+      encoding: 'text',
+      untrusted_content: true,
+    });
+    expect(fetched.content).toEqual([
+      expect.objectContaining({ type: 'text' }),
+      {
+        type: 'resource',
+        resource: {
+          uri: `embassy://attachments/${execution_id}/plan.txt`,
+          mimeType: 'text/plain',
+          text: 'plan',
+        },
+      },
+    ]);
+    // Forged token and mismatched caller are refused by download_attachment.
+    const forged = await client.callTool({
+      name: 'download_attachment',
+      arguments: { execution_id, download_token: 'v1.forged.token' },
+    });
+    expect(forged).toMatchObject({
+      isError: true,
+      structuredContent: { error: 'download_invalid' },
+    });
+    const otherClient = new Client({ name: 'Other', version: '1.0.0' });
+    await otherClient.connect(
+      new StreamableHTTPClientTransport(new URL(`${PUBLIC_URL}/mcp`), {
+        fetch: (input, init) =>
+          handler(new Request(input, init), {
+            userId: owner.userId,
+            clientId: 'https://other.example',
+          }),
+      }),
+    );
+    const wrongCaller = await otherClient.callTool({
+      name: 'download_attachment',
+      arguments: { execution_id, download_token: output.download_token },
+    });
+    expect(wrongCaller).toMatchObject({
+      isError: true,
+      structuredContent: { error: 'download_invalid' },
+    });
+    await otherClient.close();
     const missing = await client.callTool({
       name: 'get_attachment_download',
       arguments: { execution_id, record_index: 0, attachment_index: 1 },
@@ -1440,6 +1534,183 @@ describe('kept reads', () => {
       idOf('user', 'owner'),
       (await storage.system.connections.list(idOf('user', 'owner'))).find(
         (c) => c.connector === 'notes-files',
+      )!.id,
+    );
+  });
+
+  test('download_attachment encodes images, binary blobs, invalid UTF-8 fallback, and enforces the 2 MiB inline cap (D282)', async () => {
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const pdfBytes = new Uint8Array(new TextEncoder().encode('%PDF-1.7\nhello'));
+    const badUtf8 = new Uint8Array([0xff, 0xfe, 0x00, 0x01]);
+    const largeBytes = new Uint8Array(2 * 1024 * 1024 + 16);
+    largeBytes.fill(0x41);
+    const files = [
+      { filename: 'photo.png', mimeType: 'image/png', bytes: pngBytes },
+      { filename: 'invoice.pdf', mimeType: 'application/pdf', bytes: pdfBytes },
+      { filename: 'raw.txt', mimeType: 'text/plain; charset=utf-8', bytes: badUtf8 },
+      { filename: 'big.bin', mimeType: 'application/octet-stream', bytes: largeBytes },
+    ];
+    const filed = defineCapability({
+      ...read,
+      id: 'notes.multi',
+      toolName: 'read_multi_notes',
+      keep: {
+        ...read.keep!,
+        files: {
+          read: async (_ctx, _input, id, index) => {
+            const entry = files[index];
+            return {
+              record: notes.find((n) => n.id === id)!,
+              file: entry
+                ? {
+                    filename: entry.filename,
+                    mimeType: entry.mimeType,
+                    size: entry.bytes.byteLength,
+                    content: async () => new Uint8Array(entry.bytes),
+                  }
+                : null,
+            };
+          },
+        },
+      },
+    });
+    const registry = new ConnectorRegistry().add(
+      defineConnector({ ...connector, id: 'notes-multi', capabilities: [filed] }),
+      {},
+    );
+    const vault = await Vault.fromKey(Vault.generateKey());
+    const connections = new Connections({
+      store: storage.system.connections,
+      registry,
+      vault,
+      publicUrl: PUBLIC_URL,
+      fetch: googleFetch,
+      now: () => NOW,
+    });
+    await storage.system.connections.save({
+      ownerId: idOf('user', 'owner'),
+      connector: 'notes-multi',
+      subject: 's1',
+      label: 'owner@notes.example',
+      scopes: [],
+      accessToken: await vault.seal('t', 'access:owner:notes-multi:s1'),
+      refreshToken: null,
+      expiresAt: null,
+    });
+    const access = new Access({
+      log: storage.system.accessLog,
+      registry,
+      connections,
+      executions: storage.system.executions,
+      fetch: googleFetch,
+      now: () => NOW,
+    });
+    const { permissions, handler } = embassyMcp(registry, access, connections);
+    const client = new Client({ name: 'Test', version: '1.0.0' });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${PUBLIC_URL}/mcp`), {
+        fetch: (input, init) => handler(new Request(input, init), owner),
+      }),
+    );
+    const readRes = await client.callTool({
+      name: 'read_multi_notes',
+      arguments: { query: 'all', target: 'owner@example.com' },
+    });
+    const { execution_id } = readRes.structuredContent as { execution_id: string };
+    const prepare = async (attachment_index: number) => {
+      const prepared = await client.callTool({
+        name: 'get_attachment_download',
+        arguments: { execution_id, record_index: 0, attachment_index },
+      });
+      return prepared.structuredContent as { download_token: string; sha256: string };
+    };
+
+    // 0: PNG -> MCP image block
+    const imgPrep = await prepare(0);
+    const imgRes = await client.callTool({
+      name: 'download_attachment',
+      arguments: { execution_id, download_token: imgPrep.download_token },
+    });
+    expect(imgRes.structuredContent).toMatchObject({
+      encoding: 'image',
+      media_type: 'image/png',
+      size_bytes: pngBytes.byteLength,
+      sha256: imgPrep.sha256,
+    });
+    expect(imgRes.content).toEqual([
+      expect.objectContaining({ type: 'text' }),
+      {
+        type: 'image',
+        mimeType: 'image/png',
+        data: btoa(String.fromCharCode(...pngBytes)),
+      },
+    ]);
+
+    // 1: PDF -> MCP EmbeddedResource blob
+    const pdfPrep = await prepare(1);
+    const pdfRes = await client.callTool({
+      name: 'download_attachment',
+      arguments: { execution_id, download_token: pdfPrep.download_token },
+    });
+    expect(pdfRes.structuredContent).toMatchObject({
+      encoding: 'blob',
+      media_type: 'application/pdf',
+    });
+    expect(pdfRes.content).toEqual([
+      expect.objectContaining({ type: 'text' }),
+      {
+        type: 'resource',
+        resource: {
+          uri: `embassy://attachments/${execution_id}/invoice.pdf`,
+          mimeType: 'application/pdf',
+          blob: btoa(String.fromCharCode(...pdfBytes)),
+        },
+      },
+    ]);
+
+    // 2: text/plain with invalid UTF-8 bytes -> graceful blob fallback
+    const badPrep = await prepare(2);
+    const badRes = await client.callTool({
+      name: 'download_attachment',
+      arguments: { execution_id, download_token: badPrep.download_token },
+    });
+    expect(badRes.structuredContent).toMatchObject({
+      encoding: 'blob',
+      media_type: 'text/plain',
+    });
+    expect(badRes.content).toEqual([
+      expect.objectContaining({ type: 'text' }),
+      {
+        type: 'resource',
+        resource: {
+          uri: `embassy://attachments/${execution_id}/raw.txt`,
+          mimeType: 'text/plain',
+          blob: btoa(String.fromCharCode(...badUtf8)),
+        },
+      },
+    ]);
+
+    // 3: >2 MiB -> refused inline over MCP, still downloadable via permissions.download (HTTP path)
+    const bigPrep = await prepare(3);
+    const bigRes = await client.callTool({
+      name: 'download_attachment',
+      arguments: { execution_id, download_token: bigPrep.download_token },
+    });
+    expect(bigRes).toMatchObject({
+      isError: true,
+      structuredContent: { error: 'download_too_large' },
+    });
+    const bigHttp = await permissions.download(
+      idOf('execution', execution_id),
+      bigPrep.download_token,
+    );
+    expect(bigHttp.content.byteLength).toBe(largeBytes.byteLength);
+
+    await client.close();
+    await storage.system.connections.remove(
+      idOf('user', 'owner'),
+      (await storage.system.connections.list(idOf('user', 'owner'))).find(
+        (c) => c.connector === 'notes-multi',
       )!.id,
     );
   });

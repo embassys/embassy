@@ -120,6 +120,7 @@ export const RESERVED_TOOL_NAMES = [
   'run_action',
   'get_record_details',
   'get_attachment_download',
+  'download_attachment',
   'upload_attachment',
   'list_grants',
   'revoke_grant',

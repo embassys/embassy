@@ -736,6 +736,46 @@ describe('attachment downloads', () => {
     });
   });
 
+  test('download checks optional caller binding and maxBytes cap and returns sha256 (D282)', async () => {
+    const id = await ownRead();
+    const outcome = await permissions.attachment(me, id, 0, 0);
+    if (outcome.status !== 'succeeded') throw new Error('expected succeeded');
+    expect(outcome.file.sha256).toMatch(/^[0-9a-f]{64}$/);
+    const ok = await permissions.download(id, outcome.token, {
+      caller: { userId: me.userId, clientId: me.clientId },
+      maxBytes: 10,
+    });
+    expect(ok.sha256).toBe(outcome.file.sha256);
+    expect(new TextDecoder().decode(ok.content)).toBe('hello file');
+    // Different user or different assistant client is refused when caller binding is checked.
+    await expect(
+      permissions.download(id, outcome.token, {
+        caller: { userId: idOf('user', 'asker'), clientId: me.clientId },
+      }),
+    ).rejects.toMatchObject({ reason: 'download_invalid' });
+    await expect(
+      permissions.download(id, outcome.token, {
+        caller: { userId: me.userId, clientId: 'other-client' },
+      }),
+    ).rejects.toMatchObject({ reason: 'download_invalid' });
+    // Files above maxBytes are refused before recording a successful download event.
+    const before = (
+      await storage.system.accessLog.list(idOf('user', 'owner'), { limit: 20 })
+    ).filter((e) => e.action === 'download' && e.outcome === 'ok').length;
+    await expect(permissions.download(id, outcome.token, { maxBytes: 9 })).rejects.toMatchObject({
+      reason: 'download_too_large',
+    });
+    // Even if provider metadata understates size, actual byteLength above maxBytes is refused.
+    mailboxes['acct-1']![0]!.file = { text: 'hello file', size: 5 };
+    await expect(permissions.download(id, outcome.token, { maxBytes: 9 })).rejects.toMatchObject({
+      reason: 'download_too_large',
+    });
+    const after = (
+      await storage.system.accessLog.list(idOf('user', 'owner'), { limit: 20 })
+    ).filter((e) => e.action === 'download' && e.outcome === 'ok').length;
+    expect(after).toBe(before);
+  });
+
   test("someone else's assistant needs a permission that includes attachments", async () => {
     await connect('owner', 'acct-1');
     mailboxes['acct-1']![0]!.file = { text: 'hello file' };

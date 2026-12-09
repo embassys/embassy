@@ -30,6 +30,9 @@ export const STANDARD_EVENTS_EXTENSION = 'io.modelcontextprotocol/events';
 /** The MCP skills extension, as `capabilities.extensions` names it. */
 export const SKILLS_EXTENSION = 'io.modelcontextprotocol/skills';
 
+/** The MCP out-of-band file transfer extension (`capabilities.extensions` and `_meta`, D282). */
+export const FILES_EXTENSION = 'io.modelcontextprotocol/files';
+
 /** The elicitation that asks which account a write acts from (a one-choice form). */
 export const ACCOUNT_QUESTION = 'embassys.account';
 

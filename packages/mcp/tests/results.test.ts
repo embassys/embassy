@@ -4,7 +4,9 @@ import type { Capability } from '@embassys/connector-sdk';
 import { AccessError, appLinks, type AppLinks, type CallOutcome } from '@embassys/core';
 import { describe, expect, test } from 'vite-plus/test';
 import { explain } from '../src/copy.ts';
+import { FILES_EXTENSION } from '../src/protocol-ids.ts';
 import {
+  attachmentResult,
   failure,
   outcomeResult,
   refused,
@@ -336,5 +338,73 @@ describe('outcomes', () => {
       ],
     });
     expect(structured(result).continuation).toBeUndefined();
+  });
+
+  test('attachmentResult returns browser link, HTTP endpoint, MCP token, and /files _meta (D282)', () => {
+    const expiresAt = new Date('2026-10-18T12:01:00Z');
+    const sha = 'a'.repeat(64);
+    const result = attachmentResult(
+      {
+        status: 'succeeded',
+        owner: sam,
+        capability: 'email.search',
+        executionId: idOf('execution', 'exec-1'),
+        file: {
+          filename: 'invoice.pdf',
+          mediaType: 'application/pdf',
+          sizeBytes: 1234,
+          sha256: sha,
+        },
+        token: 'sealed-dl-token',
+        expiresAt,
+      },
+      'https://tenant.example/',
+    );
+    expect(structured(result)).toMatchObject({
+      status: 'succeeded',
+      execution_id: 'exec-1',
+      download_url: 'https://tenant.example/v1/attachment-download#exec-1/sealed-dl-token',
+      download_endpoint: 'https://tenant.example/v1/attachment-download/exec-1',
+      download_token: 'sealed-dl-token',
+      sha256: sha,
+      expires_at: expiresAt.toISOString(),
+      view: {
+        kind: 'email.search',
+        download_url: 'https://tenant.example/v1/attachment-download#exec-1/sealed-dl-token',
+      },
+      data: {
+        records: [
+          {
+            attachments: [
+              {
+                filename: 'invoice.pdf',
+                media_type: 'application/pdf',
+                size_bytes: 1234,
+                sha256: sha,
+              },
+            ],
+          },
+        ],
+        next_cursor: null,
+      },
+    });
+    expect(String(structured(result).next_step)).toContain('X-Download-Token');
+    expect(String(structured(result).next_step)).toContain('download_attachment');
+    expect(result._meta).toEqual({
+      [FILES_EXTENSION]: {
+        downloads: [
+          {
+            path: '/v1/attachment-download/exec-1',
+            credentials: 'include',
+            headers: { 'X-Download-Token': 'sealed-dl-token' },
+            filename: 'invoice.pdf',
+            mimeType: 'application/pdf',
+            sizeBytes: 1234,
+            sha256: sha,
+            expiresAt: expiresAt.toISOString(),
+          },
+        ],
+      },
+    });
   });
 });

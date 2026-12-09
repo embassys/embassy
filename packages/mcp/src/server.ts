@@ -34,10 +34,11 @@ import {
   CARD_HASH,
   CARD_URI,
   CARD_URI_TEMPLATE,
+  FILES_EXTENSION,
   SERVER_NAME,
   VERSION_URI,
 } from './protocol-ids.ts';
-import { capabilityNamed, opensRecords } from './registry.ts';
+import { capabilityNamed, hasFiles, opensRecords } from './registry.ts';
 import { disconnectedResult, failure, refused } from './results.ts';
 import { registerSkills, skillText } from './skills.ts';
 import {
@@ -205,6 +206,10 @@ export class EmbassyMcp {
     let skill = this.skills.get(key);
     if (skill === undefined) this.skills.set(key, (skill = skillText(registry, hidden)));
     registerSkills(server, skill);
+    if (hasFiles(registry))
+      server.server.registerCapabilities({
+        extensions: { [FILES_EXTENSION]: { downloads: true } },
+      } as Parameters<typeof server.server.registerCapabilities>[0]);
     if (caller.disconnected) {
       // The same tools are listed, and every call, before its arguments are
       // checked, answers only the way back.

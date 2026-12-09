@@ -351,6 +351,9 @@ export interface PermissionsOptions {
 /** How long a download link works. */
 export const DOWNLOAD_MS = 60 * 1000;
 
+/** The largest attachment returned inline over MCP (`download_attachment`, D282). */
+export const MAX_INLINE_DOWNLOAD_BYTES = 2 * 1024 * 1024;
+
 /** How `get_attachment_download` ends. */
 export type AttachmentOutcome =
   | {
@@ -359,7 +362,7 @@ export type AttachmentOutcome =
       capability: string;
       /** The read the record is in. */
       executionId: Id<'execution'>;
-      file: { filename: string; mediaType: string; sizeBytes: number };
+      file: { filename: string; mediaType: string; sizeBytes: number; sha256: string };
       /** For the download link; it works until `expiresAt`. */
       token: string;
       expiresAt: Date;

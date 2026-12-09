@@ -8,7 +8,7 @@ import type { Capability } from '@embassys/connector-sdk';
 import type { AccessError, AppLinks, AttachmentOutcome, CallOutcome, Person } from '@embassys/core';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { explain, UNEXPECTED } from './copy.ts';
-import { PRESENTATION_META, RECORDS_META } from './protocol-ids.ts';
+import { FILES_EXTENSION, PRESENTATION_META, RECORDS_META } from './protocol-ids.ts';
 
 /** What a result is written for: who called, where the app is and how the card names a read. */
 export interface ResultContext {
@@ -629,12 +629,16 @@ export function withContinuation(
   return { ...result, structuredContent: { ...output, continuation: { tool, arguments: call } } };
 }
 
-/** An attachment ready to download: the link, which works for 60 seconds, and what it is. */
+/** An attachment ready to download: the 60-second link, HTTP endpoint, MCP tool token, and `/files` target (D282). */
 export function attachmentResult(
   outcome: Extract<AttachmentOutcome, { status: 'succeeded' }>,
   publicUrl: string,
 ): CallToolResult {
-  const url = `${publicUrl}/v1/attachment-download#${outcome.executionId}/${outcome.token}`;
+  const base = publicUrl.replace(/\/$/, '');
+  const path = `/v1/attachment-download/${outcome.executionId}`;
+  const url = `${base}/v1/attachment-download#${outcome.executionId}/${outcome.token}`;
+  const endpoint = `${base}${path}`;
+  const expiresAt = outcome.expiresAt.toISOString();
   const output = {
     status: 'succeeded',
     execution_id: outcome.executionId,
@@ -646,6 +650,7 @@ export function attachmentResult(
               filename: outcome.file.filename,
               media_type: outcome.file.mediaType,
               size_bytes: outcome.file.sizeBytes,
+              sha256: outcome.file.sha256,
             },
           ],
         },
@@ -653,11 +658,16 @@ export function attachmentResult(
       next_cursor: null,
     },
     download_url: url,
-    expires_at: outcome.expiresAt.toISOString(),
+    download_endpoint: endpoint,
+    download_token: outcome.token,
+    sha256: outcome.file.sha256,
+    expires_at: expiresAt,
     view: { kind: outcome.capability, download_url: url },
     next_step:
-      'Download this approved attachment using download_url within 60 seconds. ' +
-      'Call get_attachment_download again for a fresh link.',
+      'Download this approved attachment within 60 seconds: open download_url in a browser, ' +
+      'send an HTTP GET to download_endpoint with header X-Download-Token set to download_token ' +
+      '(up to 10 MiB), or call download_attachment with execution_id and download_token if direct ' +
+      'HTTP GET is not available (up to 2 MiB). Call get_attachment_download again for a fresh link.',
   };
   return {
     content: [
@@ -665,5 +675,21 @@ export function attachmentResult(
       { type: 'text', text: JSON.stringify(output) },
     ],
     structuredContent: output,
+    _meta: {
+      [FILES_EXTENSION]: {
+        downloads: [
+          {
+            path,
+            credentials: 'include',
+            headers: { 'X-Download-Token': outcome.token },
+            filename: outcome.file.filename,
+            mimeType: outcome.file.mediaType,
+            sizeBytes: outcome.file.sizeBytes,
+            sha256: outcome.file.sha256,
+            expiresAt,
+          },
+        ],
+      },
+    },
   };
 }

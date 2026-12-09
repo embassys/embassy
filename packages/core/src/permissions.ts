@@ -226,8 +226,17 @@ export class Permissions {
   download(
     executionId: Id<'execution'>,
     token: string,
-    options: { signal?: AbortSignal | undefined } = {},
-  ): Promise<{ filename: string; mimeType: string; content: Uint8Array<ArrayBuffer> }> {
+    options: {
+      signal?: AbortSignal | undefined;
+      caller?: { userId: Id<'user'>; clientId: string } | undefined;
+      maxBytes?: number | undefined;
+    } = {},
+  ): Promise<{
+    filename: string;
+    mimeType: string;
+    content: Uint8Array<ArrayBuffer>;
+    sha256: string;
+  }> {
     return this.downloads.download(executionId, token, options);
   }
 

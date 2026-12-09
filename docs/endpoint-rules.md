@@ -66,7 +66,7 @@ The rules every route follows, a deployment's own included, so that a route adde
 
 ### Links any page can open
 
-- A `GET` ends no session and hands nothing over, since any page can make a browser open a link. The phone apps' sign-in link (`/auth/mobile/authorize`) signs nobody out; for a browser already signed in, handing the app its code takes the person's own **Continue**, a same-origin POST (`hono/csrf`), as signing out does (`POST /auth/logout`) (D137).
+- A `GET` ends no session and hands nothing over, since any page can make a browser open a link. The phone apps' sign-in link (`/auth/mobile/authorize`) signs nobody out; for a browser already signed in, handing the app its code takes the person's own **Continue**, a same-origin POST (`hono/csrf`), as signing out does (`POST /auth/logout`) (D137). Programmatic attachment downloads (`GET /v1/attachment-download/:id`, D282) require the 60-second vault-sealed token in the `X-Download-Token` header and never read query strings or session cookies, so no browser link or cross-site navigation can trigger them.
 - A new route that ends a session or hands over a credential is a POST checked the same way, and tests that a GET and another site's post do neither (`apps/server/tests/contract.test.ts`).
 
 ### Other sites' pages
@@ -101,4 +101,4 @@ The rules every route follows, a deployment's own included, so that a route adde
 - [Client API](client-api.md)
 - [Hooks for running at scale](hosting-hooks.md)
 - [Central protocol](central-protocol.md)
-- [Decisions](decisions.md) (D82, D129, D130, D131, D132, D133, D134, D135, D136, D137, D271)
+- [Decisions](decisions.md) (D82, D129, D130, D131, D132, D133, D134, D135, D136, D137, D271, D282)

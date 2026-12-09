@@ -45,7 +45,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D35](#d35-envoys-access-log-its-fields-recorded-the-owners-own-uses-left-out-2026-10-19): Envoy's access log: its fields recorded, the owner's own uses left out. _current; own uses changed by D42._
 - [D36](#d36-embassys-app-menu-adds-change-password-and-server-admin-which-envoy-has-no-need-for-2026-10-19): Embassy's app menu adds Change password and Server admin, which Envoy has no need for. _current; the server-rendered password page superseded by D157._
 - [D37](#d37-kept-results-keep-ids-and-a-digest-as-envoy-does-2026-10-19): Kept results keep IDs and a digest, as Envoy does. _current._
-- [D38](#d38-an-attachment-download-link-carries-its-own-sealed-claim-instead-of-a-new-execution-row-2026-10-19): An attachment download link carries its own sealed claim instead of a new execution row. _superseded in part by D56._
+- [D38](#d38-an-attachment-download-link-carries-its-own-sealed-claim-instead-of-a-new-execution-row-2026-10-19): An attachment download link carries its own sealed claim instead of a new execution row. _superseded in part by D56; amended by D282._
 - [D39](#d39-a-busy-only-calendar-event-hides-its-id-as-in-envoy-2026-10-19): A busy-only calendar event hides its ID, as in Envoy. _current._
 - [D40](#d40-envoys-app-runs-on-react-19-and-tanstack-start-inside-the-server-2026-10-19): Envoy's app runs on React 19 and TanStack Start, inside the server. _superseded by D280._
 - [D41](#d41-the-repository-stays-private-deploy-buttons-are-tested-from-a-throwaway-public-copy-2026-10-19): The repository stays private; deploy buttons are tested from a throwaway public copy. _current._
@@ -247,6 +247,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D279](#d279-auto-asks-when-the-judge-finds-a-call-may-hold-sensitive-data-above-03-2026-12-07): Auto asks when the judge finds a call may hold sensitive data above 0.3. _current._
 - [D280](#d280-web-app-runs-as-a-vite-react-spa-configured-at-runtime-2026-12-08): Web app runs as a Vite React SPA configured at runtime; TanStack Start SSR and custom web builds removed. _current; supersedes D40 and D69._
 - [D281](#d281-six-public-packages-bundling-internal-workspace-modules-2026-12-08): Six public `@embassys/*` packages bundle internal workspace modules instead of publishing 22 separate packages. _current; amends D122._
+- [D282](#d282-programmatic-http-mcp-files-and-inline-mcp-attachment-downloads-2026-12-09): Programmatic HTTP, `io.modelcontextprotocol/files`, and inline MCP attachment downloads alongside the browser fragment link. _current; amends D38._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -412,7 +413,7 @@ A read is kept for 10 minutes, or until its permission ends if sooner, as Envoy'
 
 ## D38. An attachment download link carries its own sealed claim instead of a new execution row (2026-10-19)
 
-Superseded in part by D56 (2026-10-20): an attachment held for someone to check gets its own row, as Envoy's.
+Superseded in part by D56 (2026-10-20): an attachment held for someone to check gets its own row, as Envoy's. Amended by D282 (2026-12-09): `get_attachment_download` also serves programmatic HTTP (`GET /v1/attachment-download/:id` with `X-Download-Token`), `io.modelcontextprotocol/files` `_meta` targets, and the token-gated `download_attachment` MCP tool.
 
 `get_attachment_download(execution_id, record_index, attachment_index)` works as Envoy's does: only under a permission whose owner turned on `attachment_downloads` (the holder's own reads need none), only for the same person's same assistant while the read is kept and the permission still covers it, with the message read again by its kept ID and refused if it changed, at most 10 MiB, and a `download_url` of `/v1/attachment-download#<id>/<token>` that works for 60 seconds. The page there posts the token from the fragment, so it stays out of URLs and logs, and the file is read again and must have the same SHA-256 as when the link was made. Envoy stores each handed-over attachment as its own execution row (the message ID, a digest of its metadata and of its bytes) and signs a token naming that row. Embassy seals the same claim (the read, the record and attachment indexes, the holder and assistant, the bytes' SHA-256 and when it was made) with the server's key into the token and stores nothing, so the `execution_id` in the result and the link is the read's own.
 
@@ -1705,3 +1706,12 @@ Supersedes D40 and D69. `apps/web` builds as a plain Vite React 19 single-page a
 ## D281. Six public packages bundling internal workspace modules (2026-12-08)
 
 Amends D122. Six packages are published under `@embassys/*`: `@embassys/server`, `@embassys/runtime-node`, `@embassys/storage`, `@embassys/storage-postgres`, `@embassys/storage-d1`, and `@embassys/connector-sdk`. The remaining workspace packages (`@embassys/auth`, `@embassys/core`, `@embassys/contracts`, `@embassys/web`, `@embassys/design`, `@embassys/mcp`, `@embassys/central`, `@embassys/mail`, `@embassys/card`, `@embassys/keys`, `@embassys/storage-sql`, and the built-in connectors) stay private inside the workspace and are bundled (code and declarations) into their public consumers at pack time by `scripts/build-package.ts`. `@embassys/server` re-exports the host extension helpers and types deployments need.
+
+## D282. Programmatic HTTP, `io.modelcontextprotocol/files`, and inline MCP attachment downloads (2026-12-09)
+
+Amends D38; mirrors D271 for downloads. `get_attachment_download(execution_id, record_index, attachment_index)` remains the metadata-first gatekeeper that enforces permissions, reviews, and SHA-256 verification and mints a single 60-second vault-sealed token, returning four ways to fetch the bytes while keeping tokens out of URLs and access logs:
+
+- **Browser / MCP App card (up to 10 MiB):** the existing `download_url` (`/v1/attachment-download#<id>/<token>`), whose HTML page strips the fragment and submits a same-origin `POST /v1/attachment-download/:id`.
+- **MCP file-transfer hosts (`io.modelcontextprotocol/files`, up to 10 MiB):** when any connector exposes files (`keep.files`), `/mcp` advertises `capabilities.extensions["io.modelcontextprotocol/files"] = { downloads: true }`, and `get_attachment_download` includes `_meta["io.modelcontextprotocol/files"].downloads` with same-origin `path: "/v1/attachment-download/:id"`, `credentials: "include"`, `headers: { "X-Download-Token": token }`, `filename`, `mimeType`, `sizeBytes`, `sha256`, and `expiresAt`.
+- **Programmatic HTTP agents (up to 10 MiB):** `GET /v1/attachment-download/:id` accepts `X-Download-Token` (never query strings or session cookies), returning hardened attachment headers; when an `Authorization: Bearer` header is also sent (as under `credentials: "include"`), the MCP OAuth token is verified and bound to the download claim's user and assistant.
+- **Sandboxed or MCP-only hosts (up to 2 MiB):** the token-gated `download_attachment` MCP tool (`execution_id`, `download_token`, checked against the authenticated caller and capped at `MAX_INLINE_DOWNLOAD_BYTES` = 2 MiB) returns UTF-8 text attachments as MCP text resources, raster images (`image/png`, `image/jpeg`, `image/gif`, `image/webp`) as MCP image blocks, and other binaries (or invalid UTF-8) as base64 MCP resource blobs, marked as untrusted external content.

@@ -251,6 +251,30 @@ export const reviewRoutes: RouteModule = (app, s) => {
     return fileResponse(await permissions.download(id, token, { signal: c.req.raw.signal }));
   });
 
+  // Programmatic attachment download (D282): authenticated by the 60-second
+  // vault-sealed token in `X-Download-Token` (never query strings or cookies),
+  // matching `PUT /v1/attachment-upload/:id`. When an `io.modelcontextprotocol/files`
+  // host also sends its MCP OAuth `Authorization: Bearer` header (`credentials: "include"`),
+  // the bearer token is verified and bound to the download claim's caller.
+  app.get('/v1/attachment-download/:id', refusals(DOWNLOAD_REFUSALS), async (c) => {
+    const token = c.req.header('x-download-token')?.trim() ?? '';
+    const id = parseId('execution', c.req.param('id'));
+    if (!token || !id) return apiError(c, 403, 'download_invalid');
+    if (c.req.header('authorization')) {
+      return s.mcpAuth.protect(async (_request, principal) => {
+        if (principal.disconnected)
+          throw new AccessError('credential_inactive', 'the holder disconnected this assistant');
+        return fileResponse(
+          await permissions.download(id, token, {
+            signal: c.req.raw.signal,
+            caller: { userId: principal.userId, clientId: principal.clientId },
+          }),
+        );
+      })(c.req.raw);
+    }
+    return fileResponse(await permissions.download(id, token, { signal: c.req.raw.signal }));
+  });
+
   // Staged attachment upload for a write call (D271): authenticated by its
   // single-use vault-sealed token in `X-Upload-Token`, body capped at 2 MiB by `bodySizeLimit`.
   app.put('/v1/attachment-upload/:id', refusals(UPLOAD_REFUSALS), async (c) => {
