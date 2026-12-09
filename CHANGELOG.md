@@ -2,6 +2,11 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.68.0 (2026-12-09)
+
+- Programmatic HTTP, `io.modelcontextprotocol/files`, and inline MCP attachment downloads (D282, amending D38): `get_attachment_download` now returns `download_endpoint` and `download_token` (for `GET /v1/attachment-download/:id` authenticated by `X-Download-Token`, up to 10 MiB, verifying MCP OAuth `Authorization: Bearer` caller binding when sent) and `_meta["io.modelcontextprotocol/files"].downloads`, while `/mcp` advertises `capabilities.extensions["io.modelcontextprotocol/files"]` (`{ downloads: true }`) and serves the token-gated `download_attachment` MCP tool (up to 2 MiB, returning UTF-8 text resources, raster images, or base64 resource blobs) alongside the existing browser fragment `download_url`. No migration (#141).
+- Long text wordmarks in the MCP App card footer now truncate cleanly (#140), and the live test harness retries transient provider outages (#139).
+
 ## 0.67.0 (2026-12-08)
 
 - The web app at `/app` now builds as a lightweight Vite React 19 SPA with runtime `Brand.description` (`EMBASSY_BRAND_DESCRIPTION`), removing TanStack Start SSR, custom web build machinery (`@embassys/web/{app,build,router}`), and server-side React runtime while preserving HTTP redirects, CSP nonces, and static HTML on `/app/privacy` and `/app/terms` (D280). No migration (#137).
