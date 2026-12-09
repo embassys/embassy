@@ -66,6 +66,22 @@ const AS_STATUS: Record<string, { status: string; code?: string }> = {
   account_not_granted: { status: 'account_required', code: 'account_not_granted' },
 };
 
+/** Serializes `AccountChoice` for the wire envelope (adding `[field]` / `[field]_id` when present). */
+function wireAccount(
+  choice: NonNullable<AccessError['accounts']>[number],
+): Record<string, unknown> {
+  const base: Record<string, unknown> = {
+    account_id: choice.account_id,
+    account: choice.account,
+  };
+  if (choice.destination_field && choice.destination_id !== undefined) {
+    base[`${choice.destination_field}_id`] = choice.destination_id;
+    base[choice.destination_field] = choice.destination ?? choice.destination_id;
+    if (choice.primary) base.primary = true;
+  }
+  return base;
+}
+
 /** An access refusal as the assistant sees it, with `retry_after` when there is one. */
 export function refused(error: AccessError, links: AppLinks): CallToolResult {
   const text = explain(error, links);
@@ -73,7 +89,9 @@ export function refused(error: AccessError, links: AppLinks): CallToolResult {
   if (!as) return failure(text, error.reason, error.retryAfter);
   const output = {
     ...as,
-    ...(error.accounts ? { accounts: error.accounts, stage: 'execution' } : { stage: 'complete' }),
+    ...(error.accounts
+      ? { accounts: error.accounts.map(wireAccount), stage: 'execution' }
+      : { stage: 'complete' }),
     terminal: true,
     next_step: text,
   };

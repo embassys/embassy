@@ -276,6 +276,33 @@ export interface RunContext<Settings> {
   uploads?: readonly ResolvedUpload[];
 }
 
+/** One writable destination inside an account, such as a calendar. */
+export interface WriteDestination {
+  /** Stable provider ID (`primary` for the account's main calendar). */
+  id: string;
+  /** Human-readable name shown when choosing, such as `Work` or `Family`. */
+  label: string;
+  /** Whether this is the account's primary/default destination. */
+  primary?: boolean;
+}
+
+/**
+ * For writes whose accounts can hold several writable destinations (such as
+ * calendars inside a calendar account): lists them for one account, primary
+ * first. Only used on the owner's own writes; someone else's permission fixes
+ * the destination via `binding` at approval time.
+ */
+export interface WriteDestinations<Settings> {
+  /** Optional input field on the capability that names a destination (e.g. `calendar`). */
+  inputField: string;
+  /** The list binding (`max: 1`) overridden on the owner's own writes (e.g. `CALENDARS`). */
+  binding: ListBinding;
+  /** Plain singular noun shown in prompts, e.g. `calendar`. */
+  noun: string;
+  /** Lists writable destinations on this account, primary first. */
+  list(context: RunContext<Settings>): Promise<WriteDestination[]>;
+}
+
 /** One staged attachment resolved by the core for a write run (D259). */
 export interface ResolvedUpload {
   id: string;
@@ -600,6 +627,11 @@ export interface Capability<
   /** The owner's choices on approving, for each account, such as which calendar. */
   bindings?: BindingOption[];
   /**
+   * For writes whose accounts can hold several writable destinations (such as
+   * calendars inside a calendar account): lists them for the owner's own writes.
+   */
+  destinations?: WriteDestinations<Settings>;
+  /**
    * For reads whose records have a time, such as when an email came: how
    * they keep to the owner's search window (D249), which the run gets as
    * `RunContext.window`, and the time a call names itself. Left out, the
@@ -654,7 +686,10 @@ export interface SkillHint {
 export type CapabilityContract<
   Input extends z.ZodObject = z.ZodObject,
   Output extends z.ZodObject = z.ZodObject,
-> = Omit<Capability<unknown, Input, Output>, 'run' | 'keep' | 'bindings' | 'reconcile'>;
+> = Omit<
+  Capability<unknown, Input, Output>,
+  'run' | 'keep' | 'bindings' | 'reconcile' | 'destinations'
+>;
 
 /**
  * Values the server fills into a setup step's text, links and copy fields,

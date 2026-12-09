@@ -214,32 +214,66 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
     expect(read(await permissions.call(mine()))).toHaveLength(3);
   });
 
-  test('a write over several accounts names one before anything is held', async () => {
-    await connect('owner', 'acct-1');
-    await connect('owner', 'acct-2');
+  test('a write over several accounts asks on the review when Ask each time, or names one first when Allowed', async () => {
+    const first = await connect('owner', 'acct-1');
+    const second = await connect('owner', 'acct-2');
     const post = mine({ capability: 'test.post', input: { text: 'hello' } });
-    const refused = await permissions.call(post).catch((error: unknown) => error);
-    expect(refused).toMatchObject({
-      reason: 'account_required',
-      accounts: [
-        { account_id: expect.any(String), account: 'acct-1@provider.example' },
-        { account_id: expect.any(String), account: 'acct-2@provider.example' },
-      ],
-    });
-    // Approved for the user's own assistant, and nothing was held or posted.
-    const [own] = await storage.system.permissions.list({ ownerId: idOf('user', 'owner') });
-    expect(own).toMatchObject({ status: 'approved' });
-    expect(await storage.system.actions.list({ permissionId: own!.id })).toEqual([]);
-    expect(posted).toEqual([]);
-    // Naming one holds it for you to confirm (a write asks each time, D263), then runs it there.
-    const held = await permissions.call({ ...post, account: 'acct-2@provider.example' });
+    // Default for writes is Ask each time: hold immediately so the person picks once on the review.
+    const held = await permissions.call(post);
     expect(held).toMatchObject({ status: 'pending_review' });
     expect(posted).toEqual([]);
     const action = (held as { action: { id: string } }).action;
+    const choices = await permissions.reviewChoices(
+      idOf('user', 'owner'),
+      idOf('action', action.id),
+    );
+    expect(choices).toMatchObject({
+      field: null,
+      noun: 'account',
+      defaultIndex: null,
+      options: [
+        { account_id: first.id, account: 'acct-1@provider.example' },
+        { account_id: second.id, account: 'acct-2@provider.example' },
+      ],
+    });
+    // Confirming without choosing an account refuses cleanly.
+    await expect(
+      permissions.confirm(idOf('user', 'owner'), idOf('action', action.id)),
+    ).rejects.toMatchObject({ reason: 'account_choice_required' });
+    // Confirming with the chosen account runs it there.
     expect(
-      await permissions.confirm(idOf('user', 'owner'), idOf('action', action.id)),
+      await permissions.confirm(idOf('user', 'owner'), idOf('action', action.id), {
+        account: second.id,
+      }),
     ).toMatchObject({ status: 'succeeded' });
     expect(posted).toEqual(['hello']);
+
+    // When Allowed (no confirmation page), omitting account returns account_required before anything runs.
+    const allowPost = (id: Id<'connection'>) =>
+      storage.system.permissions.setToolSetting(
+        { userId: idOf('user', 'owner'), clientId: null, connectionId: id, tool: 'test.post' },
+        'allowed',
+        now,
+      );
+    await allowPost(first.id);
+    await allowPost(second.id);
+    const secondPost = mine({ capability: 'test.post', input: { text: 'allowed' } });
+    const refused = await permissions.call(secondPost).catch((error: unknown) => error);
+    expect(refused).toMatchObject({
+      reason: 'account_required',
+      accounts: [
+        { account_id: first.id, account: 'acct-1@provider.example' },
+        { account_id: second.id, account: 'acct-2@provider.example' },
+      ],
+    });
+    expect(posted).toEqual(['hello']);
+    // Naming one runs immediately.
+    expect(
+      await permissions.call({ ...secondPost, account: 'acct-2@provider.example' }),
+    ).toMatchObject({
+      status: 'succeeded',
+    });
+    expect(posted).toEqual(['hello', 'allowed']);
   });
 
   test('Blocked on every account refuses it, under this permission or any later one', async () => {

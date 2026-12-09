@@ -7,9 +7,11 @@
  */
 import type { Capability } from '@embassys/connector-sdk';
 import type { Action, Permission, Id } from '@embassys/storage';
+import { unlockOf } from '../account-locks.ts';
+import type { WriteChoices } from '../access.ts';
 import { canonical, digest } from '../canonical.ts';
 import { mint } from '../grant.ts';
-import { AccessError } from '../errors.ts';
+import { AccessError, type AccountChoice } from '../errors.ts';
 import type { StagedUploadRef, WritePayload } from '../sealed.ts';
 import { autoFor } from './auto.ts';
 import { coversAnAccount, type Gate, type Limit } from './gate.ts';
@@ -28,6 +30,7 @@ import {
   WRITE_REVIEW_MINUTES,
   type CallOutcome,
   type CallRequest,
+  type ConfirmChoice,
   type Person,
   type PermissionsOptions,
   type WriteView,
@@ -44,6 +47,18 @@ type Needs = Pick<
   PermissionsOptions,
   'store' | 'actions' | 'access' | 'writeReviewMinutes' | 'auto'
 >;
+
+function describeChoices(options: AccountChoice[]): string {
+  const uniqueAccounts = new Set(options.map((o) => o.account_id));
+  const items = options.map((o) => {
+    if (!o.destination) return o.account;
+    const tag = o.primary ? ' (default)' : '';
+    return uniqueAccounts.size === 1
+      ? `${o.destination}${tag}`
+      : `${o.account} — ${o.destination}${tag}`;
+  });
+  return `name one of ${items.join(', ')}`;
+}
 
 export class WriteReviews {
   private readonly options: Needs;
@@ -162,14 +177,45 @@ export class WriteReviews {
       reviewExpiresAt: Date,
       holderCheck = false,
       limit?: Limit,
+      allowedAccounts?: Id<'connection'>[],
     ) => {
-      // Under an approved permission, a write names its account before anything
-      // is held, checked before dispatching: `account_required`.
-      if (statusOf(permission, this.now()) === 'approved')
-        await this.options.access.accounts(
-          mint({ kind: 'permission', permission, accounts: permission.connectionIds }),
-          { capability: capability.id, account: payload.account ?? undefined },
-        );
+      let sealedPayload: WritePayload = payload;
+      // Under an approved permission, check the account (and destination for own writes).
+      // Own writes that will be held for confirmation (`holderCheck`) defer ambiguous
+      // selection to the review page so the person is asked once; own writes that run
+      // immediately (`!holderCheck`) and third-party writes refuse with `account_required`.
+      if (statusOf(permission, this.now()) === 'approved') {
+        const isOwn = permission.ownerId === permission.holderId;
+        const grantAccounts = allowedAccounts ?? permission.connectionIds;
+        const grant = mint({ kind: 'permission', permission, accounts: grantAccounts });
+        if (isOwn) {
+          const { resolved, choices } = await this.options.access.resolveWrite(grant, {
+            capability: capability.id,
+            account: payload.account ?? undefined,
+            input: call.input,
+            signal: request.signal,
+            unlock: unlockOf(caller),
+            includeDestinations: true,
+          });
+          if (!resolved && !holderCheck) {
+            throw new AccessError('account_required', describeChoices(choices.options), {
+              accounts: choices.options,
+            });
+          }
+          if (resolved) {
+            sealedPayload = {
+              ...payload,
+              account: resolved.account,
+              ...(resolved.bindings ? { bindings: resolved.bindings } : {}),
+            };
+          }
+        } else {
+          await this.options.access.accounts(grant, {
+            capability: capability.id,
+            account: payload.account ?? undefined,
+          });
+        }
+      }
       // Refuse reusing an upload already bound to a different write before holding a new row.
       if (checkedUploads.length > 0) {
         const existing = await actions.latest(permission.id, key);
@@ -191,7 +237,7 @@ export class WriteReviews {
           holderId: caller.userId,
           capability: capability.id,
           key,
-          sealed: await writes.inputs.seal(payload, { permissionId: permission.id, key }),
+          sealed: await writes.inputs.seal(sealedPayload, { permissionId: permission.id, key }),
           requestedBy: caller.clientId,
           reviewExpiresAt,
           ...(limit?.auto ? { auto: limit.auto } : {}),
@@ -214,8 +260,8 @@ export class WriteReviews {
       }
       if (held.created)
         await this.options.access.events.write(held.action, 'created', {
-          input: payload.input,
-          connectionIds: accountsOf(payload, permission),
+          input: sealedPayload.input,
+          connectionIds: accountsOf(sealedPayload, permission),
         });
       return held;
     };
@@ -266,7 +312,7 @@ export class WriteReviews {
         };
       }
       return this.heldWrite(
-        await hold(followed, reviewEnds(followed), allowed.ask, limit),
+        await hold(followed, reviewEnds(followed), allowed.ask, limit, allowed.accounts),
         followed,
         owner,
         request,
@@ -296,10 +342,12 @@ export class WriteReviews {
     const limits = await gate.limits(live, caller.clientId, undefined, auto);
     const open: Permission[] = [];
     const asks = new Set<Id<'permission'>>();
+    const allowedByPermission = new Map<Id<'permission'>, Id<'connection'>[]>();
     for (const p of live) {
       const allowed = await gate.accountsFor(p, limits.get(p.id), request.account);
       if (!allowed) continue;
       open.push(p);
+      allowedByPermission.set(p.id, allowed.accounts);
       if (allowed.ask) asks.add(p.id);
     }
     const permission = pick(open, asks).find(usable);
@@ -322,6 +370,7 @@ export class WriteReviews {
           reviewEnds(permission),
           asks.has(permission.id),
           limits.get(permission.id),
+          allowedByPermission.get(permission.id),
         ),
         permission,
         owner,
@@ -432,9 +481,50 @@ export class WriteReviews {
       status,
       input: presentWriteInput(payload.input, payload.uploads, idsField),
       account: payload.account,
+      ...(payload.bindings ? { bindings: payload.bindings } : {}),
       ...(payload.uploads?.length ? { uploads: payload.uploads } : {}),
       permission,
     };
+  }
+
+  /**
+   * Selectable account/destination choices for a held own-agent write when
+   * the destination is not yet fixed (for example, several email accounts or
+   * several writable calendars). Null when already decided or not an own write.
+   */
+  async reviewChoices(
+    userId: Id<'user'>,
+    actionId: Id<'action'>,
+    signal?: AbortSignal,
+  ): Promise<WriteChoices | null> {
+    const { action, permission, input, account, bindings } = await this.review(userId, actionId);
+    if (permission.ownerId !== permission.holderId || permission.ownerId !== userId) return null;
+    // Already resolved to a specific destination when held.
+    if (account && bindings && Object.keys(bindings).length > 0) return null;
+    const allowedAccounts = await this.allowedAccountsForReview(action, permission, input);
+    const grant = mint({ kind: 'permission', permission, accounts: allowedAccounts });
+    const { resolved, choices } = await this.options.access.resolveWrite(grant, {
+      capability: action.capability,
+      account: account ?? undefined,
+      input: input ?? {},
+      signal,
+      includeDestinations: true,
+    });
+    return resolved ? null : choices;
+  }
+
+  /** Non-blocked accounts of `permission` that `action`'s assistant may use. */
+  private async allowedAccountsForReview(
+    action: Action,
+    permission: Permission,
+    input: Record<string, unknown> | null,
+  ): Promise<Id<'connection'>[]> {
+    if (!action.requestedBy) return permission.connectionIds;
+    const limit = (
+      await this.gate.limits([permission], action.requestedBy, input ?? undefined)
+    ).get(permission.id);
+    const allowed = await this.gate.accountsFor(permission, limit, undefined);
+    return allowed?.accounts ?? permission.connectionIds;
   }
 
   /** One staged attachment on a held write waiting for `userId` to confirm (D271). */
@@ -471,10 +561,69 @@ export class WriteReviews {
   /**
    * Confirms a write held under a live permission: the holder's check passes
    * it to the owner, or runs it on their own data; the owner's runs it now.
+   * For own-agent writes with multiple accounts or sub-destinations, `choice`
+   * names the one picked on the review page.
    */
-  async confirm(userId: Id<'user'>, actionId: Id<'action'>): Promise<Action> {
-    const { action, permission, input, account } = await this.review(userId, actionId);
-    if (!action.holderCheck) return this.writes.run(action, permission, userId);
+  async confirm(
+    userId: Id<'user'>,
+    actionId: Id<'action'>,
+    choice?: ConfirmChoice,
+  ): Promise<Action> {
+    const { action, permission, input, account, bindings } = await this.review(userId, actionId);
+    const isOwn = permission.ownerId === permission.holderId && permission.ownerId === userId;
+    let resolvedChoice:
+      | { account?: string | undefined; bindings?: Record<string, unknown> | undefined }
+      | undefined;
+    if (isOwn) {
+      const allowedAccounts = await this.allowedAccountsForReview(action, permission, input);
+      const grant = mint({ kind: 'permission', permission, accounts: allowedAccounts });
+      const explicitAccount = choice?.account?.trim() || account || undefined;
+      const explicitDest = choice?.destination?.trim() || undefined;
+      // If both account and bindings were already resolved when held and caller didn't override, keep them.
+      if (
+        !choice?.account &&
+        !choice?.destination &&
+        account &&
+        bindings &&
+        Object.keys(bindings).length > 0
+      ) {
+        resolvedChoice = { account, bindings };
+      } else {
+        const { resolved, choices } = await this.options.access.resolveWrite(grant, {
+          capability: action.capability,
+          account: explicitAccount,
+          destination: explicitDest,
+          input: input ?? {},
+          includeDestinations: true,
+        });
+        if (resolved) {
+          resolvedChoice = { account: resolved.account, bindings: resolved.bindings };
+        } else if (!choice?.account && !choice?.destination && choices.defaultIndex !== null) {
+          // Backwards compatibility: an older app confirming a single-account write
+          // without naming a sub-destination defaults to the account's primary one.
+          const fallback = choices.options[choices.defaultIndex]!;
+          const fallbackRes = await this.options.access.resolveWrite(grant, {
+            capability: action.capability,
+            account: fallback.account_id,
+            destination: fallback.destination_id,
+            input: input ?? {},
+            includeDestinations: true,
+          });
+          if (fallbackRes.resolved) {
+            resolvedChoice = {
+              account: fallbackRes.resolved.account,
+              bindings: fallbackRes.resolved.bindings,
+            };
+          }
+        } else {
+          throw new AccessError(
+            'account_choice_required',
+            `choose which ${choices.noun} to use before confirming`,
+          );
+        }
+      }
+    }
+    if (!action.holderCheck) return this.writes.run(action, permission, userId, resolvedChoice);
     const passed = await this.options.actions.pass(actionId, userId, this.now());
     if (!passed) throw new AccessError('review_already_decided', 'this write was already decided');
     // On their own data the holder is the owner too: their check is the only one; and
@@ -483,7 +632,7 @@ export class WriteReviews {
       permission.ownerId === permission.holderId ||
       (input !== null && reviewedFirst(await inputDigest(action.capability, input))(permission))
     )
-      return this.writes.run(passed, permission, userId);
+      return this.writes.run(passed, permission, userId, resolvedChoice);
     // `confirmed`: the holder's check passed it on to the owner.
     await this.options.access.events.write(
       passed,

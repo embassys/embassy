@@ -130,7 +130,7 @@ export interface ScopedActions {
   get(id: Id<'action'>): Promise<Action | null>;
   list(side: Side, status: ActionStatus): Promise<Action[]>;
   /** As the owner, confirms a write; null when it is not theirs to confirm now. */
-  start(id: Id<'action'>, now: Date): Promise<Action | null>;
+  start(id: Id<'action'>, now: Date, sealed?: string): Promise<Action | null>;
   /** As the holder, passes a write they check first on to its owner. */
   pass(id: Id<'action'>, now: Date): Promise<Action | null>;
   /** Refuses a write they check now. */
@@ -290,7 +290,7 @@ export function scopedStorage(system: SystemStorage, me: Id<'user'>): ScopedStor
       get: (id) => actions.get(id, me),
       list: (side, status) =>
         actions.list(side === 'owner' ? { ownerId: me, status } : { holderId: me, status }),
-      start: (id, now) => actions.start(id, me, now),
+      start: (id, now, sealed) => actions.start(id, me, now, sealed),
       pass: (id, now) => actions.pass(id, me, now),
       reject: (id, now) => actions.reject(id, me, now),
     },

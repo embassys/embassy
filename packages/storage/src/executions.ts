@@ -139,9 +139,10 @@ export interface ActionStore {
   ): Promise<Action[]>;
   /**
    * The owner confirms: a held, unlapsed write the holder no longer checks
-   * becomes `running`. Null when it is not one.
+   * becomes `running`, optionally replacing its sealed input (e.g. with the
+   * account or calendar chosen on confirming). Null when it is not one.
    */
-  start(id: Id<'action'>, ownerId: Id<'user'>, now: Date): Promise<Action | null>;
+  start(id: Id<'action'>, ownerId: Id<'user'>, now: Date, sealed?: string): Promise<Action | null>;
   /**
    * The holder confirms a held, unlapsed write they check first; it then
    * waits for the owner. Null when it is not one.

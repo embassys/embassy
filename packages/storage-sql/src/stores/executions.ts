@@ -169,10 +169,17 @@ export function createExecutionStores({ db, schema, dialect }: StoreContext) {
         .orderBy(runs.createdAt, runs.id);
       return rows.map(action);
     },
-    async start(id, ownerId, at) {
+    async start(id, ownerId, at, sealed) {
       const [row] = await db
         .update(runs)
-        .set({ status: 'running', decidedAt: at, dispatchedAt: at })
+        .set({
+          status: 'running',
+          decidedAt: at,
+          dispatchedAt: at,
+          ...(sealed !== undefined
+            ? { requestMeta: dialect.jsonSet(runs.requestMeta, 'sealed', sealed) }
+            : {}),
+        })
         .where(
           and(
             writes,

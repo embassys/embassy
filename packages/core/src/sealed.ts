@@ -178,10 +178,11 @@ export const stagedUploadRef = z.object({
 });
 export type StagedUploadRef = z.infer<typeof stagedUploadRef>;
 
-/** A write's input and the account it names, as it is held. */
+/** A write's input, account and optional per-call bindings, as it is held. */
 export const writePayload = z.object({
   input: z.record(z.string(), z.unknown()),
   account: z.string().nullable(),
+  bindings: z.record(z.string(), z.unknown()).optional(),
   uploads: z.array(stagedUploadRef).optional(),
 });
 export type WritePayload = z.infer<typeof writePayload>;

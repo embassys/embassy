@@ -675,6 +675,21 @@ export interface ReviewItem {
   asked_because?: { tool_id: string; tool: string; account: string | null; note?: string | null } | null;
 }
 
+export interface ReviewChoiceOption {
+  account_id: string;
+  account: string;
+  destination_id?: string;
+  destination?: string;
+  primary?: boolean;
+}
+
+export interface ReviewChoices {
+  field: string | null;
+  noun: string;
+  default_index: number | null;
+  options: ReviewChoiceOption[];
+}
+
 export interface ReviewSnapshot {
   review_id: string;
   template: string;
@@ -687,6 +702,8 @@ export interface ReviewSnapshot {
   account: string | null;
   attachment_download: boolean;
   deferred_details: number | null;
+  /** Selectable account/destination options for an own-agent write when not fixed yet. */
+  choices?: ReviewChoices | null;
 }
 
 /** A link's stored status. A lapsed link may still say `active` until a sweeper runs. */

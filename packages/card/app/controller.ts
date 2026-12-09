@@ -502,7 +502,7 @@ export class CardController {
       : value.status === "failed" && value.code === "provider_contract_changed" ? providerChanged
       : value.status === "failed" && value.code === "assistant_disconnected" ? assistantDisconnected
       : value.status === "failed" && value.code === "assistant_expired" ? assistantExpired
-      : value.status === "account_required" ? accountRequiredCopy(value.code, ownerName)
+      : value.status === "account_required" ? accountRequiredCopy(value.code, ownerName, value as Record<string, unknown>)
       : value.status === "assistant_blocked" ? blockedCopy(ownerName, template)
       : Object.hasOwn(endings, value.status) ? endings[value.status] : undefined;
     let [title, message] = this.terminal ? (ending || ["Request finished", "Return to your assistant to continue."])

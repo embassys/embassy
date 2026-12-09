@@ -15,7 +15,7 @@ import { decidedWords, isChange, reviewText } from "../plain";
 import { useInbox } from "../App";
 import { Link, navigate, paths } from "../router";
 import { useReady } from "../session";
-import type { ReviewItem, ReviewSnapshot } from "../types";
+import type { ReviewChoiceOption, ReviewItem, ReviewSnapshot } from "../types";
 import { Avatar, FormError, Loading, Notice, useSubmit, useToast } from "../ui/bits";
 import { Icon } from "../ui/icons";
 import { reviewAssistant, thingOf } from "./assistants";
@@ -174,8 +174,32 @@ function Card({
   );
 }
 
+/** Labels one selectable account/destination choice in the review picker. */
+function reviewChoiceLabel(option: ReviewChoiceOption, singleAccount: boolean): string {
+  if (!option.destination && !option.destination_id) return option.account;
+  const name = option.destination || option.destination_id || "";
+  const suffix = option.primary ? " (Default)" : "";
+  return singleAccount ? `${name}${suffix}` : `${option.account} — ${name}${suffix}`;
+}
+
 /** The deadline, then the two choices, the same size. */
-function Decide({ r, busy, error, no, yes, onDecide }: { r: ReviewItem; busy: boolean; error: string; no: string; yes: string; onDecide: (approve: boolean) => void }) {
+function Decide({
+  r,
+  busy,
+  approveDisabled = false,
+  error,
+  no,
+  yes,
+  onDecide,
+}: {
+  r: ReviewItem;
+  busy: boolean;
+  approveDisabled?: boolean;
+  error: string;
+  no: string;
+  yes: string;
+  onDecide: (approve: boolean) => void;
+}) {
   const soon = new Date(r.expires_at).getTime() - Date.now() < 2 * DAY;
   return (
     <DecisionBar look="b">
@@ -188,7 +212,7 @@ function Decide({ r, busy, error, no, yes, onDecide }: { r: ReviewItem; busy: bo
         <button type="button" className="b tint" data-decide="reject" onClick={() => onDecide(false)} disabled={busy}>
           {no}
         </button>
-        <button type="button" className="b primary" data-decide="approve" onClick={() => onDecide(true)} disabled={busy}>
+        <button type="button" className="b primary" data-decide="approve" onClick={() => onDecide(true)} disabled={busy || approveDisabled}>
           {yes}
         </button>
       </div>
@@ -290,13 +314,28 @@ function YoursCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
   const assistant = who.name === "Your agent" ? "your agent" : who.name;
   const ownerFirst = owner ? firstName(owner.display_name) : "";
   const { snapshot, error, count, many, things } = useSnapshot(r, connector);
+  const choices = snapshot?.choices && snapshot.choices.options.length > 1 ? snapshot.choices : null;
+  const [pickedIndex, setPickedIndex] = useState<number | null>(null);
+  const initializedChoices = useRef(false);
+  useEffect(() => {
+    if (!choices || initializedChoices.current) return;
+    initializedChoices.current = true;
+    setPickedIndex(choices.default_index ?? null);
+  }, [choices]);
+  const selectedChoice = choices && pickedIndex !== null ? choices.options[pickedIndex] ?? null : null;
+  const singleChoiceAccount = choices ? new Set(choices.options.map((o) => o.account_id)).size === 1 : false;
   const whose = owner && !mine ? possessive(owner.display_name) : "your";
   // On your own data: the tool set to Ask each time (D263).
   const because = r.asked_because ?? null;
 
   const decide = (approve: boolean) =>
     void submit.run(async () => {
-      const answer = await api<{ status?: string }>("/v1/reviews/" + r.review_id, "POST", { approve });
+      const payload: { approve: boolean; account?: string; destination?: string } = { approve };
+      if (approve && selectedChoice) {
+        payload.account = selectedChoice.account_id;
+        if (selectedChoice.destination_id) payload.destination = selectedChoice.destination_id;
+      }
+      const answer = await api<{ status?: string }>("/v1/reviews/" + r.review_id, "POST", payload);
       inbox.settle(r.review_id);
       // The owner also checks this one: it now waits for them.
       const passed = approve && answer?.status === "pending_review";
@@ -354,6 +393,27 @@ function YoursCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
               openDocs={!owner || mine}
             />
           ))}
+        {choices && (
+          <div className="rq-row" data-review-choices>
+            <label className="req-opt" style={{ width: "100%" }}>
+              <span className="rq-k">{capital(choices.noun)}</span>
+              <select
+                name="review_choice"
+                aria-label={capital(choices.noun)}
+                value={pickedIndex === null ? "" : String(pickedIndex)}
+                onChange={(e) => setPickedIndex(e.target.value === "" ? null : Number(e.target.value))}
+                required
+              >
+                {choices.default_index === null && <option value="">Choose…</option>}
+                {choices.options.map((opt, idx) => (
+                  <option key={`${opt.account_id}:${opt.destination_id ?? ""}`} value={String(idx)}>
+                    {reviewChoiceLabel(opt, singleChoiceAccount)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
       </Card>
       <p className="rv-next" data-review-why>
         <Icon name="status" />
@@ -378,6 +438,7 @@ function YoursCard({ review: r, onDone }: { review: ReviewItem; onDone?: () => v
       <Decide
         r={r}
         busy={submit.busy || !!leaving || !snapshot}
+        approveDisabled={!!choices && selectedChoice === null}
         error={submit.error}
         no={because && mutation ? writeWords(connector, r.template, snapshot?.content)[0] : mutation ? "Don’t run" : "Don’t give"}
         yes={because && mutation ? because.tool : mutation ? "Confirm and run" : count ? `Give ${things}` : "Give these results"}

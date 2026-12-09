@@ -31,6 +31,13 @@ const REVIEW_REFUSALS: Refusals = ({ reason }) => {
     reason === 'review_content_changed'
   )
     return { status: 409, message: reason };
+  if (
+    reason === 'account_choice_required' ||
+    reason === 'account_not_granted' ||
+    reason === 'unknown_account' ||
+    reason === 'invalid_input'
+  )
+    return { status: 422, message: reason };
   // A review authorizes the assistant again, and refuses as the policy does.
   if (
     reason === 'assistant_blocked' ||
@@ -70,7 +77,11 @@ const DOWNLOAD_REFUSALS: Refusals = ({ reason }) => ({
   status: FORBIDDEN.has(reason) ? 403 : isOff(reason) ? 503 : 409,
 });
 
-const reviewDecision = z.strictObject({ approve: z.boolean() });
+const reviewDecision = z.strictObject({
+  approve: z.boolean(),
+  account: z.string().trim().min(1).max(320).optional(),
+  destination: z.string().trim().min(1).max(512).optional(),
+});
 
 /** An attachment handed over as a file to save, never shown. */
 export function fileResponse(file: {
@@ -152,7 +163,7 @@ async function reviewAccount(
     permission.connectionIds.includes(a.id),
   );
   const match = named
-    ? covered.find((a) => a.label.toLowerCase() === named.toLowerCase())
+    ? covered.find((a) => a.id === named || a.label.toLowerCase() === named.toLowerCase())
     : covered.length === 1
       ? covered[0]
       : undefined;
@@ -461,7 +472,14 @@ export const reviewRoutes: RouteModule = (app, s) => {
       );
     }
     const held = await permissions.review(userId, id as Id<'action'>);
-    const { account, connector } = await reviewWhere(s, userId, held.permission, held.account);
+    const [{ account, connector }, choices] = await Promise.all([
+      reviewWhere(s, userId, held.permission, held.account),
+      permissions.reviewChoices(userId, id as Id<'action'>, c.req.raw.signal),
+    ]);
+    const bindings = {
+      ...(held.permission.terms.bindings ?? {}),
+      ...(held.bindings ?? {}),
+    };
     return c.json(
       {
         review_id: held.action.id,
@@ -471,13 +489,33 @@ export const reviewRoutes: RouteModule = (app, s) => {
         status: held.status,
         expires_at: held.action.reviewExpiresAt.toISOString(),
         content: held.input,
-        bindings: held.permission.terms.bindings ?? {},
+        bindings,
         account,
         connector_slug: connector,
         attachment_download: false,
         deferred_details: 0,
         // Embassy's addition: what the connector shows before they confirm.
         preview: previewOf(s, held.action.capability, held.input ?? {}),
+        ...(choices && choices.options.length > 1
+          ? {
+              choices: {
+                field: choices.field,
+                noun: choices.noun,
+                default_index: choices.defaultIndex,
+                options: choices.options.map((o) => ({
+                  account_id: o.account_id,
+                  account: o.account,
+                  ...(o.destination_id !== undefined
+                    ? {
+                        destination_id: o.destination_id,
+                        destination: o.destination ?? o.destination_id,
+                      }
+                    : {}),
+                  ...(o.primary ? { primary: true } : {}),
+                })),
+              },
+            }
+          : {}),
       },
       200,
       { 'cache-control': 'no-store' },
@@ -521,7 +559,13 @@ export const reviewRoutes: RouteModule = (app, s) => {
       });
     }
     const action = body.approve
-      ? await permissions.confirm(userId, id as Id<'action'>)
+      ? await permissions.confirm(
+          userId,
+          id as Id<'action'>,
+          body.account || body.destination
+            ? { account: body.account, destination: body.destination }
+            : undefined,
+        )
       : await permissions.refuse(userId, id as Id<'action'>);
     return c.json({ execution_id: action.id, status: action.status });
   });

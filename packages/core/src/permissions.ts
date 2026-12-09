@@ -45,7 +45,7 @@
  * - `views.ts`: what either side lists.
  */
 import type { Action, Execution, Permission, Id } from '@embassys/storage';
-import type { PreviewResult, RunResult } from './access.ts';
+import type { PreviewResult, RunResult, WriteChoices } from './access.ts';
 import { Broker } from './permissions/broker.ts';
 import { Downloads } from './permissions/downloads.ts';
 import { Gate, type Limit } from './permissions/gate.ts';
@@ -61,6 +61,7 @@ import type {
   CallRequest,
   Caller,
   CheckedApproval,
+  ConfirmChoice,
   Decision,
   Person,
   PermissionView,
@@ -250,9 +251,18 @@ export class Permissions {
     return this.writeReviews.review(userId, actionId);
   }
 
+  /** Selectable accounts/destinations for a held own-agent write, or null when fixed. */
+  reviewChoices(
+    userId: Id<'user'>,
+    actionId: Id<'action'>,
+    signal?: AbortSignal,
+  ): Promise<WriteChoices | null> {
+    return this.writeReviews.reviewChoices(userId, actionId, signal);
+  }
+
   /** Confirms a held write: the holder's check passes it on, the owner's runs it. */
-  confirm(userId: Id<'user'>, actionId: Id<'action'>): Promise<Action> {
-    return this.writeReviews.confirm(userId, actionId);
+  confirm(userId: Id<'user'>, actionId: Id<'action'>, choice?: ConfirmChoice): Promise<Action> {
+    return this.writeReviews.confirm(userId, actionId, choice);
   }
 
   /** Refuses a held write. */

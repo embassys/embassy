@@ -21,6 +21,7 @@ import {
   type EventCalendar,
   type EventTime,
   type RunContext,
+  type WriteDestination,
 } from '@embassys/connector-sdk';
 import * as z from 'zod';
 import { GRAPH, inMailbox, malformedId, pageQuery, pageToken, segmentId } from './api.ts';
@@ -147,6 +148,7 @@ const graphCalendar = z.object({
   name: z.string().nullish(),
   hexColor: z.string().nullish(),
   isDefaultCalendar: z.boolean().nullish(),
+  canEdit: z.boolean().nullish(),
 });
 const calendarsPage = z.object({
   value: z.array(graphCalendar).default([]),
@@ -212,6 +214,46 @@ function calendarsOf(context: Context): Promise<Covered[]> {
   return known;
 }
 
+/**
+ * Lists the calendars of the account that `write_calendar` can add events to
+ * (`canEdit !== false`), the default one first as `primary`. Falls back to
+ * `primary` when Graph will not list them.
+ */
+async function writableOutlookCalendars(context: Context): Promise<WriteDestination[]> {
+  const found: WriteDestination[] = [];
+  let cursor: string | undefined;
+  try {
+    do {
+      const page = await inMailbox(context, () =>
+        context.http.json(`${GRAPH}/me/calendars`, {
+          query: {
+            $select: 'id,name,hexColor,isDefaultCalendar,canEdit',
+            $top: 50,
+            ...pageQuery(cursor),
+          },
+          schema: calendarsPage,
+          what: 'calendars.list',
+        }),
+      );
+      for (const item of page.value) {
+        if (item.canEdit === false) continue;
+        if (!segmentId(item.id) || item.id.includes('@')) continue;
+        const primary = !!item.isDefaultCalendar;
+        const id = primary ? 'primary' : item.id;
+        const label = item.name?.trim() || (primary ? 'Calendar' : item.id);
+        const entry: WriteDestination = primary ? { id, label, primary: true } : { id, label };
+        if (primary) found.unshift(entry);
+        else found.push(entry);
+      }
+      cursor = pageToken(page['@odata.nextLink']) ?? undefined;
+    } while (cursor && found.length < MAX_CALENDARS);
+  } catch {
+    return [{ id: 'primary', label: 'Calendar', primary: true }];
+  }
+  if (found.length === 0) return [{ id: 'primary', label: 'Calendar', primary: true }];
+  return found.slice(0, MAX_CALENDARS);
+}
+
 /** An instant as Graph's date-time in UTC: `2026-10-20T09:00:00`. */
 function utcDateTime(value: string): string {
   return new Date(value).toISOString().slice(0, 19);
@@ -233,6 +275,7 @@ export const outlookCalendar: CalendarProvider<MicrosoftSettings> = {
   // on the one the owner chose. Outlook invites nobody for an event without
   // attendees, so there is no send_updates choice to make.
   bindings: { write: [CALENDARS] },
+  writableCalendars: writableOutlookCalendars,
 
   async list(context, { from, to, titles, pageSize, cursor }) {
     // The list only says which calendars there are: an account Graph lists

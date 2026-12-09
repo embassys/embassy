@@ -109,6 +109,17 @@ export const writeInput = z.object({
     .refine(knownZone, 'an IANA time zone, for example Europe/London')
     .default('UTC')
     .describe('IANA time zone of the event, for example Europe/London.'),
+  calendar: z
+    .string()
+    .trim()
+    .min(1)
+    .max(512)
+    .optional()
+    .describe(
+      "Which calendar of the account to add the event to, on the user's own accounts when an " +
+        'account has several: one of the calendar ids or names listed when asked. Leave it out ' +
+        "otherwise, or on someone else's calendar.",
+    ),
 });
 
 export const writeOutput = z.object({
@@ -192,6 +203,7 @@ export const calendarWriteTool: CapabilityContract<typeof writeInput, typeof wri
         { label: 'From', value: text('from') },
         { label: 'To', value: text('to') },
         { label: 'Time zone', value: text('timezone') || 'UTC' },
+        ...(text('calendar') ? [{ label: 'Calendar', value: text('calendar') }] : []),
         ...(text('description') ? [{ label: 'Description', value: text('description') }] : []),
       ];
     },

@@ -277,8 +277,16 @@ export interface WriteView {
   /** What it would do or did: the input and account, while it is held. */
   input: Record<string, unknown> | null;
   account: string | null;
+  /** Per-call bindings resolved for an own-agent write, when present. */
+  bindings?: Record<string, unknown> | undefined;
   /** Staged attachments bound to this write while it is held (D271). */
   uploads?: StagedUploadRef[] | undefined;
+}
+
+/** Optional account and sub-destination chosen when confirming a held own-agent write. */
+export interface ConfirmChoice {
+  account?: string | undefined;
+  destination?: string | undefined;
 }
 
 /** A permission with the people on both sides, for lists. */

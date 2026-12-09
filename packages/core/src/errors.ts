@@ -184,6 +184,22 @@ export type AccessErrorReason =
   /** A page cursor issued for another grant, caller, query or accounts, suffixed with which. */
   | `cursor_mismatch:${'grant' | 'credential' | 'query' | 'binding'}`;
 
+/** One account (and optional sub-destination, such as a calendar) a write can target. */
+export interface AccountChoice {
+  account_id: string;
+  account: string;
+  /** Sub-destination provider ID (e.g. `primary` or a calendar ID), when applicable. */
+  destination_id?: string | undefined;
+  /** Human-readable sub-destination name (e.g. `Work` or `Family`). */
+  destination?: string | undefined;
+  /** Tool input field name for the sub-destination (e.g. `calendar`). */
+  destination_field?: string | undefined;
+  /** Plain singular noun for the sub-destination (e.g. `calendar`). */
+  destination_noun?: string | undefined;
+  /** Whether this is the account's primary/default destination. */
+  primary?: boolean | undefined;
+}
+
 /** A refusal or failure with a reason safe to show the owner or an assistant. */
 export class AccessError extends Error {
   readonly reason: AccessErrorReason;
@@ -192,8 +208,8 @@ export class AccessError extends Error {
   readonly retryAfter: number | undefined;
   /** For `device_waiting`: what follows the ask, as the call's `request_id`. */
   readonly handle: string | undefined;
-  /** For `account_required` and `account_not_granted`: the accounts to name one of (`accounts`). */
-  readonly accounts: { account_id: string; account: string }[] | undefined;
+  /** For `account_required` and `account_not_granted`: the accounts (or destinations) to name one of. */
+  readonly accounts: AccountChoice[] | undefined;
 
   constructor(
     reason: AccessErrorReason,
@@ -201,7 +217,7 @@ export class AccessError extends Error {
     options: {
       retryAfter?: number | undefined;
       handle?: string | undefined;
-      accounts?: { account_id: string; account: string }[] | undefined;
+      accounts?: AccountChoice[] | undefined;
     } = {},
   ) {
     super(detail ? `${reason}: ${detail}` : reason);

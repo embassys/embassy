@@ -64,7 +64,7 @@ import {
   type CursorBinding,
 } from './cursor.ts';
 import { termsOf, type Authorized } from './grant.ts';
-import { AccessError } from './errors.ts';
+import { AccessError, type AccountChoice } from './errors.ts';
 import { AccessEvents, type AccessEvent, type CallFacts } from './events.ts';
 import { throttled } from './throttle.ts';
 
@@ -112,6 +112,7 @@ import {
   type RunRequest,
   type RunResult,
   type RunWaiting,
+  type WriteChoices,
 } from './access/types.ts';
 
 export {
@@ -130,6 +131,7 @@ export {
   type RunCall,
   type RunResult,
   type RunWaiting,
+  type WriteChoices,
 };
 
 export class Access {
@@ -1071,6 +1073,141 @@ export class Access {
     return this.choose(request, this.capability(call.capability).list);
   }
 
+  /**
+   * Resolves the account and optional sub-destination (e.g. writable calendar)
+   * for a write under `grant`. When `includeDestinations` is true (the owner's
+   * own writes), any connector whose capability declares `destinations` lists
+   * its writable destinations; otherwise only the accounts are listed.
+   *
+   * Returns `resolved` when the target is uniquely determined, or `null` with
+   * the candidate `choices` when the person must pick one.
+   */
+  async resolveWrite(
+    grant: Authorized,
+    call: Pick<RunCall, 'capability' | 'account' | 'signal' | 'unlock'> & {
+      input?: Record<string, unknown> | undefined;
+      destination?: string | undefined;
+      includeDestinations?: boolean | undefined;
+    },
+  ): Promise<{
+    resolved: { account: Id<'connection'>; bindings?: Record<string, unknown> | undefined } | null;
+    choices: WriteChoices;
+  }> {
+    const request = resolve(grant, { ...call, actor: '', input: call.input });
+    const rows = await this.servingRows(request);
+    const includeDestinations = call.includeDestinations === true;
+    const bindingByAccount = new Map<string, string>();
+    const options: AccountChoice[] = [];
+    let field: string | null = null;
+    let noun = 'account';
+
+    const perRow = await Promise.all(
+      rows.map(async (row): Promise<AccountChoice[]> => {
+        if (!includeDestinations) return [{ account_id: row.id, account: row.label }];
+        const cap = this.capabilityOn(row, call.capability);
+        const dest = cap.destinations;
+        if (!dest) return [{ account_id: row.id, account: row.label }];
+        bindingByAccount.set(row.id, dest.binding.name);
+        if (!field) {
+          field = dest.inputField;
+          noun = dest.noun;
+        }
+        let listed = null;
+        if (row.status === 'active') {
+          try {
+            listed = await this.withAccount(
+              row,
+              {
+                capability: call.capability,
+                signal: call.signal,
+                unlock: call.unlock,
+                permissionId: request.permissionId,
+                terms: request.terms,
+              },
+              (context) => dest.list(context),
+            );
+          } catch {
+            listed = null;
+          }
+        }
+        const entries =
+          listed && listed.length > 0
+            ? listed
+            : [{ id: dest.binding.default[0] ?? 'primary', label: 'Primary', primary: true }];
+        return entries.map((entry) => ({
+          account_id: row.id,
+          account: row.label,
+          destination_id: entry.id,
+          destination: entry.label,
+          destination_field: dest.inputField,
+          destination_noun: dest.noun,
+          ...(entry.primary ? { primary: true } : {}),
+        }));
+      }),
+    );
+    for (const list of perRow) options.push(...list);
+
+    const bindingFor = (choice: AccountChoice): Record<string, unknown> | undefined => {
+      if (!choice.destination_id) return undefined;
+      const name = bindingByAccount.get(choice.account_id);
+      return name ? { [name]: [choice.destination_id] } : undefined;
+    };
+
+    const explicitDest = typeof call.destination === 'string' ? call.destination.trim() : '';
+    const fieldValue = field ? call.input?.[field] : undefined;
+    const inputDest =
+      includeDestinations && typeof fieldValue === 'string' ? fieldValue.trim() : '';
+    const rawDest = explicitDest || inputDest;
+
+    const defaultIndexFor = (list: AccountChoice[]): number | null => {
+      const uniqueAccounts = new Set(list.map((o) => o.account_id));
+      if (uniqueAccounts.size !== 1 || list.length <= 1) return null;
+      const idx = list.findIndex((o) => o.primary === true);
+      return idx >= 0 ? idx : 0;
+    };
+
+    if (rawDest) {
+      const wanted = rawDest.toLowerCase();
+      const matches = options.filter(
+        (o) =>
+          o.destination_id !== undefined &&
+          (o.destination_id === rawDest || o.destination?.toLowerCase() === wanted),
+      );
+      if (matches.length === 0) {
+        const available = options
+          .map((o) => (o.destination ? `${o.account} (${o.destination})` : o.account))
+          .join(', ');
+        throw new AccessError(
+          'invalid_input',
+          `${noun} "${rawDest}" was not found; available: ${available}`,
+        );
+      }
+      if (matches.length === 1) {
+        const only = matches[0]!;
+        return {
+          resolved: { account: only.account_id as Id<'connection'>, bindings: bindingFor(only) },
+          choices: { field, noun, defaultIndex: null, options: matches },
+        };
+      }
+      return {
+        resolved: null,
+        choices: { field, noun, defaultIndex: defaultIndexFor(matches), options: matches },
+      };
+    }
+
+    if (options.length === 1) {
+      const only = options[0]!;
+      return {
+        resolved: { account: only.account_id as Id<'connection'>, bindings: bindingFor(only) },
+        choices: { field, noun, defaultIndex: null, options },
+      };
+    }
+    return {
+      resolved: null,
+      choices: { field, noun, defaultIndex: defaultIndexFor(options), options },
+    };
+  }
+
   /** Refuses a run under a permission the limiter holds back, with how many records it would read. */
   private async limit(
     request: RunRequest,
@@ -1148,12 +1285,10 @@ export class Access {
     return days;
   }
 
-  /** The accounts a request runs on, or why it cannot run. */
-  private async choose(
+  /** The accounts serving `request`, checking an explicit `account` if named. */
+  private async servingRows(
     request: Pick<RunRequest, 'ownerId' | 'capability' | 'connectionIds' | 'account'>,
-    list: RecordList | undefined,
   ): Promise<Connection[]> {
-    const capability = this.capability(request.capability);
     const serving = await this.options.connections.serving(request.ownerId, request.capability, {
       includeInactive: true,
     });
@@ -1177,6 +1312,16 @@ export class Access {
         );
       return [row];
     }
+    return rows;
+  }
+
+  /** The accounts a request runs on, or why it cannot run. */
+  private async choose(
+    request: Pick<RunRequest, 'ownerId' | 'capability' | 'connectionIds' | 'account'>,
+    list: RecordList | undefined,
+  ): Promise<Connection[]> {
+    const capability = this.capability(request.capability);
+    const rows = await this.servingRows(request);
     if (rows.length === 1) return rows;
     if (capability.effect === 'write' || !list)
       throw new AccessError('account_required', `name one of ${names(rows)}`, choices(rows));
@@ -1303,6 +1448,8 @@ export class Access {
     > & {
       /** The owner's choices to run with: the grant's terms; none for the owner's own. */
       terms?: PermissionTerms | undefined;
+      /** Per-call binding overrides (e.g. chosen destination on an own-agent write). */
+      bindings?: Record<string, unknown> | null | undefined;
     },
     body: (context: RunContext<unknown>, capability: Capability<unknown>) => Promise<T>,
     device?: DeviceAsker,
@@ -1341,7 +1488,8 @@ export class Access {
             ),
           )
       : () => connections.accessToken(row, request.unlock);
-    const bindings = bindingsFor(capability, row.id, terms);
+    const baseBindings = bindingsFor(capability, row.id, terms);
+    const bindings = request.bindings ? { ...baseBindings, ...request.bindings } : baseBindings;
     return body(
       {
         settings: configured.settings,

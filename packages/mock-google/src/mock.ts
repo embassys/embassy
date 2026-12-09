@@ -46,6 +46,7 @@ export interface MockGoogleCalendar {
   backgroundColor?: string;
   primary?: boolean;
   timeZone?: string;
+  accessRole?: 'owner' | 'writer' | 'reader';
 }
 
 export interface MockGoogleEvent {
@@ -731,13 +732,18 @@ export function createMockGoogle(options: MockGoogleOptions = {}): GoogleMockPro
 
       // --- Calendar List ---
       if (path === '/calendar/v3/users/me/calendarList' && method === 'GET') {
-        const items = account.calendars.map((c) => ({
-          id: c.id,
-          summary: c.summary,
-          ...(c.summaryOverride ? { summaryOverride: c.summaryOverride } : {}),
-          ...(c.backgroundColor ? { backgroundColor: c.backgroundColor } : {}),
-          ...(c.primary ? { primary: true } : {}),
-        }));
+        const minRole = url.searchParams.get('minAccessRole');
+        const rank: Record<string, number> = { reader: 1, writer: 2, owner: 3 };
+        const required = minRole ? (rank[minRole] ?? 0) : 0;
+        const items = account.calendars
+          .filter((c) => (rank[c.accessRole ?? 'owner'] ?? 3) >= required)
+          .map((c) => ({
+            id: c.id,
+            summary: c.summary,
+            ...(c.summaryOverride ? { summaryOverride: c.summaryOverride } : {}),
+            ...(c.backgroundColor ? { backgroundColor: c.backgroundColor } : {}),
+            ...(c.primary ? { primary: true } : {}),
+          }));
         return json({ items });
       }
 

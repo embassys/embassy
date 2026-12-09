@@ -50,6 +50,8 @@ export {
   type SetupValue,
   type SkillHint,
   type UploadSpec,
+  type WriteDestination,
+  type WriteDestinations,
   type WriteView,
 } from './connector.ts';
 export {

@@ -113,10 +113,15 @@ async function act(
   ctx: ServerContext,
 ): Promise<CallToolResult | InputRequiredResult> {
   const signal = ctx.mcpReq.signal;
-  const { result, fresh } = await attempt(deps, capability, caller, args, signal);
+  const { result, fresh, choices } = await attempt(deps, capability, caller, args, signal);
   const output = (result.structuredContent ?? {}) as Record<string, unknown>;
-  const accounts = (output.accounts ?? []) as interact.AccountChoice[];
-  if (output.status === 'account_required' && !args.account && accounts.length > 1) {
+  const accounts = choices ?? [];
+  const destField = accounts.find((a) => a.destination_field)?.destination_field;
+  const needsChoice =
+    output.status === 'account_required' &&
+    accounts.length > 1 &&
+    (!args.account || (destField !== undefined && !args[destField]));
+  if (needsChoice) {
     if (!interact.canAsk(ctx, 'form')) return result;
     if (!interact.answered(ctx, interact.ACCOUNT))
       return interact.accountQuestion(
@@ -124,10 +129,16 @@ async function act(
         accounts,
       );
     const chosen = interact.chosenAccount(ctx, accounts);
-    // Repeated with the account named, as the agent would; the continuation carries it too.
-    return chosen
-      ? runCapability(deps, capability, caller, { ...args, account: chosen }, signal)
-      : result;
+    // Repeated with the account (and destination, if any) named, as the agent would; the continuation carries it too.
+    if (!chosen) return result;
+    const nextArgs: Record<string, unknown> = {
+      ...args,
+      account: chosen.account_id,
+      ...(chosen.destination_field && chosen.destination_id
+        ? { [chosen.destination_field]: chosen.destination_id }
+        : {}),
+    };
+    return runCapability(deps, capability, caller, nextArgs, signal);
   }
   // Only what this call brought about, or the retry that carries the answer
   // to it: a call that checks on it again must not open the same question.
@@ -196,7 +207,11 @@ async function attempt(
   caller: McpCaller,
   args: Record<string, unknown>,
   signal: AbortSignal,
-): Promise<{ result: CallToolResult; fresh: boolean }> {
+): Promise<{
+  result: CallToolResult;
+  fresh: boolean;
+  choices?: interact.AccountChoice[] | undefined;
+}> {
   const { target, account, purpose, expires_at, request_id, ...input } = args;
   try {
     const outcome = await deps.permissions.call({
@@ -225,7 +240,8 @@ async function attempt(
       fresh: 'created' in outcome && outcome.created,
     };
   } catch (error) {
-    if (error instanceof AccessError) return { result: refused(error, deps.links), fresh: false };
+    if (error instanceof AccessError)
+      return { result: refused(error, deps.links), fresh: false, choices: error.accounts };
     return { result: unexpected(capability.toolName, error), fresh: false };
   }
 }

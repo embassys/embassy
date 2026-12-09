@@ -34,6 +34,7 @@ export interface MockMicrosoftCalendar {
   name: string;
   hexColor?: string;
   isDefaultCalendar?: boolean;
+  canEdit?: boolean;
 }
 
 export interface MockMicrosoftEvent {
@@ -565,6 +566,8 @@ export function createMockMicrosoft(options: MockMicrosoftOptions = {}): Microso
       if (path === '/v1.0/me/calendars' && method === 'GET') {
         const top = Number(url.searchParams.get('$top') ?? 50);
         const skip = Number(url.searchParams.get('$skip') ?? 0);
+        const select = url.searchParams.get('$select') ?? '';
+        const includeCanEdit = !select || select.includes('canEdit');
         const slice = account.calendars.slice(skip, skip + top);
         const nextSkip = skip + top;
         return json({
@@ -573,6 +576,7 @@ export function createMockMicrosoft(options: MockMicrosoftOptions = {}): Microso
             name: c.name,
             hexColor: c.hexColor ?? '',
             isDefaultCalendar: Boolean(c.isDefaultCalendar),
+            ...(includeCanEdit ? { canEdit: c.canEdit ?? true } : {}),
           })),
           ...(nextSkip < account.calendars.length
             ? {

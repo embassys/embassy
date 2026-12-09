@@ -159,9 +159,10 @@ export function actions(suite: Suite): void {
       expect(await storage.system.actions.pass(action.id, OTHER, NOW)).toBeNull();
       // Now it is the owner's: the holder can no longer refuse it.
       expect(await storage.system.actions.reject(action.id, OTHER, NOW)).toBeNull();
-      expect(await storage.system.actions.start(action.id, OWNER, NOW)).toMatchObject({
+      expect(await storage.system.actions.start(action.id, OWNER, NOW, 'v1:chosen')).toMatchObject({
         status: 'running',
       });
+      expect(await storage.system.actions.input(action.id)).toBe('v1:chosen');
 
       const refused = await storage.system.actions.hold(
         write(id, { key: 'write-2', holderCheck: true }),

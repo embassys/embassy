@@ -20,6 +20,7 @@ import {
   type EventCalendar,
   type EventTime,
   type RunContext,
+  type WriteDestination,
 } from '@embassys/connector-sdk';
 import * as z from 'zod';
 import type { GoogleSettings } from './settings.ts';
@@ -201,6 +202,49 @@ async function coveredCalendars(context: RunContext<GoogleSettings>): Promise<Co
   return found.slice(0, MAX_CALENDARS);
 }
 
+/**
+ * Lists the calendars of the account that `write_calendar` can add events to
+ * (`minAccessRole=owner`, matching `calendar.events.owned`), the main one first
+ * as `primary`. Falls back to `primary` when the account lacks list scope or
+ * Google refuses the list.
+ */
+async function writableGoogleCalendars(
+  context: RunContext<GoogleSettings>,
+): Promise<WriteDestination[]> {
+  const found: WriteDestination[] = [];
+  let token: string | undefined;
+  try {
+    do {
+      const url = new URL(`${CALENDAR_API}/users/me/calendarList`);
+      url.searchParams.set('minAccessRole', 'owner');
+      url.searchParams.set(
+        'fields',
+        'nextPageToken,items(id,summary,summaryOverride,backgroundColor,primary)',
+      );
+      if (token) url.searchParams.set('pageToken', token);
+      const page = await context.http.json(url, {
+        schema: calendarListPage,
+        what: 'calendarList.list',
+      });
+      for (const item of page.items) {
+        if (!segmentId(item.id)) continue;
+        const primary = !!item.primary;
+        const id = primary ? 'primary' : item.id;
+        const label =
+          (item.summaryOverride ?? item.summary)?.trim() || (primary ? 'Primary' : item.id);
+        const entry: WriteDestination = primary ? { id, label, primary: true } : { id, label };
+        if (primary) found.unshift(entry);
+        else found.push(entry);
+      }
+      token = page.nextPageToken;
+    } while (token && found.length < MAX_CALENDARS);
+  } catch {
+    return [{ id: 'primary', label: 'Primary', primary: true }];
+  }
+  if (found.length === 0) return [{ id: 'primary', label: 'Primary', primary: true }];
+  return found.slice(0, MAX_CALENDARS);
+}
+
 /** Each run's calendars, listed at most once. */
 const covered = new WeakMap<RunContext<GoogleSettings>, Promise<Covered[]>>();
 function calendarsOf(context: RunContext<GoogleSettings>): Promise<Covered[]> {
@@ -287,6 +331,7 @@ export const googleCalendar: CalendarProvider<GoogleSettings> = {
   // on the one the owner chose. Its guests hear of an added event, a change
   // or a deletion as the owner chose.
   bindings: { write: [CALENDARS, SEND_UPDATES], update: [SEND_UPDATES] },
+  writableCalendars: writableGoogleCalendars,
 
   async list(context, { from, to, titles, pageSize, cursor }) {
     const calendars = await calendarsOf(context);

@@ -1,5 +1,6 @@
 import { people } from '@embassys/people';
 import { describe, expect, test } from 'vite-plus/test';
+import { accountChoices, accountRequiredCopy, hasCalendarChoices } from '../app/accounts.ts';
 import { pageCalendars, PALETTE_SIZE } from '../app/calendars.ts';
 import { linkParts, safeHref, shortAddress } from '@embassys/design/links';
 
@@ -190,5 +191,48 @@ describe('calendars on a page', () => {
       ),
     );
     expect(new Set(many.legend.map((t) => t.color)).size).toBe(PALETTE_SIZE);
+  });
+
+  test('accountRequiredCopy and accountChoices format calendar destinations cleanly', () => {
+    const singleAccount = {
+      accounts: [
+        {
+          account_id: 'c1',
+          account: kai.email,
+          calendar_id: 'primary',
+          calendar: 'Work',
+          primary: true,
+        },
+        { account_id: 'c1', account: kai.email, calendar_id: 'fam@cal', calendar: 'Family' },
+      ],
+    };
+    expect(hasCalendarChoices(singleAccount)).toBe(true);
+    expect(accountChoices(singleAccount)).toEqual(['Work (Default)', 'Family']);
+    expect(accountRequiredCopy('account_required', undefined, singleAccount)[0]).toBe(
+      'Choose a calendar',
+    );
+
+    const multiAccount = {
+      accounts: [
+        {
+          account_id: 'c1',
+          account: kai.email,
+          calendar_id: 'primary',
+          calendar: 'Work',
+          primary: true,
+        },
+        {
+          account_id: 'c2',
+          account: noor.email,
+          calendar_id: 'primary',
+          calendar: 'Personal',
+          primary: true,
+        },
+      ],
+    };
+    expect(accountChoices(multiAccount)).toEqual([
+      `${kai.email} — Work (Default)`,
+      `${noor.email} — Personal (Default)`,
+    ]);
   });
 });

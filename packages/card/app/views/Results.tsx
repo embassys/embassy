@@ -2,7 +2,7 @@ import type { RecordDetails } from "../details.ts";
 import type { SelectedContext } from "../controller.ts";
 import { templateName } from "../controller.ts";
 import { brandName } from "../brand.ts";
-import { accountChoices, skippedNotice } from "../accounts.ts";
+import { accountChoices, hasCalendarChoices, skippedNotice } from "../accounts.ts";
 import type { AccessEntry, ResultData, View } from "../types.ts";
 import { Avatar } from "../ui/brand.tsx";
 import { Icon, type IconName } from "../ui/icons.tsx";
@@ -122,11 +122,13 @@ function ProfileView({data, owner}: {data: ResultData; owner?: string}) {
 function AccountChoices({data}: {data: ResultData}) {
   const labels = accountChoices(data);
   if (!labels.length) return null;
-  return <section class="access-group account-choices" aria-label="Accounts this permission covers">
-    <h2 class="access-heading">Accounts this permission covers</h2>
+  const calendars = hasCalendarChoices(data);
+  const heading = calendars ? "Calendars available" : "Accounts this permission covers";
+  return <section class="access-group account-choices" aria-label={heading}>
+    <h2 class="access-heading">{heading}</h2>
     <ul class="access-list">
       {labels.map((label, i) => <li class="access-row account-choice" key={i}>
-        <span class="account-icon"><Icon name="mail" size={16} /></span>
+        <span class="account-icon"><Icon name={calendars ? "calendar" : "mail"} size={16} /></span>
         <p class="access-name" title={label}>{label}</p>
       </li>)}
     </ul>

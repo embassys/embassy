@@ -11,8 +11,10 @@ import {
   type BindingOption,
   type Capability,
   type RunContext,
+  type WriteDestination,
 } from '../connector.ts';
 import {
+  CALENDARS,
   calendarEventsTool,
   calendarUpdateTool,
   calendarWriteTool,
@@ -91,6 +93,11 @@ export interface CalendarProvider<Settings> {
   /** Deletes one event by the ID a read listed; refuses one it has not got with `EVENT_NOT_FOUND`. */
   remove?: (context: RunContext<Settings>, id: string) => Promise<void>;
   /**
+   * Lists the calendars of this account that events can be added to, primary
+   * first, for the owner's own writes. Left out, no calendar choice is offered.
+   */
+  writableCalendars?: (context: RunContext<Settings>) => Promise<WriteDestination[]>;
+  /**
    * Choices the owner makes on approving, which the runs read with
    * `context.binding`: `CALENDARS`, which calendar an added event goes on,
    * and `SEND_UPDATES`, where the provider has them, for adding and for
@@ -112,7 +119,7 @@ function shaped(event: CalendarEvent, titles: boolean): CalendarEvent | BusyBloc
 export function defineCalendar<Settings>(
   provider: CalendarProvider<Settings>,
 ): Capability<Settings, z.ZodObject, z.ZodObject>[] {
-  const { get, create, added, update, remove } = provider;
+  const { get, create, added, update, remove, writableCalendars } = provider;
   const query = (context: RunContext<Settings>, input: z.infer<typeof eventsInput>) => {
     const range = window(input, context.now());
     return { from: range.from, to: range.to, titles: input.show_titles };
@@ -211,6 +218,14 @@ export function defineCalendar<Settings>(
     defineCapability<Settings, typeof writeInput, typeof writeOutput>({
       ...calendarWriteTool,
       ...(provider.bindings?.write && { bindings: provider.bindings.write }),
+      ...(writableCalendars && {
+        destinations: {
+          inputField: 'calendar',
+          binding: CALENDARS,
+          noun: 'calendar',
+          list: writableCalendars,
+        },
+      }),
       async run(context, input) {
         if (new Date(input.to) <= new Date(input.from))
           throw new ConnectorError('invalid_input', 'to must be after from');

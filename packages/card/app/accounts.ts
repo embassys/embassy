@@ -2,7 +2,13 @@
 // several. Pure functions over tool data; no DOM, so unit tests import it.
 import type { SharedRecord } from "./types.ts";
 
-export type AccountChoice = { account_id?: string; account?: string };
+export type AccountChoice = {
+  account_id?: string;
+  account?: string;
+  calendar_id?: string;
+  calendar?: string;
+  primary?: boolean;
+};
 export type SkippedAccount = AccountChoice & { reason?: string };
 
 const text = (value: unknown) => typeof value === "string" && value.trim() ? value.trim() : undefined;
@@ -61,14 +67,40 @@ function reasonText(reason: string | undefined, owner: string | undefined, plura
   return `${it} couldn’t be read right now`;
 }
 
-// A write under a permission that covers several accounts needs one named.
+/** Whether the account_required choices include sub-calendars. */
+export function hasCalendarChoices(value: Record<string, unknown> | undefined): boolean {
+  const accounts = Array.isArray(value?.accounts) ? (value!.accounts as unknown[]) : [];
+  return accounts.some(
+    (a) =>
+      !!a &&
+      typeof a === "object" &&
+      (text((a as AccountChoice).calendar) !== undefined || text((a as AccountChoice).calendar_id) !== undefined),
+  );
+}
+
+// A write under a permission that covers several accounts (or calendars) needs one named.
 export function accountChoices(value: Record<string, unknown>): string[] {
-  const accounts = Array.isArray(value.accounts) ? value.accounts as unknown[] : [];
-  return accounts.map(a => a && typeof a === "object" ? text((a as AccountChoice).account) || text((a as AccountChoice).account_id) : undefined)
+  const raw = Array.isArray(value.accounts) ? (value.accounts as unknown[]) : [];
+  const choices = raw.filter((a): a is AccountChoice => !!a && typeof a === "object");
+  const ids = new Set(choices.map((c) => text(c.account_id) || text(c.account)).filter(Boolean));
+  const singleAccount = ids.size === 1;
+  return choices
+    .map((a) => {
+      const account = text(a.account) || text(a.account_id);
+      const cal = text(a.calendar) || text(a.calendar_id);
+      if (cal) {
+        const suffix = a.primary ? " (Default)" : "";
+        return singleAccount ? `${cal}${suffix}` : `${account ? `${account} — ` : ""}${cal}${suffix}`;
+      }
+      return account;
+    })
     .filter((label): label is string => !!label);
 }
 
-export function accountRequiredCopy(code: unknown, owner?: string): [string, string] {
+export function accountRequiredCopy(code: unknown, owner?: string, value?: Record<string, unknown>): [string, string] {
+  if (hasCalendarChoices(value)) {
+    return ["Choose a calendar", "You have several calendars available. Your assistant will ask which one to use. Nothing has been added."];
+  }
   const whose = owner ? `${owner}’s` : "the owner’s";
   return code === "account_not_granted"
     ? ["Choose an account", `That account isn’t one this permission covers. Your assistant will ask which of ${whose} accounts to use. Nothing has been sent.`]

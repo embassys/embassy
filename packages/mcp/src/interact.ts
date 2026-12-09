@@ -17,6 +17,7 @@
  * server has none of (D58): those clients, and any that did not declare the
  * mode, are never asked and get the result's next step in words.
  */
+import type { AccountChoice } from '@embassys/core';
 import {
   acceptedContent,
   CLIENT_CAPABILITIES_META_KEY,
@@ -35,11 +36,7 @@ const INPUT_REQUIRED_VERSION = '2026-07-28';
 export const ACCOUNT = ACCOUNT_QUESTION;
 export const OPEN = OPEN_QUESTION;
 
-/** An account to name one of, as listed in `accounts` on `account_required`. */
-export interface AccountChoice {
-  account_id: string;
-  account: string;
-}
+export type { AccountChoice };
 
 /** The request's own envelope, which 2025-era requests do not carry. */
 function envelope(ctx: ServerContext): Record<string, unknown> {
@@ -67,25 +64,59 @@ export function answered(ctx: ServerContext, key: string): boolean {
   return inputResponse(ctx.mcpReq.inputResponses, key).kind === 'elicit';
 }
 
-/** Which of the owner's accounts an action uses, as a one-choice form. */
-/** `owner` names whose accounts they are, or is null for the user's own. */
+/** Stable form value for a choice: account ID alone for plain accounts, pair when destinations exist. */
+function choiceValue(choice: AccountChoice, withDestinations: boolean): string {
+  return withDestinations
+    ? JSON.stringify([choice.account_id, choice.destination_id ?? null])
+    : choice.account_id;
+}
+
+function choiceTitle(choice: AccountChoice, singleAccount: boolean): string {
+  if (!choice.destination && !choice.destination_id) return choice.account || choice.account_id;
+  const name = choice.destination || choice.destination_id || '';
+  const suffix = choice.primary ? ' (Default)' : '';
+  return singleAccount
+    ? `${name}${suffix}`
+    : `${choice.account || choice.account_id} — ${name}${suffix}`;
+}
+
+/**
+ * Which account (and optional sub-destination, such as a calendar) an action
+ * uses, as a one-choice form. Preselects the primary destination as `default`
+ * when all choices belong to a single account.
+ */
 export function accountQuestion(
   owner: string | null,
   accounts: AccountChoice[],
 ): InputRequiredResult {
+  const withDestinations = accounts.some((a) => a.destination_id !== undefined);
+  const uniqueAccounts = new Set(accounts.map((a) => a.account_id));
+  const singleAccount = uniqueAccounts.size === 1;
+  const noun = accounts.find((a) => a.destination_noun)?.destination_noun ?? 'account';
+  const title = withDestinations ? noun.charAt(0).toUpperCase() + noun.slice(1) : 'Account';
+  const message = withDestinations
+    ? singleAccount
+      ? `You have several ${noun}s on ${accounts[0]!.account || accounts[0]!.account_id}. Which ${noun} should this use?`
+      : `You have several ${noun}s across your accounts. Which one should this use?`
+    : `This permission covers several of ${owner === null ? 'your' : `${owner}’s`} accounts. Which one should this use?`;
+  const primaryChoice =
+    withDestinations && singleAccount
+      ? (accounts.find((a) => a.primary) ?? accounts[0])
+      : undefined;
   return inputRequired({
     inputRequests: {
       [ACCOUNT]: inputRequired.elicit({
-        message: `This permission covers several of ${owner === null ? 'your' : `${owner}’s`} accounts. Which one should this use?`,
+        message,
         requestedSchema: {
           type: 'object',
           properties: {
             account: {
               type: 'string',
-              title: 'Account',
+              title,
+              ...(primaryChoice ? { default: choiceValue(primaryChoice, withDestinations) } : {}),
               oneOf: accounts.map((a) => ({
-                const: a.account_id,
-                title: a.account || a.account_id,
+                const: choiceValue(a, withDestinations),
+                title: choiceTitle(a, singleAccount),
               })),
             },
           },
@@ -96,10 +127,12 @@ export function accountQuestion(
   });
 }
 
-/** The account_id the person picked, if it is one of those offered. */
-export function chosenAccount(ctx: ServerContext, accounts: AccountChoice[]): string | null {
+/** The choice the person picked, if it is one of those offered. */
+export function chosenAccount(ctx: ServerContext, accounts: AccountChoice[]): AccountChoice | null {
   const picked = acceptedContent(ctx.mcpReq.inputResponses, ACCOUNT)?.account;
-  return accounts.some((a) => a.account_id === picked) ? (picked as string) : null;
+  if (typeof picked !== 'string') return null;
+  const withDestinations = accounts.some((a) => a.destination_id !== undefined);
+  return accounts.find((a) => choiceValue(a, withDestinations) === picked) ?? null;
 }
 
 /** A link to open Embassy at, to approve or confirm something. */

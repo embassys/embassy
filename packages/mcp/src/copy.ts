@@ -78,8 +78,16 @@ const REFUSALS: Record<string, Explain> = {
   consent_incomplete: notGranted,
   provider_configuration_error: (_, links) =>
     `This service is not fully set up on this server. Tell the user the server's admin needs to finish its setup at ${links.admin()}.`,
-  account_required: (e) =>
-    `The owner has several accounts for this; ask which one and pass it as account (${detail(e)}).`,
+  account_required: (e) => {
+    const dest = e.accounts?.find((a) => a.destination_field && a.destination_noun);
+    if (dest) {
+      const uniqueAccounts = new Set(e.accounts!.map((a) => a.account_id));
+      return uniqueAccounts.size === 1
+        ? `You have several ${dest.destination_noun}s on this account; ask which one and pass it as ${dest.destination_field} (${detail(e)}).`
+        : `You have several ${dest.destination_noun}s across your accounts; ask which one and pass account and ${dest.destination_field} (${detail(e)}).`;
+    }
+    return `The owner has several accounts for this; ask which one and pass it as account (${detail(e)}).`;
+  },
   unknown_account: (e) => `That account is not connected: ${detail(e)}.`,
   invalid_input: (e) => `The request was not valid: ${detail(e, 'check the arguments')}.`,
   rate_limited: (e) =>

@@ -62,10 +62,27 @@ export class Writes {
    * answer it cannot read, a crash) ends the write `unknown`, never `failed`:
    * it is never sent again on its own (D244).
    */
-  async run(held: Action, permission: Permission, approvedBy?: Id<'user'>): Promise<Action> {
+  async run(
+    held: Action,
+    permission: Permission,
+    approvedBy?: Id<'user'>,
+    choice?: { account?: string | undefined; bindings?: Record<string, unknown> | undefined },
+  ): Promise<Action> {
     const { actions, store, access } = this.options;
     const now = () => this.clock.now();
-    const started = await actions.start(held.id, held.ownerId, now());
+    let updatedSealed: string | undefined;
+    if (choice && (choice.account !== undefined || choice.bindings !== undefined)) {
+      const current = await this.payload(held);
+      if (current) {
+        const merged: WritePayload = {
+          ...current,
+          ...(choice.account !== undefined ? { account: choice.account } : {}),
+          ...(choice.bindings !== undefined ? { bindings: choice.bindings } : {}),
+        };
+        updatedSealed = await this.inputs.seal(merged, held);
+      }
+    }
+    const started = await actions.start(held.id, held.ownerId, now(), updatedSealed);
     const payload = started ? await this.payload(started) : null;
     if (!started || !payload)
       throw new AccessError('review_already_decided', `this write is ${actionStatus(held, now())}`);
@@ -98,6 +115,7 @@ export class Writes {
           capability: held.capability,
           input: payload.input,
           account: payload.account ?? undefined,
+          ...(payload.bindings ? { bindings: payload.bindings } : {}),
           operationId: held.id,
           // Logged as the server's own approval when Auto approved it and
           // nobody had to (D264); one the person approved is theirs.
@@ -158,6 +176,7 @@ export class Writes {
             capability: action.capability,
             input: payload.input,
             account: payload.account ?? undefined,
+            ...(payload.bindings ? { bindings: payload.bindings } : {}),
             operationId: action.id,
           },
         );

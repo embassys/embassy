@@ -74,7 +74,7 @@ const GOOGLE_OPTIONAL_PATHS: Record<string, readonly string[]> = {
 
 const MICROSOFT_OPTIONAL_PATHS: Record<string, readonly string[]> = {
   'GET /v1.0/me': ['mail', 'userPrincipalName'],
-  'GET /v1.0/me/calendars': ['@odata.nextLink', 'value[].hexColor'],
+  'GET /v1.0/me/calendars': ['@odata.nextLink', 'value[].hexColor', 'value[].canEdit'],
   'GET /v1.0/me/calendar/calendarView': [
     '@odata.nextLink',
     'value[].subject',

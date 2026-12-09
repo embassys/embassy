@@ -35,6 +35,7 @@ export {
   type RunCall,
   type RunResult,
   type RunWaiting,
+  type WriteChoices,
   SERVICE_OFF_MESSAGE,
 } from './access.ts';
 export {
@@ -86,7 +87,7 @@ export {
   sealAnswer,
   supportsMlKem768,
 } from './devices.ts';
-export { AccessError, type AccessErrorReason } from './errors.ts';
+export { AccessError, type AccessErrorReason, type AccountChoice } from './errors.ts';
 export {
   isAuthorized,
   ownerGrant,
@@ -131,6 +132,7 @@ export {
   type CallOutcome,
   type CallRequest,
   type CompletedUpload,
+  type ConfirmChoice,
   callTerms,
   type CallTerms,
   checkBindings,

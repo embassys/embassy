@@ -1,4 +1,5 @@
 import type { ConnectorRegistry, Fetch, ResolvedUpload, WindowDays } from '@embassys/connector-sdk';
+import type { AccountChoice } from '../errors.ts';
 import type {
   AccessLogStore,
   AuditStore,
@@ -71,6 +72,23 @@ export interface RunCall {
   auto?: AutoDecision | undefined;
   /** Staged attachment uploads resolved for a write whose capability declares `uploads` (D270). */
   uploads?: readonly ResolvedUpload[] | undefined;
+  /**
+   * Per-call binding overrides (e.g. `{ calendars: [id] }` chosen on an own-agent
+   * write). Merged over the permission's bindings for this run only.
+   */
+  bindings?: Record<string, unknown> | undefined;
+}
+
+/** Candidate accounts and optional sub-destinations (such as calendars) for a write. */
+export interface WriteChoices {
+  /** Optional tool input field for sub-destinations (e.g. `calendar`); null for account-only choices. */
+  field: string | null;
+  /** Plain singular noun shown to the person (e.g. `calendar` or `account`). */
+  noun: string;
+  /** Preselected option index when unambiguous (primary destination on a single account); null otherwise. */
+  defaultIndex: number | null;
+  /** Candidate options, primary first within each account. */
+  options: AccountChoice[];
 }
 
 /**
