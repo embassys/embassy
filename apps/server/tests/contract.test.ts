@@ -1867,6 +1867,21 @@ const CASES: Record<string, () => Promise<void>> = {
       review_requirements: { before_release: false },
     });
     expect(item).toMatchObject({ usable_by_this_agent: false });
+    // `include_own=false` leaves out the owner's own agents' permissions, either way.
+    const own = await granted(ownerId);
+    const ids = async (path: string) =>
+      ((await body(await owner.request(path), 200)).grants as { grant_id: string }[]).map(
+        (g) => g.grant_id,
+      );
+    expect(await ids('/v1/access?role=owner')).toEqual(expect.arrayContaining([id, own]));
+    const others = await ids('/v1/access?role=owner&include_own=false');
+    expect(others).toContain(id);
+    expect(others).not.toContain(own);
+    expect(await ids('/v1/access?role=requester')).toContain(own);
+    expect(await ids('/v1/access?role=requester&include_own=false')).not.toContain(own);
+    expect(
+      await body(await owner.request('/v1/access?role=owner&include_own=no'), 422),
+    ).toMatchObject({ reason: 'filter_invalid' });
   },
   'GET /v1/connections': async () => {
     const list = await body(await owner.request('/v1/connections'), 200);

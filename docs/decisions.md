@@ -248,6 +248,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D280](#d280-web-app-runs-as-a-vite-react-spa-configured-at-runtime-2026-12-08): Web app runs as a Vite React SPA configured at runtime; TanStack Start SSR and custom web builds removed. _current; supersedes D40 and D69._
 - [D281](#d281-six-public-packages-bundling-internal-workspace-modules-2026-12-08): Six public `@embassys/*` packages bundle internal workspace modules instead of publishing 22 separate packages. _current; amends D122._
 - [D282](#d282-programmatic-http-mcp-files-and-inline-mcp-attachment-downloads-2026-12-09): Programmatic HTTP, `io.modelcontextprotocol/files`, and inline MCP attachment downloads alongside the browser fragment link. _current; amends D38._
+- [D283](#d283-the-access-list-can-leave-out-ones-own-permissions-2026-12-15): The access list can leave out one's own permissions. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1715,3 +1716,7 @@ Amends D38; mirrors D271 for downloads. `get_attachment_download(execution_id, r
 - **MCP file-transfer hosts (`io.modelcontextprotocol/files`, up to 10 MiB):** when any connector exposes files (`keep.files`), `/mcp` advertises `capabilities.extensions["io.modelcontextprotocol/files"] = { downloads: true }`, and `get_attachment_download` includes `_meta["io.modelcontextprotocol/files"].downloads` with same-origin `path: "/v1/attachment-download/:id"`, `credentials: "include"`, `headers: { "X-Download-Token": token }`, `filename`, `mimeType`, `sizeBytes`, `sha256`, and `expiresAt`.
 - **Programmatic HTTP agents (up to 10 MiB):** `GET /v1/attachment-download/:id` accepts `X-Download-Token` (never query strings or session cookies), returning hardened attachment headers; when an `Authorization: Bearer` header is also sent (as under `credentials: "include"`), the MCP OAuth token is verified and bound to the download claim's user and assistant.
 - **Sandboxed or MCP-only hosts (up to 2 MiB):** the token-gated `download_attachment` MCP tool (`execution_id`, `download_token`, checked against the authenticated caller and capped at `MAX_INLINE_DOWNLOAD_BYTES` = 2 MiB) returns UTF-8 text attachments as MCP text resources, raster images (`image/png`, `image/jpeg`, `image/gif`, `image/webp`) as MCP image blocks, and other binaries (or invalid UTF-8) as base64 MCP resource blobs, marked as untrusted external content.
+
+## D283. The access list can leave out one's own permissions (2026-12-15)
+
+`GET /v1/access` takes `include_own`, `true` when not given. `false` leaves out the permissions whose owner and holder are the same person: one's own agents' permissions on one's own data, listed both as given and as held. A client listing the people one shares with, or naming the permissions behind the uses it shows, needs none of them. Saved links are unaffected, and `list_grants` lists everything as before. A cursor is bound to the filter only when it narrows the list, so a cursor from before it still continues.

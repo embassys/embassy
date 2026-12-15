@@ -27,9 +27,13 @@ export const accessRoutes: RouteModule = (app, s) => {
     const userId = userOf(c).userId;
     const role = c.req.query('role') ?? 'requester';
     const status = c.req.query('status') || null;
+    // `include_own=false` leaves out the person's own permissions (owner and
+    // holder the same), which a list of the people they share with never shows.
+    const own = c.req.query('include_own') ?? 'true';
     if (
       (role !== 'owner' && role !== 'requester') ||
-      (status !== null && !STATUSES.includes(status))
+      (status !== null && !STATUSES.includes(status)) ||
+      (own !== 'true' && own !== 'false')
     )
       return apiError(c, 422, 'filter_invalid');
     return c.json(
@@ -40,6 +44,7 @@ export const accessRoutes: RouteModule = (app, s) => {
         template: c.req.query('template') || null,
         limit: pageLimit(c.req.query('limit'), 25, 100),
         cursor: c.req.query('cursor') || null,
+        includeOwn: own === 'true',
       }),
     );
   });

@@ -3978,6 +3978,17 @@
             }
           },
           {
+            "description": "``false`` leaves out the caller's own permissions, on their own data for their own agents (owner and holder the same), which a list of the people they share with never shows.",
+            "in": "query",
+            "name": "include_own",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Own",
+              "type": "boolean"
+            }
+          },
+          {
             "in": "query",
             "name": "target",
             "required": false,

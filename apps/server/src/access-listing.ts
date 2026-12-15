@@ -28,12 +28,28 @@ export async function accessListing(
     template: string | null;
     limit: number;
     cursor: string | null;
+    /**
+     * False leaves out the person's own permissions, on their own data for
+     * their own agents (owner and holder the same): a list of the people they
+     * share with either way needs none of them. True when not given.
+     */
+    includeOwn?: boolean;
   },
 ) {
   const { shareLinks, permissions, people, contract, connections } = s;
   const links: LinkLookups = { connections, contract, person: (id) => permissions.person(id) };
   const { role, status, target, template, limit } = query;
-  const filters = { list: 'access', role, status, target, template, limit };
+  const includeOwn = query.includeOwn ?? true;
+  // Bound to the cursor only when narrowed, so a cursor from before the filter still continues.
+  const filters = {
+    list: 'access',
+    role,
+    status,
+    target,
+    template,
+    limit,
+    ...(includeOwn ? {} : { includeOwn }),
+  };
   const after = await decodeCursor(query.cursor ?? undefined, filters, 4);
   const now = new Date();
   let other: Id<'user'> | null = null;
@@ -82,6 +98,7 @@ export async function accessListing(
         .filter(
           (p) =>
             !isRequest(p) &&
+            (includeOwn || p.ownerId !== p.holderId) &&
             (!status || grantStatus(p, shape.now) === status) &&
             (!other || (role === 'owner' ? p.holderId : p.ownerId) === other) &&
             (!template ||
