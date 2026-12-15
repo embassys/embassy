@@ -2,6 +2,11 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.69.0 (2026-12-15)
+
+- `GET /v1/access` takes `include_own` (`true` when not given): `false` leaves out the person's own permissions, owner and holder the same, which a list of the people they share with never shows. An account whose own agents ask often holds hundreds of them, each described with several lookups, so such a list now comes back in a short page (D283). No migration (#145).
+- Own-agent writes with more than one possible destination ask where: an agent's write that runs at once answers `account_required` with every candidate account and writable calendar, one held for confirmation lets the person choose on its review (`choices` on `GET /v1/reviews/:id`, `account` and `destination` on `POST /v1/reviews/:id`), and MCP clients that support elicitation get one combined picker. `write_calendar` takes an optional `calendar`; Google and Outlook list the calendars one can write to. Third-party permissions keep their owner-approved destinations. No migration (#144).
+
 ## 0.68.0 (2026-12-09)
 
 - Programmatic HTTP, `io.modelcontextprotocol/files`, and inline MCP attachment downloads (D282, amending D38): `get_attachment_download` now returns `download_endpoint` and `download_token` (for `GET /v1/attachment-download/:id` authenticated by `X-Download-Token`, up to 10 MiB, verifying MCP OAuth `Authorization: Bearer` caller binding when sent) and `_meta["io.modelcontextprotocol/files"].downloads`, while `/mcp` advertises `capabilities.extensions["io.modelcontextprotocol/files"]` (`{ downloads: true }`) and serves the token-gated `download_attachment` MCP tool (up to 2 MiB, returning UTF-8 text resources, raster images, or base64 resource blobs) alongside the existing browser fragment `download_url`. No migration (#141).
