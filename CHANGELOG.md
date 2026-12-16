@@ -2,6 +2,12 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.70.0 (2026-12-16)
+
+- An assistant named by a client metadata document that prefers `private_key_jwt` but also lists `none` may exchange its code, or refresh, with no client credentials, as a public client with PKCE; a signed request is checked as before, and one whose document does not list `none` must still sign (D284). OpenAI's plugin dashboard exchanges its code this way. No migration (#147).
+- No capability's MCP tool is marked `readOnlyHint` any more: a read with `target` naming another person who has not shared yet sends them a request. Reads keep `destructiveHint: false` (D285). No migration (#148).
+- The MCP App card comes in two builds of the same code with one build id: readable, not minified (about 860 KB), for every assistant but OpenAI's, which get the compact, minified one (`CARD_COMPACT_URI`, `cardHtml(brand, 'compact')`). zod's English messages are replaced in the card by one plain message (D286). No migration (#149).
+
 ## 0.69.0 (2026-12-15)
 
 - `GET /v1/access` takes `include_own` (`true` when not given): `false` leaves out the person's own permissions, owner and holder the same, which a list of the people they share with never shows. An account whose own agents ask often holds hundreds of them, each described with several lookups, so such a list now comes back in a short page (D283). No migration (#145).
