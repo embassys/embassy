@@ -1,7 +1,7 @@
 import { people as everyone } from '@embassys/people';
 import { idOf } from '@embassys/storage';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { CARD_HTML, CARD_URI } from '@embassys/card';
+import { CARD_COMPACT_HTML, CARD_COMPACT_URI, CARD_HTML, CARD_URI } from '@embassys/card';
 import { openCardHost, type CardHost } from '@embassys/card-host';
 import { google } from '@embassys/connector-google';
 import { ConnectorRegistry, defineCapability, defineConnector } from '@embassys/connector-sdk';
@@ -789,6 +789,37 @@ describe("what one company's assistants are offered (D251)", () => {
     // Claude draws no card whose domain is not its own sandbox's.
     expect(await card(claude)).not.toHaveProperty('domain');
     expect(await card(owner)).not.toHaveProperty('domain');
+  });
+
+  test("OpenAI's assistants get the compact card, every other the readable one (D286)", async () => {
+    const seen = async (caller: McpCaller) => {
+      const client = await connectTo(handle, caller);
+      const tool = (await client.listTools()).tools.find((t) => t.name === 'read_calendar')!;
+      const uri = (tool._meta!.ui as { resourceUri: string }).resourceUri;
+      const listed = (await client.listResources()).resources.map((r) => r.uri);
+      const view = (await client.readResource({ uri })).contents[0] as { text: string };
+      const version = (await client.readResource({ uri: 'embassys://app/version' }))
+        .contents[0] as { text: string };
+      await client.close();
+      return { uri, template: tool._meta!['openai/outputTemplate'], listed, view, version };
+    };
+    const openai = await seen(chatgpt);
+    expect(openai.uri).toBe(CARD_COMPACT_URI);
+    expect(openai.template).toBe(CARD_COMPACT_URI);
+    expect(openai.listed).toContain(CARD_COMPACT_URI);
+    expect(openai.view.text).toBe(CARD_COMPACT_HTML);
+    expect(JSON.parse(openai.version.text)).toMatchObject({ resource_uri: CARD_COMPACT_URI });
+    for (const caller of [claude, owner]) {
+      const other = await seen(caller);
+      expect(other.uri).toBe(CARD_URI);
+      expect(other.template).toBe(CARD_URI);
+      expect(other.view.text).toBe(CARD_HTML);
+      expect(JSON.parse(other.version.text)).toMatchObject({ resource_uri: CARD_URI });
+    }
+    // Both builds are one card: the same build id, so each knows when a newer one is deployed.
+    const id = (html: string) => /embassys-app-build" content="([0-9a-f]{16})"/.exec(html)?.[1];
+    expect(id(CARD_COMPACT_HTML)).toBe(id(CARD_HTML));
+    expect(CARD_COMPACT_HTML.length).toBeLessThan(CARD_HTML.length / 1.5);
   });
 });
 

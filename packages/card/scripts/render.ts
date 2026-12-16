@@ -1,7 +1,8 @@
 /**
  * Bundles the card (`app/`) into one HTML resource: the script and
  * stylesheet inlined, so hosts load it with no network origins, and a build
- * id hashed from the bundle.
+ * id hashed from the bundle, in two builds of the same code: readable and
+ * compact (D286).
  */
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -10,7 +11,24 @@ import { build } from 'vite-plus';
 
 const app = (path: string) => new URL(`../app/${path}`, import.meta.url);
 
-async function script(): Promise<string> {
+/** zod's English messages, as `zod/v4/classic` imports them, become the card's plain one (`app/zod-messages.ts`). */
+const plainZodMessages = {
+  name: 'embassys-plain-zod-messages',
+  // Before Vite's own resolver, which would otherwise find zod's file first.
+  enforce: 'pre' as const,
+  resolveId(source: string, importer?: string) {
+    const fromZod = importer?.replaceAll('\\', '/').includes('/zod/v4/') ?? false;
+    return fromZod && source === '../locales/en.js' ? fileURLToPath(app('zod-messages.ts')) : null;
+  },
+};
+
+/**
+ * The card's script. Readable, the default: not minified, so hosts' and
+ * directories' reviewers can read it (about 860 KB, under the 2 MB Claude's
+ * directory allows). Compact: minified (about 380 KB), for ChatGPT, whose
+ * plugin scan does not read a card past some size between those two (D286).
+ */
+async function script(compact: boolean): Promise<string> {
   const output = await build({
     configFile: false,
     mode: 'production',
@@ -18,53 +36,69 @@ async function script(): Promise<string> {
     logLevel: 'silent',
     define: { 'process.env.NODE_ENV': '"production"' },
     oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
+    plugins: [plainZodMessages],
     build: {
       write: false,
-      minify: true,
+      minify: compact,
       target: 'es2022',
       lib: { entry: fileURLToPath(app('main.tsx')), formats: ['iife'], name: 'card' },
+      // The bundle names each module's path from here, so it is the same
+      // wherever the build runs (the test rebuilds it from the repository's root).
+      rolldownOptions: { cwd: fileURLToPath(new URL('..', import.meta.url)) },
     },
   });
   const results = Array.isArray(output) ? output : [output];
   for (const result of results) {
     if ('output' in result) {
       const chunk = result.output.find((item) => item.type === 'chunk');
-      if (chunk && 'code' in chunk) return chunk.code;
+      if (chunk && 'code' in chunk) return chunk.code.replaceAll('</script', '<\\/script');
     }
   }
   throw new Error('could not bundle the card');
 }
 
 export interface RenderedCard {
+  /** The readable card. */
   html: string;
+  /** The same card minified, for ChatGPT (D286). */
+  compactHtml: string;
+  /** One build id for both, so either knows when a newer card was deployed. */
   build: string;
   uri: string;
+  compactUri: string;
 }
 
+/** Hosts cache a card by its URI, so changed HTML gets a new one. */
+const uriOf = (html: string) =>
+  `ui://embassys/request-${createHash('sha256').update(html).digest('hex').slice(0, 16)}.html`;
+
 export async function renderCard(): Promise<RenderedCard> {
-  const code = (await script()).replaceAll('</script', '<\\/script');
   const css = await readFile(app('styles.css'), 'utf8');
-  const template = (await readFile(app('index.html'), 'utf8'))
-    .replace('<!-- APP_STYLE -->', () => `<style>${css}</style>`)
-    .replace('<!-- APP_SCRIPT -->', () => `<script>${code}</script>`);
+  const page = await readFile(app('index.html'), 'utf8');
+  const fill = (code: string) =>
+    page
+      .replace('<!-- APP_STYLE -->', () => `<style>${css}</style>`)
+      .replace('<!-- APP_SCRIPT -->', () => `<script>${code}</script>`);
+  const template = fill(await script(false));
+  const compactTemplate = fill(await script(true));
   // Hashed before the card carries its own id, so the id cannot depend on itself.
   const id = createHash('sha256').update(template).digest('hex').slice(0, 16);
-  const html = template.replace(
-    '<!-- APP_VERSION -->',
-    `<meta name="embassys-app-build" content="${id}">`,
-  );
-  // Hosts cache a card by its URI, so changed HTML gets a new one.
-  const digest = createHash('sha256').update(html).digest('hex').slice(0, 16);
-  return { html, build: id, uri: `ui://embassys/request-${digest}.html` };
+  const stamp = (html: string) =>
+    html.replace('<!-- APP_VERSION -->', `<meta name="embassys-app-build" content="${id}">`);
+  const html = stamp(template);
+  const compactHtml = stamp(compactTemplate);
+  return { html, compactHtml, build: id, uri: uriOf(html), compactUri: uriOf(compactHtml) };
 }
 
 /** `src/card.ts`: the bundle as a module, so every provider serves it without reading files. */
 export async function renderModule(): Promise<string> {
-  const { html, build, uri } = await renderCard();
+  const { html, compactHtml, build, uri, compactUri } = await renderCard();
   return (
     '// Generated by `pnpm --filter @embassys/card build` from app/. Do not edit.\n' +
     `export const CARD_BUILD = ${JSON.stringify(build)};\n` +
     `export const CARD_URI = ${JSON.stringify(uri)};\n` +
-    `export const CARD_HTML = ${JSON.stringify(html)};\n`
+    `export const CARD_HTML = ${JSON.stringify(html)};\n` +
+    `export const CARD_COMPACT_URI = ${JSON.stringify(compactUri)};\n` +
+    `export const CARD_COMPACT_HTML = ${JSON.stringify(compactHtml)};\n`
   );
 }

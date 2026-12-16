@@ -3,12 +3,36 @@
  * result, at a `ui://` URI that carries a digest of its HTML, because hosts
  * cache views separately from the tool list.
  */
-import { cardDescription, CARD_URI } from '@embassys/card';
+import { cardDescription, CARD_URI, cardUri, type CardBuild } from '@embassys/card';
 
 export const MCP_APP_MIME = 'text/html;profile=mcp-app';
 
 /** ChatGPT's maker, as the request page names it (D142). */
 const OPENAI = 'OpenAI';
+
+/**
+ * The card's build an assistant gets: OpenAI's the compact one, since
+ * ChatGPT's plugin scan does not read one as large as the readable card;
+ * every other the readable one, which directories such as Claude's ask to be
+ * able to read (D286).
+ */
+export function cardBuildFor(maker?: string | null): CardBuild {
+  return maker === OPENAI ? 'compact' : 'readable';
+}
+
+/** A tool's `_meta` naming the card in the build `maker` gets. */
+export function cardMetaFor(
+  meta: Record<string, unknown>,
+  maker?: string | null,
+): Record<string, unknown> {
+  const uri = cardUri(cardBuildFor(maker));
+  if (uri === CARD_URI || meta['openai/outputTemplate'] !== CARD_URI) return meta;
+  return {
+    ...meta,
+    ui: { ...(meta.ui as object), resourceUri: uri },
+    'openai/outputTemplate': uri,
+  };
+}
 
 /**
  * The `_meta` the card's resource carries for MCP Apps hosts and ChatGPT, with

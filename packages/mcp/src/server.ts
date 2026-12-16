@@ -18,7 +18,7 @@ import {
 } from '@embassys/core';
 import type { Presenter } from './results.ts';
 import { parseId } from '@embassys/storage';
-import { cardHtml, cardTitle, versionJson, type CardBrand } from '@embassys/card';
+import { cardHtml, cardTitle, cardUri, versionJson, type CardBrand } from '@embassys/card';
 import {
   createMcpHandler,
   McpServer,
@@ -26,13 +26,12 @@ import {
   ResourceTemplate,
   type CallToolResult,
 } from '@modelcontextprotocol/server';
-import { cardResourceMeta, MCP_APP_MIME } from './cards.ts';
+import { cardBuildFor, cardMetaFor, cardResourceMeta, MCP_APP_MIME } from './cards.ts';
 import { disconnectedText, instructions } from './copy.ts';
 import { registerEvents, type McpEventsPort } from './events.ts';
 import type { QuestionsPort } from './questions.ts';
 import {
   CARD_HASH,
-  CARD_URI,
   CARD_URI_TEMPLATE,
   FILES_EXTENSION,
   SERVER_NAME,
@@ -225,10 +224,12 @@ export class EmbassyMcp {
     const { publicUrl } = this.deps;
     const brand = this.options.brand?.name;
     const meta = cardResourceMeta(publicUrl, brand, maker);
-    const html = cardHtml(this.options.brand);
+    const build = cardBuildFor(maker);
+    const html = cardHtml(this.options.brand, build);
+    const uri = cardUri(build);
     server.registerResource(
-      CARD_URI,
-      CARD_URI,
+      uri,
+      uri,
       { title: cardTitle(brand), mimeType: MCP_APP_MIME, _meta: meta },
       async (uri) => ({
         contents: [{ uri: uri.href, mimeType: MCP_APP_MIME, text: html, _meta: meta }],
@@ -252,7 +253,7 @@ export class EmbassyMcp {
       VERSION_URI,
       { title: 'Card version', mimeType: 'application/json' },
       async (uri) => ({
-        contents: [{ uri: uri.href, mimeType: 'application/json', text: versionJson() }],
+        contents: [{ uri: uri.href, mimeType: 'application/json', text: versionJson(build) }],
       }),
     );
   }
@@ -267,7 +268,7 @@ export class EmbassyMcp {
         inputSchema: tool.schema,
         // Directories such as Claude's read the name from annotations.title, not the tool's title.
         annotations: { title: tool.title, ...tool.annotations },
-        ...(tool.meta ? { _meta: tool.meta } : {}),
+        ...(tool.meta ? { _meta: cardMetaFor(tool.meta, caller.maker) } : {}),
       },
       async (args: Record<string, unknown>, request) => {
         const held = await this.held(caller, tool.name, tool.target?.(args) ?? null);

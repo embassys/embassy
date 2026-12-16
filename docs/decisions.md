@@ -251,6 +251,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D283](#d283-the-access-list-can-leave-out-ones-own-permissions-2026-12-15): The access list can leave out one's own permissions. _current._
 - [D284](#d284-a-metadata-document-that-lists-none-may-exchange-without-credentials-2026-12-16): A metadata document that lists `none` may exchange without credentials. _current._
 - [D285](#d285-no-capabilitys-tool-is-marked-read-only-2026-12-16): No capability's tool is marked read-only. _current._
+- [D286](#d286-the-card-comes-readable-and-compact-2026-12-16): The card comes readable and compact. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1730,3 +1731,7 @@ An assistant named by its metadata document (D132) states the way it prefers to 
 ## D285. No capability's tool is marked read-only (2026-12-16)
 
 Every capability's MCP tool has `readOnlyHint: false`. A read (`read_calendar`, `read_email`, `read_doc`, `read_tasks`, `read_location`) still changes nothing in any account: its `destructiveHint` stays `false`, and only writes are `destructiveHint: true`. Every one stays `idempotentHint` and `openWorldHint`. Tools that never reach another person (`list_grants`, `get_record_details`, the attachment downloads) stay read-only.
+
+## D286. The card comes readable and compact (2026-12-16)
+
+The MCP App card is built twice from the same code, with one build id: readable, its script not minified and with module comments (about 860 KB), and compact, minified (about 420 KB). Each has its own `ui://embassys/request-<hash>.html` address. OpenAI's assistants (told as D251 tells them) get the compact build: their tools' `ui.resourceUri` and `openai/outputTemplate`, the resource and the version resource name it. Every other assistant gets the readable one. zod, which the MCP Apps SDK brings in, gets one plain message in both builds in place of its English messages, whose list of format names includes "credit card number"; the card never shows zod's messages.

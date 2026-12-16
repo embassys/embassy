@@ -8,6 +8,8 @@ import {
   CARD_DESCRIPTION,
   CARD_HTML,
   CARD_TITLE,
+  CARD_COMPACT_HTML,
+  CARD_COMPACT_URI,
   CARD_URI,
   cardHtml,
   fromEmbassy,
@@ -39,6 +41,20 @@ describe('the bundle', () => {
     expect(CARD_HTML).toMatch(/<meta name="embassys-app-build" content="[0-9a-f]{16}">/);
     expect(CARD_URI).toMatch(/^ui:\/\/embassys\/request-[0-9a-f]{16}\.html$/);
     expect(JSON.parse(versionJson())).toMatchObject({ schema_version: 1, resource_uri: CARD_URI });
+    expect(JSON.parse(versionJson('compact'))).toMatchObject({ resource_uri: CARD_COMPACT_URI });
+  });
+  test('comes readable and compact: one card, two builds (D286)', () => {
+    expect(CARD_COMPACT_URI).toMatch(/^ui:\/\/embassys\/request-[0-9a-f]{16}\.html$/);
+    expect(CARD_COMPACT_URI).not.toBe(CARD_URI);
+    expect(cardHtml(undefined, 'compact')).toBe(CARD_COMPACT_HTML);
+    expect(cardHtml('Acme', 'compact')).toContain('<title>Acme request</title>');
+    // Readable: no line a reviewer cannot read. Each under what Claude's directory allows a page.
+    expect(Math.max(...CARD_HTML.split('\n').map((line) => line.length))).toBeLessThan(4000);
+    for (const html of [CARD_HTML, CARD_COMPACT_HTML]) {
+      expect(new TextEncoder().encode(html).length).toBeLessThan(2 * 1024 * 1024);
+      // Nothing a directory's scan could take for a payment form.
+      expect(html).not.toMatch(/credit card|card number|<input|<form/i);
+    }
   });
   test("names the server's brand, else Embassys'", () => {
     expect(CARD_TITLE).toBe('Embassys request');
