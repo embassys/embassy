@@ -282,7 +282,13 @@ describe('modern clients', () => {
     const client = await connect(owner);
     const { tools } = await client.listTools();
     const tool = tools.find((t) => t.name === 'read_calendar')!;
-    expect(tool.annotations).toMatchObject({ readOnlyHint: true });
+    // It may ask another person, so it is not read-only, but it changes nothing (D285).
+    expect(tool.annotations).toMatchObject({
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    });
     expect(tool.inputSchema.properties).toHaveProperty('from');
     const uri = (tool._meta!.ui as { resourceUri: string }).resourceUri;
     expect(uri).toMatch(/^ui:\/\/embassys\/request-[0-9a-f]{16}\.html$/);

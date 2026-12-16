@@ -250,6 +250,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D282](#d282-programmatic-http-mcp-files-and-inline-mcp-attachment-downloads-2026-12-09): Programmatic HTTP, `io.modelcontextprotocol/files`, and inline MCP attachment downloads alongside the browser fragment link. _current; amends D38._
 - [D283](#d283-the-access-list-can-leave-out-ones-own-permissions-2026-12-15): The access list can leave out one's own permissions. _current._
 - [D284](#d284-a-metadata-document-that-lists-none-may-exchange-without-credentials-2026-12-16): A metadata document that lists `none` may exchange without credentials. _current._
+- [D285](#d285-no-capabilitys-tool-is-marked-read-only-2026-12-16): No capability's tool is marked read-only. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1725,3 +1726,7 @@ Amends D38; mirrors D271 for downloads. `get_attachment_download(execution_id, r
 ## D284. A metadata document that lists `none` may exchange without credentials (2026-12-16)
 
 An assistant named by its metadata document (D132) states the way it prefers to authenticate at the token endpoint (`token_endpoint_auth_method`) and may list others (`token_endpoint_auth_methods_supported`). Better Auth keeps only the preferred one. When that is `private_key_jwt` and the document also lists `none`, a token request that sends no client credentials (no secret, no assertion, no `Authorization` header) is taken as from a public client: the code's PKCE verifier is still required, and a refresh works the same way. A request with a client assertion is checked against the document's keys as before. The list is read from the document through the same fetch as the document itself and kept for five minutes; an assistant whose document does not list `none`, or that cannot be read, must sign.
+
+## D285. No capability's tool is marked read-only (2026-12-16)
+
+Every capability's MCP tool has `readOnlyHint: false`. A read (`read_calendar`, `read_email`, `read_doc`, `read_tasks`, `read_location`) still changes nothing in any account: its `destructiveHint` stays `false`, and only writes are `destructiveHint: true`. Every one stays `idempotentHint` and `openWorldHint`. Tools that never reach another person (`list_grants`, `get_record_details`, the attachment downloads) stay read-only.

@@ -84,7 +84,9 @@ export function capabilityTool(capability: Capability<unknown>): Tool {
     description: `${capability.description}${TOOL_DESCRIPTION_SUFFIX}`,
     schema: capabilitySchema(capability),
     annotations: {
-      readOnlyHint: read,
+      // A read may ask another person for access (`target`), which sends them a
+      // request, so no capability's tool is read-only; only writes change data (D285).
+      readOnlyHint: false,
       destructiveHint: !read,
       // Asking again with the same inputs never reads or writes twice.
       idempotentHint: true,
