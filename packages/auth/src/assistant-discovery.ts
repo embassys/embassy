@@ -16,6 +16,13 @@
  *   stored row is answered until its document can be fetched again.
  * - With `trustedOnly`, an assistant from any other host is refused before
  *   anything is fetched.
+ * - A document may list several ways to authenticate at the token endpoint
+ *   (`token_endpoint_auth_methods_supported`) besides the one it prefers
+ *   (`token_endpoint_auth_method`), which Better Auth keeps as the client's
+ *   only one. A token request that sends no client credentials is taken as
+ *   from a public client (`none`, with PKCE) when the document lists `none`,
+ *   though it prefers `private_key_jwt`: ChatGPT's server signs its requests,
+ *   while OpenAI's plugin dashboard sends none (`publicExchange`).
  */
 import { createCimdClientDiscovery } from '@better-auth/cimd';
 import {
@@ -68,22 +75,29 @@ export function assistantDiscoveryPlugin(options: AssistantDiscoveryOptions): Be
   const trusted = createCimdClientDiscovery(settings);
   const others = createCimdClientDiscovery(settings);
   const isTrusted = (clientId: string) => trustedAssistant(clientId, options.trusted);
+  const methods = documentMethods(options.fetchClientMetadata);
+  const find: Resolve = async (ctx, clientId, stored) => {
+    const inner = isTrusted(clientId) ? trusted : others;
+    if (stored) {
+      try {
+        return await inner.resolve(ctx, clientId, stored);
+      } catch (error) {
+        if (budgetSpent(error)) return stored;
+        throw error;
+      }
+    }
+    if (await maySave(ctx)) return inner.resolve(ctx, clientId, null);
+    return withoutWrites(ctx.context.adapter, () => inner.resolve(ctx, clientId, null));
+  };
   const discovery: Discovery = {
     ...trusted,
     matches: (clientId) =>
       trusted.matches(clientId) && (!options.trustedOnly || isTrusted(clientId)),
     async resolve(ctx, clientId, stored) {
-      const inner = isTrusted(clientId) ? trusted : others;
-      if (stored) {
-        try {
-          return await inner.resolve(ctx, clientId, stored);
-        } catch (error) {
-          if (budgetSpent(error)) return stored;
-          throw error;
-        }
-      }
-      if (await maySave(ctx)) return inner.resolve(ctx, clientId, null);
-      return withoutWrites(ctx.context.adapter, () => inner.resolve(ctx, clientId, null));
+      const client = await find(ctx, clientId, stored);
+      return client && (await publicExchange(ctx, client, methods))
+        ? { ...client, tokenEndpointAuthMethod: 'none' }
+        : client;
     },
   };
   return {
@@ -98,6 +112,74 @@ export function assistantDiscoveryPlugin(options: AssistantDiscoveryOptions): Be
 function budgetSpent(error: unknown): boolean {
   const body = (error as { body?: { error?: unknown } } | null)?.body;
   return body?.error === 'temporarily_unavailable';
+}
+
+type Client = NonNullable<Awaited<ReturnType<Resolve>>>;
+
+/**
+ * Whether this is a token request with no client credentials from an
+ * assistant whose document prefers `private_key_jwt` but lists `none` too, so
+ * Better Auth may take it as from a public client, PKCE and all.
+ */
+async function publicExchange(
+  ctx: ResolveContext,
+  client: Client,
+  methods: (clientId: string) => Promise<readonly string[]>,
+): Promise<boolean> {
+  if (client.tokenEndpointAuthMethod !== 'private_key_jwt' || ctx.path !== '/oauth2/token') {
+    return false;
+  }
+  const body = (ctx.body ?? {}) as Record<string, unknown>;
+  const credentials = ['client_secret', 'client_assertion', 'client_assertion_type'];
+  if (credentials.some((field) => body[field] !== undefined)) return false;
+  if (ctx.headers?.get('authorization')) return false;
+  return (await methods(client.clientId)).includes('none');
+}
+
+/** How long a document's list of token endpoint methods is used before it is read again. */
+const METHODS_FOR_MS = 5 * 60_000;
+/** The most documents whose lists are kept. */
+const METHODS_KEPT = 200;
+/** Better Auth's own limit on a metadata document. */
+const DOCUMENT_BYTES = 5 * 1024;
+
+/**
+ * Reads `token_endpoint_auth_methods_supported` from an assistant's metadata
+ * document, which Better Auth does not keep, through the same fetch as the
+ * document itself; an empty list when it cannot be read.
+ */
+function documentMethods(
+  fetchClientMetadata: ClientMetadataResourceFetch,
+): (clientId: string) => Promise<readonly string[]> {
+  const kept = new Map<string, { methods: readonly string[]; at: number }>();
+  return async (clientId) => {
+    const now = Date.now();
+    const known = kept.get(clientId);
+    if (known && now - known.at < METHODS_FOR_MS) return known.methods;
+    const methods = await readMethods(fetchClientMetadata, clientId).catch(() => []);
+    kept.delete(clientId);
+    kept.set(clientId, { methods, at: now });
+    if (kept.size > METHODS_KEPT) kept.delete(kept.keys().next().value!);
+    return methods;
+  };
+}
+
+async function readMethods(
+  fetchClientMetadata: ClientMetadataResourceFetch,
+  clientId: string,
+): Promise<readonly string[]> {
+  const response = await fetchClientMetadata(clientId, {
+    headers: { accept: 'application/json' },
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000),
+  });
+  if (response.status !== 200) return [];
+  const text = await response.text();
+  if (new TextEncoder().encode(text).byteLength > DOCUMENT_BYTES) return [];
+  const document = JSON.parse(text) as Record<string, unknown>;
+  const listed = document.token_endpoint_auth_methods_supported;
+  if (document.client_id !== clientId || !Array.isArray(listed)) return [];
+  return listed.filter((method): method is string => typeof method === 'string');
 }
 
 /** Whether a client found now may be stored: a person is signed in, or no request asks. */
