@@ -136,6 +136,23 @@ export interface EmbassyAuth {
   mcpVerifier(publicUrl: string, options?: McpAuthOptions): McpTokenVerifier;
 }
 
+/**
+ * A client's address as the consent page may show it (D287). An assistant
+ * named by its metadata document (D132) may give any `client_uri` there, so
+ * one on another origin than the document is replaced by the document's own
+ * origin, which the server fetched it from. A registered client's is its own.
+ */
+export function shownClientUri(
+  clientId: string,
+  clientUri: string | undefined,
+): string | undefined {
+  if (!URL.canParse(clientId) || new URL(clientId).protocol !== 'https:') return clientUri;
+  const origin = new URL(clientId).origin;
+  return clientUri && URL.canParse(clientUri) && new URL(clientUri).origin === origin
+    ? clientUri
+    : origin;
+}
+
 function sessionUser(user: {
   id: string;
   name: string;
@@ -313,10 +330,12 @@ export function createAuth(options: AuthOptions): EmbassyAuth {
       hasSignIn: (userId) => hasSignIn(auth, userId),
       firstSignInLink: (userId, returnTo) => firstSignInLink(auth, userId, returnTo),
     },
-    client: async (clientId, headers) =>
-      (await auth.api
+    client: async (clientId, headers) => {
+      const client = (await auth.api
         .getOAuthClientPublic({ query: { client_id: clientId }, headers })
-        .catch(() => null)) as ClientInfo | null,
+        .catch(() => null)) as ClientInfo | null;
+      return client && { ...client, client_uri: shownClientUri(clientId, client.client_uri) };
+    },
     mcpVerifier: (publicUrl, mcpOptions) =>
       createMcpAuth(
         auth,

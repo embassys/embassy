@@ -23,6 +23,9 @@
  *   from a public client (`none`, with PKCE) when the document lists `none`,
  *   though it prefers `private_key_jwt`: ChatGPT's server signs its requests,
  *   while OpenAI's plugin dashboard sends none (`publicExchange`).
+ * - A document's `client_uri` may be on another origin than the document,
+ *   as Muse's is (D287). Only `post_logout_redirect_uris` must share its
+ *   origin; the consent page never shows a `client_uri` it cannot vouch for.
  */
 import { createCimdClientDiscovery } from '@better-auth/cimd';
 import {
@@ -70,6 +73,9 @@ export function assistantDiscoveryPlugin(options: AssistantDiscoveryOptions): Be
   const settings = {
     fetchClientMetadataResource: options.fetchClientMetadata,
     metadataProfile: 'mcp-2026-07-28' as const,
+    // A `client_uri` on another origin is taken, never shown (D287):
+    // `client` in service.ts answers the document's own origin instead.
+    originBoundFields: ['post_logout_redirect_uris'],
   };
   // Each keeps its own fetch budget and cache.
   const trusted = createCimdClientDiscovery(settings);

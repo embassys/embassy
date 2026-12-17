@@ -252,6 +252,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D284](#d284-a-metadata-document-that-lists-none-may-exchange-without-credentials-2026-12-16): A metadata document that lists `none` may exchange without credentials. _current._
 - [D285](#d285-no-capabilitys-tool-is-marked-read-only-2026-12-16): No capability's tool is marked read-only. _current._
 - [D286](#d286-the-card-comes-readable-and-compact-2026-12-16): The card comes readable and compact. _current._
+- [D287](#d287-a-metadata-documents-client_uri-may-be-on-another-origin-2026-12-17): A metadata document's `client_uri` may be on another origin. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1735,3 +1736,7 @@ Every capability's MCP tool has `readOnlyHint: false`. A read (`read_calendar`, 
 ## D286. The card comes readable and compact (2026-12-16)
 
 The MCP App card is built twice from the same code, with one build id: readable, its script not minified and with module comments (about 860 KB), and compact, minified (about 420 KB). Each has its own `ui://embassys/request-<hash>.html` address. OpenAI's assistants (told as D251 tells them) get the compact build: their tools' `ui.resourceUri` and `openai/outputTemplate`, the resource and the version resource name it. Every other assistant gets the readable one. zod, which the MCP Apps SDK brings in, gets one plain message in both builds in place of its English messages, whose list of format names includes "credit card number"; the card never shows zod's messages.
+
+## D287. A metadata document's `client_uri` may be on another origin (2026-12-17)
+
+An assistant named by its metadata document (D132) may give a `client_uri` on another origin than the document. Better Auth requires `client_uri` and `post_logout_redirect_uris` to share the document's origin; the server now requires it of `post_logout_redirect_uris` only. Because anyone can write any address in their own document, the consent page never shows such a `client_uri`: for a client ID that is an HTTPS URL, `client_uri` is shown only when it shares the document's origin, and otherwise the document's own origin is shown in its place, which is where the server fetched it and from which the consent page picks the assistant's mark. A client registered by dynamic client registration keeps its own `client_uri`, as before.
