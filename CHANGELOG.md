@@ -2,6 +2,10 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.70.1 (2026-12-17)
+
+- A client metadata document's `client_uri` may be on another origin than the document; only `post_logout_redirect_uris` must share it. For a client ID that is an HTTPS URL, the consent page shows `client_uri` only when it shares the document's origin, and otherwise the document's own origin, which also picks the assistant's mark (D287). Muse's document is served this way. No migration (#151).
+
 ## 0.70.0 (2026-12-16)
 
 - An assistant named by a client metadata document that prefers `private_key_jwt` but also lists `none` may exchange its code, or refresh, with no client credentials, as a public client with PKCE; a signed request is checked as before, and one whose document does not list `none` must still sign (D284). OpenAI's plugin dashboard exchanges its code this way. No migration (#147).
