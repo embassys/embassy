@@ -75,6 +75,7 @@ import {
   type MicrosoftTokens,
 } from './microsoft.ts';
 import { formatParityReport, type ParityReport } from '@embassys/mock-provider';
+import { assertCalendarCardText, type CalendarCardRecord } from './calendar-card.ts';
 import { callOwnWrite, isTransientProviderOutage } from './own-write.ts';
 import {
   verifyEchoMockParity,
@@ -1095,17 +1096,18 @@ async function runProvider(
           return `refreshed; now expires ${new Date(expiresAt).toISOString()}`;
         });
       }
-      await check(providerId, 'calendar-card', 'card-host', async () =>
+      await check(providerId, 'calendar-card', 'card-host', async () => {
+        const records =
+          (
+            view.result.structuredContent as {
+              data?: { records?: CalendarCardRecord[] };
+            }
+          )?.data?.records ?? [];
         // The card shows one day at a time, starting with the first day that has events.
-        renderBoth(host, view, 'calendar', (text) => {
-          const first = seeded[0]!.title;
-          assert(text.includes(first), `the card does not show "${first}"`);
-          assert(
-            text.includes(`${seeded.length} events`),
-            `the card does not count ${seeded.length} events`,
-          );
-        }),
-      );
+        return renderBoth(host, view, 'calendar', (text) => {
+          assertCalendarCardText(text, records, seeded.length);
+        });
+      });
       if (reachable.length) {
         await runAgents(
           providerId,
