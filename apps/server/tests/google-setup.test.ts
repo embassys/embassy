@@ -180,8 +180,14 @@ describe('the guide', () => {
 
   test('its pictures are served', async () => {
     const data = await guide();
-    expect(step(data, 'client').picture?.url).toBe('/setup-pictures/google/client');
-    const picture = await admin.request('/setup-pictures/google/client');
+    // The address carries the picture's fingerprint, so a retaken screenshot gets a new one.
+    expect(step(data, 'client').picture?.url).toMatch(
+      /^\/setup-pictures\/google\/client\?v=[0-9a-z]+$/,
+    );
+    expect(step(data, 'project').picture?.url).not.toBe(
+      step(data, 'client').picture?.url.replace('/client', '/project'),
+    );
+    const picture = await admin.request(step(data, 'client').picture!.url);
     expect(picture.status).toBe(200);
     expect(picture.headers.get('content-type')).toBe('image/webp');
   });

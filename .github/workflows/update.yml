@@ -32,9 +32,17 @@ jobs:
         with:
           node-version: 24
       - name: Update
+        # The commit is the person's who runs the workflow (or, for the daily
+        # run, who last changed its schedule): Vercel's Hobby plan deploys a
+        # private repository's commit only when its author is a GitHub account
+        # with access to the project, and blocks one from an address no
+        # account has.
+        env:
+          ACTOR: ${{ github.actor }}
+          ACTOR_ID: ${{ github.actor_id }}
         run: |
-          git config user.name 'Embassy update'
-          git config user.email 'update@users.noreply.github.com'
+          git config user.name "$ACTOR"
+          git config user.email "${ACTOR_ID}+${ACTOR}@users.noreply.github.com"
           before=$(git rev-parse HEAD)
           node scripts/update.ts
           if [ "$(git rev-parse HEAD)" != "$before" ]; then git push origin HEAD; fi

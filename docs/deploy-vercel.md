@@ -1,6 +1,6 @@
 # Deploy on Vercel
 
-Status: current guide. Last reviewed: 2026-10-31.
+Status: current guide. Last reviewed: 2026-12-19.
 
 Runs the server as one Vercel Function on Node that serves every path, with a Postgres database. The Deploy to Vercel button adds a Neon database, Vercel's own Postgres. Its one setting, the deploy secret, is a Vercel environment variable; everything else is set in the app. This guide has been exercised locally (the built function served the smoke flow on a local Postgres 16, and the adapter's tests run it behind Node's HTTP server on PGlite) and on Vercel through the CLI and the button on the test account; see [Verification history](#verification-history).
 
@@ -11,7 +11,9 @@ The README's button opens Vercel's clone flow for this repository. Vercel then:
 1. asks the self-hoster to sign in to Vercel and to GitHub (or GitLab or Bitbucket), and to name the project and the new repository;
 2. offers to create a Neon database for the project (free plan available) and sets its connection strings as environment variables, `DATABASE_URL` among them. Neon's form also offers Managed Better Auth, switched on by default: Embassy has its own sign-in and doesn't use it, so it can stay on or be turned off. It adds only `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL`, which Embassy never reads, and Embassy gives its own sign-in its address and secret itself (`packages/auth`);
 3. asks for `EMBASSY_SECRET`, with a short description and a link (`envLink`) to the [deploy secret page](https://embassys.github.io/embassy/deploy-secret.html), which makes one in the browser (D178); see [the deploy secret](#the-deploy-secret) below;
-4. copies the whole repository into a new repository in their account, then builds and deploys it.
+4. copies the repository into a new repository in their account, then builds and deploys it.
+
+Vercel's copy leaves out the `.github` folder, so it has no **Update Embassy** workflow (seen on 2026-12-18; Vercel's GitHub app may not write workflow files). Add it once, on GitHub: open `https://github.com/<owner>/<copy>/new/main?filename=.github/workflows/update.yml`, paste the contents of Embassy's [update.yml](https://github.com/embassys/embassy/blob/main/.github/workflows/update.yml), and choose **Commit changes**, then **Commit changes** again. From then on the copy updates itself every day, and the admin page's **Update now** opens the workflow ([Updating a server](updating.md)). Without it, Update now opens a page GitHub says doesn't exist.
 
 The build follows the root `vercel.json`: it installs with pnpm 12.14, fetched with `npm exec --prefix /tmp` (Vercel's own pnpm cannot read this lockfile, and npm refuses to run in a folder whose `devEngines` names pnpm, so it runs from `/tmp`), then runs the Vercel adapter's `vercel-build` script, which bundles `adapters/vercel` into `.vercel/output` (Vercel's Build Output API) and applies the Postgres migrations. Every later push to `main` in the copy deploys again, with any new migrations applied first. After the first deploy, open the project's address: it sends you to `/app/setup`, where you paste the deploy secret, check the address and create your account, which becomes the admin. Then follow the admin page (Google, invites, email) as on [Cloudflare](deploy-cloudflare.md#steps), steps 6 and 7.
 
@@ -29,7 +31,7 @@ Set a spending limit on your host too: the server's own limits cap what one acco
 - **Database.** `@embassys/storage-postgres` over postgres.js. Requests use `DATABASE_URL` (Neon's pooled address), or `POSTGRES_URL` if that is all there is (Supabase's integration sets it). Prepared statements are off because the pooler does not keep them. Idle connections close after 5 seconds, and the function keeps running that long after each response so they close before Vercel suspends the instance.
 - **Migrations.** `packages/storage-postgres/scripts/migrate.ts` runs at the end of each build, over the direct address when there is one (`DATABASE_URL_UNPOOLED`, `POSTGRES_URL_NON_POOLING`). Applied migrations are skipped. A build without a database fails with "No database".
 - **Scheduled job.** Requests run it in the background at most every five minutes (D30), so it needs no cron, which Vercel's free plan limits to once a day.
-- **Previews.** `ignoreCommand` in `vercel.json` skips every build that is not for production, so branches and pull requests in the copy never build against the shared database.
+- **Previews.** `ignoreCommand` in `vercel.json` (`[ "$VERCEL_ENV" = preview ]`) skips preview builds, so branches and pull requests in the copy never build against the shared database. Until 0.71.1 it was `[ "$VERCEL_ENV" != production ]`, which Vercel's Ignored Build Step also ended for every push to the production branch, though the step saw `VERCEL_ENV=production` (seen on 2026-12-19): only the button's first deploy went out, so a copy never deployed an update. A copy's next update brings the new command, and that update deploys, since Vercel runs the command of the commit it builds.
 - **Addresses.** Vercel ends TLS in front of the function and sets `x-forwarded-proto`; the handler (`nodeHandler` from `@embassys/runtime-node`) passes the `https://` address on to the server. Rate limits count by `x-real-ip`, which Vercel sets from the connection and the handler gives the server with each request.
 - **Client metadata.** Assistants' client metadata documents are fetched with `@better-auth/cimd/node`, which refuses private addresses and pins the resolved one.
 
@@ -55,7 +57,7 @@ In the project's Settings, Environment Variables: add the current value as `EMBA
 - Rate limits by `x-real-ip` have not been checked on Vercel, only in the adapter's tests.
 - The production address is public; Vercel Authentication covers previews only.
 - Neon's free plan suspends the database when idle; the first request after that waits for it to wake.
-- The button makes a copy, not a fork, so GitHub's Sync fork does not reach it; the copy updates itself every day with its Update Embassy workflow, and the admin page's **Update now** opens it ([Updating a server](updating.md), D147, D179).
+- The button makes a copy, not a fork, so GitHub's Sync fork does not reach it; once its Update Embassy workflow is added (above), the copy updates itself every day, and the admin page's **Update now** opens it ([Updating a server](updating.md), D147, D179).
 - The function runs in Vercel's default region, and Neon asks for a region when it creates the database. Keeping them close is up to the self-hoster.
 
 ## Sources

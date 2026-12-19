@@ -1,6 +1,6 @@
 # Updating a server
 
-Status: current. Last reviewed: 2026-10-31.
+Status: current. Last reviewed: 2026-12-19.
 
 How a server gets a new Embassy release, for each way of deploying, and what happens to a server that stays on an old one. A server on central (Embassys) that falls below central's minimum version is refused by every other server until it updates (D147).
 
@@ -25,11 +25,11 @@ Only the repository's owner and name are kept from a git address, never a creden
 
 ### Deployed with a button that makes a copy (Cloudflare, Vercel, Netlify)
 
-A button copies this repository into the self-hoster's GitHub account without its history, so GitHub's Sync fork can't update it (D14). The copy carries the **Update Embassy** workflow (`.github/workflows/update.yml`), which runs every day by itself and whenever the admin starts it:
+A button copies this repository into the self-hoster's GitHub account without its history, so GitHub's Sync fork can't update it (D14). The copy carries the **Update Embassy** workflow (`.github/workflows/update.yml`), which runs every day by itself and whenever the admin starts it. Vercel's copy is the exception: it leaves out the `.github` folder, so its owner adds the workflow once by hand ([Vercel](deploy-vercel.md#deploy-with-the-button)):
 
 1. Every day at 04:17 UTC, unless the copy's repository variable `EMBASSY_AUTO_UPDATE` is `false` (Settings, Secrets and variables, Actions, Variables); or at once from **Update now**, or the copy's **Actions** tab, **Update Embassy**, **Run workflow** (D179).
 2. It runs `node scripts/update.ts`, which reads the copy's version from the root `package.json`, finds the newest `vX.Y.Z` release of `embassys/embassy`, and applies what changed upstream between the two releases as a three-way patch, as one commit, "Update Embassy to vX.Y.Z (from vA.B.C)". Changes the host made to its copy, such as Cloudflare renaming the Worker in `wrangler.jsonc`, are kept.
-3. It pushes the commit, and the host deploys it as it deploys any push; the server migrates its database as it starts ([Storage](storage.md)).
+3. It pushes the commit, and the host deploys it as it deploys any push; the server migrates its database as it starts ([Storage](storage.md)). The commit's author is the GitHub account that ran the workflow (for the daily run, the one that last changed its schedule), by its `users.noreply.github.com` address: Vercel's Hobby plan blocks a private repository's commit whose author is no account with access to the project, as the earlier workflow's `Embassy update` was. A copy whose workflow still commits as `Embassy update` takes the new `update.yml` by hand, since an update never changes workflow files.
 
 When nothing is new it changes nothing. It never runs in `embassys/embassy` itself. Copies made before 0.16.0 carry the earlier workflow, which runs by itself only every Monday and only once `EMBASSY_AUTO_UPDATE` is `true`; an update never changes workflow files, so such a copy keeps it until its owner copies the new `update.yml` over.
 

@@ -13,6 +13,17 @@ import { userOf } from '../../principal.ts';
 import type { RouteModule, Services } from '../../services.ts';
 import { guided, saveSettings, shownText } from './shared.ts';
 
+/**
+ * A short fingerprint of a picture's bytes for its address, so a release that
+ * retakes a screenshot gives it a new address and browsers, which keep each
+ * one for a day, fetch the new one.
+ */
+function fingerprint(data: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < data.length; i++) hash = Math.imul(hash ^ data.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(36);
+}
+
 /** `Client ID` as it reads mid-sentence: `client ID`. */
 const midSentence = (label: string) =>
   /^[A-Z][a-z]/.test(label) ? label[0]!.toLowerCase() + label.slice(1) : label;
@@ -74,7 +85,7 @@ async function guideData(
       command: step.command ? fill(step.command) : null,
       picture: step.picture
         ? {
-            url: `/setup-pictures/${encodeURIComponent(id)}/${encodeURIComponent(step.id)}`,
+            url: `/setup-pictures/${encodeURIComponent(id)}/${encodeURIComponent(step.id)}?v=${fingerprint(step.picture.data)}`,
             width: step.picture.width,
             height: step.picture.height,
             alt: step.picture.alt,
