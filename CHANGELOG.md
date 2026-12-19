@@ -2,6 +2,14 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.71.0 (2026-12-19)
+
+- A new server's setup page no longer shows "Error details": before the first admin exists it loads no session, and `/app/api/*` (except `/app/api/sign-in`) answers 503 `not_set_up` as JSON instead of redirecting to a page. No migration (#155).
+- Activity names your own agent by its connection on your own data too ("ChatGPT read 3 emails"), and says "Your agent" only when the agent has no name (#155).
+- The Google guide takes seven steps instead of ten. The project is made on the Cloud console's New Project page, since Cloud Shell asks some new Google accounts for a phone check, and one Enable APIs page turns on the Calendar, Gmail, Docs and Drive APIs together; an API that is off sends the admin back to that step (#154).
+- A server not listed on a central says to list it to hear of new releases, instead of "Central didn't say what the latest release is" (#154).
+- The Vercel guide says Neon's Managed Better Auth, on by default in the Deploy button's form, can stay on: Embassy doesn't use it (#154).
+
 ## 0.70.1 (2026-12-17)
 
 - A client metadata document's `client_uri` may be on another origin than the document; only `post_logout_redirect_uris` must share it. For a client ID that is an HTTPS URL, the consent page shows `client_uri` only when it shares the document's origin, and otherwise the document's own origin, which also picks the assistant's mark (D287). Muse's document is served this way. No migration (#151).
