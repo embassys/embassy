@@ -1,9 +1,9 @@
 {
   "project": {
-    "alt": "Cloud Shell with the gcloud command pasted at the prompt, ready to run, marked in red."
+    "alt": "Google Cloud's New Project page with Embassy as the project name, and the Project ID field and the Create button marked in red."
   },
-  "api": {
-    "alt": "The Google Calendar API page in the Cloud Console, with API Enabled next to the Manage button marked in red."
+  "apis": {
+    "alt": "Google Cloud's Enable access to APIs page listing the Google Calendar, Gmail, Google Docs and Google Drive APIs, with the Enable button marked in red."
   },
   "branding": {
     "alt": "Google Auth Platform's Project configuration form, with the App name and User support email fields marked in red."

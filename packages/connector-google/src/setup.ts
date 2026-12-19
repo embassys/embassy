@@ -12,6 +12,13 @@ import {
 import { pictures } from './setup-pictures.ts';
 
 const CONSOLE = 'https://console.cloud.google.com';
+/** The APIs the connector calls, turned on together by the console's Enable APIs page. */
+const APIS = [
+  'calendar-json.googleapis.com',
+  'gmail.googleapis.com',
+  'docs.googleapis.com',
+  'drive.googleapis.com',
+];
 
 /**
  * The admin's way to a Google OAuth client, as the admin page's wizard shows it.
@@ -32,62 +39,37 @@ export const setup: SetupGuide = {
   steps: [
     {
       id: 'project',
-      title: 'Create a project and turn on the Calendar, Gmail, Docs and Drive APIs',
+      title: 'Create the project',
       text: [
-        'Open Cloud Shell, paste this command and press Enter. It creates the project above and turns on the Google Calendar, Gmail, Docs and Drive APIs. If Cloud Shell asks you to verify your account, choose Verify, finish Google’s check, then choose Refresh. When it asks to authorize Cloud Shell, choose Authorize.',
+        'On Google Cloud’s New Project page, type Embassy as the project name. Next to Project ID, choose Edit, paste the ID below, then choose Create.',
         'To use a project you already have, type its ID above instead and go on to the next step.',
       ],
-      link: { label: 'Open Cloud Shell', url: 'https://shell.cloud.google.com/?show=terminal' },
-      command:
-        'gcloud projects create {project} --name="Embassy" && gcloud services enable calendar-json.googleapis.com gmail.googleapis.com docs.googleapis.com drive.googleapis.com --project={project}',
+      link: { label: 'Open New Project', url: `${CONSOLE}/projectcreate` },
+      copy: [{ label: 'Project ID', value: '{project}' }],
       picture: pictures.project,
       problems: [
         {
-          message: 'The project ID you specified is already in use',
-          fix: 'Choose New ID above and run the new command.',
+          message:
+            'Project ID is already in use, or The project ID you specified is already in use',
+          fix: 'Choose New ID above, then paste the new ID on the New Project page.',
         },
         {
-          message: 'You have reached your limit of projects',
+          message: 'You have reached your limit of projects, or a quota error when you create one',
           fix: 'Type the ID of a project you already have above, then do the next step.',
         },
       ],
     },
     {
-      id: 'api',
-      title: 'Check that the Calendar API is on',
-      text: ['The page should say API Enabled. If it shows an Enable button instead, choose it.'],
+      id: 'apis',
+      title: 'Turn on the Calendar, Gmail, Docs and Drive APIs',
+      text: [
+        'Google asks you to confirm the project: check it is the one above and choose Next. It then lists the Google Calendar, Gmail, Google Docs and Google Drive APIs: choose Enable. It takes a few seconds.',
+      ],
       link: {
-        label: 'Open the Calendar API',
-        url: `${CONSOLE}/apis/library/calendar-json.googleapis.com?project={project}`,
+        label: 'Open Enable APIs',
+        url: `${CONSOLE}/flows/enableapi?apiid=${APIS.join(',')}&project={project}`,
       },
-      picture: pictures.api,
-    },
-    {
-      id: 'gmail-api',
-      title: 'Check that the Gmail API is on',
-      text: ['The page should say API Enabled. If it shows an Enable button instead, choose it.'],
-      link: {
-        label: 'Open the Gmail API',
-        url: `${CONSOLE}/apis/library/gmail.googleapis.com?project={project}`,
-      },
-    },
-    {
-      id: 'docs-api',
-      title: 'Check that the Docs API is on',
-      text: ['The page should say API Enabled. If it shows an Enable button instead, choose it.'],
-      link: {
-        label: 'Open the Docs API',
-        url: `${CONSOLE}/apis/library/docs.googleapis.com?project={project}`,
-      },
-    },
-    {
-      id: 'drive-api',
-      title: 'Check that the Drive API is on',
-      text: ['The page should say API Enabled. If it shows an Enable button instead, choose it.'],
-      link: {
-        label: 'Open the Drive API',
-        url: `${CONSOLE}/apis/library/drive.googleapis.com?project={project}`,
-      },
+      picture: pictures.apis,
     },
     {
       id: 'branding',
@@ -210,14 +192,16 @@ export const setup: SetupGuide = {
   ],
   check: { capability: 'calendar.events', input: { show_titles: true } },
   diagnose({ reason, detail = '' }) {
-    if (/SERVICE_DISABLED|accessNotConfigured/.test(detail) && /docs\.googleapis/i.test(detail))
-      return { step: 'docs-api', message: 'The Google Docs API is not on in this project yet.' };
-    if (/SERVICE_DISABLED|accessNotConfigured/.test(detail) && /drive/i.test(detail))
-      return { step: 'drive-api', message: 'The Google Drive API is not on in this project yet.' };
-    if (/SERVICE_DISABLED|accessNotConfigured/.test(detail) && /gmail/i.test(detail))
-      return { step: 'gmail-api', message: 'The Gmail API is not on in this project yet.' };
-    if (/SERVICE_DISABLED|accessNotConfigured/.test(detail))
-      return { step: 'api', message: 'The Google Calendar API is not on in this project yet.' };
+    if (/SERVICE_DISABLED|accessNotConfigured/.test(detail)) {
+      const api = /docs\.googleapis/i.test(detail)
+        ? 'Google Docs'
+        : /drive/i.test(detail)
+          ? 'Google Drive'
+          : /gmail/i.test(detail)
+            ? 'Gmail'
+            : 'Google Calendar';
+      return { step: 'apis', message: `The ${api} API is not on in this project yet.` };
+    }
     if (/invalid_client|unauthorized_client/.test(detail))
       return {
         step: 'client',

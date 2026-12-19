@@ -213,8 +213,8 @@ The admin adds it once, in the setup guide at `/app/admin/google` (linked from S
 
 The guide asks for a Google Cloud project ID first, suggesting a new `embassy-xxxxxx`, and every link opens its page in that project (`?project=`). The steps, from `packages/connector-google/src/setup.ts`:
 
-1. **Create a project and turn on the Calendar, Gmail, Docs and Drive APIs:** a `gcloud projects create … && gcloud services enable calendar-json.googleapis.com gmail.googleapis.com docs.googleapis.com drive.googleapis.com` command to paste into Cloud Shell, or an existing project's ID.
-2. **Check that the Calendar API is on**, then **the Gmail API**, **the Docs API** and **the Drive API**: each API's page in the console.
+1. **Create the project:** the console's New Project page (`/projectcreate`), with the project ID to copy, or an existing project's ID. The guide used to give a `gcloud` command for Cloud Shell instead, but Cloud Shell asks some new Google accounts for a phone check first, so the console page is the one every account can use.
+2. **Turn on the Calendar, Gmail, Docs and Drive APIs** together: the console's Enable APIs page (`/flows/enableapi?apiid=calendar-json.googleapis.com,gmail.googleapis.com,docs.googleapis.com,drive.googleapis.com&project=…`), Next, then Enable.
 3. **Name the app:** Google Auth Platform's Get started, with the app name and the admin's email to copy (the user support email is chosen from a list). Audience External, or Internal for one Google Workspace organization.
 4. **Scopes:** Data access, with `calendar.events.readonly`, `calendar.events.owned`, `calendar.calendarlist.readonly`, `gmail.readonly`, `gmail.send`, `documents`, `drive.readonly` and `drive.file` to copy.
 5. **Create the client:** type Web application, with `<address>/v1/connections/google/callback` to copy. Creating it adds the server's domain to Branding's Authorized domains.
@@ -223,7 +223,7 @@ The guide asks for a Google Cloud project ID first, suggesting a new `embassy-xx
 8. **Paste the client** ID (it must end in `.apps.googleusercontent.com`) and secret. The secret is sealed in the settings row and never shown again; the project ID is kept with it for the links.
 9. **Check it:** the admin connects their own Google account and comes back to the guide (the button asks `POST /v1/connections/google/start` for Google's address with JSON and goes there itself, because the app's CSP, Envoy's `form-action 'self'`, stops a form being redirected to Google) at `/app/admin/google?connected=…`, not `?notice=`, which the app reads as a failed sign-in, then "Check the connection" reads their calendar once (logged with actor `setup-check`).
 
-Each step can show a screenshot of the console with the place to click marked (`packages/connector-google/setup-pictures/`, served at `/setup-pictures/google/<step>`), and lists what Google shows when the step was missed. When a connect or the check fails, the guide's `diagnose` maps Google's error to the step to redo: `invalid_client` to the client step, `SERVICE_DISABLED` to the API step. "Done" ticks and the project ID are remembered in the admin's browser.
+Each step can show a screenshot of the console with the place to click marked (`packages/connector-google/setup-pictures/`, served at `/setup-pictures/google/<step>`), and lists what Google shows when the step was missed. When a connect or the check fails, the guide's `diagnose` maps Google's error to the step to redo: `invalid_client` to the client step, `SERVICE_DISABLED` to the APIs step, naming the API that is off. "Done" ticks and the project ID are remembered in the admin's browser.
 
 Saving the client turns the connector on for everyone on the server at their next request. The client is used for the connector only: there is no Google-specific sign-in (D65).
 

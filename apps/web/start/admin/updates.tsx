@@ -4,13 +4,21 @@ import { Section } from './shared';
 /** How to update, for every way of deploying (docs/updating.md). */
 export const UPDATING_URL = 'https://github.com/embassys/embassy/blob/main/docs/updating.md';
 
-/** What the page says about this server's version (D147). */
-function summary({ running, latest, minimum, state }: AdminData['updates']): string {
+/**
+ * What the page says about this server's version (D147). Only a server listed
+ * on a central learns the latest release, so an unlisted one is told how to.
+ */
+export function summary(data: Pick<AdminData, 'updates' | 'federation' | 'centralName'>): string {
+  const { running, latest, minimum, state } = data.updates;
   if (state === 'required')
     return `This server runs ${running}, below the minimum of ${minimum}. Other servers refuse it until it updates to ${latest ?? minimum}.`;
   if (state === 'available') return `This server runs ${running}. ${latest} is out.`;
   if (state === 'current') return `This server runs ${running}, the latest release.`;
-  return `This server runs ${running}. Central didn’t say what the latest release is.`;
+  if (!data.federation)
+    return data.centralName
+      ? `This server runs ${running}. List it on ${data.centralName} above to hear when a new release is out.`
+      : `This server runs ${running}.`;
+  return `This server runs ${running}. ${data.centralName ?? 'Central'} didn’t say what the latest release is.`;
 }
 
 export function Updates({ data }: { data: AdminData }) {
@@ -20,7 +28,7 @@ export function Updates({ data }: { data: AdminData }) {
     return (
       <Section id="updates" title="Updates">
         <div className="pane form account">
-          <p>{summary(data.updates)}</p>
+          <p>{summary(data)}</p>
           <div className="acts-row">
             <a className="b primary" href={action.url} target="_blank" rel="noopener noreferrer">
               Update now
@@ -33,7 +41,7 @@ export function Updates({ data }: { data: AdminData }) {
   return (
     <Section id="updates" title="Updates">
       <div className="pane form account">
-        <p>{summary(data.updates)}</p>
+        <p>{summary(data)}</p>
         <p className="note">
           Deployed with a button: in your copy of the repository on GitHub, open Actions, choose
           Update Embassy and Run workflow. Your host deploys the update as it deploys any change. A

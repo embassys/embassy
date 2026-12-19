@@ -46,7 +46,7 @@ describe("Google's errors", () => {
         reason: 'provider_configuration_error',
         detail: '403 PERMISSION_DENIED,SERVICE_DISABLED docs.googleapis.com',
       })?.step,
-    ).toBe('docs-api');
+    ).toBe('apis');
     const scope = answers(
       json(
         {

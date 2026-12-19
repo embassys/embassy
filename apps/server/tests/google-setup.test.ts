@@ -154,10 +154,14 @@ describe('the guide', () => {
     expect(step(data, 'client').link?.url).toBe(
       'https://console.cloud.google.com/auth/clients/create?project={project}',
     );
-    const values = copies(data);
-    expect(values.find((value) => value.includes('gcloud projects create'))).toContain(
-      'create {project} ',
+    // The project is made on the console's New Project page, with its ID to paste, and one
+    // page turns on all four APIs in it.
+    expect(step(data, 'project').link?.url).toBe('https://console.cloud.google.com/projectcreate');
+    expect(step(data, 'apis').link?.url).toBe(
+      'https://console.cloud.google.com/flows/enableapi?apiid=calendar-json.googleapis.com,gmail.googleapis.com,docs.googleapis.com,drive.googleapis.com&project={project}',
     );
+    const values = copies(data);
+    expect(values).toContain('{project}');
     expect(values).toContain(`${BASE}/v1/connections/google/callback`);
     expect(values).toContain('admin@example.com');
     expect(values).toContain(`${BASE}/privacy`);
@@ -247,14 +251,14 @@ describe('saving and checking', () => {
     expect(entry).toMatchObject({ actor: 'setup-check', outcome: 'ok' });
   });
 
-  test('a check against a project without the Calendar API points at that step', async () => {
+  test('a check against a project without the Calendar API points at the APIs step', async () => {
     google.calendar = 'disabled';
     const checked = await admin.json('/v1/admin/connectors/google/check', {});
     google.calendar = 'ok';
     expect(checked.status).toBe(400);
     expect(await checked.json()).toMatchObject({
       message: 'The Google Calendar API is not on in this project yet.',
-      details: { redo: 'api' },
+      details: { redo: 'apis' },
     });
   });
 
