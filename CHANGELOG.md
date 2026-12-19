@@ -2,6 +2,12 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.71.1 (2026-12-19)
+
+- A copy made with the Deploy to Vercel button deploys its pushes again: `vercel.json`'s `ignoreCommand` is now `[ "$VERCEL_ENV" = preview ]`, since Vercel's Ignored Build Step ended every push to the production branch with the earlier `[ "$VERCEL_ENV" != production ]`. A copy's next update brings it and deploys (#157).
+- The Update Embassy workflow commits as the GitHub account that runs it, by its `users.noreply.github.com` address, instead of `Embassy update`, whose commits Vercel's Hobby plan blocks on a private repository. Updates never change workflow files, so a copy takes the new `update.yml` by hand; Vercel's copy has none to begin with, and the Vercel guide says how to add it (#157).
+- Setup pictures have an address that changes with the picture, so a browser that kept an earlier screenshot shows the new one (#157).
+
 ## 0.71.0 (2026-12-19)
 
 - A new server's setup page no longer shows "Error details": before the first admin exists it loads no session, and `/app/api/*` (except `/app/api/sign-in`) answers 503 `not_set_up` as JSON instead of redirecting to a page. No migration (#155).
