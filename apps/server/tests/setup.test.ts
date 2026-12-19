@@ -78,6 +78,12 @@ describe('before setup', () => {
     expect(page.status).toBe(200);
     expect(await page.text()).toContain('<div id="root"></div>');
     expect(await (await visitor.request('/app/api/sign-in')).json()).toMatchObject({ setup: true });
+    // The app's own API answers as the rest does, not with a page to follow.
+    for (const path of ['/app/api/setup', '/v1/me']) {
+      const api = await visitor.request(path);
+      expect(api.status).toBe(503);
+      expect(await api.json()).toMatchObject({ reason: 'not_set_up' });
+    }
     expect((await visitor.request('/mcp', { method: 'POST' })).status).toBe(503);
     expect((await visitor.request('/.well-known/oauth-protected-resource/mcp')).status).toBe(503);
   });

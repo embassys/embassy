@@ -30,7 +30,7 @@ import {
   type Route,
 } from '../app/router';
 import { activeServer } from '../app/servers';
-import { SessionProvider, useSession } from '../app/session';
+import { SessionProvider, useSession, type State } from '../app/session';
 import { AppErrorBoundary } from '../app/ui/AppErrorBoundary';
 import { ErrorReports } from '../app/ui/ErrorReports';
 import { Loading, Notice, Toasts } from '../app/ui/bits';
@@ -73,14 +73,23 @@ export function AppShell() {
   );
 }
 
+/** The setup page, open only while the server has no admin, and left with a full page load. */
+const onSetupPage = () =>
+  typeof location !== 'undefined' && location.pathname.replace(/\/+$/, '') === '/app/setup';
+/** Before the first admin exists no one is signed in. */
+const NO_ONE: State = { status: 'signed-out', message: '' };
+
 function Boot() {
-  const session = useQuery(sessionQuery);
+  // A server before setup answers `/v1/me` and `/app/api/setup` with 503
+  // `not_set_up`, so the setup page reads only the server's sign-in answer.
+  const [setupPage] = useState(onSetupPage);
+  const session = useQuery({ ...sessionQuery, enabled: !setupPage });
   const signIn = useQuery({
     ...signInQuery,
     enabled: session.data?.status !== 'ready',
   });
   const here = !activeServer();
-  const data = session.data ?? { status: 'loading' as const };
+  const data = session.data ?? (setupPage ? NO_ONE : { status: 'loading' as const });
   setServerName(
     data.status === 'ready' && here
       ? (data.setup.server_name ?? signIn.data?.server_name)
@@ -94,11 +103,12 @@ function Boot() {
     installBrowserDiagnostics();
   }, []);
 
+  const ready = setupPage || !session.isPending;
   useEffect(() => {
-    if (!session.isPending) document.documentElement.dataset.ready = '1';
-  }, [session.isPending]);
+    if (ready) document.documentElement.dataset.ready = '1';
+  }, [ready]);
 
-  if (session.isPending && !session.data) return <Loading label="Loading…" />;
+  if (!ready && !session.data) return <Loading label="Loading…" />;
 
   return (
     <SessionProvider initial={data}>

@@ -229,6 +229,9 @@ describe('Embassy E2E suite', { timeout: 60_000 }, () => {
   test('1. setup and Better Auth sign-in through the real web app', async () => {
     // Visiting /app/home before setup redirects to /app/setup.
     await gotoHydrated(kai.page, `${target.baseUrl}/app/setup`);
+    // A new server's setup page has no failed request to report.
+    await kai.page.waitForLoadState('networkidle');
+    expect(await kai.page.getByText('Error details').count()).toBe(0);
     await kai.page.locator('input[name="secret"]').fill(target.secret);
     await kai.page.locator('input[name="serverName"]').fill('Embassy E2E');
     await kai.page.locator('input[name="name"]').fill(people.kai.name);

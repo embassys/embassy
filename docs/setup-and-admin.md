@@ -32,7 +32,7 @@ A deployment with a cloud KMS can make the deploy secret matter less: with its o
 
 ### Setup
 
-- Before setup, the server answers only the app's setup page, `/app/setup` (D40), and `POST /setup`. `/`, `/setup` and `/login` redirect to it, and everything else, `/mcp` and discovery included, answers 503 `not_set_up`. The page is open to anyone, and only the deploy secret makes the admin.
+- Before setup, the server answers only the app's setup page, `/app/setup` (D40), and `POST /setup`. `/`, `/setup` and `/login` redirect to it, and everything else, `/mcp`, discovery and the app's own API (`/app/api/*` but `/app/api/sign-in`) included, answers 503 `not_set_up`. The page is open to anyone, and only the deploy secret makes the admin.
 - `POST /setup` takes the deploy secret, the server's address, the server's name (the page fills in the address's host; left out, the host is used), and the first person's name, username, email and password. The username is confirmed there, so no second screen asks for it; one that can't be chosen (`USERNAME_PATTERN`, a system or reserved name) is refused before the account is made.
   - The secret is compared in constant time.
   - The address must be a bare HTTPS origin (HTTP only on localhost) and must equal the browser's `Origin`, because sign-in only works on the address the server knows.

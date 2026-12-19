@@ -242,6 +242,31 @@ async function allow(browser: Browser, consent: URL, redirectUri: string): Promi
   return back;
 }
 
+/**
+ * The agent `clientId` as the owner's agents list it (`/v1/credentials`), and
+ * the newest use on each side of the owner's Activity: what the apps name an
+ * agent's uses by.
+ */
+async function agentAndLastUses(clientId: string) {
+  const agents = (await (await owner.request('/v1/credentials')).json()) as {
+    id: string;
+    name: string;
+    client_id: string;
+  }[];
+  const uses = await Promise.all(
+    ['owner', 'requester'].map(
+      async (role) =>
+        (
+          (await (await owner.request(`/v1/access-log?role=${role}`)).json()) as Record<
+            string,
+            unknown
+          >[]
+        )[0],
+    ),
+  );
+  return { agent: agents.find((a) => a.client_id === clientId), uses };
+}
+
 describe('discovery', () => {
   test('an unauthenticated MCP call points at the resource metadata', async () => {
     const response = await app.request(MCP, {
@@ -346,6 +371,7 @@ describe('a client on the person’s own computer (localhost redirects)', () => 
 
 describe('Claude-style client (dynamic registration)', () => {
   let tokens: { access_token: string; refresh_token: string; token_type: string };
+  let clientId: string;
 
   test('registers, gets consent and a token bound to /mcp', async () => {
     const registered = await app.request(`${ISSUER}/oauth2/register`, {
@@ -361,6 +387,7 @@ describe('Claude-style client (dynamic registration)', () => {
     });
     expect(registered.status).toBe(201);
     const client = (await registered.json()) as { client_id: string };
+    clientId = client.client_id;
     tokens = await authorize(owner, client.client_id, CLAUDE_CALLBACK);
     expect(tokens.token_type.toLowerCase()).toBe('bearer');
     const [, payload] = tokens.access_token.split('.');
@@ -437,6 +464,12 @@ describe('Claude-style client (dynamic registration)', () => {
       params: { name: 'read_calendar', arguments: { show_titles: true, target: 'someone-else' } },
     });
     expect(JSON.stringify(wrong.result)).toContain('leave target out');
+  });
+
+  test('its uses of the owner’s own data name it, by the name it registered with', async () => {
+    const { agent, uses } = await agentAndLastUses(clientId);
+    expect(agent).toMatchObject({ name: 'Claude' });
+    for (const use of uses) expect(use).toMatchObject({ outcome: 'ok', credential_id: agent!.id });
   });
 
   test('the tools say to leave target out for the user’s own data, and do not require it', async () => {
@@ -633,8 +666,10 @@ describe('Claude-style client (dynamic registration)', () => {
 });
 
 describe('client ID metadata document (CIMD) client', () => {
+  let tokens: { access_token: string };
+
   test('authorizes with its URL as client_id', async () => {
-    const tokens = await authorize(owner, CIMD_CLIENT, 'https://client.example/callback');
+    tokens = await authorize(owner, CIMD_CLIENT, 'https://client.example/callback');
     const list = await rpc(tokens.access_token, {
       jsonrpc: '2.0',
       id: 1,
@@ -660,6 +695,19 @@ describe('client ID metadata document (CIMD) client', () => {
       'list_grants',
       'revoke_grant',
     ]);
+  });
+
+  test('its uses of the owner’s own data name it, by its document’s client_name', async () => {
+    const read = await rpc(tokens.access_token, {
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'tools/call',
+      params: { name: 'read_calendar', arguments: { show_titles: true } },
+    });
+    expect(read.result).toMatchObject({ structuredContent: { data: { records: [{}] } } });
+    const { agent, uses } = await agentAndLastUses(CIMD_CLIENT);
+    expect(agent).toMatchObject({ name: 'Example Agent' });
+    for (const use of uses) expect(use).toMatchObject({ outcome: 'ok', credential_id: agent!.id });
   });
 });
 

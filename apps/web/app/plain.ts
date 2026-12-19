@@ -368,6 +368,16 @@ export function assistantName(c: { name: string; client_id?: string | null }) {
   return "Agent";
 }
 
+/**
+ * Your agent in a sentence about what it did: its name ("ChatGPT"), as it
+ * registered or as its metadata document gives it, and "Your agent" only
+ * when there is none to show, as the phone apps say.
+ */
+export function yourAgentName(c: { name: string; client_id?: string | null } | undefined) {
+  const name = c ? assistantName(c) : "Agent";
+  return name === "Agent" ? "Your agent" : name;
+}
+
 /** "Decide by 18:00", "Decide by tomorrow 9:00", "Decide by Thu 26 Nov": when a decision is due. */
 export const decideBy = (s: string) => "Decide by " + when(s);
 

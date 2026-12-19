@@ -286,6 +286,10 @@ function unconfiguredApp(base: EmbassyBase): Hono<Env> {
       { 'cache-control': 'no-store' },
     ),
   );
+  const notSetUp = (c: Context) =>
+    apiError(c, 503, 'not_set_up', 'This server is not set up yet. Open /setup.');
+  // The app's own API answers as the rest of the API does, never with a page.
+  app.all('/app/api/*', notSetUp);
   app.all('/app', (c) => appPage(c, web, app, new URL(c.req.url).origin));
   app.all('/app/*', (c) => appPage(c, web, app, new URL(c.req.url).origin));
   app.post('/setup', (c) => setup(base, c, null));
@@ -295,9 +299,7 @@ function unconfiguredApp(base: EmbassyBase): Hono<Env> {
     return onServer(linksFor(origin, options.links).setup(), origin);
   };
   for (const path of ['/', '/setup', '/login']) app.get(path, (c) => c.redirect(setupPage(c)));
-  app.all('*', (c) =>
-    apiError(c, 503, 'not_set_up', 'This server is not set up yet. Open /setup.'),
-  );
+  app.all('*', notSetUp);
   app.onError(onError(base.log, base.observe));
   return app;
 }

@@ -23,7 +23,7 @@ import { scopeOf } from "./rows";
 
 /** One use, found by its address; or (`use`) by what the list beside it already knows. */
 export function ActivityEntryPage({ trace, use }: { trace: string; use?: { role: Role; grant: string; at: string } }) {
-  const { setup } = useReady();
+  const { setup, me } = useReady();
   const { version } = useSession();
   const guest = useGuest();
   const [roleHere] = useSearchParam("role", "owner");
@@ -44,7 +44,7 @@ export function ActivityEntryPage({ trace, use }: { trace: string; use?: { role:
   }, [trace, r, grant, at]);
   const perms = useLoad(() => cachedDirection(dir, version), [dir, version]);
   const credentials = useQueryLoad(credentialsLoad(guest));
-  const ctx = useMemo(() => contextOf(perms.data, credentials.data), [perms.data, credentials.data]);
+  const ctx = useMemo(() => contextOf(perms.data, credentials.data, me.id), [perms.data, credentials.data, me.id]);
   const back = (
     <Link className="back-lnk" to={paths.activity() + (r === "requester" ? "?role=requester" : "")}>
       <Icon name="back" />

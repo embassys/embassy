@@ -790,8 +790,9 @@ export interface AccessEntry {
   account?: string | null;
   /**
    * Which of your assistants made the use, on your own side of the log
-   * (role=requester), so a permission's Recent use can name it. Null for the
-   * owner's view, and for a use the app made without an assistant.
+   * (role=requester), and on your own data too, so Activity and a
+   * permission's Recent use can name it (`/v1/credentials`). Null for
+   * someone else's agent, and for a use the app made without an assistant.
    */
   credential_id?: string | null;
   /**

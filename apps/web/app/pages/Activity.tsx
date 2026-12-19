@@ -7,7 +7,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { apiPage, query, withCursor } from "../api";
 import { brand } from "../brand";
 import { DAY, capability, firstName, kindIcon, num, sameDay, time } from "../format";
-import { accountChangeNote, accountChangeText, assistantName, denialText, failedUpstream, longWeekday, plainName, usedPhrase } from "../plain";
+import { accountChangeNote, accountChangeText, assistantName, denialText, failedUpstream, longWeekday, plainName, usedPhrase, yourAgentName } from "../plain";
 import { Link, navigate, paths, useLocation, useSearchParam } from "../router";
 import { credentialsLoad, useQueryLoad } from "../../start/queries";
 import { useGuest, useReady } from "../session";
@@ -172,7 +172,8 @@ function EveryUse({ role, person, grant, account, agent, chosen, onFirst }: { ro
       setBusy(false);
     }
   };
-  const ctx = useMemo(() => contextOf(perms.data, credentials.data), [perms.data, credentials.data]);
+  const { me } = useReady();
+  const ctx = useMemo(() => contextOf(perms.data, credentials.data, me.id), [perms.data, credentials.data, me.id]);
   const stopped = all.filter((e) => isUse(e) && e.outcome !== "ok").length;
   const kinds = useMemo(() => [...new Set(all.map(kindOf).filter(Boolean))].sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99)), [all]);
   const rows = all.filter(
@@ -269,6 +270,8 @@ export interface UseContext {
   links: DirectionData["links"];
   agents: Map<string, Credential>;
   many: Set<string>;
+  /** Who is signed in: a use by their own agent on their own data is named by the agent. */
+  me?: string;
 }
 
 /** What a filtered list shows, by name: a permission, a person, an account or an agent. */
@@ -289,7 +292,7 @@ function filterOf(f: { person: string; grant: string; account: string; agent: st
   return agent ? assistantName(agent) : "One agent";
 }
 
-export function contextOf(d: DirectionData | undefined, credentials: Credential[] | undefined): UseContext {
+export function contextOf(d: DirectionData | undefined, credentials: Credential[] | undefined, me?: string): UseContext {
   const kinds = new Map<string, number>();
   for (const c of d?.connections ?? []) kinds.set(c.connector_slug, (kinds.get(c.connector_slug) ?? 0) + 1);
   return {
@@ -297,21 +300,24 @@ export function contextOf(d: DirectionData | undefined, credentials: Credential[
     links: d?.links ?? [],
     agents: new Map((credentials ?? []).map((c) => [c.id, c])),
     many: new Set([...kinds].filter(([, n]) => n > 1).map(([k]) => k)),
+    me,
   };
 }
 
 /**
  * Who a use is about: on your data, the person whose agent used it (or a
- * link's holder, named by the link while it is live, D161); on what you used,
- * the agent of yours that asked, and the person who shares it.
+ * link's holder, named by the link while it is live, D161), or your own agent
+ * by its name; on what you used, the agent of yours that asked, and the
+ * person who shares it.
  */
 export function whoOf(e: AccessEntry, role: Role, ctx: UseContext): { name: string; id: string; other?: string } {
   const perm = ctx.perms.get(e.grant_id);
-  if (role === "requester") {
-    const agent = e.credential_id ? ctx.agents.get(e.credential_id) : undefined;
-    return { name: agent ? assistantName(agent) : "Your agent", id: perm?.person.id ?? e.grant_id, other: perm && !perm.self ? perm.person.display_name : undefined };
-  }
-  if (perm?.self) return { name: "Your agent", id: perm.person.id };
+  // Your agent by its credential, the one the use names ("ChatGPT").
+  const agent = yourAgentName(e.credential_id ? ctx.agents.get(e.credential_id) : undefined);
+  if (role === "requester") return { name: agent, id: perm?.person.id ?? e.grant_id, other: perm && !perm.self ? perm.person.display_name : undefined };
+  // Your own agent on your own data, also when its permission is not among those loaded.
+  const mine = perm?.self || (!!ctx.me && !viaLink(e) && e.requester?.id === ctx.me);
+  if (mine) return { name: agent, id: perm?.person.id ?? ctx.me! };
   if (e.requester?.display_name) return { name: e.requester.display_name, id: e.requester.id ?? e.grant_id };
   if (viaLink(e)) {
     const label = e.share_link_id ? ctx.links.find((l) => l.id === e.share_link_id)?.label : null;

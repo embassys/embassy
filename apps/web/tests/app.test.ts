@@ -290,9 +290,22 @@ const SIGNED_OUT = {
   trace_id: 't',
 };
 
+/** Whether the stub is a new server, before its first admin: only its sign-in answer, else 503. */
+let notSetUp = false;
+const NOT_SET_UP = {
+  error: 'unavailable',
+  reason: 'not_set_up',
+  message: 'This server is not set up yet. Open /setup.',
+  trace_id: 't',
+};
+
 /** The stubbed API, as the server's own handler or over the network. */
 function answer(path: string, signedOut: boolean): Response {
   const pathname = path.split('?')[0]!;
+  if (notSetUp)
+    return pathname === '/app/api/sign-in'
+      ? Response.json({ setup: true, sign_in_links: false, password: true, public_url: ORIGIN })
+      : Response.json(NOT_SET_UP, { status: 503 });
   if (signedOut && pathname.startsWith('/v1/')) return Response.json(SIGNED_OUT, { status: 401 });
   // A list read for one side (`?role=owner` or `requester`), when a test stubs that side.
   const role = new URLSearchParams(path.split('?')[1] ?? '').get('role');
@@ -1418,6 +1431,35 @@ describe('the app at /app', () => {
     }
   });
 
+  test('names your own agent by its name on your own data, not just "Your agent"', async () => {
+    API['/v1/access-log'] = [
+      {
+        occurred_at: new Date().toISOString(),
+        grant_id: 'g-own',
+        subject_kind: 'user',
+        action: 'query',
+        outcome: 'ok',
+        denial_reason: null,
+        records_returned: 3,
+        fields_returned: [],
+        trace_id: 't-own',
+        requester: { id: ME.id, handle: ME.handle, display_name: ME.display_name },
+        connector_slug: 'google_gmail',
+        credential_id: 'c1',
+      },
+    ];
+    const app = await open('/app/activity', 'light');
+    try {
+      const row = app.page.locator('.uses2 .hrow').first();
+      await row.waitFor({ timeout: 10_000 });
+      expect(await row.locator('.t1').innerText()).toMatch(/^Claude read 3 emails/);
+      expect(app.errors).toEqual([]);
+    } finally {
+      delete API['/v1/access-log'];
+      await app.close();
+    }
+  });
+
   test('keeps only the stopped uses with the Stopped chip', async () => {
     const entry = (trace: string, outcome: string) => ({
       occurred_at: new Date().toISOString(),
@@ -2356,6 +2398,23 @@ describe('the pages before signing in', () => {
   test('opens setup only while the server has no admin', async () => {
     const response = await render(`${ORIGIN}/app/setup`, {}, [], true);
     expect(response.headers.get('location')).toBe('/app/login');
+  });
+
+  test('opens a new server’s setup page without an error to report', async () => {
+    notSetUp = true;
+    const app = await open('/app/setup', 'light', true);
+    try {
+      await app.page.getByRole('button', { name: 'Create the admin account' }).waitFor();
+      await app.page.waitForLoadState('networkidle');
+      // No one can be signed in before the first admin: the page asks only about the server.
+      expect(app.asked).not.toContain('GET /v1/me');
+      expect(app.asked).not.toContain('GET /app/api/setup');
+      expect(await app.page.getByText('Error details').count()).toBe(0);
+      expect(app.errors).toEqual([]);
+    } finally {
+      notSetUp = false;
+      await app.close();
+    }
   });
 
   test('accepts an invitation, and says when one is gone', async () => {
