@@ -143,7 +143,7 @@ export const setup: SetupGuide = {
       id: 'links',
       title: 'Add your server’s links',
       text: [
-        'Google publishes an app only once its Branding page links to a home page, a privacy policy and terms. Your server has all three.',
+        'Google shows people your app’s home page, privacy policy and terms when they connect. Your server has all three.',
         'Under App domain, paste the three links below. Under Authorized domains, your server’s domain should already be listed, added when you created the client; if it is not, choose Add domain and enter it. Then choose Save at the bottom of the page.',
       ],
       link: { label: 'Open Branding', url: `${CONSOLE}/auth/branding?project={project}` },
@@ -160,22 +160,20 @@ export const setup: SetupGuide = {
       ],
     },
     {
-      id: 'publish',
-      title: 'Publish the app',
+      id: 'test-users',
+      title: 'Add the people who will connect',
       text: [
         'Skip this step if you chose Internal.',
-        'Under Publishing status, choose Publish app, then Confirm. Google then says the app requires verification: you do not need to submit it. While it is in Testing, only listed test users can connect, and Google disconnects them after 7 days.',
+        'Your app stays in Testing, and in Testing Google lets only the test users you list connect. Under Test users, choose Add users. Type the Google account email of everyone who will connect, your own included, pressing Enter after each, then choose Save.',
+        'Anyone else is blocked by Google, even you if you leave yourself out. To let someone connect later, add their email here. Google ends a test user’s connection after 7 days; they then choose Connect Google again.',
       ],
       link: { label: 'Open Audience', url: `${CONSOLE}/auth/audience?project={project}` },
-      picture: pictures.publish,
+      picture: pictures['test-users'],
       problems: [
         {
-          message: 'To publish your app, you must complete your configuration on the Branding page',
-          fix: 'Do the previous step: the Branding page needs the home page, privacy policy and terms links, and their domain under Authorized domains. Then publish here.',
-        },
-        {
-          message: 'Access blocked: … has not completed the Google verification process',
-          fix: 'The app is still in Testing. Publish it here.',
+          message:
+            'Access blocked: … has not completed the Google verification process (Error 403: access_denied)',
+          fix: 'That Google account is not a test user. Add its email here, then connect again.',
         },
       ],
     },
@@ -187,8 +185,8 @@ export const setup: SetupGuide = {
   ],
   noun: 'client',
   afterwards: [
-    'People connect from their home page with Connect Google. Until you submit the app for verification, Google first shows them a “Google hasn’t verified this app” screen: they choose Advanced, then Go to {serverName}.',
-    'An unverified app can be used by up to 100 Google accounts, which is plenty for a person or a small team.',
+    'People connect from their home page with Connect Google. Google first shows them a “Google hasn’t verified this app” screen saying the app is being tested: they choose Continue.',
+    'Only the test users you added can connect. To let someone else connect, add their email under Test users on the Audience page.',
   ],
   check: { capability: 'calendar.events', input: { show_titles: true } },
   diagnose({ reason, detail = '' }) {

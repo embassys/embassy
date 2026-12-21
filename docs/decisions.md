@@ -253,6 +253,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D285](#d285-no-capabilitys-tool-is-marked-read-only-2026-12-16): No capability's tool is marked read-only. _current._
 - [D286](#d286-the-card-comes-readable-and-compact-2026-12-16): The card comes readable and compact. _current._
 - [D287](#d287-a-metadata-documents-client_uri-may-be-on-another-origin-2026-12-17): A metadata document's `client_uri` may be on another origin. _current._
+- [D288](#d288-the-google-guide-ends-with-test-users-not-publishing-2026-12-21): The Google guide ends with test users, not publishing. _current._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1740,3 +1741,7 @@ The MCP App card is built twice from the same code, with one build id: readable,
 ## D287. A metadata document's `client_uri` may be on another origin (2026-12-17)
 
 An assistant named by its metadata document (D132) may give a `client_uri` on another origin than the document. Better Auth requires `client_uri` and `post_logout_redirect_uris` to share the document's origin; the server now requires it of `post_logout_redirect_uris` only. Because anyone can write any address in their own document, the consent page never shows such a `client_uri`: for a client ID that is an HTTPS URL, `client_uri` is shown only when it shares the document's origin, and otherwise the document's own origin is shown in its place, which is where the server fetched it and from which the consent page picks the assistant's mark. A client registered by dynamic client registration keeps its own `client_uri`, as before.
+
+## D288. The Google guide ends with test users, not publishing (2026-12-21)
+
+The admin's Google guide (`packages/connector-google/src/setup.ts`) no longer asks the admin to publish the app. Its last step adds, under Audience's Test users, the Google account of everyone who will connect, the admin's own included, and the app stays in Testing. Google then lets only those accounts connect; anyone else is refused `access_denied`, which the step lists with its fix. A test user sees Google's warning that the app is being tested and chooses Continue, and Google ends a test user's connection after 7 days, after which they connect again. The links step stays: Google shows the server's home page, privacy policy and terms to people when they connect.

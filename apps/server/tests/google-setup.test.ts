@@ -167,7 +167,10 @@ describe('the guide', () => {
     expect(values).toContain(`${BASE}/privacy`);
     expect(values).toContain(`${BASE}/terms`);
     const ids = data.steps.map((each) => each.id);
-    expect(ids.indexOf('links')).toBeLessThan(ids.indexOf('publish'));
+    expect(ids.at(-1)).toBe('test-users');
+    expect(step(data, 'test-users').link?.url).toBe(
+      'https://console.cloud.google.com/auth/audience?project={project}',
+    );
     expect(JSON.stringify(data.steps)).toContain('redirect_uri_mismatch');
     // No client yet, so nothing to check; the form asks for the client ID and secret.
     expect(data.saved).toBe(false);

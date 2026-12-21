@@ -11,10 +11,10 @@
   "scopes": {
     "alt": "The Update selected scopes panel, with the Calendar scope pasted under Manually add scopes and the Add to table button marked in red."
   },
-  "publish": {
-    "alt": "The Audience page under Google Auth Platform, with the status Testing and the Publish app button marked in red."
-  },
   "client": {
     "alt": "The Create OAuth client ID form, with Application type set to Web application and the redirect URI filled in, both marked in red."
+  },
+  "test-users": {
+    "alt": "The Test users section of the Audience page under Google Auth Platform, with the Add users button marked in red and one added user's email blurred."
   }
 }
