@@ -2,6 +2,10 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.71.2 (2026-12-21)
+
+- The Google guide's last step adds the people who will connect as test users, under Audience, instead of publishing the app. The app stays in Testing, where Google lets only its test users connect, the admin included, and shows them a warning with Continue; Google ends a test user's connection after 7 days. The step has a new screenshot. A server whose app is already published needs no change (#159).
+
 ## 0.71.1 (2026-12-19)
 
 - A copy made with the Deploy to Vercel button deploys its pushes again: `vercel.json`'s `ignoreCommand` is now `[ "$VERCEL_ENV" = preview ]`, since Vercel's Ignored Build Step ended every push to the production branch with the earlier `[ "$VERCEL_ENV" != production ]`. A copy's next update brings it and deploys (#157).
