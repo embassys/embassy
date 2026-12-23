@@ -41,6 +41,8 @@
   },
   "devDependencies": {
     "@embassys/people": "workspace:*",
+    "@embassys/runtime-node": "workspace:*",
+    "@embassys/storage-postgres": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"

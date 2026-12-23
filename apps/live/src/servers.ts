@@ -25,6 +25,7 @@ import { Keyring, tokenContext, Vault } from '@embassys/core';
 import { fetchWithEdgeRetry, smoke, type SmokeResult } from '@embassys/server/testing';
 import type { SettingsStore } from '@embassys/storage';
 import { customId, ECHO_DOCUMENT, echoFile } from './custom.ts';
+import { allowOwnReads } from './harness.ts';
 import { readEnv } from './env.ts';
 import { centralServerNames } from './federation.ts';
 import { acquireGoogleTokens, seedEvents } from './google.ts';
@@ -174,6 +175,7 @@ async function attachOutlook(
     log(`  seeded Outlook event for tomorrow 10:00 UTC`);
   }
   log(`  Outlook connected (${identity.label})`);
+  await allowOwnReads((path, body, method) => result.request(path, body, method));
 }
 
 async function attachTodoist(
@@ -211,6 +213,7 @@ async function attachTodoist(
     expiresAt: refreshed.expiresAt ?? new Date(Date.now() + 3600_000),
   });
   log(`  Todoist connected (${identity.label})`);
+  await allowOwnReads((path, body, method) => result.request(path, body, method));
 }
 
 async function attachCustomEcho(result: SmokeResult, log: (line: string) => void): Promise<void> {
@@ -235,6 +238,7 @@ async function attachCustomEcho(result: SmokeResult, log: (line: string) => void
     'connecting Echo custom connector',
   );
   log(`  Custom connector ready (${id}.echo_name)`);
+  await allowOwnReads((path, body, method) => result.request(path, body, method));
 }
 
 async function main(): Promise<void> {
@@ -336,6 +340,7 @@ async function main(): Promise<void> {
         ]);
         log(`  seeded Google event for tomorrow ${String(9 + index).padStart(2, '0')}:00 UTC`);
       }
+      await allowOwnReads((path, body, method) => result.request(path, body, method));
     }
 
     const handle = index === 0 ? 'alpha' : 'beta';

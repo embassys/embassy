@@ -75,8 +75,8 @@ export async function isTransientWorkerNotFound(response: Response): Promise<boo
 
 /**
  * Wraps `fetch` to retry transient Cloudflare Workers edge-propagation `404` HTML
- * responses on freshly deployed `*.workers.dev` origins without retrying real
- * application `404` responses.
+ * responses and brief edge connection resets (`TypeError: fetch failed`) on freshly
+ * deployed origins without retrying real application `404` responses.
  */
 export async function fetchWithEdgeRetry(
   input: string | URL,
@@ -90,16 +90,15 @@ export async function fetchWithEdgeRetry(
   const rawFetch = options.fetch ?? ((url, req) => globalThis.fetch(url, req));
   const retries = options.retries ?? 5;
   const delayMs = options.delayMs ?? 1_500;
-  let response = await rawFetch(input, init);
-  for (
-    let attempt = 0;
-    attempt < retries && (await isTransientWorkerNotFound(response));
-    attempt++
-  ) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await rawFetch(input, init);
+      if (attempt >= retries || !(await isTransientWorkerNotFound(response))) return response;
+    } catch (error) {
+      if (attempt >= retries || !(error instanceof TypeError)) throw error;
+    }
     await new Promise((done) => setTimeout(done, delayMs));
-    response = await rawFetch(input, init);
   }
-  return response;
 }
 
 export async function smoke(options: SmokeOptions): Promise<SmokeResult> {

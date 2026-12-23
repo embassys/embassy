@@ -9,6 +9,7 @@
  */
 import { sha256 } from '@embassys/connector-manifest';
 import type { Client } from '@modelcontextprotocol/client';
+import { allowOwnReads, type OwnerRequest } from './harness.ts';
 
 export const ECHO = (process.env.LIVE_ECHO_URL ?? 'https://postman-echo.com').replace(/\/+$/, '');
 /** The connector's name, after its owner's username (D221): `@owner/echo`. */
@@ -86,10 +87,7 @@ function answer(
  * The whole custom connector flow on one server, as its owner (`request`, a
  * signed-in session) and their assistant (`client`); returns what it saw.
  */
-export async function customConnectorFlow(
-  request: (path: string, body?: unknown) => Promise<Response>,
-  client: Client,
-): Promise<string> {
+export async function customConnectorFlow(request: OwnerRequest, client: Client): Promise<string> {
   const ok = async (response: Response, step: string) => {
     const text = await response.text();
     if (!response.ok) throw new Error(`${step}: ${response.status} ${text.slice(0, 300)}`);
@@ -115,6 +113,7 @@ export async function customConnectorFlow(
     await request('/v1/connections/key', { connector: CUSTOM_ID, key }),
     'connecting',
   );
+  await allowOwnReads(request);
 
   const found = answer(
     await client.callTool({ name: 'find_actions', arguments: { query: 'echo name' } }),

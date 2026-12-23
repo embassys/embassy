@@ -30,7 +30,7 @@ import {
   type SmokeSignIn,
 } from '@embassys/server/testing';
 import type { SettingsStore } from '@embassys/storage';
-import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import type { Client } from '@modelcontextprotocol/client';
 import type { Agent } from './agents/agent.ts';
 import { systemPrompt } from './agents/agent.ts';
 import { claudeAgent } from './agents/claude.ts';
@@ -76,7 +76,8 @@ import {
 } from './microsoft.ts';
 import { formatParityReport, type ParityReport } from '@embassys/mock-provider';
 import { assertCalendarCardText, type CalendarCardRecord } from './calendar-card.ts';
-import { callOwnWrite, isTransientProviderOutage } from './own-write.ts';
+import { allowOwnReads, callToolWithView, mcpClient, type ToolAndView } from './harness.ts';
+import { callOwnWrite } from './own-write.ts';
 import {
   verifyEchoMockParity,
   verifyGoogleMockParity,
@@ -194,53 +195,6 @@ async function vaultOf(deployment: Deployment, secret: string): Promise<Vault> {
     },
   };
   return (await Keyring.open({ secret, settings })).vault;
-}
-
-async function mcpClient(mcpUrl: string, accessToken: string): Promise<Client> {
-  const client = new Client({ name: 'embassy-live', version: '1' });
-  await client.connect(
-    new StreamableHTTPClientTransport(new URL(mcpUrl), {
-      requestInit: { headers: { authorization: `Bearer ${accessToken}` } },
-      fetch: (input, init) => fetchWithEdgeRetry(input, init),
-    }),
-  );
-  return client;
-}
-
-interface ToolAndView {
-  html: string;
-  csp: Record<string, string[]> | undefined;
-  input: Record<string, unknown>;
-  result: Awaited<ReturnType<Client['callTool']>>;
-}
-
-async function callToolWithView(
-  mcpUrl: string,
-  accessToken: string,
-  toolName: string,
-  input: Record<string, unknown>,
-): Promise<ToolAndView> {
-  const client = await mcpClient(mcpUrl, accessToken);
-  try {
-    const { tools } = await client.listTools();
-    const tool = tools.find((t) => t.name === toolName);
-    assert(tool, `${toolName} is not listed`);
-    const uri = (tool._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri;
-    assert(uri, `${toolName} names no card`);
-    const view = (await client.readResource({ uri })).contents[0] as {
-      text?: string;
-      _meta?: { ui?: { csp?: Record<string, string[]> } };
-    };
-    assert(view?.text, 'the card resource is empty');
-    let result = await client.callTool({ name: toolName, arguments: input });
-    for (let attempt = 0; attempt < 2 && isTransientProviderOutage(result); attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 2_000));
-      result = await client.callTool({ name: toolName, arguments: input });
-    }
-    return { html: view.text, csp: view._meta?.ui?.csp, input, result };
-  } finally {
-    await client.close();
-  }
 }
 
 async function readCalendarWithView(
@@ -678,6 +632,7 @@ async function outlookChecks(
       `update permissions set connection_ids = json_insert(connection_ids, '$[#]', '${msConnId}') where owner_id = '${ownerSql}' and holder_id = '${ownerSql}' and status = 'approved' and capability in ('calendar.events', 'email.search')`,
     );
   }
+  await allowOwnReads((path, body, method) => result.request(path, body, method));
   const call = async (name: string, args: Record<string, unknown>) => {
     const client = await mcpClient(result.mcpUrl, result.accessToken);
     try {
@@ -953,7 +908,10 @@ async function runProvider(
     const custom = await check(providerId, 'custom-connector', 'protocol', async () => {
       const client = await mcpClient(result.mcpUrl, result.accessToken);
       try {
-        return await customConnectorFlow((path, body) => result.request(path, body), client);
+        return await customConnectorFlow(
+          (path, body, method) => result.request(path, body, method),
+          client,
+        );
       } finally {
         await client.close();
       }
@@ -1003,6 +961,7 @@ async function runProvider(
         expiresAt: auth1.mode === 'oauth' ? expired : google.expiresAt,
       });
       log(`connected ${identity.label} (${auth1.mode})`);
+      await allowOwnReads((path, body, method) => result.request(path, body, method));
 
       const firstDay = seeded[0]!.start;
       const window = {
@@ -1301,6 +1260,7 @@ async function runProvider(
           refreshToken: null,
           expiresAt: todoistTokens.expiresAt ?? new Date(now.getTime() + 3600_000),
         });
+        await allowOwnReads((path, body, method) => result.request(path, body, method));
         todoistView = await callToolWithView(result.mcpUrl, result.accessToken, 'read_tasks', {
           target: result.owner.email,
           page_size: 10,

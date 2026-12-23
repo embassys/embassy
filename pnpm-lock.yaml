@@ -602,6 +602,12 @@ importers:
       '@embassys/people':
         specifier: workspace:*
         version: link:../../packages/people
+      '@embassys/runtime-node':
+        specifier: workspace:*
+        version: link:../../packages/runtime-node
+      '@embassys/storage-postgres':
+        specifier: workspace:*
+        version: link:../../packages/storage-postgres
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
