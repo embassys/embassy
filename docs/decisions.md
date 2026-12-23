@@ -255,6 +255,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D287](#d287-a-metadata-documents-client_uri-may-be-on-another-origin-2026-12-17): A metadata document's `client_uri` may be on another origin. _current._
 - [D288](#d288-the-google-guide-ends-with-test-users-not-publishing-2026-12-21): The Google guide ends with test users, not publishing. _current._
 - [D289](#d289-every-tool-asks-until-the-person-allows-it-2026-12-22): Every tool asks until the person allows it. _current; amends D263._
+- [D290](#d290-directories-read-a-short-listing-and-a-complete-skill-2026-12-22): Directories read a short listing and a complete skill. _current; amends D286._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1752,3 +1753,7 @@ The admin's Google guide (`packages/connector-google/src/setup.ts`) no longer as
 Amends D263. The built-in default for each tool on a person's own accounts is Ask each time, reads included (`BUILT_IN` in `packages/core/src/permissions/tools.ts`), so a newly connected account, or a kind of data newly added to one, lets no agent read or write it without asking until the person allows it, for all their agents on the account's page or for one agent. An agent's own setting and the person's setting for all their agents still come first. Accounts connected before this keep what they had: the first start after it writes Allowed for all agents on every read of every account then connected where nothing was set (`Permissions.keepReads`, once, marked by the `reads-kept-at` setting), after the D263 carry-over, which still reads settings against the default of their time (`before()`). Writes asked already, so nothing is written for them.
 
 `PUT /v1/connections/{id}/tools/{tool}` keeps no setting for `ask`, the new built-in default. Embassys' apps from before this send null when the person picks what was then the built-in default, so null stands for that: Allowed for a read, Ask each time for a write. The web app and new clients always send the state. The MCP server's instructions say the user's own calls wait by default.
+
+## D290. Directories read a short listing and a complete skill (2026-12-22)
+
+Amends D286. The card is in `resources/list` for OpenAI's assistants only (`cardListedFor`); every other reads it at the address each tool names (`_meta.ui.resourceUri`), which the card's resource template serves unlisted, as it serves an earlier build's address (D140). The skill's manifest gives each file's `size`, the byte count of what `resources/read` serves, beside its SHA-256, and `skills/list` and `skills/get` answer `ttlMs` 0 and `cacheScope` private beside it, as the SDK answers every other list and read on protocol 2026-07-28. Nothing OpenAI's assistants see changes: the same tools, the same compact card, listed.

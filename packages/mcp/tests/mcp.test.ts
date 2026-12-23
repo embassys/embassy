@@ -343,8 +343,13 @@ describe('modern clients', () => {
         fetch: (input, init) => branded(new Request(input, init), owner),
       }),
     );
+    // Not listed but to OpenAI's assistants (D290): this one reads it at the tools' address.
     const { resources } = await client.listResources();
-    const card = resources.find((r) => r.uri === CARD_URI)!;
+    expect(resources.map((r) => r.uri)).not.toContain(CARD_URI);
+    const { resourceTemplates } = await client.listResourceTemplates();
+    const card = resourceTemplates.find(
+      (t) => t.uriTemplate === 'ui://embassys/request-{hash}.html',
+    )!;
     expect(card).toMatchObject({ title: 'Acme request' });
     expect(card._meta?.['openai/widgetDescription']).toMatch(
       /^Shows the progress of an Acme request/,
@@ -369,10 +374,9 @@ describe('modern clients', () => {
     await expect(
       client.readResource({ uri: 'ui://embassys/request-not-a-hash.html' }),
     ).rejects.toThrow();
+    // No card is listed for this assistant, which is not OpenAI's (D290).
     const { resources } = await client.listResources();
-    expect(resources.filter((r) => r.uri.startsWith('ui://')).map((r) => r.uri)).toEqual([
-      CARD_URI,
-    ]);
+    expect(resources.filter((r) => r.uri.startsWith('ui://'))).toEqual([]);
     await client.close();
   });
 
@@ -816,6 +820,8 @@ describe("what one company's assistants are offered (D251)", () => {
       const other = await seen(caller);
       expect(other.uri).toBe(CARD_URI);
       expect(other.template).toBe(CARD_URI);
+      // Read at the address the tools name, and not listed (D290).
+      expect(other.listed.filter((uri) => uri.startsWith('ui://'))).toEqual([]);
       expect(other.view.text).toBe(CARD_HTML);
       expect(JSON.parse(other.version.text)).toMatchObject({ resource_uri: CARD_URI });
     }

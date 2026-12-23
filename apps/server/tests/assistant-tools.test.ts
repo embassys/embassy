@@ -96,16 +96,22 @@ async function rpc(token: string, method: string, params: Record<string, unknown
 const toolNames = async (token: string) =>
   ((await rpc(token, 'tools/list')).tools as { name: string }[]).map((t) => t.name);
 
-/** The card's `_meta.ui`, as this token's assistant reads it. */
+/** The card's `_meta.ui`, as this token's assistant reads it at the address its tools name. */
 async function cardUi(token: string): Promise<Record<string, unknown>> {
-  const { resources } = (await rpc(token, 'resources/list')) as {
-    resources: { uri: string }[];
+  const { tools } = (await rpc(token, 'tools/list')) as {
+    tools: { name: string; _meta?: { ui?: { resourceUri?: string } } }[];
   };
-  const uri = resources.find((r) => r.uri.startsWith('ui://'))!.uri;
+  const uri = tools.find((t) => t._meta?.ui?.resourceUri)!._meta!.ui!.resourceUri!;
   const { contents } = (await rpc(token, 'resources/read', { uri })) as {
     contents: { _meta: { ui: Record<string, unknown> } }[];
   };
   return contents[0]!._meta.ui;
+}
+
+/** The cards this token's assistant finds in `resources/list`. */
+async function cardsListed(token: string): Promise<string[]> {
+  const { resources } = (await rpc(token, 'resources/list')) as { resources: { uri: string }[] };
+  return resources.map((r) => r.uri).filter((uri) => uri.startsWith('ui://'));
 }
 
 beforeAll(async () => {
@@ -128,12 +134,16 @@ describe("what one company's assistants are offered (D251)", () => {
     expect(names).not.toContain('read_location');
     expect(names).toContain('read_calendar');
     expect(await cardUi(token)).toMatchObject({ domain: BASE });
+    // Its card is listed, as before (D290).
+    expect(await cardsListed(token)).toHaveLength(1);
   });
 
   test('Claude gets every tool, and a card with no domain', async () => {
     const token = await signIn(await register('Claude', CLAUDE_CALLBACK), CLAUDE_CALLBACK);
     expect(await toolNames(token)).toContain('read_location');
     expect(await cardUi(token)).not.toHaveProperty('domain');
+    // Read at the address its tools name, and not listed (D290).
+    expect(await cardsListed(token)).toEqual([]);
   });
 
   test('a client that calls itself ChatGPT but is sent elsewhere gets every tool', async () => {

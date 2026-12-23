@@ -26,7 +26,13 @@ import {
   ResourceTemplate,
   type CallToolResult,
 } from '@modelcontextprotocol/server';
-import { cardBuildFor, cardMetaFor, cardResourceMeta, MCP_APP_MIME } from './cards.ts';
+import {
+  cardBuildFor,
+  cardListedFor,
+  cardMetaFor,
+  cardResourceMeta,
+  MCP_APP_MIME,
+} from './cards.ts';
 import { disconnectedText, instructions } from './copy.ts';
 import { registerEvents, type McpEventsPort } from './events.ts';
 import type { QuestionsPort } from './questions.ts';
@@ -227,16 +233,20 @@ export class EmbassyMcp {
     const build = cardBuildFor(maker);
     const html = cardHtml(this.options.brand, build);
     const uri = cardUri(build);
-    server.registerResource(
-      uri,
-      uri,
-      { title: cardTitle(brand), mimeType: MCP_APP_MIME, _meta: meta },
-      async (uri) => ({
-        contents: [{ uri: uri.href, mimeType: MCP_APP_MIME, text: html, _meta: meta }],
-      }),
-    );
-    // A host that cached an older tool list asks for an earlier build's
-    // address; it gets this card, which reads the same results (D140).
+    // Listed for OpenAI's assistants only (D290); the template below serves
+    // this address to every other, unlisted.
+    if (cardListedFor(maker))
+      server.registerResource(
+        uri,
+        uri,
+        { title: cardTitle(brand), mimeType: MCP_APP_MIME, _meta: meta },
+        async (uri) => ({
+          contents: [{ uri: uri.href, mimeType: MCP_APP_MIME, text: html, _meta: meta }],
+        }),
+      );
+    // Any card address: the current one, and an earlier build's, which a host
+    // that cached an older tool list asks for; it gets this card, which reads
+    // the same results (D140).
     server.registerResource(
       'card-earlier',
       new ResourceTemplate(CARD_URI_TEMPLATE, { list: undefined }),

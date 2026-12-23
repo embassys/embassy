@@ -20,6 +20,16 @@ export function cardBuildFor(maker?: string | null): CardBuild {
   return maker === OPENAI ? 'compact' : 'readable';
 }
 
+/**
+ * Whether the card is in `resources/list` for `maker`'s assistants. Only
+ * OpenAI's: every other host reads it at the address each tool names, as MCP
+ * Apps hosts do, and directories such as Claude's read every resource a
+ * server lists, where the readable card is most of a megabyte (D290).
+ */
+export function cardListedFor(maker?: string | null): boolean {
+  return maker === OPENAI;
+}
+
 /** A tool's `_meta` naming the card in the build `maker` gets. */
 export function cardMetaFor(
   meta: Record<string, unknown>,

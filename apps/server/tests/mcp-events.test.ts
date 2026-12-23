@@ -508,6 +508,7 @@ describe('the MCP skill', () => {
         {
           uri: SKILL_URI,
           digest: expect.stringMatching(/^sha256:[0-9a-f]{64}$/),
+          size: expect.any(Number),
         },
       ],
     };
@@ -520,6 +521,17 @@ describe('the MCP skill', () => {
     expect(discovered.result?.capabilities).toMatchObject({
       extensions: { 'io.modelcontextprotocol/skills': {}, 'ai.embassys/events': {} },
     });
+    // The size is of the bytes resources/read serves.
+    expect(((await skillManifest(text)).resources as { size: number }[])[0]!.size).toBe(
+      new TextEncoder().encode(text).byteLength,
+    );
+    // As every list and read on 2026-07-28: complete, and kept by nobody (D290).
+    for (const method of ['skills/list', 'skills/get'])
+      expect((await rpc(method, { uri: SKILL_URI })).result).toMatchObject({
+        resultType: 'complete',
+        ttlMs: 0,
+        cacheScope: 'private',
+      });
     for (const version of ['2026-07-28', '2025-06-18']) {
       expect((await rpc('skills/list', {}, version)).result?.skills).toEqual([manifest]);
       expect((await rpc('skills/get', { uri: SKILL_URI }, version)).result?.skill).toEqual(

@@ -127,18 +127,25 @@ function frontmatter(text: string): Record<string, string> {
   );
 }
 
-/** The skill's manifest: its URI, frontmatter and the SHA-256 of its exact bytes. */
+/** The skill's manifest: its URI, frontmatter, and the SHA-256 and size of its exact bytes. */
 export async function skillManifest(text: string): Promise<Record<string, unknown>> {
-  const digest = new Uint8Array(
-    await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)),
-  );
+  const bytes = new TextEncoder().encode(text);
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   const hex = [...digest].map((b) => b.toString(16).padStart(2, '0')).join('');
   return {
     uri: SKILL_URI,
     frontmatter: frontmatter(text),
-    resources: [{ uri: SKILL_URI, digest: `sha256:${hex}` }],
+    resources: [{ uri: SKILL_URI, digest: `sha256:${hex}`, size: bytes.byteLength }],
   };
 }
+
+/**
+ * What a list or a read answers beside its result on protocol 2026-07-28,
+ * as the SDK adds to its own methods' results (`resultType` it adds to
+ * every one): the skill may change with the server's connectors, so it is
+ * not kept, and it is the caller's own (D290).
+ */
+const NOT_CACHED = { ttlMs: 0, cacheScope: 'private' } as const;
 
 /** Registers the extension, its two methods and the skill's resource, on every protocol. */
 export function registerSkills(server: McpServer, text: string): void {
@@ -154,7 +161,7 @@ export function registerSkills(server: McpServer, text: string): void {
     async (params) => {
       if (params.cursor !== undefined && params.cursor !== null)
         throw new ProtocolError(-32602, 'Invalid skills cursor');
-      return { skills: [await skillManifest(text)] };
+      return { skills: [await skillManifest(text)], ...NOT_CACHED };
     },
   );
   server.server.setRequestHandler(
@@ -162,7 +169,7 @@ export function registerSkills(server: McpServer, text: string): void {
     { params: z.looseObject({ uri: z.unknown().optional() }) },
     async (params) => {
       if (params.uri !== SKILL_URI) throw new ProtocolError(-32602, 'Unknown skill URI');
-      return { skill: await skillManifest(text) };
+      return { skill: await skillManifest(text), ...NOT_CACHED };
     },
   );
 }

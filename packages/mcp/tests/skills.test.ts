@@ -25,7 +25,7 @@ test('for the built-in connectors’ tools it is the folder skill’s text, in a
   expect(skillText(offered)).toBe(file);
 });
 
-test('its manifest has the SHA-256 of its exact bytes', async () => {
+test('its manifest has the SHA-256 and size of its exact bytes', async () => {
   const file = await folderSkill();
   expect(await skillManifest(file)).toEqual({
     uri: SKILL_URI,
@@ -34,7 +34,11 @@ test('its manifest has the SHA-256 of its exact bytes', async () => {
       description: expect.stringContaining('with their permission through Embassys'),
     },
     resources: [
-      { uri: SKILL_URI, digest: `sha256:${createHash('sha256').update(file).digest('hex')}` },
+      {
+        uri: SKILL_URI,
+        digest: `sha256:${createHash('sha256').update(file).digest('hex')}`,
+        size: Buffer.byteLength(file),
+      },
     ],
   });
 });
