@@ -27,7 +27,7 @@ import requestEmail from '../../../contracts/examples/request-email.json' with {
 import setupExample from '../../../contracts/examples/setup.json' with { type: 'json' };
 import templateLocation from '../../../contracts/examples/template-location.json' with { type: 'json' };
 import openapiJson from '../../../contracts/openapi.json' with { type: 'json' };
-import { BASE, Browser, linkOf, SECRET, setUp } from './helpers.ts';
+import { allowReads, BASE, Browser, linkOf, SECRET, setUp } from './helpers.ts';
 
 interface OpenApi {
   paths: Record<string, Record<string, { responses: Record<string, unknown> }>>;
@@ -3167,6 +3167,8 @@ describe("requests and grants refuse with the contract's codes", () => {
       otherAccount.id,
       now,
     );
+    // The owner lets all their agents read both accounts (every tool asks by default, D289).
+    await allowReads(owner);
     const access = `/v1/credentials/${credentialId}/data-access`;
     const listed = await body(await owner.request(access), 200);
     expect(listed.own).toContainEqual({
@@ -3251,14 +3253,23 @@ describe("requests and grants refuse with the contract's codes", () => {
           tools: Record<string, unknown>[];
         }[]
       ).find((c) => c.id === calendarId)!.tools;
-    // Each tool the calendar has, with the built-in default.
+    // The test before allowed the reads; Ask each time takes those settings off.
+    for (const tool of await tools())
+      if (tool.effect === 'read')
+        await body(
+          await put(`/v1/connections/${calendarId}/tools/${encodeURIComponent(String(tool.id))}`, {
+            state: 'ask',
+          }),
+          200,
+        );
+    // Each tool the calendar has, with the built-in default: Ask each time (D289).
     expect(await tools()).toEqual(
       expect.arrayContaining([
         {
           id: 'calendar.events',
           label: 'See busy times',
           effect: 'read',
-          state: 'allowed',
+          state: 'ask',
           default: true,
           choices: ['allowed', 'ask', 'blocked'],
         },
@@ -3266,7 +3277,7 @@ describe("requests and grants refuse with the contract's codes", () => {
           id: 'calendar.events:details',
           label: 'Read event details',
           effect: 'read',
-          state: 'allowed',
+          state: 'ask',
           default: true,
           choices: ['allowed', 'ask', 'blocked'],
         },
@@ -3275,12 +3286,20 @@ describe("requests and grants refuse with the contract's codes", () => {
     );
     const details = encodeURIComponent('calendar.events:details');
     const set = await body(
-      await put(`/v1/connections/${calendarId}/tools/${details}`, { state: 'ask' }),
+      await put(`/v1/connections/${calendarId}/tools/${details}`, { state: 'allowed' }),
       200,
     );
     expect(
       (set.tools as Record<string, unknown>[]).find((t) => t.id === 'calendar.events:details'),
-    ).toMatchObject({ state: 'ask', default: false });
+    ).toMatchObject({ state: 'allowed', default: false });
+    // Ask each time is the built-in default, so setting it keeps nothing.
+    const asks = await body(
+      await put(`/v1/connections/${calendarId}/tools/${details}`, { state: 'ask' }),
+      200,
+    );
+    expect(
+      (asks.tools as Record<string, unknown>[]).find((t) => t.id === 'calendar.events:details'),
+    ).toMatchObject({ state: 'ask', default: true });
     expect(
       await body(
         await put(`/v1/connections/${calendarId}/tools/email.send`, { state: 'ask' }),
@@ -3338,10 +3357,25 @@ describe("requests and grants refuse with the contract's codes", () => {
     expect(
       await body(await put(`${agent}/${crypto.randomUUID()}/${details}`, { state: 'ask' }), 404),
     ).toMatchObject({ reason: 'connector_not_found' });
-    // Back to the built-in default for all agents.
+    // Null is what the apps before D289 send for their built-in default:
+    // Allowed for a read, Ask each time for a write.
     await body(await put(`/v1/connections/${calendarId}/tools/${details}`, { state: null }), 200);
+    await body(
+      await put(`/v1/connections/${calendarId}/tools/calendar.write`, { state: null }),
+      200,
+    );
     expect((await tools()).find((t) => t.id === 'calendar.events:details')).toMatchObject({
       state: 'allowed',
+      default: false,
+    });
+    expect((await tools()).find((t) => t.id === 'calendar.write')).toMatchObject({
+      state: 'ask',
+      default: true,
+    });
+    // Ask each time takes the setting off, back to the built-in default.
+    await body(await put(`/v1/connections/${calendarId}/tools/${details}`, { state: 'ask' }), 200);
+    expect((await tools()).find((t) => t.id === 'calendar.events:details')).toMatchObject({
+      state: 'ask',
       default: true,
     });
   });

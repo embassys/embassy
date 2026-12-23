@@ -265,6 +265,9 @@ beforeAll(async () => {
     });
   }
   ({ handler: handle, permissions } = embassyMcp(registry, access, connections));
+  // Accounts their people connected before every tool asked (D289): their
+  // reads stay Allowed, as a server keeps them once.
+  await permissions.keepReads(['owner', 'lapsed', 'pair'].map((id) => idOf('user', id)));
 });
 afterAll(() => close());
 
@@ -1311,6 +1314,7 @@ describe('kept reads', () => {
       refreshToken: null,
       expiresAt: null,
     });
+    await allowAll('owner', 'notes.search');
     const access = new Access({
       log: storage.system.accessLog,
       registry,
@@ -1420,6 +1424,7 @@ describe('kept reads', () => {
       refreshToken: null,
       expiresAt: null,
     });
+    await allowAll('owner', 'notes.files');
     const access = new Access({
       log: storage.system.accessLog,
       registry,
@@ -1634,6 +1639,7 @@ describe('kept reads', () => {
       refreshToken: null,
       expiresAt: null,
     });
+    await allowAll('owner', 'notes.multi');
     const access = new Access({
       log: storage.system.accessLog,
       registry,
@@ -1783,6 +1789,7 @@ describe('kept reads', () => {
       refreshToken: null,
       expiresAt: null,
     });
+    await allowAll('owner', 'notes.find');
     const access = new Access({
       log: storage.system.accessLog,
       registry,

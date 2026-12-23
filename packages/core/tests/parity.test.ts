@@ -273,11 +273,13 @@ const ownSetting = (setting: Setting) => setting === 'ask' || setting === 'block
 
 /**
  * A live permission for the read, attachments included: the owner's
- * approval of the asker's request, or their own, approved at once (D42).
+ * approval of the asker's request, or their own, approved at once (D42) on
+ * an account whose reads the owner allowed for all their agents (D289).
  */
 async function granted(): Promise<string> {
   const url = new URL(await connections.start(idOf('user', 'owner'), 'fake'));
   await connections.complete(idOf('user', 'owner'), 'fake', url.searchParams.get('state')!, 'good');
+  await permissions.keepReads([idOf('user', 'owner')]);
   if (caller === mine) {
     const ran = (await permissions.call(call())) as { permission: { id: string } };
     return ran.permission.id;

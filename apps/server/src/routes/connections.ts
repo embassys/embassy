@@ -7,7 +7,7 @@
  * See `../connections-api.ts`.
  */
 import { ConnectorError, isWindowEnd, randomToken, windowBackwards } from '@embassys/connector-sdk';
-import { AccessError, SERVICE_OFF_MESSAGE } from '@embassys/core';
+import { AccessError, before, BUILT_IN, SERVICE_OFF_MESSAGE } from '@embassys/core';
 import type { ConnectionAttempt, Permission, Id } from '@embassys/storage';
 import type { Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
@@ -295,15 +295,25 @@ export const connectionRoutes: RouteModule = (app, s) => {
   });
 
   // What all the owner's agents may do with one tool on this kind of data
-  // on this account (D263); null takes their setting off, back to the built-in default.
+  // on this account (D263). Null is what the apps before D289 send for the
+  // built-in default of their time, Allowed for a read and Ask each time for
+  // a write, so it stands for that; the built-in default itself, Ask each
+  // time, is kept as no setting.
   app.put('/v1/connections/:id/tools/:tool', async (c) => {
     const { view, user } = await named(c);
     const body = await parseBody(c, toolStateBody);
     const tool = view.tools.find((t) => t.id === c.req.param('tool'));
     if (!tool) return apiError(c, 404, 'tool_not_found', 'no such tool on this connection');
     checkAuto(body.state, tool, s.value.autoApproval);
+    const state = body.state ?? before(tool.effect);
     const mine = storage.as(user.id).permissions;
-    await mine.setToolSetting(null, view.connection.id, tool.id, body.state, new Date());
+    await mine.setToolSetting(
+      null,
+      view.connection.id,
+      tool.id,
+      state === BUILT_IN ? null : state,
+      new Date(),
+    );
     return c.json(
       connectionOut(view, off, installId(c), await mine.toolSettings(), s.value.autoApproval),
     );

@@ -19,7 +19,7 @@ import {
   resumeService,
   type Embassy,
 } from '../src/index.ts';
-import { ADMIN, BASE, Browser, linkOf, SECRET, setUp } from './helpers.ts';
+import { ADMIN, allowReads, BASE, Browser, linkOf, SECRET, setUp } from './helpers.ts';
 
 const MCP = `${BASE}/mcp`;
 const ISSUER = `${BASE}/api/auth`;
@@ -434,6 +434,8 @@ describe('Claude-style client (dynamic registration)', () => {
       refreshToken: null,
       expiresAt: new Date(Date.now() + 3_600_000),
     });
+    // The owner lets their agents read it at once (every tool asks by default, D289).
+    await allowReads(owner);
     const after = await rpc(tokens.access_token, {
       jsonrpc: '2.0',
       id: 3,

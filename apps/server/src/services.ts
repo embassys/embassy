@@ -253,6 +253,8 @@ export class NoCentral extends Error {
 /** The server's pages at `publicUrl`, with the deployment's own links over them (D99). */
 /** The setting that says the tool settings were carried over (D263). */
 const TOOLS_CARRIED_KEY = 'tools-carried-at';
+/** The setting that says the reads on accounts connected before D289 were kept Allowed. */
+const READS_KEPT_KEY = 'reads-kept-at';
 
 export function linksFor(publicUrl: string, given: EmbassyOptions['links']): AppLinks {
   const own = typeof given === 'function' ? given(publicUrl) : given;
@@ -761,6 +763,12 @@ export async function buildServices(
   if (!(await rawStorage.system.settings.get(TOOLS_CARRIED_KEY))) {
     await permissions.carryTools();
     await rawStorage.system.settings.create(TOOLS_CARRIED_KEY, new Date().toISOString());
+  }
+  // Every tool now asks until the person allows it (D289); the reads on the
+  // accounts already connected stay Allowed, as they were, once.
+  if (!(await rawStorage.system.settings.get(READS_KEPT_KEY))) {
+    await permissions.keepReads((await rawStorage.accounts.list()).map((person) => person.id));
+    await rawStorage.system.settings.create(READS_KEPT_KEY, new Date().toISOString());
   }
   const guests = new Guests({
     storage,

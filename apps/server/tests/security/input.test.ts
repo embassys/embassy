@@ -29,7 +29,7 @@ import {
   MAX_RESPONSE_BYTES,
   TIMEOUT_MS,
 } from '../../src/webhooks.ts';
-import { assistantToken, BASE, Browser, SECRET, setUp, toolCall } from '../helpers.ts';
+import { allowReads, assistantToken, BASE, Browser, SECRET, setUp, toolCall } from '../helpers.ts';
 
 const CLIENT = 'https://client.example/oauth/metadata.json';
 const CALLBACK = 'https://client.example/callback';
@@ -407,6 +407,7 @@ describe('cross-site scripting', () => {
       refreshToken: null,
       expiresAt: new Date(Date.now() + 3_600_000),
     });
+    await allowReads(owner);
     const read = await toolCall(() => app, token, 'read_email', { query_search: 'invoice' });
     expect(read, JSON.stringify(read)).toMatchObject({ status: 'succeeded' });
     const ready = await toolCall(() => app, token, 'get_attachment_download', {

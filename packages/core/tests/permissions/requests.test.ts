@@ -362,15 +362,23 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
     const own = (await storage.system.permissions.list({ ownerId: idOf('user', 'owner') })).find(
       (p) => p.status === 'approved',
     )!;
-    // Ending it, as an app made before D263 offers, sets Ask each time for all your agents.
+    // Ending it, as an app made before D263 offers, sets Ask each time for all
+    // your agents; the other reads stay Allowed, as you had them.
     await permissions.revoke(idOf('user', 'owner'), own.id);
-    expect(await storage.system.permissions.toolSettings(idOf('user', 'owner'))).toEqual([
+    const settings = await storage.system.permissions.toolSettings(idOf('user', 'owner'));
+    expect(settings.filter((s) => s.tool === 'test.window')).toEqual([
       expect.objectContaining({
         clientId: null,
         connectionId: account.id,
         tool: 'test.window',
         state: 'ask',
       }),
+    ]);
+    expect(
+      settings.filter((s) => s.tool !== 'test.window').map((s) => [s.clientId, s.state]),
+    ).toEqual([
+      [null, 'allowed'],
+      [null, 'allowed'],
     ]);
     // Nothing runs without you: this account cannot keep a read for you to
     // check (the kept-read tests show one held), so it is refused.
@@ -495,6 +503,20 @@ describe('your own data, as a permission you hold (own-agent access)', () => {
 describe('carrying settings over to tools (D263)', () => {
   const owner = idOf('user', 'owner');
   const me = { userId: owner, clientId: 'claude' };
+  /**
+   * Takes off the settings for all agents, as a server before D289 had none
+   * for reads it ran at once: the carry runs on that, before the reads are
+   * kept Allowed.
+   */
+  const asBefore = async () => {
+    for (const s of await storage.system.permissions.toolSettings(owner))
+      if (s.clientId === null)
+        await storage.system.permissions.setToolSetting(
+          { userId: owner, clientId: null, connectionId: s.connectionId, tool: s.tool },
+          null,
+          now,
+        );
+  };
 
   test('per kind of data, the D150 switch and ended reads become tool settings, opening nothing up', async () => {
     const first = await connect('owner', 'acct-1');
@@ -518,6 +540,7 @@ describe('carrying settings over to tools (D263)', () => {
     )!;
     await storage.system.permissions.revoke(search.id, owner, now, null);
 
+    await asBefore();
     expect(await permissions.carryTools()).toBeGreaterThan(0);
     const settings = await storage.system.permissions.toolSettings(owner);
     const at = (clientId: string | null, connectionId: string, tool: string) =>
@@ -547,6 +570,18 @@ describe('carrying settings over to tools (D263)', () => {
         (s) => s.clientId === null && s.connectionId === second.id && s.tool === 'test.search',
       )?.state,
     ).toBe('allowed');
+    // Then the reads are kept Allowed (D289) where the carry set nothing.
+    await permissions.keepReads([owner]);
+    const kept = await storage.system.permissions.toolSettings(owner);
+    const keptAt = (clientId: string | null, connectionId: string, tool: string) =>
+      kept.find(
+        (s) => s.clientId === clientId && s.connectionId === connectionId && s.tool === tool,
+      )?.state;
+    expect(keptAt(null, first.id, 'test.search')).toBe('ask');
+    expect(keptAt(null, first.id, 'test.window')).toBe('allowed');
+    expect(keptAt('claude', first.id, 'test.window')).toBe('ask');
+    expect(keptAt('chatgpt', second.id, 'test.window')).toBe('blocked');
+    expect(keptAt(null, first.id, 'test.send')).toBeUndefined();
   });
 
   test('a person whose own agents waited for them (D150) gets Ask each time on reads not already approved', async () => {
@@ -556,6 +591,7 @@ describe('carrying settings over to tools (D263)', () => {
     // As D150 had it: the owner approved their agent's window read themselves.
     const asked = (await permissions.call(call({ caller: me }))) as { request?: Permission };
     if (asked.request) await permissions.approve(owner, asked.request.id);
+    await asBefore();
     await permissions.carryTools();
     const settings = await storage.system.permissions.toolSettings(owner);
     expect(settings).toEqual(
@@ -570,6 +606,58 @@ describe('carrying settings over to tools (D263)', () => {
     );
     // The window read they had approved stays Allowed.
     expect(settings.find((s) => s.tool === 'test.window')).toBeUndefined();
+  });
+});
+
+describe('every tool asks until the person allows it (D289)', () => {
+  const owner = idOf('user', 'owner');
+  const me = { userId: owner, clientId: 'claude' };
+  const set = (
+    connectionId: Id<'connection'>,
+    clientId: string | null,
+    tool: string,
+    state: 'allowed' | 'ask' | 'blocked',
+  ) =>
+    storage.system.permissions.setToolSetting(
+      { userId: owner, clientId, connectionId, tool },
+      state,
+      now,
+    );
+
+  test('the reads on accounts already connected are kept Allowed, and nothing set is changed', async () => {
+    const first = await connect('owner', 'acct-1', { asks: true });
+    const second = await connect('owner', 'acct-2', { asks: true });
+    // What the person set already: Ask each time on one read for all their
+    // agents, and Claude Blocked on another.
+    await set(first.id, null, 'test.search', 'ask');
+    await set(second.id, 'claude', 'test.window', 'blocked');
+    await permissions.keepReads([owner, idOf('user', 'asker')]);
+    const settings = await storage.system.permissions.toolSettings(owner);
+    const at = (clientId: string | null, connectionId: string, tool: string) =>
+      settings.find(
+        (s) => s.clientId === clientId && s.connectionId === connectionId && s.tool === tool,
+      )?.state;
+    for (const account of [first, second]) {
+      expect(at(null, account.id, 'test.window')).toBe('allowed');
+      expect(at(null, account.id, 'test.where')).toBe('allowed');
+      // Writes stay on the built-in Ask each time.
+      expect(at(null, account.id, 'test.send')).toBeUndefined();
+      expect(at(null, account.id, 'test.post')).toBeUndefined();
+    }
+    expect(at(null, first.id, 'test.search')).toBe('ask');
+    expect(at(null, second.id, 'test.search')).toBe('allowed');
+    expect(at('claude', second.id, 'test.window')).toBe('blocked');
+    // Someone with no accounts gets nothing.
+    expect(await storage.system.permissions.toolSettings(idOf('user', 'asker'))).toEqual([]);
+    // Again, it adds and changes nothing.
+    await permissions.keepReads([owner]);
+    expect(await storage.system.permissions.toolSettings(owner)).toEqual(settings);
+    // Claude's own Blocked still applies over the kept Allowed: its read
+    // covers the first account only.
+    const outcome = await permissions.call(call({ caller: me }));
+    expect(
+      (outcome as { result: { accounts: { id: string }[] } }).result.accounts.map((a) => a.id),
+    ).toEqual([first.id]);
   });
 });
 

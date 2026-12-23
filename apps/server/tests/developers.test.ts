@@ -27,6 +27,7 @@ import { createEmbassy, embassyOptionsFromEnv } from '../src/index.ts';
 import {
   ADMIN,
   assistantToken,
+  allowReads,
   BASE,
   Browser,
   linkOf,
@@ -318,11 +319,17 @@ async function connect(path = PATH): Promise<URL> {
   return new URL(start.headers.get('location')!);
 }
 
-/** The provider's return to the connector's redirect address. */
-const back = (at: URL, code = 'code-1', path = PATH) =>
-  developer.request(
+/**
+ * The provider's return to the connector's redirect address; the developer
+ * then lets their agents read it at once (every tool asks by default, D289).
+ */
+async function back(at: URL, code = 'code-1', path = PATH): Promise<Response> {
+  const response = await developer.request(
     `/v1/connections/${path}/callback?state=${at.searchParams.get('state')}&code=${code}`,
   );
+  await allowReads(developer);
+  return response;
+}
 
 beforeAll(async () => {
   harness = await testStorage();
@@ -557,6 +564,7 @@ describe('an API key connector, and an API like Notion’s', () => {
     });
     expect(connected.status, await connected.clone().text()).toBe(200);
     expect(await connected.json()).toMatchObject({ label: 'Olive’s pages' });
+    await allowReads(developer);
     // The assistant the developer connected before finds the new connector's tools.
     const ran = await toolCall(() => app, token, 'run_action', {
       action: `${PAGES}.search`,

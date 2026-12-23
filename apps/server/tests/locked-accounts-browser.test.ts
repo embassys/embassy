@@ -32,6 +32,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
 import {
   ADMIN,
+  allowReads,
   assistantToken,
   BASE,
   Browser,
@@ -194,6 +195,8 @@ beforeAll(async () => {
   const { authorization_url: url } = (await start.json()) as { authorization_url: string };
   const state = new URL(url).searchParams.get('state')!;
   await admin.request(`/v1/connections/google/callback?state=${state}&code=c`);
+  // Their agents read it at once (every tool asks by default, D289).
+  await allowReads(admin);
   const executablePath = node.process.env.CHROMIUM_PATH;
   chromiumBrowser = await chromium.launch(executablePath ? { executablePath } : {});
 });

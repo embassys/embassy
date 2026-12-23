@@ -16,7 +16,7 @@ import { testStorage } from '@embassys/storage-postgres/testing';
 import type { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
-import { assistantToken, Browser, linkOf, SECRET, setUp, toolCall } from './helpers.ts';
+import { allowReads, assistantToken, Browser, linkOf, SECRET, setUp, toolCall } from './helpers.ts';
 
 const CLIENT = 'https://client.example/oauth/metadata.json';
 const CALLBACK = 'https://client.example/callback';
@@ -125,6 +125,8 @@ async function connect(connector: string, scopes: string[]): Promise<string> {
     refreshToken: null,
     expiresAt: new Date(Date.now() + 3_600_000),
   });
+  // The owner lets their agents read it at once (every tool asks by default, D289).
+  await allowReads(owner);
   const saved = await harness.storage.system.connections.list(ownerKey);
   return saved.find((c) => c.connector === connector)!.id;
 }

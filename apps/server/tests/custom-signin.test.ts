@@ -14,7 +14,7 @@ import { testStorage } from '@embassys/storage-postgres/testing';
 import type { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy, defaultConnectors, embassyOptionsFromEnv } from '../src/index.ts';
-import { assistantToken, Browser, SECRET, setUp, toolCall } from './helpers.ts';
+import { allowReads, assistantToken, Browser, SECRET, setUp, toolCall } from './helpers.ts';
 
 const API = 'https://api.keyed.example/v1';
 const KEY = 'ky_0123456789abcdef';
@@ -135,6 +135,7 @@ describe('an account connected with an API key', () => {
     });
     expect(connected.status).toBe(200);
     expect(await connected.json()).toMatchObject({ label: 'ops@acme.example' });
+    await allowReads(owner);
     const listed = await (await owner.request('/v1/connections')).text();
     expect(listed).toContain('ops@acme.example');
     expect(listed).not.toContain(KEY);

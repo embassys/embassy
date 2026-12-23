@@ -105,7 +105,8 @@ export {
   type Judgement,
 } from './permissions/auto.ts';
 export {
-  builtIn,
+  before,
+  BUILT_IN,
   defaultOf,
   DETAILS,
   stateOf,
@@ -457,6 +458,15 @@ export class Permissions {
    */
   carryTools(): Promise<number> {
     return this.agentAccess.carryTools();
+  }
+
+  /**
+   * Keeps the reads on these people's accounts Allowed where nothing is set,
+   * as they were before Ask each time became every tool's default (D289);
+   * how many reads it found. Never changes a setting already there.
+   */
+  keepReads(userIds: readonly Id<'user'>[]): Promise<number> {
+    return this.agentAccess.keepReads(userIds);
   }
 
   /** Whether a request or a held read or write of the person's still waits for a decision. */

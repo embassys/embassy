@@ -73,6 +73,29 @@ async function connectProviderInBrowser(
   await person.page.goto(authorizeUrl.toString());
   await waitHydrated(person.page);
   expect(person.page.url().startsWith(target.baseUrl)).toBe(true);
+  await allowReads(person);
+}
+
+/**
+ * Allows the reads on every account the person has connected, for all their
+ * agents, as they would in their settings: every tool asks by default (D289).
+ */
+async function allowReads(person: PersonBrowser): Promise<void> {
+  const listed = await person.api('/v1/connections');
+  expect(listed.status).toBe(200);
+  const connections = (await listed.json()) as {
+    id: string;
+    tools?: { id: string; effect: string; default: boolean }[];
+  }[];
+  for (const connection of connections)
+    for (const tool of connection.tools ?? [])
+      if (tool.effect === 'read' && tool.default) {
+        const set = await person.api(
+          `/v1/connections/${encodeURIComponent(connection.id)}/tools/${encodeURIComponent(tool.id)}`,
+          { method: 'PUT', json: { state: 'allowed' } },
+        );
+        expect(set.status, `allowing ${tool.id}`).toBe(200);
+      }
 }
 
 function str(value: unknown): string {
@@ -733,6 +756,7 @@ tools:
       json: { connector: customId, key: 'e2e-echo-key-123' },
     });
     expect(connected.ok).toBe(true);
+    await allowReads(kai);
 
     const found = await kaiAssistant.client.callTool({
       name: 'find_actions',

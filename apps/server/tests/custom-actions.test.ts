@@ -18,7 +18,7 @@ import {
 } from '../src/custom-connectors.ts';
 import { createEmbassy, embassyOptionsFromEnv } from '../src/index.ts';
 import { SETTINGS_KEY } from '../src/settings.ts';
-import { assistantToken, Browser, linkOf, SECRET, setUp, toolCall } from './helpers.ts';
+import { allowReads, assistantToken, Browser, linkOf, SECRET, setUp, toolCall } from './helpers.ts';
 
 const API = 'https://api.keyed.example/v1';
 const KEY = 'ky_0123456789abcdef';
@@ -231,6 +231,7 @@ describe('custom actions', () => {
     expect((await developer.json('/v1/connections/key', { connector: ID, key: KEY })).status).toBe(
       200,
     );
+    await allowReads(developer);
     const found = await toolCall(() => app, devToken, 'find_actions', { query: 'keyed zones' });
     expect(found).toMatchObject({
       actions: [{ action: `${ID}.list_zones`, connect_needed: false }],
@@ -298,6 +299,7 @@ describe('custom actions', () => {
       actions: [{ action: `${ID}.list_zones`, tier: 'approved', connect_needed: true }],
     });
     expect((await other.json('/v1/connections/key', { connector: ID, key: KEY })).status).toBe(200);
+    await allowReads(other);
     const ran = await toolCall(() => app, otherToken, 'run_action', {
       action: `${ID}.list_zones`,
       input: { name: 'bo' },

@@ -14,7 +14,7 @@ import { PUBLISHES_PER_HOUR } from '../src/routes/developers.ts';
 import { createEmbassy, embassyOptionsFromEnv } from '../src/index.ts';
 import { MAX_REDIRECTS, publicOnly } from '../src/custom-connectors.ts';
 import { BlockedAddress, privateHost } from '../src/webhooks.ts';
-import { assistantToken, Browser, linkOf, SECRET, setUp, toolCall } from './helpers.ts';
+import { allowReads, assistantToken, Browser, linkOf, SECRET, setUp, toolCall } from './helpers.ts';
 
 const KEY = 'ky_0123456789abcdef';
 const CLIENT = 'https://client.example/oauth/metadata.json';
@@ -170,6 +170,7 @@ describe('connecting and running', () => {
     expect(
       (await developer.json('/v1/connections/key', { connector: '@acme/keyed', key: KEY })).status,
     ).toBe(200);
+    await allowReads(developer);
     const token = await assistantToken(() => app, developer, CLIENT, CALLBACK);
     const run = (input: Record<string, unknown>) =>
       toolCall(() => app, token, 'run_action', {

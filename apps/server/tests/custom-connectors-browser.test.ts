@@ -11,7 +11,7 @@ import type { Hono } from 'hono';
 import { chromium, type Browser as Chromium, type Page } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
-import { assistantToken, BASE, Browser, setUp, toolCall } from './helpers.ts';
+import { allowReads, assistantToken, BASE, Browser, setUp, toolCall } from './helpers.ts';
 import { goto } from './hydrated.ts';
 
 const node = globalThis as unknown as {
@@ -210,6 +210,8 @@ describe('a custom connector, from Add a connector to an agent’s run', { timeo
     await key.fill('notes-key');
     await page.getByRole('button', { name: 'Connect your account' }).click();
     await page.getByText('Connected olive@notes.example.').waitFor();
+    // Their agents read it at once once they allow it (every tool asks by default, D289).
+    await allowReads(owner);
     token = await assistantToken(() => app, owner, CLIENT, CALLBACK);
     const ran = await toolCall(() => app, token, 'run_action', {
       action: '@olive/notes.list_items',
@@ -239,6 +241,7 @@ describe('a custom connector, from Add a connector to an agent’s run', { timeo
     const accounts = await (await owner.request('/v1/connections')).text();
     expect(accounts).toContain('olive@tasks.example');
     expect(accounts).toContain('olive@notes.example');
+    await allowReads(owner);
     const ran = await toolCall(() => app, token, 'run_action', {
       action: '@olive/tasks.list_items',
       input: {},

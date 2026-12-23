@@ -28,7 +28,7 @@ import { codeChallenge, ConnectorRegistry, randomToken } from '@embassys/connect
 import type { Hono } from 'hono';
 import { afterAll, beforeAll, expect, test } from 'vite-plus/test';
 import { createEmbassy } from '../src/index.ts';
-import { BASE, Browser, linkOf, SECRET, setUp } from './helpers.ts';
+import { allowReads, BASE, Browser, linkOf, SECRET, setUp } from './helpers.ts';
 
 const CLIENT = 'https://client.example/oauth/metadata.json';
 const CALLBACK = 'https://client.example/callback';
@@ -101,6 +101,7 @@ async function connect() {
   const { authorization_url: url } = (await start.json()) as { authorization_url: string };
   const state = new URL(url).searchParams.get('state')!;
   await owner.request(`/v1/connections/google/callback?state=${state}&code=c`);
+  await allowReads(owner);
   const [row] = await harness.storage.system.connections.list(idOf('user', ownerId));
   return row!.id;
 }

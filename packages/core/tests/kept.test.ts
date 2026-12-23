@@ -274,15 +274,22 @@ async function build(registry: ConnectorRegistry) {
   });
 }
 
-async function connect(owner: string, as: string, connector = 'fake') {
+/**
+ * Connects the owner's account and allows its reads for all their agents, as
+ * an account connected before D289 keeps them; `asks` leaves every tool on
+ * the built-in Ask each time, as on an account connected now.
+ */
+async function connect(owner: string, as: string, connector = 'fake', { asks = false } = {}) {
   subject = as;
   const url = new URL(await connections.start(idOf('user', owner), connector));
-  return connections.complete(
+  const done = await connections.complete(
     idOf('user', owner),
     connector,
     url.searchParams.get('state')!,
     'good',
   );
+  if (!asks) await permissions.keepReads([idOf('user', owner)]);
+  return done;
 }
 
 const asker = { userId: idOf('user', 'asker'), clientId: 'claude' };
@@ -933,6 +940,21 @@ describe('Ask each time on a read (D263, D267)', () => {
   /** The holder approves it, choosing an end that does not apply to it. */
   const approveFirst = async (id: Id<'permission'>) =>
     permissions.approve(me.userId, id, { expiry: { mode: 'forever' } });
+
+  test('on an account connected now, the first read asks before anything is read (D289)', async () => {
+    await connect('owner', 'acct-1', 'fake', { asks: true });
+    expect(await storage.system.permissions.toolSettings(me.userId)).toEqual([]);
+    const before = searched;
+    const asked = await permissions.call(mine());
+    expect(asked).toMatchObject({ status: 'waiting', created: true });
+    expect(searched).toBe(before);
+    expect(await permissions.heldReads(me.userId)).toEqual([]);
+    await approveFirst(requestOf(asked));
+    expect(await permissions.call(mine({ requestId: requestOf(asked) }))).toMatchObject({
+      status: 'succeeded',
+    });
+    expect(searched).toBeGreaterThan(before);
+  });
 
   test('the holder is asked before anything is read, and approving runs that read (D267)', async () => {
     const id = await approvedWith('ask');

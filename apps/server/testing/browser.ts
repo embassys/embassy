@@ -80,6 +80,35 @@ export async function setUp(browser: Browser): Promise<void> {
   await expectStatus(await browser.signIn(ADMIN.email, ADMIN.password), 200, "the admin's sign-in");
 }
 
+/**
+ * Allows the reads on every account the signed-in person has connected, for
+ * all their agents, as they would in their settings: every tool asks by
+ * default (D289), and a test that is not about asking reads at once.
+ */
+export async function allowReads(browser: Browser): Promise<void> {
+  const listed = await browser.request('/v1/connections');
+  await expectStatus(listed, 200, 'the connections');
+  const connections = (await listed.json()) as {
+    id: string;
+    tools: { id: string; effect: string; default: boolean }[];
+  }[];
+  for (const connection of connections)
+    for (const tool of connection.tools)
+      if (tool.effect === 'read' && tool.default)
+        await expectStatus(
+          await browser.request(
+            `/v1/connections/${encodeURIComponent(connection.id)}/tools/${encodeURIComponent(tool.id)}`,
+            {
+              method: 'PUT',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ state: 'allowed' }),
+            },
+          ),
+          200,
+          `allowing ${tool.id}`,
+        );
+}
+
 /** Throws, with the answer's body, unless `response` has this status. */
 async function expectStatus(response: Response, status: number, what: string): Promise<void> {
   if (response.status !== status)

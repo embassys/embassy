@@ -344,10 +344,22 @@ beforeEach(async () => {
   permissions = makePermissions(0);
 });
 
-export async function connect(owner: string, as: string) {
+/**
+ * Connects the owner's account and allows its reads for all their agents, as
+ * an account connected before D289 keeps them; `asks` leaves every tool on
+ * the built-in Ask each time, as on an account connected now.
+ */
+export async function connect(owner: string, as: string, { asks = false } = {}) {
   subject = as;
   const url = new URL(await connections.start(idOf('user', owner), 'fake'));
-  return connections.complete(idOf('user', owner), 'fake', url.searchParams.get('state')!, 'good');
+  const done = await connections.complete(
+    idOf('user', owner),
+    'fake',
+    url.searchParams.get('state')!,
+    'good',
+  );
+  if (!asks) await permissions.keepReads([idOf('user', owner)]);
+  return done;
 }
 
 export const asker = { userId: idOf('user', 'asker'), clientId: 'claude' };

@@ -254,6 +254,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D286](#d286-the-card-comes-readable-and-compact-2026-12-16): The card comes readable and compact. _current._
 - [D287](#d287-a-metadata-documents-client_uri-may-be-on-another-origin-2026-12-17): A metadata document's `client_uri` may be on another origin. _current._
 - [D288](#d288-the-google-guide-ends-with-test-users-not-publishing-2026-12-21): The Google guide ends with test users, not publishing. _current._
+- [D289](#d289-every-tool-asks-until-the-person-allows-it-2026-12-22): Every tool asks until the person allows it. _current; amends D263._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1745,3 +1746,9 @@ An assistant named by its metadata document (D132) may give a `client_uri` on an
 ## D288. The Google guide ends with test users, not publishing (2026-12-21)
 
 The admin's Google guide (`packages/connector-google/src/setup.ts`) no longer asks the admin to publish the app. Its last step adds, under Audience's Test users, the Google account of everyone who will connect, the admin's own included, and the app stays in Testing. Google then lets only those accounts connect; anyone else is refused `access_denied`, which the step lists with its fix. A test user sees Google's warning that the app is being tested and chooses Continue, and Google ends a test user's connection after 7 days, after which they connect again. The links step stays: Google shows the server's home page, privacy policy and terms to people when they connect.
+
+## D289. Every tool asks until the person allows it (2026-12-22)
+
+Amends D263. The built-in default for each tool on a person's own accounts is Ask each time, reads included (`BUILT_IN` in `packages/core/src/permissions/tools.ts`), so a newly connected account, or a kind of data newly added to one, lets no agent read or write it without asking until the person allows it, for all their agents on the account's page or for one agent. An agent's own setting and the person's setting for all their agents still come first. Accounts connected before this keep what they had: the first start after it writes Allowed for all agents on every read of every account then connected where nothing was set (`Permissions.keepReads`, once, marked by the `reads-kept-at` setting), after the D263 carry-over, which still reads settings against the default of their time (`before()`). Writes asked already, so nothing is written for them.
+
+`PUT /v1/connections/{id}/tools/{tool}` keeps no setting for `ask`, the new built-in default. Embassys' apps from before this send null when the person picks what was then the built-in default, so null stands for that: Allowed for a read, Ask each time for a write. The web app and new clients always send the state. The MCP server's instructions say the user's own calls wait by default.

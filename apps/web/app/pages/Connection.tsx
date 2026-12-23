@@ -6,7 +6,7 @@
 // location device), Refresh details, Disconnect for every service still
 // connected on the sign-in, and Remove. The Apple and Android apps have the
 // same page, in the same words.
-import type { AgentAccessState, ToolOut, ToolState } from "@embassys/contracts";
+import type { ToolOut, ToolState } from "@embassys/contracts";
 import { brand, titled } from "../brand";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
@@ -305,9 +305,6 @@ function SeerRow({ id, name, perms }: { id: string; name: string; perms: Perm[] 
   );
 }
 
-/** The built-in default a tool goes back to: Allowed for a read, Ask each time for a write. */
-const builtIn = (tool: ToolOut): AgentAccessState => (tool.effect === "write" ? "ask" : "allowed");
-
 /**
  * One kind of data on this account (D263): its name, then a row for each
  * tool with what all your agents get, which opens the choice. A read's
@@ -327,9 +324,9 @@ function ToolsSection({ connection: x, onLimit }: { connection: Connection; onLi
   };
   const save = (tool: ToolOut, next: ToolState) =>
     void submit.run(async () => {
-      // The built-in default is no setting at all.
+      // Always the state itself: the server reads null as an app from before D289 meant it.
       await api<Connection>(`/v1/connections/${encodeURIComponent(x.id)}/tools/${encodeURIComponent(tool.id)}`, "PUT", {
-        state: next === builtIn(tool) ? null : next,
+        state: next,
       });
       toast(`${tool.label}: ${toolStateWord(next)} for all your agents.`);
       setOpen(null);

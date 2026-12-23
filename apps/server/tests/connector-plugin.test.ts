@@ -28,7 +28,7 @@ import {
   settingsFromEnv,
 } from '../src/index.ts';
 import { Settings, SETTINGS_KEY } from '../src/settings.ts';
-import { assistantToken, BASE, Browser, SECRET, setUp, toolCall } from './helpers.ts';
+import { allowReads, assistantToken, BASE, Browser, SECRET, setUp, toolCall } from './helpers.ts';
 
 const NOTES = 'https://api.notes.example';
 const CLIENT = 'https://client.example/oauth/metadata.json';
@@ -256,6 +256,8 @@ describe('an owner and their assistant', () => {
     const state = location.searchParams.get('state')!;
     const back = await admin.request(`/v1/connections/notes/callback?state=${state}&code=c`);
     expect(back.status).toBe(302);
+    // Their agents read it at once (every tool asks by default, D289).
+    await allowReads(admin);
     const listed = (await (await admin.request('/v1/connections')).json()) as {
       connector_slug?: string;
       slug?: string;

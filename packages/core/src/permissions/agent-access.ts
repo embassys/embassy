@@ -18,7 +18,7 @@ import type { Gate, Limit } from './gate.ts';
 import { ownLimit } from './gate.ts';
 import { requestInput } from './policy/rules.ts';
 import type { Clock } from './shared.ts';
-import { builtIn, toolFor, type Tool } from './tools.ts';
+import { before, toolFor, type Tool } from './tools.ts';
 import type { PermissionsOptions } from './types.ts';
 
 type Restriction = Exclude<AssistantState, 'allowed'>;
@@ -213,11 +213,36 @@ export class AgentAccess {
       if (row.clientId === null) return true;
       const forAll = rows.get(JSON.stringify(keyOf(row, null)));
       const effect = effects.get(row.tool);
-      const otherwise = forAll?.state ?? (effect ? builtIn(effect) : 'allowed');
+      // Read against the default of the time, as the settings were made (D289).
+      const otherwise = forAll?.state ?? (effect ? before(effect) : 'allowed');
       return row.state !== otherwise;
     });
     await store.carryTools(carried, now);
     return carried.length;
+  }
+
+  /**
+   * Keeps every read on the accounts these people have Allowed for all their
+   * agents where nothing is set (D289), so the built-in Ask each time applies
+   * only to accounts connected from now on; returns how many reads it found.
+   * A setting already there is never changed, and the server runs it once.
+   */
+  async keepReads(userIds: readonly Id<'user'>[]): Promise<number> {
+    const { store, connections } = this.options;
+    const rows: (ToolSettingKey & { state: AssistantState })[] = [];
+    for (const userId of userIds)
+      for (const { connection, tools } of await connections.tools(userId))
+        for (const tool of tools)
+          if (tool.effect === 'read')
+            rows.push({
+              userId,
+              clientId: null,
+              connectionId: connection.id,
+              tool: tool.id,
+              state: 'allowed',
+            });
+    await store.carryTools(rows, this.clock.now());
+    return rows.length;
   }
 }
 

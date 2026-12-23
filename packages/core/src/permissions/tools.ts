@@ -7,8 +7,7 @@
  *
  * Each tool on each account is Allowed, Ask each time or Blocked: an
  * agent's own setting, else the person's setting for all their agents (the
- * connector's page), else the built-in default, Allowed for a read and Ask
- * each time for a write.
+ * connector's page), else the built-in default, Ask each time (D289).
  */
 import type { Capability } from '@embassys/connector-sdk';
 import type { AssistantState, Id, ToolSetting } from '@embassys/storage';
@@ -49,8 +48,15 @@ export function toolFor(capability: Described, input: Record<string, unknown>): 
   return details && input[capability.detail!.input] !== false ? details : plain!;
 }
 
-/** The built-in default: Allowed for a read, Ask each time for a write. */
-export function builtIn(effect: 'read' | 'write'): AssistantState {
+/** The built-in default (D289): every tool asks until the person allows it. */
+export const BUILT_IN: AssistantState = 'ask';
+
+/**
+ * The built-in default before D289: Allowed for a read, Ask each time for a
+ * write. Settings made then are read against it: the carry-over of D263, and
+ * an app from before D289, which sends null for it.
+ */
+export function before(effect: 'read' | 'write'): AssistantState {
   return effect === 'write' ? 'ask' : 'allowed';
 }
 
@@ -66,7 +72,7 @@ export function defaultOf(
   return (
     settings.find(
       (s) => s.clientId === null && s.connectionId === connectionId && s.tool === tool.id,
-    )?.state ?? builtIn(tool.effect)
+    )?.state ?? BUILT_IN
   );
 }
 

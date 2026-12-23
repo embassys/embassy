@@ -15,7 +15,7 @@ export const INSTRUCTIONS =
   "Never put the user's own name, email address or username in target, even one you remember. " +
   'For someone else, set target to their exact email address or username on this server; never guess an ambiguous one. ' +
   "The user's own requests run at once, wait for the user to confirm, or are refused, as they set each tool: " +
-  'by default reads run and writes wait. ' +
+  'by default they wait. ' +
   'For someone else, a call runs at once when that person already approved it. Otherwise it asks them and ' +
   'waits about a minute; if they have not answered it returns status waiting. Then tell the user it is ' +
   'waiting and end the turn. Calling the same tool again with the same inputs checks: it runs once approved ' +

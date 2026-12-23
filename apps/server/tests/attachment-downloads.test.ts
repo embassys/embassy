@@ -10,7 +10,16 @@ import { testStorage } from '@embassys/storage-postgres/testing';
 import type { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 import { createEmbassy, type Embassy } from '../src/index.ts';
-import { ADMIN, assistantToken, BASE, Browser, linkOf, SECRET, setUp } from './helpers.ts';
+import {
+  ADMIN,
+  allowReads,
+  assistantToken,
+  BASE,
+  Browser,
+  linkOf,
+  SECRET,
+  setUp,
+} from './helpers.ts';
 
 const CIMD_CLIENT = 'https://client.example/oauth/metadata.json';
 
@@ -169,6 +178,8 @@ async function connectGoogle(
   const state = authUrl.searchParams.get('state')!;
   const cb = await browser.request(`/v1/connections/google/callback?code=g-code&state=${state}`);
   expect(cb.status, await cb.clone().text()).toBe(302);
+  // Its agents read it at once (every tool asks by default, D289).
+  await allowReads(browser);
   const list = (await (await browser.request('/v1/connections')).json()) as {
     id: string;
     connector_slug?: string;
