@@ -43,6 +43,7 @@ postgres@db.cluster-x.eu-north-1.rds.amazonaws.com
 push@embassys-app.iam.gserviceaccount.com
 someone@else.com
 spam@x.com
+support@github.com
 team@group.calendar.google.com
 update@users.noreply.github.com
 user@docs.google.com
