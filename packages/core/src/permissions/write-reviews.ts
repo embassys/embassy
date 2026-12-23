@@ -45,7 +45,7 @@ import type { Writes } from './writes.ts';
 
 type Needs = Pick<
   PermissionsOptions,
-  'store' | 'actions' | 'access' | 'writeReviewMinutes' | 'auto'
+  'store' | 'actions' | 'access' | 'connections' | 'writeReviewMinutes' | 'auto'
 >;
 
 function describeChoices(options: AccountChoice[]): string {
@@ -169,7 +169,7 @@ export class WriteReviews {
       const ran = (await actions.list({ permissionId: permission.id }))
         .filter((a) => a.key === key && actionStatus(a, this.now()) !== 'expired')
         .at(-1);
-      if (ran) return writes.outcome(ran, permission, owner, false);
+      if (ran) return writes.outcome(ran, permission, owner, false, request.caller);
       throw new AccessError('action_permission_consumed', 'this permission was for one write');
     };
     const hold = async (
@@ -208,6 +208,29 @@ export class WriteReviews {
               account: resolved.account,
               ...(resolved.bindings ? { bindings: resolved.bindings } : {}),
             };
+          } else if (choices.field) {
+            // The review can use the agent's list, filtered to the accounts
+            // still allowed when the person sees and confirms the write.
+            const protectedIds = new Set<string | null>(
+              await Promise.all(
+                grantAccounts.map(async (id) =>
+                  (await this.options.connections.isLocked(id)) ? id : null,
+                ),
+              ),
+            );
+            const destinations = choices.options.flatMap((o) =>
+              o.destination_id && protectedIds.has(o.account_id)
+                ? [
+                    {
+                      account_id: o.account_id,
+                      destination_id: o.destination_id,
+                      destination: o.destination ?? o.destination_id,
+                      primary: o.primary,
+                    },
+                  ]
+                : [],
+            );
+            if (destinations.length) sealedPayload = { ...payload, destinations };
           }
         } else {
           await this.options.access.accounts(grant, {
@@ -283,7 +306,7 @@ export class WriteReviews {
       const followed = await requests.followed(request.requestId, caller, owner, capability);
       const known = await actions.latest(followed.id, key);
       if (known && !(actionStatus(known, this.now()) === 'expired' && reviewed(followed)))
-        return writes.outcome(known, followed, owner, false);
+        return writes.outcome(known, followed, owner, false, request.caller);
       const status = statusOf(followed, this.now());
       if (status === 'denied') return { status: 'declined', owner, request: followed };
       if (status === 'withdrawn' || status === 'expired')
@@ -293,7 +316,7 @@ export class WriteReviews {
         return { status: 'permission_inactive', owner, request: followed };
       if (status === 'pending') {
         const { action } = await hold(followed, followed.requestExpiresAt);
-        return writes.outcome(action, followed, owner, false);
+        return writes.outcome(action, followed, owner, false, request.caller);
       }
       if (!usable(followed)) return { status: 'permission_inactive', owner, request: followed };
       const spent = await consumed(followed);
@@ -335,7 +358,7 @@ export class WriteReviews {
         known &&
         ['pending_review', 'running', 'succeeded'].includes(actionStatus(known, this.now()))
       )
-        return writes.outcome(known, permission, owner, false);
+        return writes.outcome(known, permission, owner, false, request.caller);
     }
     // Not one the holder blocked this assistant on, nor on the account it
     // names; one with no Ask me first.
@@ -408,11 +431,14 @@ export class WriteReviews {
           own,
           owner,
           created,
+          caller,
         ),
       );
-    if (!created) return ready(await writes.outcome(held.action, asked, owner, false));
+    if (!created)
+      return ready(await writes.outcome(held.action, asked, owner, false, request.caller));
     await requests.tell(asked, owner, caller.userId);
-    if (asked.ownerId === asked.holderId) return writes.outcome(held.action, asked, owner, true);
+    if (asked.ownerId === asked.holderId)
+      return writes.outcome(held.action, asked, owner, true, request.caller);
     return ready(
       await writes.waitFor(held.action, asked, owner, true, request.caller, request.signal),
     );
@@ -431,10 +457,16 @@ export class WriteReviews {
     reviewed = false,
   ): Promise<CallOutcome> {
     const { writes } = this;
-    if (!created) return writes.outcome(action, permission, owner, false);
+    if (!created) return writes.outcome(action, permission, owner, false, request.caller);
     // The write the owner approved on the request page, or one on the holder's own data.
     if ((reviewed || permission.ownerId === permission.holderId) && !action.holderCheck)
-      return writes.outcome(await writes.run(action, permission), permission, owner, true);
+      return writes.outcome(
+        await writes.run(action, permission, { caller: request.caller }),
+        permission,
+        owner,
+        true,
+        request.caller,
+      );
     return writes.waitFor(action, permission, owner, true, request.caller, request.signal);
   }
 
@@ -482,6 +514,7 @@ export class WriteReviews {
       input: presentWriteInput(payload.input, payload.uploads, idsField),
       account: payload.account,
       ...(payload.bindings ? { bindings: payload.bindings } : {}),
+      destinations: payload.destinations,
       ...(payload.uploads?.length ? { uploads: payload.uploads } : {}),
       permission,
     };
@@ -497,7 +530,10 @@ export class WriteReviews {
     actionId: Id<'action'>,
     signal?: AbortSignal,
   ): Promise<WriteChoices | null> {
-    const { action, permission, input, account, bindings } = await this.review(userId, actionId);
+    const { action, permission, input, account, bindings, destinations } = await this.review(
+      userId,
+      actionId,
+    );
     if (permission.ownerId !== permission.holderId || permission.ownerId !== userId) return null;
     // Already resolved to a specific destination when held.
     if (account && bindings && Object.keys(bindings).length > 0) return null;
@@ -506,6 +542,7 @@ export class WriteReviews {
     const { resolved, choices } = await this.options.access.resolveWrite(grant, {
       capability: action.capability,
       account: account ?? undefined,
+      destinations,
       input: input ?? {},
       signal,
       includeDestinations: true,
@@ -569,7 +606,10 @@ export class WriteReviews {
     actionId: Id<'action'>,
     choice?: ConfirmChoice,
   ): Promise<Action> {
-    const { action, permission, input, account, bindings } = await this.review(userId, actionId);
+    const { action, permission, input, account, bindings, destinations } = await this.review(
+      userId,
+      actionId,
+    );
     const isOwn = permission.ownerId === permission.holderId && permission.ownerId === userId;
     let resolvedChoice:
       | { account?: string | undefined; bindings?: Record<string, unknown> | undefined }
@@ -593,6 +633,7 @@ export class WriteReviews {
           capability: action.capability,
           account: explicitAccount,
           destination: explicitDest,
+          destinations,
           input: input ?? {},
           includeDestinations: true,
         });
@@ -606,6 +647,7 @@ export class WriteReviews {
             capability: action.capability,
             account: fallback.account_id,
             destination: fallback.destination_id,
+            destinations,
             input: input ?? {},
             includeDestinations: true,
           });
@@ -623,7 +665,8 @@ export class WriteReviews {
         }
       }
     }
-    if (!action.holderCheck) return this.writes.run(action, permission, userId, resolvedChoice);
+    if (!action.holderCheck)
+      return this.writes.run(action, permission, { approvedBy: userId, choice: resolvedChoice });
     const passed = await this.options.actions.pass(actionId, userId, this.now());
     if (!passed) throw new AccessError('review_already_decided', 'this write was already decided');
     // On their own data the holder is the owner too: their check is the only one; and
@@ -632,7 +675,7 @@ export class WriteReviews {
       permission.ownerId === permission.holderId ||
       (input !== null && reviewedFirst(await inputDigest(action.capability, input))(permission))
     )
-      return this.writes.run(passed, permission, userId, resolvedChoice);
+      return this.writes.run(passed, permission, { approvedBy: userId, choice: resolvedChoice });
     // `confirmed`: the holder's check passed it on to the owner.
     await this.options.access.events.write(
       passed,

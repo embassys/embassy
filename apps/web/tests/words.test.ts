@@ -61,6 +61,11 @@ test('a write whose outcome is not known is never called done or failed (D244)',
     'Sent, but we couldn’t confirm it went through. Check before trying again.',
   );
   assert.equal(decidedWords('unknown', 'Approved. It runs now.'), WRITE_UNKNOWN);
+  assert.equal(
+    decidedWords('running', 'Done'),
+    'Approved. The assistant will finish this when it checks back.',
+  );
+  assert.equal(decidedWords('failed', 'Done'), 'Approved, but the action failed.');
   assert.equal(decidedWords('succeeded', 'Approved. It runs now.'), 'Approved. It runs now.');
   assert.equal(decidedWords(undefined, 'Confirmed. It runs now.'), 'Confirmed. It runs now.');
 });

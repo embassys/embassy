@@ -6,6 +6,8 @@
  */
 import { RUNNING_LAPSE_MS, type Action, type Permission, type Id } from '@embassys/storage';
 import type { RunResult } from '../access.ts';
+import { unlockOf, type AgentUnlock } from '../account-locks.ts';
+import type { Gate } from './gate.ts';
 import { mint } from '../grant.ts';
 import { AccessError } from '../errors.ts';
 import {
@@ -18,14 +20,18 @@ import {
   type WriteReceipt,
 } from '../sealed.ts';
 import type { Box } from '../vault.ts';
-import { accountsOf, actionStatus, statusOf } from './policy/terms.ts';
+import { accountsOf, actionStatus, awaitingDispatch, statusOf } from './policy/terms.ts';
 import { backoffMs, waitForAny } from '../decisions.ts';
 import type { Clock } from './shared.ts';
 import type { CallOutcome, Caller, Person, PermissionsOptions } from './types.ts';
 import type { Uploads } from './uploads.ts';
 
 export class Writes {
-  private readonly options: Pick<PermissionsOptions, 'store' | 'actions' | 'access'>;
+  private readonly options: Pick<
+    PermissionsOptions,
+    'store' | 'actions' | 'access' | 'connections'
+  >;
+  private readonly gate: Gate;
   private readonly clock: Clock;
   private readonly uploads: Uploads | undefined;
   /** A held write's input and account, bound to its permission and key. */
@@ -34,11 +40,13 @@ export class Writes {
   private readonly receipts: Box<WriteReceipt, ActionRef>;
 
   constructor(
-    options: Pick<PermissionsOptions, 'store' | 'actions' | 'access' | 'vault'>,
+    options: Pick<PermissionsOptions, 'store' | 'actions' | 'access' | 'vault' | 'connections'>,
     clock: Clock,
+    gate: Gate,
     uploads?: Uploads,
   ) {
     this.options = options;
+    this.gate = gate;
     this.clock = clock;
     this.uploads = uploads;
     this.inputs = options.vault.box(SEALED.writeInput, writePayload);
@@ -65,30 +73,106 @@ export class Writes {
   async run(
     held: Action,
     permission: Permission,
-    approvedBy?: Id<'user'>,
-    choice?: { account?: string | undefined; bindings?: Record<string, unknown> | undefined },
+    options: {
+      caller?: Caller;
+      approvedBy?: Id<'user'>;
+      choice?:
+        | { account?: string | undefined; bindings?: Record<string, unknown> | undefined }
+        | undefined;
+    } = {},
   ): Promise<Action> {
-    const { actions, store, access } = this.options;
-    const now = () => this.clock.now();
-    let updatedSealed: string | undefined;
-    if (choice && (choice.account !== undefined || choice.bindings !== undefined)) {
-      const current = await this.payload(held);
-      if (current) {
-        const merged: WritePayload = {
-          ...current,
-          ...(choice.account !== undefined ? { account: choice.account } : {}),
-          ...(choice.bindings !== undefined ? { bindings: choice.bindings } : {}),
-        };
-        updatedSealed = await this.inputs.seal(merged, held);
-      }
+    const { actions, access, connections } = this.options;
+    const { caller, approvedBy, choice } = options;
+    const current = await this.payload(held);
+    if (!current) throw new AccessError('review_already_decided', 'this write was already decided');
+    const payload: WritePayload = {
+      ...current,
+      ...(choice?.account !== undefined ? { account: choice.account } : {}),
+      ...(choice?.bindings !== undefined ? { bindings: choice.bindings } : {}),
+    };
+    // An approval request carries no agent token. Persist only the decision
+    // and the chosen destination. The agent may return on a different server.
+    let defer = false;
+    if (!caller && held.requestedBy !== null) {
+      const id =
+        permission.connectionIds.length === 1
+          ? permission.connectionIds[0]!
+          : (await this.accountFor(permission, payload)).id;
+      defer = await connections.isLocked(id);
     }
-    const started = await actions.start(held.id, held.ownerId, now(), updatedSealed);
-    const payload = started ? await this.payload(started) : null;
-    if (!started || !payload)
-      throw new AccessError('review_already_decided', `this write is ${actionStatus(held, now())}`);
+    const sealed = choice ? await this.inputs.seal(payload, held) : undefined;
+    const started = await actions.start(
+      held.id,
+      held.ownerId,
+      this.clock.now(),
+      sealed,
+      defer ? 'defer' : undefined,
+    );
+    if (!started)
+      throw new AccessError(
+        'review_already_decided',
+        `this write is ${actionStatus(held, this.clock.now())}`,
+      );
     const audited = { input: payload.input, connectionIds: accountsOf(payload, permission) };
     if (approvedBy) await access.events.write(started, 'approved', audited, { actor: approvedBy });
-    await access.events.write(started, 'dispatched', audited);
+    if (defer) return started;
+    return this.dispatch(started, permission, payload, caller && unlockOf(caller));
+  }
+
+  /** Writes always resolve to exactly one serving account. */
+  private async accountFor(permission: Permission, payload: WritePayload) {
+    const [account] = await this.options.access.accounts(
+      mint({ kind: 'permission', permission, accounts: permission.connectionIds }),
+      { capability: permission.capability, account: payload.account ?? undefined },
+    );
+    return account!;
+  }
+
+  /** Only a fresh call by the requesting assistant can supply the unlock.
+   * Check the exact account and current policy before the atomic claim. */
+  private async resume(action: Action, caller: Caller): Promise<Action | null> {
+    const { access, actions, connections } = this.options;
+    if (caller.userId !== action.holderId || caller.clientId !== action.requestedBy)
+      throw new AccessError('not_found', 'no write of yours has that ID');
+    const latest = async () => (await actions.get(action.id)) ?? action;
+    const payload = await this.payload(action);
+    if (!payload) return latest();
+    const permission = await this.gate.still(
+      action.permissionId,
+      action.ownerId,
+      caller,
+      access.capability(action.capability),
+      payload.input,
+    );
+    if (!permission) {
+      const current = await latest();
+      return awaitingDispatch(current) ? null : current;
+    }
+    const account = await this.accountFor(permission, payload);
+    const gate = await this.gate.assistantOn(permission, caller, [account.id], payload.input);
+    if ('refused' in gate)
+      throw new AccessError(gate.refused, 'the assistant is no longer allowed');
+    const unlock = unlockOf(caller);
+    await connections.checkUnlock(account, unlock);
+    const claimed = await actions.claim(
+      action.id,
+      caller.userId,
+      caller.clientId,
+      this.clock.now(),
+    );
+    if (!claimed) return latest();
+    return this.dispatch(claimed, permission, payload, unlock);
+  }
+
+  private async dispatch(
+    held: Action,
+    permission: Permission,
+    payload: WritePayload,
+    unlock: AgentUnlock | undefined,
+  ): Promise<Action> {
+    const { actions, store, access } = this.options;
+    const audited = { input: payload.input, connectionIds: accountsOf(payload, permission) };
+    await access.events.write(held, 'dispatched', audited);
     const finish = async (
       outcome:
         | { status: 'succeeded'; receipt: Record<string, unknown> }
@@ -98,10 +182,10 @@ export class Writes {
       if (finished) await access.events.write(finished, outcome.status, audited);
       if (outcome.status !== 'unknown' && payload.uploads?.length)
         await this.uploads?.dropBytes(payload.uploads);
-      return finished ?? started;
+      return finished ?? held;
     };
-    if (!(await store.use(permission.id, now())))
-      return finish({ status: 'failed', error: 'permission_inactive' });
+    const active = await store.use(permission.id, this.clock.now());
+    if (!active) return finish({ status: 'failed', error: 'permission_inactive' });
     const resolvedUploads =
       payload.uploads?.length && this.uploads
         ? this.uploads.toResolved(payload.uploads, held.holderId)
@@ -109,9 +193,10 @@ export class Writes {
     let result: RunResult;
     try {
       result = await access.run(
-        mint({ kind: 'permission', permission, accounts: permission.connectionIds }),
+        mint({ kind: 'permission', permission: active, accounts: active.connectionIds }),
         {
           actor: held.requestedBy ?? 'app',
+          unlock,
           capability: held.capability,
           input: payload.input,
           account: payload.account ?? undefined,
@@ -119,14 +204,14 @@ export class Writes {
           operationId: held.id,
           // Logged as the server's own approval when Auto approved it and
           // nobody had to (D264); one the person approved is theirs.
-          ...(held.auto?.approved && !approvedBy ? { auto: held.auto } : {}),
+          ...(held.auto?.approved ? { auto: held.auto } : {}),
           ...(resolvedUploads ? { uploads: resolvedUploads } : {}),
         },
       );
     } catch (error) {
       const reason = error instanceof AccessError ? error.reason : 'error';
       await finish({ status: unclear(reason) ? 'unknown' : 'failed', error: reason });
-      if (error instanceof AccessError) return (await actions.get(held.id)) ?? started;
+      if (error instanceof AccessError) return (await actions.get(held.id)) ?? held;
       throw error;
     }
     return finish({ status: 'succeeded', receipt: await this.receiptOf(result, held) });
@@ -206,8 +291,14 @@ export class Writes {
     request: Permission,
     owner: Person,
     created: boolean,
+    caller: Caller,
   ): Promise<CallOutcome> {
     const now = this.clock.now();
+    if (awaitingDispatch(action) && action.reviewExpiresAt > now) {
+      const resumed = await this.resume(action, caller);
+      if (!resumed) return { status: 'permission_inactive', owner, request, action };
+      action = resumed;
+    }
     const asked = statusOf(request, now);
     switch (actionStatus(action, now)) {
       case 'succeeded': {
@@ -261,7 +352,7 @@ export class Writes {
     const { store, actions } = this.options;
     const { clock } = this;
     const deadline = clock.now().getTime() + clock.waitMs;
-    let outcome = await this.outcome(action, request, owner, created);
+    let outcome = await this.outcome(action, request, owner, created, caller);
     if (!held(outcome)) return outcome;
     if (clock.waitMs > 0 && !(await clock.mayHold(caller))) return outcome;
     for (let round = 0; clock.now().getTime() < deadline && !signal?.aborted; round++) {
@@ -275,7 +366,13 @@ export class Writes {
         actions.get(action.id),
         store.get(request.id),
       ]);
-      outcome = await this.outcome(current ?? action, permission ?? request, owner, created);
+      outcome = await this.outcome(
+        current ?? action,
+        permission ?? request,
+        owner,
+        created,
+        caller,
+      );
       if (!held(outcome)) return outcome;
     }
     return outcome;
@@ -284,7 +381,7 @@ export class Writes {
   async pendingUploads(permissionId: Id<'permission'>): Promise<StagedUploadRef[]> {
     if (!this.uploads) return [];
     const pending = (await this.options.actions.list({ permissionId })).filter(
-      (a) => a.status === 'pending_review',
+      (a) => a.status === 'pending_review' || awaitingDispatch(a),
     );
     const refs: StagedUploadRef[] = [];
     for (const action of pending) {

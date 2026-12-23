@@ -449,6 +449,7 @@ describe('writes the owner read on the request page', () => {
               latest: actions.latest.bind(actions),
               list: actions.list.bind(actions),
               start: actions.start.bind(actions),
+              claim: actions.claim.bind(actions),
               pass: actions.pass.bind(actions),
               reject: actions.reject.bind(actions),
               settle: actions.settle.bind(actions),

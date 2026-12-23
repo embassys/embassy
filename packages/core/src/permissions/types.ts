@@ -21,7 +21,7 @@ import type { Auto } from './auto.ts';
 import type { Connections } from '../connections.ts';
 import type { Decisions, MayHold } from '../decisions.ts';
 import type { Devices } from '../devices.ts';
-import type { StagedUploadRef } from '../sealed.ts';
+import type { StagedUploadRef, WritePayload } from '../sealed.ts';
 import type { ShareLinks } from '../share-links.ts';
 import type { Vault } from '../vault.ts';
 import type { StagedUploadOffer } from './uploads.ts';
@@ -279,6 +279,8 @@ export interface WriteView {
   account: string | null;
   /** Per-call bindings resolved for an own-agent write, when present. */
   bindings?: Record<string, unknown> | undefined;
+  /** Destinations the authenticated call listed for a protected account. */
+  destinations?: WritePayload['destinations'];
   /** Staged attachments bound to this write while it is held (D271). */
   uploads?: StagedUploadRef[] | undefined;
 }

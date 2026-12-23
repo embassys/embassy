@@ -678,6 +678,17 @@ export class Connections {
     return false;
   }
 
+  /** A review has no agent token. A protected write must wait for the agent. */
+  async isLocked(id: Id<'connection'>): Promise<boolean> {
+    return this.options.locks?.isLocked(id) ?? false;
+  }
+
+  /** Verify access before claiming a protected write or spending a one-time permission. */
+  async checkUnlock(row: Connection, unlock: AgentUnlock | undefined): Promise<void> {
+    const { locks } = this.options;
+    if (locks && (await locks.isLocked(row.id))) await locks.keyFor(row, unlock);
+  }
+
   /** The fetch a connector's calls to its provider go through. */
   private fetchFor(connector: string): Fetch {
     return connectorFetchFor(this.options.fetch, this.options.connectorFetch, connector);

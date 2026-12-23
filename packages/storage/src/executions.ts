@@ -70,7 +70,7 @@ export interface Action {
   receipt: Record<string, unknown> | null;
   /** Why it failed, or why its outcome is not known: an error reason. */
   error: string | null;
-  /** The OAuth client ID of the assistant that asked; information only. */
+  /** The OAuth client ID of the assistant that asked and can resume this write. */
   requestedBy: string | null;
   /**
    * The holder confirms it first (they set this assistant to Ask me); the
@@ -81,7 +81,8 @@ export interface Action {
   reviewExpiresAt: Date;
   decidedAt: Date | null;
   /**
-   * When it was sent to the provider (it became `running`); null before.
+   * When a caller claimed the write for dispatch. While a protected write
+   * is approved and waiting for its assistant it is `running` with no dispatch.
    * Its ID is the write's operation ID, the same on every attempt, which the
    * provider gets as its idempotency key where it takes one (D244).
    */
@@ -140,9 +141,23 @@ export interface ActionStore {
   /**
    * The owner confirms: a held, unlapsed write the holder no longer checks
    * becomes `running`, optionally replacing its sealed input (e.g. with the
-   * account or calendar chosen on confirming). Null when it is not one.
+   * account or calendar chosen on confirming). With 'defer', approve it but
+   * leave dispatch to its assistant before the same deadline.
    */
-  start(id: Id<'action'>, ownerId: Id<'user'>, now: Date, sealed?: string): Promise<Action | null>;
+  start(
+    id: Id<'action'>,
+    ownerId: Id<'user'>,
+    now: Date,
+    sealed?: string,
+    dispatch?: 'defer',
+  ): Promise<Action | null>;
+  /** The requesting assistant claims an approved, unexpired write exactly once. */
+  claim(
+    id: Id<'action'>,
+    holderId: Id<'user'>,
+    clientId: string,
+    now: Date,
+  ): Promise<Action | null>;
   /**
    * The holder confirms a held, unlapsed write they check first; it then
    * waits for the owner. Null when it is not one.

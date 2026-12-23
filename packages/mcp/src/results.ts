@@ -445,6 +445,9 @@ function held(
     ? action.holderCheck
     : (outcome as { checkedBy: 'holder' | 'owner' }).checkedBy === 'holder';
   const checker = yours ? 'you' : who;
+  const follow = action
+    ? 'with the same inputs and this request_id to finish the approved write or see its outcome. It never runs twice.'
+    : 'with the same inputs, or with this request_id, to see the outcome.';
   return {
     review_id: id,
     ...(review
@@ -463,11 +466,9 @@ function held(
       ? `Still running. Call ${tool} again with the same inputs to see the outcome; it never runs twice.`
       : yours
         ? 'The user asked to confirm what this assistant does here before it happens. Tell them to confirm it ' +
-          `at review_url and end this turn. Call ${tool} again with the same inputs, or with this request_id, ` +
-          'to see the outcome: it never runs twice. Never call it in a loop.'
+          `at review_url and end this turn. Call ${tool} again ${follow} Never call it in a loop.`
         : `${who} ${action ? 'confirms each one before it is sent or added' : 'checks each result before it is shared'}. ` +
-          `Tell the user it is waiting for ${who} and end this turn. Call ${tool} again with the same ` +
-          'inputs, or with this request_id, to see the outcome: it never runs twice. Never call it in a loop.',
+          `Tell the user it is waiting for ${who} and end this turn. Call ${tool} again ${follow} Never call it in a loop.`,
   };
 }
 

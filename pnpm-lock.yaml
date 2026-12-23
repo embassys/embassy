@@ -526,6 +526,9 @@ importers:
         specifier: 'catalog:'
         version: 1.64.0
     devDependencies:
+      '@embassys/keys':
+        specifier: workspace:*
+        version: link:../../packages/keys
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2

@@ -34,6 +34,10 @@ export function createCleanupStore(
   const live = (at: Date) => livePermission(grants, at);
   const runs = schema.templateExecutions;
   const writes = eq(runs.effect, 'mutation');
+  const waiting = or(
+    eq(runs.status, 'pending_review'),
+    and(writes, eq(runs.status, 'running'), isNull(runs.dispatchedAt)),
+  );
   const reads = eq(runs.effect, 'read');
   const dropInput = dialect.jsonOrNull(dialect.jsonDrop(runs.requestMeta, 'sealed'));
   const uploadRows = schema.attachmentUploads;
@@ -59,7 +63,7 @@ export function createCleanupStore(
           db
             .select({ at: min(runs.expiresAt) })
             .from(runs)
-            .where(eq(runs.status, 'pending_review')),
+            .where(waiting),
         ),
         // A write still running is taken for lost this long after it was sent (D244).
         first(
@@ -86,7 +90,7 @@ export function createCleanupStore(
             .returning({ key })
         ).length;
       const lapsedRequest = and(eq(grants.status, 'pending'), lte(grants.requestExpiresAt, at));
-      const lapsedHold = and(writes, eq(runs.status, 'pending_review'), lte(runs.expiresAt, at));
+      const lapsedHold = and(writes, waiting, lte(runs.expiresAt, at));
       const staleUnknown = and(
         writes,
         eq(runs.status, 'unknown'),

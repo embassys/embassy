@@ -141,6 +141,51 @@ export function actions(suite: Suite): void {
       expect(plain.action.purpose).toBeUndefined();
     });
 
+    test('only the requesting assistant claims an approved protected write, once', async () => {
+      const id = await permissionId();
+      const { actions } = storage.system;
+      const { action } = await actions.hold(write(id), NOW);
+      const claim = () => actions.claim(action.id, OTHER, 'client-1', NOW);
+      expect(await claim()).toBeNull();
+      expect(await actions.start(action.id, OWNER, NOW, 'chosen', 'defer')).toMatchObject({
+        status: 'running',
+        dispatchedAt: null,
+        decidedAt: NOW,
+      });
+      expect(await actions.start(action.id, OWNER, NOW)).toBeNull();
+      expect(await actions.reject(action.id, OWNER, NOW)).toBeNull();
+      expect(await actions.claim(action.id, OWNER, 'client-1', NOW)).toBeNull();
+      expect(await actions.claim(action.id, OTHER, 'client-2', NOW)).toBeNull();
+      expect(await actions.finish(action.id, { status: 'failed', error: 'invalid' })).toBeNull();
+      expect(await actions.input(action.id)).toBe('chosen');
+      expect((await Promise.all([claim(), claim()])).filter(Boolean)).toHaveLength(1);
+      expect((await actions.get(action.id))?.dispatchedAt).toEqual(NOW);
+      await actions.settle(id, 'expired', NOW);
+      expect((await actions.finish(action.id, { status: 'succeeded', receipt: {} }))?.status).toBe(
+        'succeeded',
+      );
+      expect(await claim()).toBeNull();
+    });
+
+    test('a protected approval expires or is cancelled before dispatch', async () => {
+      const id = await permissionId();
+      const { actions, cleanup } = storage.system;
+      const later = new Date(NOW.getTime() + HOUR);
+      for (const key of ['cancel', 'timeout']) {
+        const { action } = await actions.hold(write(id, { key, reviewExpiresAt: later }), NOW);
+        await actions.start(action.id, OWNER, NOW, undefined, 'defer');
+        if (key === 'cancel') await actions.settle(id, 'expired', NOW);
+        else {
+          expect(await actions.claim(action.id, OTHER, 'client-1', later)).toBeNull();
+          expect(await actions.lapse(later, 10)).toEqual([]);
+          await cleanup.sweep(later, 10);
+        }
+        expect((await actions.get(action.id))?.status).toBe('expired');
+        expect(await actions.input(action.id)).toBeNull();
+        expect(await actions.claim(action.id, OTHER, 'client-1', NOW)).toBeNull();
+      }
+    });
+
     test('a write the holder checks first waits for them, then for the owner', async () => {
       const id = await permissionId();
       const { action } = await storage.system.actions.hold(write(id, { holderCheck: true }), NOW);

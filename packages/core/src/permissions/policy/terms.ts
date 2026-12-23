@@ -26,9 +26,15 @@ export function statusOf(permission: Permission, now: Date): Permission['status'
     : permission.status;
 }
 
-/** `expired` for a write nobody confirmed in time, otherwise the stored status. */
+/** Approval and dispatch can be separate calls for a protected account. */
+export function awaitingDispatch(action: Action): boolean {
+  return action.status === 'running' && action.dispatchedAt === null;
+}
+
+/** Until dispatch, the review deadline still applies. */
 export function actionStatus(action: Action, now: Date): ActionStatus {
-  return action.status === 'pending_review' && action.reviewExpiresAt <= now
+  return (action.status === 'pending_review' || awaitingDispatch(action)) &&
+    action.reviewExpiresAt <= now
     ? 'expired'
     : action.status;
 }

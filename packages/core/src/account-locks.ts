@@ -284,6 +284,11 @@ export class AccountLocks {
     return { key, accountKey: await this.rowK.seal(sealedK, row.id), copies };
   }
 
+  /** Whether dispatch needs the agent's key, without opening the account. */
+  async isLocked(id: Id<'connection'>): Promise<boolean> {
+    return (await this.options.keys.accountKey(id)) !== null;
+  }
+
   /** Stores a locked account: its Row K, copies and locked tokens, in one write. */
   async lockAccount(lock: AccountLock): Promise<void> {
     await this.options.keys.lockAccount(lock);

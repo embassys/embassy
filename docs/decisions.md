@@ -1757,3 +1757,9 @@ Amends D263. The built-in default for each tool on a person's own accounts is As
 ## D290. Directories read a short listing and a complete skill (2026-12-22)
 
 Amends D286. The card is in `resources/list` for OpenAI's assistants only (`cardListedFor`); every other reads it at the address each tool names (`_meta.ui.resourceUri`), which the card's resource template serves unlisted, as it serves an earlier build's address (D140). The skill's manifest gives each file's `size`, the byte count of what `resources/read` serves, beside its SHA-256, and `skills/list` and `skills/get` answer `ttlMs` 0 and `cacheScope` private beside it, as the SDK answers every other list and read on protocol 2026-07-28. Nothing OpenAI's assistants see changes: the same tools, the same compact card, listed.
+
+## D291. The requesting assistant finishes approved writes on locked accounts (2026-12-23)
+
+A write uses the authenticated assistant's key just as a read does (D200). When a separate review approves a protected write, `start` records the decision and any chosen destination, leaving `dispatched_at` empty. The waiting tool call or a matching follow-up checks the live permission, assistant and account key and claims dispatch once. Until then the original deadline and cancellation rules apply. After dispatch the usual receipt and unknown-outcome rules apply (D244).
+
+The approval can arrive on a different server instance from the tool call. Only the decision and sealed inputs need to travel between them. The key stays with the authenticated call.

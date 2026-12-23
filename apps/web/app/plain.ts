@@ -509,7 +509,9 @@ export function denialText(e: Stopped) {
  */
 export const WRITE_UNKNOWN = "Sent, but we couldn’t confirm it went through. Check before trying again.";
 
-/** What a decision that ran a write says: `WRITE_UNKNOWN` when its outcome is not known, else `otherwise`. */
+/** Only report completion when the server has finished the write. */
 export const decidedWords = (status: string | undefined | null, otherwise: string) =>
-  status === "unknown" ? WRITE_UNKNOWN : otherwise;
+  status === "unknown" ? WRITE_UNKNOWN :
+  status === "running" ? "Approved. The assistant will finish this when it checks back." :
+  status === "failed" ? "Approved, but the action failed." : otherwise;
 

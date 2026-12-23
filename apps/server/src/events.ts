@@ -163,6 +163,7 @@ export function watchStorage(storage: Storage, emit: Emit): Storage {
           return result;
         },
         start: async (...args) => changed(await actions.start(...args)),
+        claim: async (...args) => changed(await actions.claim(...args)),
         pass: async (...args) => changed(await actions.pass(...args)),
         finish: async (...args) => changed(await actions.finish(...args)),
         reject: async (...args) => changed(await actions.reject(...args)),

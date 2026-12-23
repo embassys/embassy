@@ -12,7 +12,21 @@ import {
   type Id,
   type Kept,
 } from '@embassys/storage';
-import { and, asc, count, desc, eq, gt, inArray, isNull, lte, not, or, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  not,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { runWrite, sqlWrite, type SqlWrites } from '../atomic.ts';
 import { type Run, type StoreContext } from './context.ts';
 
@@ -24,6 +38,12 @@ export function createExecutionStores({ db, schema, dialect }: StoreContext) {
   // `executions` are its two views, each only ever seeing its own `effect`.
   const runs = schema.templateExecutions;
   const writes = eq(runs.effect, 'mutation');
+  // Both kinds of hold can still expire or be cancelled before dispatch.
+  const held = and(
+    writes,
+    inArray(runs.status, ['pending_review', 'running']),
+    isNull(runs.dispatchedAt),
+  );
   const reads = eq(runs.effect, 'read');
   /** While the holder checks a write first, the owner checks it after (`then_owner`). */
   const thenOwner = dialect.jsonFlag(runs.requestMeta, 'then_owner');
@@ -68,9 +88,8 @@ export function createExecutionStores({ db, schema, dialect }: StoreContext) {
                   .set({ status, requestMeta: dropInput, decidedAt: at })
                   .where(
                     and(
-                      writes,
+                      held,
                       eq(runs.permissionId, permissionId),
-                      eq(runs.status, 'pending_review'),
                       ids ? inArray(runs.id, ids) : undefined,
                     ),
                   ),
@@ -85,7 +104,7 @@ export function createExecutionStores({ db, schema, dialect }: StoreContext) {
       await db
         .update(runs)
         .set({ status: 'expired', requestMeta: dropInput })
-        .where(and(writes, eq(runs.status, 'pending_review'), lte(runs.expiresAt, at)));
+        .where(and(held, lte(runs.expiresAt, at)));
       const [created] = await db
         .insert(runs)
         .values({
@@ -169,13 +188,13 @@ export function createExecutionStores({ db, schema, dialect }: StoreContext) {
         .orderBy(runs.createdAt, runs.id);
       return rows.map(action);
     },
-    async start(id, ownerId, at, sealed) {
+    async start(id, ownerId, at, sealed, dispatch) {
       const [row] = await db
         .update(runs)
         .set({
           status: 'running',
           decidedAt: at,
-          dispatchedAt: at,
+          dispatchedAt: dispatch === 'defer' ? null : at,
           ...(sealed !== undefined
             ? { requestMeta: dialect.jsonSet(runs.requestMeta, 'sealed', sealed) }
             : {}),
@@ -188,6 +207,24 @@ export function createExecutionStores({ db, schema, dialect }: StoreContext) {
             eq(runs.reviewerUserId, ownerId),
             not(thenOwner),
             eq(runs.status, 'pending_review'),
+            gt(runs.expiresAt, at),
+          ),
+        )
+        .returning();
+      return row ? action(row) : null;
+    },
+    async claim(id, holderId, clientId, at) {
+      const [row] = await db
+        .update(runs)
+        .set({ dispatchedAt: at })
+        .where(
+          and(
+            writes,
+            eq(runs.id, id),
+            eq(runs.requesterUserId, holderId),
+            eq(runs.clientId, clientId),
+            eq(runs.status, 'running'),
+            isNull(runs.dispatchedAt),
             gt(runs.expiresAt, at),
           ),
         )
@@ -225,7 +262,9 @@ export function createExecutionStores({ db, schema, dialect }: StoreContext) {
               : // Kept, so the job can ask the provider what became of it (D244).
                 { status: 'unknown', code: outcome.error },
         )
-        .where(and(writes, eq(runs.id, id), eq(runs.status, 'running')))
+        .where(
+          and(writes, eq(runs.id, id), eq(runs.status, 'running'), isNotNull(runs.dispatchedAt)),
+        )
         .returning();
       return row ? action(row) : null;
     },

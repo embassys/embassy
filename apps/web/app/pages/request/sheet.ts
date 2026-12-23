@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../../api";
 import { isConnected, isRevoked, useInbox } from "../../App";
 import { DAY, day, firstName, knownZone, paramFacts, paramWindow, possessive, when, windowText } from "../../format";
-import { busyOnly, docWriteWords, isActionTool, isChange, isDocWrite, rangeOf, rangeWords, recipientsOf, WRITE_UNKNOWN } from "../../plain";
+import { busyOnly, decidedWords, docWriteWords, isActionTool, isChange, isDocWrite, rangeOf, rangeWords, recipientsOf, WRITE_UNKNOWN } from "../../plain";
 import { navigate, paths } from "../../router";
 import type { RequestAsker } from "@embassys/contracts";
 import { useLoad, useReady, useSession } from "../../session";
@@ -262,11 +262,13 @@ export function useSheet(r: PermissionRequest) {
         note: note || null,
         ...(device ? { device_approval: device } : {}),
       });
-      // Approving a send or an add from the action tools with one account runs its first one at once.
+      // A protected account may still be waiting for the assistant to dispatch the write.
       const ran = grant.execution?.status;
       const lastsWords = grant.once ? "once" : grant.valid_until ? "until " + when(grant.valid_until) : "with no end date";
       toast(
-        scopedAction && ran
+        ran === "running"
+          ? decidedWords(ran, "Approved.")
+          : scopedAction && ran
           ? ran === "unknown"
             ? "Approved. " + WRITE_UNKNOWN
             : ran === "succeeded"

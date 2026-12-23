@@ -183,6 +183,17 @@ export const writePayload = z.object({
   input: z.record(z.string(), z.unknown()),
   account: z.string().nullable(),
   bindings: z.record(z.string(), z.unknown()).optional(),
+  // The agent can list destinations on a protected account. The review cannot.
+  destinations: z
+    .array(
+      z.object({
+        account_id: z.string(),
+        destination_id: z.string(),
+        destination: z.string(),
+        primary: z.boolean().optional(),
+      }),
+    )
+    .optional(),
   uploads: z.array(stagedUploadRef).optional(),
 });
 export type WritePayload = z.infer<typeof writePayload>;

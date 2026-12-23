@@ -21,6 +21,7 @@ import { callTerms, requestInput, type CallTerms } from './policy/rules.ts';
 import { defaultOf, toolFor } from './tools.ts';
 import {
   actionStatus,
+  awaitingDispatch,
   checkBindings,
   extendable,
   extendsOf,
@@ -828,7 +829,7 @@ export class Requests {
     const now = this.now();
     await this.options.executions?.expireHeld(before.id, removed, now);
     const held = (await this.options.actions.list({ permissionId: before.id })).filter(
-      (action) => action.status === 'pending_review',
+      (action) => action.status === 'pending_review' || awaitingDispatch(action),
     );
     if (held.length === 0) return;
     const serving = await this.options.connections.serving(before.ownerId, before.capability, {

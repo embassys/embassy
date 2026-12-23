@@ -42,6 +42,7 @@ import {
   type RunContext,
   outsideWindow as outsideOf,
   type WindowDays,
+  type WriteDestination,
   windowDays,
 } from '@embassys/connector-sdk';
 import type {
@@ -65,6 +66,7 @@ import {
 } from './cursor.ts';
 import { termsOf, type Authorized } from './grant.ts';
 import { AccessError, type AccountChoice } from './errors.ts';
+import type { WritePayload } from './sealed.ts';
 import { AccessEvents, type AccessEvent, type CallFacts } from './events.ts';
 import { throttled } from './throttle.ts';
 
@@ -1088,6 +1090,7 @@ export class Access {
       input?: Record<string, unknown> | undefined;
       destination?: string | undefined;
       includeDestinations?: boolean | undefined;
+      destinations?: WritePayload['destinations'];
     },
   ): Promise<{
     resolved: { account: Id<'connection'>; bindings?: Record<string, unknown> | undefined } | null;
@@ -1112,8 +1115,15 @@ export class Access {
           field = dest.inputField;
           noun = dest.noun;
         }
-        let listed = null;
-        if (row.status === 'active') {
+        const saved = call.destinations?.filter((d) => d.account_id === row.id);
+        let listed: WriteDestination[] | null = saved?.length
+          ? saved.map((d) => ({
+              id: d.destination_id,
+              label: d.destination,
+              primary: d.primary === true,
+            }))
+          : null;
+        if (!listed && row.status === 'active') {
           try {
             listed = await this.withAccount(
               row,

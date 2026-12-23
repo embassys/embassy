@@ -39,6 +39,7 @@ function bound(actions: ActionStore): ActionStore {
     latest: actions.latest.bind(actions),
     list: actions.list.bind(actions),
     start: actions.start.bind(actions),
+    claim: actions.claim.bind(actions),
     pass: actions.pass.bind(actions),
     finish: actions.finish.bind(actions),
     reject: actions.reject.bind(actions),

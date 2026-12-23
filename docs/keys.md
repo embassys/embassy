@@ -80,6 +80,12 @@ On the server (`AccountLocks`, `packages/core/src/account-locks.ts`, used by `Co
 - A device lists the locked accounts' Row K (`GET /v1/keys/accounts`) and the person's agents' public keys (`GET /v1/keys/agents`), opens Row K with the root and gives one of their own agents the accounts (`POST /v1/keys/agents/{id}/copies`).
 - Someone with the database and the deploy secret, and no agent's token, opens none of a locked account's tokens (`apps/server/tests/locked-accounts.test.ts`).
 
+### Approved writes on locked accounts
+
+The agent supplies its key on writes as it does on reads (D291). A review on a phone or in a browser carries no agent key. It records the approval and the chosen account and calendar with the sealed write. The original call finishes the write if it is still waiting. Otherwise the same agent calls the tool again with the same inputs and `request_id` before the deadline. It can do this on another server instance. The server never saves the agent's key with the write.
+
+Before claiming the write, the server checks the holder, the assistant, the live permission and the key for the selected account. Only one call can claim it. Revoking the permission or reaching the deadline first ends it unsent. See [protected write tests](../apps/e2e/tests/protected-writes.test.ts).
+
 ### Built so far: the web app as a device, and unlocking at sign-in
 
 The web app is a device (D201; `apps/web/app/keys.ts`, `apps/web/app/pages/secret-key.tsx`):
@@ -157,7 +163,7 @@ D231; `signInCode` in `@embassys/keys`, `askPhone` in `apps/web/app/keys.ts`, `a
 - The running server sees the keys and the tokens during the calls that use them; this protects what is stored, not a server that is taken over while running.
 - A new secret key (D207) does not reach a copy of the database taken before it: with the deploy secret and the old secret, that copy's tokens open. Reconnecting an account replaces its tokens.
 - An agent that signs in again gets a new key. A holder with advanced protection passes the account on with their own passkey (D202); one without it needs the owner to approve again.
-- Until the steps above land, a locked account answers `account_locked` wherever no agent's key is in the call: the owner's preview on an approval page, a write held for the owner and run when they confirm it, reads held for the owner to check, share links, the admin's setup check, other servers' calls, and permissions approved after locking without a device (the phone apps for now). Removing a locked account does not revoke it at the provider (its tokens do not open), so the owner revokes it there.
+- Until the steps above land, a locked account answers `account_locked` wherever no agent's key is in the call: the owner's preview on an approval page, reads held for the owner to check, share links, the admin's setup check, other servers' calls, and permissions approved after locking without a device (the phone apps for now). Removing a locked account does not revoke it at the provider (its tokens do not open), so the owner revokes it there.
 - Product questions from the design still open: approving on a browser without passkey PRF (confirm on the phone instead?), whether people without a passkey may share with others, and whether saving the secret is required at sign-up. One's own agents take one Face ID at each sign-in (D201). An agent that signs in on a browser that is not a device gets no accounts unless one of their phones approves it (D231) or a device gives them later.
 
 ## Sources

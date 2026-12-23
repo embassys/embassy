@@ -86,13 +86,16 @@ export function skillText(
       ? `${listed(
           scoped.map((c) => code(c.toolName)),
           'and',
-        )} ${scoped.length > 1 ? 'are' : 'is'} confirmed by the person message by message. The first one is sent or added when they approve; later ones return \`pending_review\` until they decide. Calling again with the same message or event never sends it twice.`
+        )} ${scoped.length > 1 ? 'are' : 'is'} confirmed by the person message by message. They approve the first one with the request. Later ones return \`pending_review\` until they decide. Calling again with the same message or event never sends it twice.`
       : '',
     exact.length
       ? `${listed(
           exact.map((c) => code(c.toolName)),
           'and',
         )} ${exact.length > 1 ? 'ask' : 'asks'} the person to approve each change exactly as given, and ${exact.length > 1 ? 'make' : 'makes'} it once they do. Use the ids a read returned; never guess one.`
+      : '',
+    writes.length
+      ? 'With Advanced Protection, an approved write needs your authenticated call to finish. If the call ended while waiting, repeat it with the same inputs and `request_id` on follow-up. Only report success once the tool returns `succeeded`.'
       : '',
     'A declined, withdrawn or lapsed request is final for that ask. Only ask again if the user asks you to.',
     '`list_grants` shows the access you hold; `revoke_grant` ends it when the user is done.' +

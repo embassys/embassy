@@ -153,7 +153,7 @@ export class Permissions {
     const gate = new Gate(options, clock);
     const uploads = new Uploads(options, clock);
     this.uploads = uploads;
-    const writes = new Writes(options, clock, uploads);
+    const writes = new Writes(options, clock, gate, uploads);
     this.heldWrites = writes;
     const requests = new Requests(options, writes, clock);
     const writeReviews = new WriteReviews(options, gate, requests, writes, clock, uploads);
