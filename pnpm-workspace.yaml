@@ -10,11 +10,11 @@ catalogMode: prefer
 catalog:
   '@anthropic-ai/sdk': 0.132.1
   '@aws-sdk/rds-signer': 3.1148.0
-  '@better-auth/cimd': 1.7.10
-  '@better-auth/core': 1.7.10
-  '@better-auth/mcp': 1.7.10
-  '@better-auth/oauth-provider': 1.7.10
-  '@better-auth/passkey': 1.7.10
+  '@better-auth/cimd': 1.7.16
+  '@better-auth/core': 1.7.16
+  '@better-auth/mcp': 1.7.16
+  '@better-auth/oauth-provider': 1.7.16
+  '@better-auth/passkey': 1.7.16
   '@cfworker/json-schema': 4.1.1
   '@cloudflare/vite-plugin': 1.64.0
   '@cloudflare/vitest-plugin': 1.4.4
@@ -40,8 +40,8 @@ catalog:
   '@vercel/functions': 3.9.11
   ajv: 8.20.0
   ajv-formats: 3.0.1
-  auth: 1.7.10
-  better-auth: 1.7.10
+  auth: 1.7.16
+  better-auth: 1.7.16
   dompurify: 3.5.1
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
