@@ -2,6 +2,11 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.72.1 (2026-12-23)
+
+- With Advanced Protection on, an agent can now send email, create or change calendar events, edit documents and manage tasks on locked accounts. When you approve a write, the agent's open call finishes it. If the call has ended, the same agent can repeat it with the same inputs before the approval expires. Only one call can carry out the approved change (D291, #168).
+- The approval page distinguishes a write waiting for the agent from one that has finished. Calendar reviews keep the choices the agent could see on the locked account (#168).
+
 ## 0.72.0 (2026-12-23)
 
 - Every tool on a newly connected account asks before it runs, reads included, until the person allows it for all their agents or for one (D289). Accounts connected before keep their reads Allowed: the first start of this release sets them so, once, where nothing was set, and nothing a person set changes. Embassys' apps already installed keep working: the server reads their "Allowed" for a read as Allowed (#161).
