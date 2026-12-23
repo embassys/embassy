@@ -273,8 +273,8 @@ catalogs:
       specifier: 0.45.4
       version: 0.45.4
     hono:
-      specifier: 4.13.16
-      version: 4.13.16
+      specifier: 4.13.26
+      version: 4.13.26
     jose:
       specifier: 6.2.12
       version: 6.2.12
@@ -464,7 +464,7 @@ importers:
         version: 24.19.2
       hono:
         specifier: 'catalog:'
-        version: 4.13.16
+        version: 4.13.26
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -652,7 +652,7 @@ importers:
         version: 8.0.0
       '@modelcontextprotocol/hono':
         specifier: 'catalog:'
-        version: 2.0.2(@modelcontextprotocol/server@2.3.1)(hono@4.13.16)
+        version: 2.0.2(@modelcontextprotocol/server@2.3.1)(hono@4.13.26)
       '@modelcontextprotocol/server':
         specifier: 'catalog:'
         version: 2.3.1
@@ -664,7 +664,7 @@ importers:
         version: 1.7.16(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@aws-sdk/client-rds-data@3.1148.0)(@cloudflare/workers-types@5.20261016.1)(@electric-sql/pglite@0.5.10)(@neondatabase/serverless@1.2.0)(@types/pg@8.23.1)(kysely@0.29.6)(pg@8.23.1)(postgres@3.4.9))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.0)
       hono:
         specifier: 'catalog:'
-        version: 4.13.16
+        version: 4.13.26
       jose:
         specifier: 'catalog:'
         version: 6.2.12
@@ -771,7 +771,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       hono:
         specifier: 'catalog:'
-        version: 4.13.16
+        version: 4.13.26
       playwright-core:
         specifier: 'catalog:'
         version: 1.64.0
@@ -1308,7 +1308,7 @@ importers:
         version: link:../storage-postgres
       '@hono/node-server':
         specifier: 'catalog:'
-        version: 2.1.6(hono@4.13.16)
+        version: 2.1.6(hono@4.13.26)
       undici:
         specifier: 'catalog:'
         version: 8.12.2
@@ -1318,7 +1318,7 @@ importers:
         version: 24.19.2
       hono:
         specifier: 'catalog:'
-        version: 4.13.16
+        version: 4.13.26
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -3722,8 +3722,8 @@ packages:
   get-tsconfig@4.14.3:
     resolution: {integrity: sha512-++QEw4DIY7WGoukz+/+A/8dGYPT9l9yIadnmSgZ8Rjr3YVSVDipQSO9CdnJo9ePqFqUUqh+wk9uIaoiAwsiPkA==}
 
-  hono@4.13.16:
-    resolution: {integrity: sha512-AOLOEhvrV+iH92xXCnFr/5+3KjPKcI3xP63XJtX5spAnkznPdHijlIsUTpi7/9EhWqrTCekw5c5zh1K+YsVw7A==}
+  hono@4.13.26:
+    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
     engines: {node: '>=16.9.0'}
 
   human-signals@2.1.0:
@@ -5286,9 +5286,9 @@ snapshots:
 
   '@hexagon/base64@1.1.28': {}
 
-  '@hono/node-server@2.1.6(hono@4.13.16)':
+  '@hono/node-server@2.1.6(hono@4.13.26)':
     dependencies:
-      hono: 4.13.16
+      hono: 4.13.26
 
   '@img/colour@1.1.0': {}
 
@@ -5449,10 +5449,10 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@modelcontextprotocol/hono@2.0.2(@modelcontextprotocol/server@2.3.1)(hono@4.13.16)':
+  '@modelcontextprotocol/hono@2.0.2(@modelcontextprotocol/server@2.3.1)(hono@4.13.26)':
     dependencies:
       '@modelcontextprotocol/server': 2.3.1
-      hono: 4.13.16
+      hono: 4.13.26
 
   '@modelcontextprotocol/server@2.3.1':
     dependencies:
@@ -6519,7 +6519,7 @@ snapshots:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
-  hono@4.13.16: {}
+  hono@4.13.26: {}
 
   human-signals@2.1.0: {}
 

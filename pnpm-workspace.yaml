@@ -45,7 +45,7 @@ catalog:
   dompurify: 3.5.1
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
-  hono: 4.13.16
+  hono: 4.13.26
   jose: 6.2.12
   openai: 7.31.0
   playwright-core: 1.64.0
