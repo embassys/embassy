@@ -2,6 +2,12 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.72.0 (2026-12-23)
+
+- Every tool on a newly connected account asks before it runs, reads included, until the person allows it for all their agents or for one (D289). Accounts connected before keep their reads Allowed: the first start of this release sets them so, once, where nothing was set, and nothing a person set changes. Embassys' apps already installed keep working: the server reads their "Allowed" for a read as Allowed (#161).
+- The card is listed in `resources/list` for OpenAI's assistants only; every other host reads it at the address each tool names. The skill's manifest gives each file's size, and `skills/list` and `skills/get` answer `ttlMs` and `cacheScope`, as every other list and read does on 2026-07-28. Directories such as Claude's read everything a server lists (D290, #163).
+- better-auth 1.7.16, for GHSA-q747-mqgr-4gh7 (#162).
+
 ## 0.71.2 (2026-12-21)
 
 - The Google guide's last step adds the people who will connect as test users, under Audience, instead of publishing the app. The app stays in Testing, where Google lets only its test users connect, the admin included, and shows them a warning with Continue; Google ends a test user's connection after 7 days. The step has a new screenshot. A server whose app is already published needs no change (#159).

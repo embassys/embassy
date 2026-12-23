@@ -1,6 +1,6 @@
 {
   "name": "embassy",
-  "version": "0.71.2",
+  "version": "0.72.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
