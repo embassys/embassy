@@ -2,7 +2,11 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
-## 0.73.1 (unreleased)
+## 0.73.2 (2026-12-24)
+
+- The npm package now includes a [quickstart](apps/server/README.md) for running Embassy on Node.js with PostgreSQL or Cloudflare Workers with D1.
+
+## 0.73.1 (2026-12-24)
 
 - Install a single `@embassys/server` package for Node.js with PostgreSQL or Workers with D1. See [the import paths](docs/tooling.md#packages-outside-the-workspace) when upgrading a custom host.
 - New Cloudflare installations use a standalone Worker template. Source deployments keep their existing update path.

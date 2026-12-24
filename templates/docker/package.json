@@ -6,7 +6,7 @@
     "start": "node server.ts"
   },
   "dependencies": {
-    "@embassys/server": "0.73.1"
+    "@embassys/server": "0.73.2"
   },
   "engines": {
     "node": ">=24"

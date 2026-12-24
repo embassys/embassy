@@ -117,6 +117,10 @@ try {
   );
 
   run('pnpm', ['install'], project);
+  const readme = 'README.md';
+  const installed = await readFile(join(project, 'node_modules/@embassys/server', readme), 'utf8');
+  if (installed !== (await readFile(join(ROOT, 'apps/server', readme), 'utf8')))
+    throw new Error('The installed server quickstart differs from the packaged source');
   run('node', ['imports.ts'], project);
   typeCheck('tsconfig.json');
   run('node', ['host.ts'], project);

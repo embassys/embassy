@@ -170,6 +170,7 @@ for (const file of await readdir(join(dir, 'dist'))) {
       );
   }
 }
+await copyFile(join(ROOT, 'apps/server/README.md'), join(dir, 'README.md'));
 await copyFile(join(ROOT, 'LICENSE'), join(dir, 'LICENSE'));
 await cp(join(ROOT, 'packages/storage-postgres/drizzle'), join(dir, 'drizzle'), {
   recursive: true,

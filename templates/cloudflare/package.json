@@ -7,7 +7,7 @@
     "deploy": "node deploy.mjs"
   },
   "dependencies": {
-    "@embassys/server": "0.73.1"
+    "@embassys/server": "0.73.2"
   },
   "devDependencies": {
     "wrangler": "4.177.0"
