@@ -2,10 +2,15 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
-## 0.73.0 (unreleased)
+## 0.73.1 (unreleased)
 
 - Install a single `@embassys/server` package for Node.js with PostgreSQL or Workers with D1. See [the import paths](docs/tooling.md#packages-outside-the-workspace) when upgrading a custom host.
 - New Cloudflare installations use a standalone Worker template. Source deployments keep their existing update path.
+- The server archive now has the same integrity hash across builds with different default file permissions. All six deployment templates pin that archive.
+
+## 0.73.0 (2026-12-24)
+
+- This source tag has no corresponding npm package. The deployment templates at this tag require the unpublished package.
 
 ## 0.72.1 (2026-12-23)
 

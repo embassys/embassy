@@ -31,7 +31,7 @@ Install optional peers for tests as needed. Worker types come from Cloudflare. B
 
 ### Publishing and installing
 
-Stable versions use npm's public registry. The template lockfiles pin the tarball by integrity. Always run template tests against the exact archive that will be published.
+Stable versions use npm's public registry. The template lockfiles pin the tarball by integrity. Before packing, `scripts/pack.sh` sets file permissions to `0600` inside its temporary directory because npm includes them in the archive. The build check compares archives made with umasks `022` and `077` byte for byte. Always run template tests against the exact archive that will be published.
 
 ## Sources
 

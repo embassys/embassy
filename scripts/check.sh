@@ -136,7 +136,18 @@ throw new Error(process.env.LABEL_CHECK + ' did not answer');
   # throwaway project in the system's temporary folder, with plain pnpm: every
   # entry imports in Node, the declarations type-check, a deployment's own web
   # app builds with buildWebApp, and createEmbassy serves it (no port).
-  node scripts/pack-check.ts
+  (
+    archives=$(mktemp -d)
+    trap 'rm -rf "$archives"' EXIT
+    # File modes enter the tarball and its integrity in all six template locks.
+    (umask 022; bash scripts/pack.sh "$archives/standard")
+    (umask 077; bash scripts/pack.sh "$archives/restricted")
+    cmp "$archives/standard/"*.tgz "$archives/restricted/"*.tgz || {
+      echo 'The server archive changed with the build umask' >&2
+      exit 1
+    }
+    node scripts/pack-check.ts --archive "$archives/standard/"*.tgz
+  )
 
   step 'aws-ecs'
   # Outside the workspace, so installing the server never installs the AWS CDK:
@@ -158,6 +169,12 @@ throw new Error(process.env.LABEL_CHECK + ' did not answer');
   step 'dependency audit'
   pnpm audit --audit-level high
   pnpm --dir deploy/aws-ecs audit --audit-level high
+
+  # Standalone npm projects have their own locks outside the pnpm workspace.
+  for template in templates/*/; do
+    step "dependency audit ($template)"
+    (cd "$template" && npm audit --package-lock-only --ignore-scripts --audit-level=high)
+  done
 fi
 
 if [ -n "$e2e" ]; then

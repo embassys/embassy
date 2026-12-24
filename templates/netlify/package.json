@@ -6,7 +6,7 @@
     "build": "node build.mjs"
   },
   "dependencies": {
-    "@embassys/server": "0.73.0",
+    "@embassys/server": "0.73.1",
     "@netlify/database": "2.0.1"
   },
   "devDependencies": {

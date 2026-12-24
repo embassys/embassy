@@ -6,8 +6,8 @@
     "build": "node build.mjs"
   },
   "dependencies": {
-    "@embassys/server": "0.73.0",
-    "@vercel/functions": "3.9.11"
+    "@embassys/server": "0.73.1",
+    "@vercel/functions": "3.13.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
