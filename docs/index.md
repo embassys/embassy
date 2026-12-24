@@ -26,7 +26,7 @@ Setting up, checking a change and opening a pull request are in [CONTRIBUTING.md
 - [Custom connectors](custom-connectors.md): connectors people define in the developer portal, the switch that turns them on, and how the server serves them (D208, D221, D224, D232, D233).
 - [Central protocol](central-protocol.md): the server-to-server protocol package, its compatibility with Envoy, registering with central and the calls central makes.
 - [Compatibility with Envoy's apps and Embassys central](compatibility.md): why Embassy speaks Envoy's `/v1` API, the federation's names that stay "tenant", the `X-Envoy-Mobile-Session` header, `envoy_link_` tokens, IDs in the `https://envoy.embassys.ai/…` namespace and `central.embassys.ai` as the default central, how a deployment names its own phone apps, header, central and link prefix (`clients`), and what Envoy's server passes.
-- [Tooling](tooling.md): Vite+, pnpm and workspace conventions, and the public packages in the `@embassys` scope: how they are built, packed, checked outside the workspace, published to GitHub Packages and installed.
+- [Tooling](tooling.md) covers the workspace, the server npm package and verification of the standalone templates.
 - [Testing](testing.md): test layers, the check script, the GitHub Actions check and the pull request check on a maintainer's machine, deploy button tests and the local smoke test.
 - [End-to-end test matrix](test-matrix.md): every feature on every provider through every client, run on demand.
 - [Agent evals](evals.md): scored runs of Claude and OpenAI using the tools.

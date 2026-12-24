@@ -1,13 +1,13 @@
 /**
  * A host of one's own on the installed packages: `createEmbassy` over the
  * Postgres storage (PGlite), serving the built-in web SPA with a custom brand.
- * The Postgres migrations are where `@embassys/storage-postgres/migrations` says.
+ * The Postgres migrations are where `@embassys/server/postgres/migrations` says.
  */
 import { existsSync } from 'node:fs';
 import { createEmbassy, type EmbassyOptions } from '@embassys/server';
 import { ADMIN, Browser, SECRET, setUp } from '@embassys/server/testing';
-import { migrationsUrl } from '@embassys/storage-postgres/migrations';
-import { testStorage } from '@embassys/storage-postgres/testing';
+import { migrationsUrl } from '@embassys/server/postgres/migrations';
+import { testStorage } from '@embassys/server/postgres/testing';
 
 // The migrations a host's bundle carries are in the installed package.
 if (!existsSync(new URL('meta/_journal.json', migrationsUrl)))

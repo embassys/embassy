@@ -1,0 +1,18 @@
+{
+  "name": "embassy-vercel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@embassys/server": "0.73.0",
+    "@vercel/functions": "3.9.11"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

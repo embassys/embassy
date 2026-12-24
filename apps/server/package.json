@@ -1,6 +1,7 @@
 {
   "name": "@embassys/server",
-  "version": "0.72.1",
+  "version": "0.73.0",
+  "private": true,
   "description": "Composes the server into one Hono app: /v1, /mcp, /api/auth, /.well-known.",
   "license": "Apache-2.0",
   "repository": {
@@ -8,9 +9,6 @@
     "url": "git+https://github.com/embassys/embassy.git",
     "directory": "apps/server"
   },
-  "files": [
-    "dist"
-  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -18,31 +16,8 @@
     "./client-contract": "./src/exports/client-contract.ts",
     "./testing": "./testing/index.ts"
   },
-  "publishConfig": {
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js"
-      },
-      "./catalog": {
-        "types": "./dist/catalog.d.ts",
-        "import": "./dist/catalog.js"
-      },
-      "./client-contract": {
-        "types": "./dist/client-contract.d.ts",
-        "import": "./dist/client-contract.js"
-      },
-      "./testing": {
-        "types": "./dist/testing.d.ts",
-        "import": "./dist/testing.js"
-      },
-      "./package.json": "./package.json"
-    },
-    "registry": "https://npm.pkg.github.com"
-  },
   "scripts": {
-    "test": "vp test",
-    "prepack": "node ../../scripts/build-package.ts"
+    "test": "vp test"
   },
   "dependencies": {
     "@better-auth/cimd": "catalog:",

@@ -10,22 +10,15 @@ The Cloudflare account must be on Workers Paid ($5 a month). The free plan allow
 
 ## Deploy with the button
 
-The README's button opens `https://deploy.workers.cloudflare.com/?url=https://github.com/embassys/embassy`. Cloudflare then:
+The [Deploy to Cloudflare button](https://deploy.workers.cloudflare.com/?url=https://github.com/embassys/embassy/tree/main/templates/cloudflare) creates a repository from [the standalone template](../templates/cloudflare). Sign in, choose a Worker and database name, and paste a saved random `EMBASSY_SECRET` of at least 32 characters. You can [generate one locally in your browser](https://embassys.github.io/embassy/deploy-secret.html). Keep it in a password manager.
 
-1. asks the self-hoster to sign in to Cloudflare (an account on Workers Paid) and to GitHub (or GitLab), and to name the Worker, the D1 database and the new repository;
-2. asks for `EMBASSY_SECRET`, listed in the root `.dev.vars.example`, with the description from `cloudflare.bindings` in the root `package.json`. Cloudflare can't generate a secret or leave it out, so the README links the [deploy secret page](https://embassys.github.io/embassy/deploy-secret.html) (`site/deploy-secret.html`, D178) beside the button: it makes 48 random base64url characters in the browser to copy into the form and the self-hoster's password manager, and loads and sends nothing. A password of 32 or more characters from their password manager works too;
-3. copies the whole repository into a new repository in their account, creates the D1 database and writes its ID into the copy's `wrangler.jsonc`;
-4. builds and deploys with Workers Builds, which installs with pnpm and runs the root `pnpm run deploy`: the Vite build of `adapters/cloudflare`, `wrangler d1 migrations apply DB --remote`, then `wrangler deploy`, both on the built `dist/embassy/wrangler.json`.
+Cloudflare supplies the `DB` binding and database ID. Keep the detected `npm run deploy` command. It applies the package's D1 migrations before deploying the Worker and its hourly job. Open `/app/setup` to enter the same secret and create the administrator account.
 
-Every later push to the copy deploys again, with any new migrations applied first. After the first deploy, open the Worker's address: it sends you to `/app/setup`, where you paste the deploy secret, check the address and create your account, which becomes the admin. Then follow the admin page (Google, invites, email) as in steps 6 and 7 below.
-
-Cloudflare may rename the Worker in the copy, so the build names its output `embassy` whatever the Worker is called (`viteEnvironment` in `adapters/cloudflare/vite.config.ts`). Cloudflare replaces the placeholder `database_id` in the copy itself, and Workers Builds switches to the pnpm that `devEngines` names through Corepack.
-
-The button points at the repository root because Cloudflare copies only the folder it points at, and `adapters/cloudflare` needs the workspace packages next to it. So the Worker's config, `wrangler.jsonc`, the secrets list `.dev.vars.example` and the `deploy` script sit at the root, and the adapter's Vite build reads `../../wrangler.jsonc`.
-
-Set a spending limit on your host too: the server's own limits cap what one account or other server can do (D136, [Setup and admin](setup-and-admin.md#rate-limits)), not the total. Cloudflare has no cap on Workers Paid, so add a [budget alert](https://developers.cloudflare.com/billing/manage/budget-alerts/) under Manage Account, Billing, Billable Usage; it emails the day after spend passes the amount.
+New copies follow the [npm update workflow](updating.md). Existing source copies can keep their current configuration and update script. When moving an existing Worker, preserve its name, D1 ID, routes and secret. Back up D1 first and use the same binding. Creating another database starts a separate server.
 
 ## Deploy by hand
+
+These instructions apply to a checkout of the whole source repository. For an npm project see [the template guide](../templates/cloudflare/README.md).
 
 ### You need
 

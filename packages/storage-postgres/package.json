@@ -1,6 +1,7 @@
 {
   "name": "@embassys/storage-postgres",
-  "version": "0.72.1",
+  "version": "0.73.0",
+  "private": true,
   "description": "Storage on Postgres: Drizzle schema, migrations and connection, with the shared SQL implementation.",
   "license": "Apache-2.0",
   "repository": {
@@ -8,10 +9,6 @@
     "url": "git+https://github.com/embassys/embassy.git",
     "directory": "packages/storage-postgres"
   },
-  "files": [
-    "dist",
-    "drizzle"
-  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -19,34 +16,11 @@
     "./testing": "./testing/index.ts",
     "./migrations": "./src/migrations-url.ts"
   },
-  "publishConfig": {
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js"
-      },
-      "./schema": {
-        "types": "./dist/schema.d.ts",
-        "import": "./dist/schema.js"
-      },
-      "./testing": {
-        "types": "./dist/testing.d.ts",
-        "import": "./dist/testing.js"
-      },
-      "./migrations": {
-        "types": "./dist/migrations.d.ts",
-        "import": "./dist/migrations.js"
-      },
-      "./package.json": "./package.json"
-    },
-    "registry": "https://npm.pkg.github.com"
-  },
   "scripts": {
     "test": "vp test",
     "auth-schema": "auth generate --config scripts/auth-schema.ts --output src/schema/auth.ts --yes",
     "generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate",
-    "prepack": "node ../../scripts/build-package.ts"
+    "migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "@embassys/storage": "workspace:*",

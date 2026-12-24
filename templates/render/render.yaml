@@ -1,0 +1,26 @@
+# The Deploy to Render button reads this Blueprint: a web service built from
+# the root Dockerfile on the release branch, which holds only the latest
+# release (D179), and a Postgres database whose address it is given. The form
+# asks for nothing: Render generates EMBASSY_SECRET (D178), and the self-hoster
+# copies it once from the service's Environment tab for /app/setup. See
+# docs/deploy-docker.md.
+services:
+  - type: web
+    name: embassy
+    runtime: docker
+    branch: release
+    plan: free
+    envVars:
+      # A random base64-encoded 256-bit value, made only when the variable
+      # does not exist yet, so a server's own secret is never replaced.
+      - key: EMBASSY_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: embassy-db
+          property: connectionString
+
+databases:
+  # Render deletes free databases after 30 days, so this one is the smallest paid plan.
+  - name: embassy-db
+    plan: basic-256mb

@@ -40,14 +40,17 @@ Keep personal details out: take people in tests and examples from `@embassys/peo
 
 ## Releasing
 
-The six public packages (`@embassys/server`, `@embassys/runtime-node`, `@embassys/storage`, `@embassys/storage-postgres`, `@embassys/storage-d1`, and `@embassys/connector-sdk`; see [docs/tooling.md](docs/tooling.md#packages-outside-the-workspace)) share the version in the root `package.json` and are published to GitHub Packages under the `@embassys` scope (D126, D281). A maintainer releases from their own machine:
+Prepare a release in a pull request. Set the root version, update the changelog and run the checks. With Node 24 and the pinned pnpm version, build one archive and prepare the standalone templates.
 
-1. In a pull request, set the new version in the root `package.json` and in every public package's `package.json` (the build refuses a package whose version differs), and add the release's section to [CHANGELOG.md](CHANGELOG.md). Merge it as any change, with `bash scripts/check.sh` green; its step "packages outside the workspace" packs every public package and installs the tarballs in a throwaway project, as an integrator would.
-2. Check out the merged `main` in a clean checkout and run `NODE_AUTH_TOKEN=$(gh auth token) bash scripts/publish.sh --dry-run`. The token needs `write:packages` (`gh auth refresh -s write:packages`). The dry run builds and packs every package and lists anything a real run would refuse: changes in the working tree, a HEAD not on `origin/main`, a version that differs from the root's, a token without `write:packages`, or a version already published.
-3. Run it again without `--dry-run` to publish every public package.
-4. Tag the commit `vX.Y.Z` on `main`, then move the `release` branch to it: `git push origin vX.Y.Z^{commit}:refs/heads/release`, both in the private repository; the published copy gets the tag and the branch on the commit published from it, within a few minutes. Render, the Cloud Shell link and the AWS template build that branch, so it holds only releases (D179); a button's copy updates to the new tag by itself within a day.
+```sh
+bash scripts/pack.sh
+node scripts/template-locks.mjs
+archive="packed/embassys-server-$(node -p 'require("./package.json").version').tgz"
+node scripts/pack-check.ts --archive "$archive"
+VERIFY_RELEASE=true bash scripts/test-templates.sh "$archive"
+```
 
-Without a registry, `bash scripts/pack.sh [folder]` writes `embassys-<name>-<version>.tgz` for each public package into `packed/` or the folder given. An integrator can depend on them with `file:` and point every `@embassys/*` package at its tarball with pnpm's `overrides`, so the packages' own dependencies on each other resolve to the tarballs too.
+Commit the updated template manifests and lockfiles. A maintainer tags the checked main commit with a stable `vX.Y.Z` matching the root version. The public release workflow verifies the archive against the locks, publishes `@embassys/server` with npm trusted publishing and creates the GitHub release. Never reuse a version for different contents.
 
 ## Documentation
 

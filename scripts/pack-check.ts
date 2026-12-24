@@ -17,7 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const keep = process.argv.includes('--keep');
@@ -64,15 +64,21 @@ async function catalog(): Promise<Record<string, string>> {
 }
 
 try {
-  run('bash', ['scripts/pack.sh', join(work, 'packed')], ROOT);
+  const flag = process.argv.indexOf('--archive');
+  if (flag >= 0) {
+    const archive = resolve(process.argv[flag + 1]!);
+    await cp(archive, join(work, 'packed', basename(archive)));
+  } else run('bash', ['scripts/pack.sh', join(work, 'packed')], ROOT);
   await cp(join(ROOT, 'scripts/pack-check'), project, { recursive: true });
 
   // Every Embassy package from its tarball: the project's own and theirs.
   const tarballs: Record<string, string> = {};
   for (const file of (await readdir(join(work, 'packed'))).sort()) {
-    const name = /^embassys-(.+)-\d+\.\d+\.\d+\.tgz$/.exec(file)?.[1];
+    const name = /^embassys-(.+)-\d+\.\d+\.\d+(?:-dev\.[0-9a-z.]+)?\.tgz$/.exec(file)?.[1];
     if (name) tarballs[`@embassys/${name}`] = `file:../packed/${file}`;
   }
+  if (Object.keys(tarballs).join() !== '@embassys/server')
+    throw new Error('Expected one server tarball');
   const versions = await catalog();
   const from = (...names: string[]) =>
     Object.fromEntries(

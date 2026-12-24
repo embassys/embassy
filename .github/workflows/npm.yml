@@ -1,0 +1,54 @@
+name: Publish stable Embassy
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: npm-stable
+jobs:
+  release:
+    if: github.repository == 'embassys/embassy' && (vars.NPM_RELEASES == 'true' || vars.NPM_RELEASES == 'bootstrap') && startsWith(github.ref,'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.14.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check the public release
+        run: |
+          [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/release)" ]]
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$GITHUB_REF_NAME" == "v$(node -p 'require("./package.json").version')" ]]
+          pnpm install --frozen-lockfile
+          bash scripts/pack.sh
+          node scripts/pack-check.ts --archive packed/*.tgz
+          VERIFY_RELEASE=true bash scripts/test-templates.sh packed/*.tgz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: embassy-npm
+          path: packed/*.tgz
+      - name: Prepare the first npm publish
+        if: vars.NPM_RELEASES == 'bootstrap'
+        run: |
+          echo 'The tested embassy-npm artifact is ready for the initial authenticated publish. No release was published by this workflow.' >> "$GITHUB_STEP_SUMMARY"
+          sha512sum packed/*.tgz >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish with npm trusted publishing
+        if: vars.NPM_RELEASES == 'true'
+        run: bash scripts/publish.sh stable
+      - name: Create GitHub release
+        if: vars.NPM_RELEASES == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes

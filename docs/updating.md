@@ -23,7 +23,13 @@ While a newer release is out, the Updates section has an **Update now** button a
 
 Only the repository's owner and name are kept from a git address, never a credential in it; Embassy's own repository gets no button. Without a page (Docker Compose, ECS, a host of one's own, or a copy whose host gave no repository) the section says how to update instead. A deployment names its own page with `createEmbassy`'s `update` option (`{ url, steps }`, `copyUpdate(repository)` for a copy's workflow) or the two variables, which win over what an adapter found.
 
+### Standalone npm templates
+
+GitHub copies with the template's Update Embassy workflow check npm daily for a newer stable release. Set the repository variable `EMBASSY_AUTO_UPDATE` to `false` to opt out. Run the workflow manually from Actions or the admin page's Update now link when available. It changes only the server dependency and lockfile. A push deploys on connected hosts. Docker and infrastructure templates require redeployment. To roll back, disable automatic updates and revert the dependency commit. Keep the database and secret.
+
 ### Deployed with a button that makes a copy (Cloudflare, Vercel, Netlify)
+
+The following applies to full source copies, including older Cloudflare installations.
 
 A button copies this repository into the self-hoster's GitHub account without its history, so GitHub's Sync fork can't update it (D14). The copy carries the **Update Embassy** workflow (`.github/workflows/update.yml`), which runs every day by itself and whenever the admin starts it. Vercel's copy is the exception: it leaves out the `.github` folder, so its owner adds the workflow once by hand ([Vercel](deploy-vercel.md#deploy-with-the-button)):
 

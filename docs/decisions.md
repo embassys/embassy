@@ -256,6 +256,7 @@ Each decision in one line, with whether it still holds. A decision marked supers
 - [D288](#d288-the-google-guide-ends-with-test-users-not-publishing-2026-12-21): The Google guide ends with test users, not publishing. _current._
 - [D289](#d289-every-tool-asks-until-the-person-allows-it-2026-12-22): Every tool asks until the person allows it. _current; amends D263._
 - [D290](#d290-directories-read-a-short-listing-and-a-complete-skill-2026-12-22): Directories read a short listing and a complete skill. _current; amends D286._
+- [D292](#d292-one-server-distribution-2026-12-24) One server distribution. _Supersedes D281 and amends D253._
 
 ## D1. A new TypeScript repository for the self-hosted tenant (2026-10-17)
 
@@ -1713,6 +1714,8 @@ Supersedes D40 and D69. `apps/web` builds as a plain Vite React 19 single-page a
 
 ## D281. Six public packages bundling internal workspace modules (2026-12-08)
 
+Superseded by D292.
+
 Amends D122. Six packages are published under `@embassys/*`: `@embassys/server`, `@embassys/runtime-node`, `@embassys/storage`, `@embassys/storage-postgres`, `@embassys/storage-d1`, and `@embassys/connector-sdk`. The remaining workspace packages (`@embassys/auth`, `@embassys/core`, `@embassys/contracts`, `@embassys/web`, `@embassys/design`, `@embassys/mcp`, `@embassys/central`, `@embassys/mail`, `@embassys/card`, `@embassys/keys`, `@embassys/storage-sql`, and the built-in connectors) stay private inside the workspace and are bundled (code and declarations) into their public consumers at pack time by `scripts/build-package.ts`. `@embassys/server` re-exports the host extension helpers and types deployments need.
 
 ## D282. Programmatic HTTP, `io.modelcontextprotocol/files`, and inline MCP attachment downloads (2026-12-09)
@@ -1763,3 +1766,7 @@ Amends D286. The card is in `resources/list` for OpenAI's assistants only (`card
 A write uses the authenticated assistant's key just as a read does (D200). When a separate review approves a protected write, `start` records the decision and any chosen destination, leaving `dispatched_at` empty. The waiting tool call or a matching follow-up checks the live permission, assistant and account key and claims dispatch once. Until then the original deadline and cancellation rules apply. After dispatch the usual receipt and unknown-outcome rules apply (D244).
 
 The approval can arrive on a different server instance from the tool call. Only the decision and sealed inputs need to travel between them. The key stays with the authenticated call.
+
+## D292. One server distribution (2026-12-24)
+
+An npm release contains one package, `@embassys/server`, with separate platform entry points and migrations. Deploy templates pin its version and integrity. Public main, release and the stable tag point at one filtered source snapshot per release. Earlier history and release tags remain available.

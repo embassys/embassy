@@ -49,6 +49,8 @@ export default defineConfig({
       'deploy/**',
       // A project outside the workspace, checked there against the packed packages (scripts/pack-check.ts).
       'scripts/pack-check/**',
+      // These projects install and test the distribution outside the workspace.
+      'templates/**',
       'packages/card/src/card.ts',
       'apps/web/tests/catalog.*',
       'apps/web/src/generated/**',

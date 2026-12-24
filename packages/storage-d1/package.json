@@ -1,6 +1,7 @@
 {
   "name": "@embassys/storage-d1",
-  "version": "0.72.1",
+  "version": "0.73.0",
+  "private": true,
   "description": "Storage on Cloudflare D1: Drizzle schema and migrations, with the shared SQL implementation.",
   "license": "Apache-2.0",
   "repository": {
@@ -8,33 +9,14 @@
     "url": "git+https://github.com/embassys/embassy.git",
     "directory": "packages/storage-d1"
   },
-  "files": [
-    "dist",
-    "drizzle"
-  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema/index.ts"
   },
-  "publishConfig": {
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js"
-      },
-      "./schema": {
-        "types": "./dist/schema.d.ts",
-        "import": "./dist/schema.js"
-      },
-      "./package.json": "./package.json"
-    },
-    "registry": "https://npm.pkg.github.com"
-  },
   "scripts": {
     "auth-schema": "auth generate --config scripts/auth-schema.ts --output src/schema/auth.ts --yes",
-    "generate": "drizzle-kit generate",
-    "prepack": "node ../../scripts/build-package.ts"
+    "generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@embassys/storage": "workspace:*",

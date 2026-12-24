@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -6,5 +7,6 @@ import { fileURLToPath } from 'node:url';
  * the bundle's own file.
  */
 export function bundledMigrations(): string {
-  return fileURLToPath(new URL('./drizzle', import.meta.url));
+  const local = new URL('./drizzle/', import.meta.url);
+  return fileURLToPath(existsSync(local) ? local : new URL('../drizzle/', import.meta.url));
 }

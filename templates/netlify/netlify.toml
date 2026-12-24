@@ -1,0 +1,16 @@
+[build]
+command = "npm run build"
+publish = "dist/public"
+ignore = '[ "$CONTEXT" != production ]'
+
+[build.environment]
+NODE_VERSION = "24"
+
+[functions]
+directory = "dist/functions"
+
+[database.migrations]
+path = "node_modules/@embassys/server/drizzle"
+
+[template.environment]
+EMBASSY_SECRET = "Generate and save a random password of 32 or more characters for setup."

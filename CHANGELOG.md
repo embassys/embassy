@@ -2,6 +2,11 @@
 
 Notable changes to Embassy, a section for each release (tagged `vX.Y.Z` on `main`). Why each choice was made is in [docs/decisions.md](docs/decisions.md).
 
+## 0.73.0 (unreleased)
+
+- Install a single `@embassys/server` package for Node.js with PostgreSQL or Workers with D1. See [the import paths](docs/tooling.md#packages-outside-the-workspace) when upgrading a custom host.
+- New Cloudflare installations use a standalone Worker template. Source deployments keep their existing update path.
+
 ## 0.72.1 (2026-12-23)
 
 - With Advanced Protection on, an agent can now send email, create or change calendar events, edit documents and manage tasks on locked accounts. When you approve a write, the agent's open call finishes it. If the call has ended, the same agent can repeat it with the same inputs before the approval expires. Only one call can carry out the approved change (D291, #168).
